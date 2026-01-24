@@ -17,10 +17,9 @@ let safe_to_remove_import = i =>
   | _ => false
   };
 
-let is_used = ident =>
-  Option.is_some(Ident.find_same_opt(ident, used_symbols^));
+let is_used = ident => Option.is_some(Ident.find_same(ident, used_symbols^));
 let is_exported = ident =>
-  Option.is_some(Ident.find_same_opt(ident, exported_symbols^));
+  Option.is_some(Ident.find_same(ident, exported_symbols^));
 
 let can_remove = (ident, value) =>
   if (is_used(ident) || is_exported(ident)) {

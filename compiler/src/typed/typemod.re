@@ -320,8 +320,8 @@ let enrich_type_decls = (anchor, decls, oldenv, newenv) =>
           switch (decl.type_manifest) {
           | Some(_) => decl
           | None =>
-            try({
-              let orig_decl = Env.find_type(p, oldenv);
+            switch (Env.find_type(p, oldenv)) {
+            | Some(orig_decl) =>
               if (orig_decl.type_arity != decl.type_arity) {
                 decl;
               } else {
@@ -334,9 +334,8 @@ let enrich_type_decls = (anchor, decls, oldenv, newenv) =>
                       ),
                     ),
                 };
-              };
-            }) {
-            | Not_found => decl
+              }
+            | None => decl
             }
           };
         };
@@ -469,7 +468,14 @@ let rec type_module = (~toplevel=false, anchor, env, statements) => {
     let mod_name = Ident.create(desc.pmod_name.txt);
     let mod_type = TModSignature(signature);
     let newenv = Env.add_module(mod_name, mod_type, None, loc, env);
-    let mod_decl = Env.find_module(PIdent(mod_name), None, newenv);
+    let mod_decl =
+      switch (Env.find_module(PIdent(mod_name), None, newenv)) {
+      | Some(decl) => decl
+      | None =>
+        failwith(
+          "Impossible: module not found after adding it to the environment",
+        )
+      };
     let signature =
       switch (provide_flag) {
       | Provided => Some(TSigModule(mod_name, mod_decl, TRecNot))
