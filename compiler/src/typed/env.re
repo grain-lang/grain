@@ -2411,6 +2411,7 @@ let initial_env =
   Builtin_types.initial_env(
     add_type(~check=false),
     add_extension(~check=false),
+    add_module_declaration(~check=false),
     empty,
   );
 
