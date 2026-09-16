@@ -4,6 +4,8 @@ const commander = require("commander");
 const path = require("path");
 const exec = require("./exec.js");
 const pkgJson = require("../package.json");
+const stdlib = require("@grain/stdlib");
+const stdlibPath = fs.realpathSync(stdlib);
 
 const stdlibPath = require("@grain/stdlib");
 
