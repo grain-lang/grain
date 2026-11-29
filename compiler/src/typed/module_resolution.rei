@@ -10,6 +10,8 @@ let locate_object_file: (~loc: Grain_parsing.Location.t, string) => string;
 
 let locate_unit_object_file: (~base_dir: string=?, string) => string;
 
+let resolve_in_stdlib: string => bool;
+
 let resolve_unit: (~cache: bool=?, ~base_dir: string=?, string) => string;
 
 let load_dependency_graph: string => unit;
