@@ -48,6 +48,6 @@ jobs:
 
       - name: Upload binaries
         run: |
-          gh release upload ${{ inputs.tag }} grain-*.tar.gz --clobber
+          gh release upload ${{ inputs.tag }} grain-*.tar.gz grain-*.zip --clobber
         env:
           GITHUB_TOKEN: ${{ secrets.UPLOAD_TOKEN }}
