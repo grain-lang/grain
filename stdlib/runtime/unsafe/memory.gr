@@ -1,9 +1,9 @@
 @runtimeMode
 module Memory
 
-from "runtime/unsafe/wasmref" include WasmRef
+from "@runtime/unsafe/wasmref" include WasmRef
 use WasmRef.{ module WasmArrayRef }
-from "runtime/unsafe/wasmi32" include WasmI32
+from "@runtime/unsafe/wasmi32" include WasmI32
 use WasmI32.{ (+), ltU as (<) }
 
 /**

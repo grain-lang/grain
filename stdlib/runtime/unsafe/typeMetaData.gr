@@ -9,12 +9,12 @@
 @noPervasives
 module TypeMetaData
 
-from "runtime/unsafe/wasmref" include WasmRef
+from "@runtime/unsafe/wasmref" include WasmRef
 use WasmRef.{ module WasmArrayRef }
-from "runtime/unsafe/wasmi32" include WasmI32
-from "runtime/unsafe/memory" include Memory
-from "runtime/unsafe/tags" include Tags
-from "runtime/dataStructures" include DataStructures
+from "@runtime/unsafe/wasmi32" include WasmI32
+from "@runtime/unsafe/memory" include Memory
+from "@runtime/unsafe/tags" include Tags
+from "@runtime/dataStructures" include DataStructures
 use DataStructures.{
   allocateString,
   getStringArrayRef,

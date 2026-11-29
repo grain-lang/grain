@@ -1,8 +1,8 @@
 module BigintTest
 
-from "list" include List
-from "runtime/wasi" include Wasi
-from "bigint" include BigInt
+from "@std/list" include List
+from "@runtime/wasi" include Wasi
+from "@std/bigint" include BigInt
 
 let eq = (==)
 

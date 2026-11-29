@@ -1,6 +1,6 @@
 module EarlyReturn
 
-from "array" include Array
+from "@std/array" include Array
 
 let findFour = arr => {
   for (let mut i = 0; i < Array.length(arr); i += 1) {

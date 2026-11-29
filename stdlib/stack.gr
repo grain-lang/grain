@@ -5,14 +5,14 @@
  * The default implementation is mutable, but an immutable stack
  * implementation is available in the `Immutable` submodule.
  *
- * @example from "stack" include Stack
+ * @example from "@std/stack" include Stack
  *
  * @since v0.3.0
  */
 module Stack
 
-from "list" include List
-from "array" include Array
+from "@std/list" include List
+from "@std/array" include Array
 
 /**
  * A mutable LIFO (last-in-first-out) data structure.

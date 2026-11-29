@@ -112,27 +112,27 @@ describe("includes", ({test, testSkip}) => {
   /* use well-formedness errors */
   assertCompileError(
     "include_alias_illegal_renaming",
-    "from \"list\" include List; use List.{module Cons as cons, module Empty}; cons(3, Empty)",
+    "from \"@std/list\" include List; use List.{module Cons as cons, module Empty}; cons(3, Empty)",
     "Expected an uppercase module alias",
   );
   assertCompileError(
     "include_alias_illegal_renaming2",
-    "from \"list\" include List; use List.{sum as Sum, module Empty}; sum(Empty)",
+    "from \"@std/list\" include List; use List.{sum as Sum, module Empty}; sum(Empty)",
     "Expected a lowercase alias",
   );
   assertCompileError(
     "include_module_illegal_name",
-    "from \"list\" include List as foo;",
+    "from \"@std/list\" include List as foo;",
     "Expected an uppercase module identifier",
   );
   assertCompileError(
     "include_module_not_external",
-    "from \"list\" include List as Foo.Foo;",
+    "from \"@std/list\" include List as Foo.Foo;",
     "A module alias cannot contain `.` as that would reference a binding within another module.",
   );
   assertCompileError(
     "include_value_not_external",
-    "from \"list\" include List; use List.{foo as Foo.foo};",
+    "from \"@std/list\" include List; use List.{foo as Foo.foo};",
     "Expected a lowercase alias",
   );
   /* include multiple modules tests */
@@ -184,8 +184,8 @@ describe("includes", ({test, testSkip}) => {
   );
   assertCompileError(
     "include_extension1",
-    "from \"list.gr\" include List",
-    "Missing file for module \"list.gr\": did you mean \"list\"?",
+    "from \"@std/list.gr\" include List",
+    "Missing file for module \"@std/list.gr\": did you mean \"@std/list\"?",
   );
   assertCompileError(
     "include_extension2",
@@ -295,14 +295,14 @@ describe("includes", ({test, testSkip}) => {
       "stdlib_preceeds_library",
       {|
         module StdlibPreceedsLibrary
-        from "runtime/string" include String
+        from "@runtime/string" include String
         void
       |},
     );
     let obj_path =
       Grain_typed.Module_resolution.locate_unit_object_file(
         ~base_dir=Grain_utils.Filepath.to_string(Fp.At.(test_input_dir)),
-        "runtime/string",
+        "@runtime/string",
       );
     expect.string(obj_path).toMatch("deps/stdlib/");
   });

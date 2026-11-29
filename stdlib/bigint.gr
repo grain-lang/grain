@@ -1,7 +1,7 @@
 /**
  * Utilities for working with the BigInt type.
  *
- * @example from "bigint" include Bigint
+ * @example from "@std/bigint" include Bigint
  *
  * @example 9223372036854775809t
  * @example 0t
@@ -11,12 +11,12 @@
  */
 module BigInt
 
-from "runtime/unsafe/wasmi32" include WasmI32
-from "runtime/unsafe/wasmref" include WasmRef
-from "runtime/bigint" include Bigint as BI
-from "runtime/dataStructures" include DataStructures as DS
+from "@runtime/unsafe/wasmi32" include WasmI32
+from "@runtime/unsafe/wasmref" include WasmRef
+from "@runtime/bigint" include Bigint as BI
+from "@runtime/dataStructures" include DataStructures as DS
 
-from "runtime/numbers" include Numbers
+from "@runtime/numbers" include Numbers
 use Numbers.{
   coerceNumberToBigInt as fromNumber,
   coerceBigIntToNumber as toNumber,

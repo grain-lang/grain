@@ -1,11 +1,11 @@
 @noPervasives
 module Numbers
 
-from "runtime/unsafe/tags" include Tags
-from "runtime/exception" include Exception
-from "runtime/bigint" include Bigint as BI
+from "@runtime/unsafe/tags" include Tags
+from "@runtime/exception" include Exception
+from "@runtime/bigint" include Bigint as BI
 
-from "runtime/unsafe/constants" include Constants
+from "@runtime/unsafe/constants" include Constants
 use Constants.{
   _SMIN8_I32,
   _SMAX8_I32,
@@ -26,11 +26,11 @@ use Constants.{
   _UMAX32_I64 as _U32_MAX,
   _UMIN32_I64 as _U32_MIN,
 }
-from "runtime/unsafe/wasmi32" include WasmI32
-from "runtime/unsafe/wasmi64" include WasmI64
-from "runtime/unsafe/wasmf32" include WasmF32
-from "runtime/unsafe/wasmf64" include WasmF64
-from "runtime/unsafe/wasmref" include WasmRef
+from "@runtime/unsafe/wasmi32" include WasmI32
+from "@runtime/unsafe/wasmi64" include WasmI64
+from "@runtime/unsafe/wasmf32" include WasmF32
+from "@runtime/unsafe/wasmf64" include WasmF64
+from "@runtime/unsafe/wasmref" include WasmRef
 
 primitive (!) = "@not"
 primitive (&&) = "@and"
@@ -41,7 +41,7 @@ primitive throw = "@throw"
 exception UnknownNumberTag
 exception InvariantViolation
 
-from "runtime/dataStructures" include DataStructures
+from "@runtime/dataStructures" include DataStructures
 use DataStructures.{
   newRational,
   newInt32,

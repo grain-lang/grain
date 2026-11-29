@@ -29,15 +29,15 @@
 @noPervasives
 module Common
 
-from "runtime/unsafe/wasmi32" include WasmI32
-from "runtime/unsafe/wasmi64" include WasmI64
-from "runtime/unsafe/wasmf64" include WasmF64
-from "runtime/unsafe/wasmref" include WasmRef
-from "runtime/dataStructures" include DataStructures
+from "@runtime/unsafe/wasmi32" include WasmI32
+from "@runtime/unsafe/wasmi64" include WasmI64
+from "@runtime/unsafe/wasmf64" include WasmF64
+from "@runtime/unsafe/wasmref" include WasmRef
+from "@runtime/dataStructures" include DataStructures
 use DataStructures.{ newInt32, newInt64, newFloat64 }
-from "runtime/numberUtils" include NumberUtils
+from "@runtime/numberUtils" include NumberUtils
 use NumberUtils.{ get_POWERS10 }
-from "runtime/atof/table" include Table
+from "@runtime/atof/table" include Table
 use Table.{ get_F64_POWERS10_FAST_PATH }
 
 primitive (&&) = "@and"

@@ -1,8 +1,8 @@
 module CharTest
 
-from "char" include Char
-from "string" include String
-from "array" include Array
+from "@std/char" include Char
+from "@std/string" include String
+from "@std/array" include Array
 
 // isValid
 

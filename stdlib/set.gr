@@ -2,15 +2,15 @@
  * A Set is an unordered collection of unique values. Operations on a Set mutate the internal state, so it never needs to be re-assigned.
  *
  * An immutable set implementation is available in the `Immutable` submodule.
- * @example from "set" include Set
+ * @example from "@std/set" include Set
  *
  * @since v0.3.0
  */
 module Set
 
-from "list" include List
-from "array" include Array
-from "hash" include Hash
+from "@std/list" include List
+from "@std/array" include Array
+from "@std/hash" include Hash
 
 record rec Bucket<t> {
   mut key: t,

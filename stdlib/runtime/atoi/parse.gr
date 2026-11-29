@@ -1,7 +1,7 @@
 @noPervasives
 module Parse
 
-from "runtime/unsafe/wasmi32" include WasmI32
+from "@runtime/unsafe/wasmi32" include WasmI32
 use WasmI32.{
   (+),
   (-),
@@ -13,13 +13,13 @@ use WasmI32.{
   (!=),
   (&),
 }
-from "runtime/unsafe/wasmi64" include WasmI64
-from "runtime/unsafe/wasmref" include WasmRef
+from "@runtime/unsafe/wasmi64" include WasmI64
+from "@runtime/unsafe/wasmref" include WasmRef
 use WasmRef.{ module WasmArrayRef }
-from "runtime/unsafe/tags" include Tags
-from "runtime/bigint" include Bigint as BI
-from "runtime/dataStructures" include DataStructures
-from "runtime/numbers" include Numbers
+from "@runtime/unsafe/tags" include Tags
+from "@runtime/bigint" include Bigint as BI
+from "@runtime/dataStructures" include DataStructures
+from "@runtime/numbers" include Numbers
 use Numbers.{ reducedInteger }
 
 primitive (!) = "@not"

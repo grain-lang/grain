@@ -1,7 +1,7 @@
 module UriTest
 
-from "uri" include Uri
-from "result" include Result
+from "@std/uri" include Uri
+from "@std/result" include Result
 
 record ExpectedUri {
   expectedScheme: Option<String>,

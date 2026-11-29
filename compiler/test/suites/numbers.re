@@ -96,7 +96,7 @@ describe("numbers", ({test, testSkip}) => {
   assertRun("nan_equality1", {|print(NaNf == NaNf)|}, "false\n");
   assertRun(
     "nan_equality2",
-    {|from "float64" include Float64; use Float64.{ (/) }; print((0.0d / 0.0d) == (0.0d / 0.0d))|},
+    {|from "@std/float64" include Float64; use Float64.{ (/) }; print((0.0d / 0.0d) == (0.0d / 0.0d))|},
     "false\n",
   );
   assertRun("nan_equality3", {|print(0.0 / 0.0 == 0.0 / 0.0)|}, "false\n");
@@ -169,28 +169,28 @@ describe("numbers", ({test, testSkip}) => {
   // runtime errors
   assertRunError(
     "unsigned_overflow_err1",
-    {|from "uint32" include Uint32; let n = -1; print(Uint32.fromNumber(n))|},
+    {|from "@std/uint32" include Uint32; let n = -1; print(Uint32.fromNumber(n))|},
     "Overflow: Number overflow",
   );
   assertRunError(
     "unsigned_overflow_err2",
-    {|from "uint32" include Uint32; let n = 0x1ffffffff; print(Uint32.fromNumber(n))|},
+    {|from "@std/uint32" include Uint32; let n = 0x1ffffffff; print(Uint32.fromNumber(n))|},
     "Overflow: Number overflow",
   );
   assertRunError(
     "unsigned_overflow_err3",
-    {|from "uint64" include Uint64; let n = -1; print(Uint64.fromNumber(n))|},
+    {|from "@std/uint64" include Uint64; let n = -1; print(Uint64.fromNumber(n))|},
     "Overflow: Number overflow",
   );
   assertRunError(
     "unsigned_overflow_err4",
-    {|from "uint64" include Uint64; let n = 0x1ffffffffffffffff; print(Uint64.fromNumber(n))|},
+    {|from "@std/uint64" include Uint64; let n = 0x1ffffffffffffffff; print(Uint64.fromNumber(n))|},
     "Overflow: Number overflow",
   );
   assertRunError(
     "shortnum_err1",
     {|
-    from "uint8" include Uint8;
+    from "@std/uint8" include Uint8;
     // Suppress warnings about using `fromNumber` on constants, since that's what we want to test.
     let fromNumber = Uint8.fromNumber
     print(fromNumber(-1))
@@ -200,7 +200,7 @@ describe("numbers", ({test, testSkip}) => {
   assertRunError(
     "shortnum_err2",
     {|
-    from "uint8" include Uint8;
+    from "@std/uint8" include Uint8;
     // Suppress warnings about using `fromNumber` on constants, since that's what we want to test.
     let fromNumber = Uint8.fromNumber
     print(fromNumber(256))

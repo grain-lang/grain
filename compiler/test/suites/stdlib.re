@@ -15,7 +15,7 @@ describe("stdlib", ({test, testSkip}) => {
   assertSnapshot("stdlib_equal_1", "(1, 2) is (1, 2)");
   assertSnapshot(
     "stdlib_equal_2",
-    "from \"pervasives\" include Pervasives; use Pervasives.*; (1, 2) == (1, 2)",
+    "from \"@std/pervasives\" include Pervasives; use Pervasives.*; (1, 2) == (1, 2)",
   );
   assertSnapshot("stdlib_equal_3", "[1, 2, 3] == [1, 2, 3]");
   assertSnapshot("stdlib_equal_4", "1 == 1");
@@ -53,20 +53,20 @@ describe("stdlib", ({test, testSkip}) => {
   assertFileRun("recursive_equal_mut", "recursive-equal-mut", "OK\n");
   assertCompileError(
     "stdlib_length_err",
-    "from \"list\" include List; use List.*; length(true)",
+    "from \"@std/list\" include List; use List.*; length(true)",
     "This expression has type Bool but",
   );
   assertCompileError(
     "stdlib_reverse_err",
-    "from \"list\" include List; use List.*; reverse(1)",
+    "from \"@std/list\" include List; use List.*; reverse(1)",
     "This expression has type Number but",
   );
   // logging to the stdout file descriptor
   assertRun(
     "stdlib_file_stdout",
     {|
-      from "bytes" include Bytes
-      from "wasi/file" include File
+      from "@std/bytes" include Bytes
+      from "@std/wasi/file" include File
       ignore(File.fdWrite(File.stdout, Bytes.fromString("enterthe")))
       print(void)
     |},

@@ -1,22 +1,22 @@
 /**
  * Utilities for working with URIs.
  *
- * @example from "uri" include Uri
+ * @example from "@std/uri" include Uri
  *
  * @since v0.6.0
  */
 module Uri
 
-from "array" include Array
-from "buffer" include Buffer
-from "bytes" include Bytes
-from "char" include Char
-from "list" include List
-from "number" include Number
-from "option" include Option
-from "result" include Result
-from "string" include String
-from "uint8" include Uint8
+from "@std/array" include Array
+from "@std/buffer" include Buffer
+from "@std/bytes" include Bytes
+from "@std/char" include Char
+from "@std/list" include List
+from "@std/number" include Number
+from "@std/option" include Option
+from "@std/result" include Result
+from "@std/string" include String
+from "@std/uint8" include Uint8
 
 /**
  * Represents a parsed RFC 3986 URI.

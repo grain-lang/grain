@@ -1,6 +1,6 @@
 module Float64Test
 
-from "float64" include Float64
+from "@std/float64" include Float64
 use Float64.*
 
 // Constants Tests

@@ -1,6 +1,6 @@
 /**
  * Utilities for working with the Uint8 type.
- * @example from "uint8" include Uint8
+ * @example from "@std/uint8" include Uint8
  *
  * @example 1us
  * @example 10us
@@ -9,7 +9,7 @@
  */
 module Uint8
 
-from "runtime/unsafe/wasmi32" include WasmI32
+from "@runtime/unsafe/wasmi32" include WasmI32
 use WasmI32.{
   (+),
   (-),
@@ -27,9 +27,9 @@ use WasmI32.{
   gtU as (>),
   geU as (>=),
 }
-from "runtime/dataStructures" include DataStructures
+from "@runtime/dataStructures" include DataStructures
 use DataStructures.{ untagInt8, tagUint8, untagUint8 }
-from "runtime/numbers" include Numbers
+from "@runtime/numbers" include Numbers
 use Numbers.{
   coerceNumberToUint8 as fromNumber,
   coerceUint8ToNumber as toNumber,

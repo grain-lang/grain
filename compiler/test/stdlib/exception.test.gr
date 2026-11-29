@@ -1,6 +1,6 @@
 module ExceptionTest
 
-from "exception" include Exception
+from "@std/exception" include Exception
 
 exception Test1
 exception Test2(String)

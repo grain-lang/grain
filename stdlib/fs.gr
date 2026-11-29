@@ -1,7 +1,7 @@
 /**
  * Utilities for high-level file system interactions. Utilizes WASI Preview 1 for underlying API
  *
- * @example from "fs" include Fs
+ * @example from "@std/fs" include Fs
  * @example Fs.Utf8.readFile(Path.fromString("baz.txt"))
  * @example Fs.Utf8.writeFile(Path.fromString("baz.txt"), "Hello World\n")
  * @example Fs.copy(Path.fromString("foo.txt"), Path.fromString("foocopy.txt"))
@@ -10,15 +10,15 @@
  */
 module Fs
 
-from "array" include Array
-from "bytes" include Bytes
-from "int64" include Int64
-from "option" include Option
-from "path" include Path
-from "result" include Result
-from "string" include String
-from "wasi/file" include File
-from "runtime/wasi" include Wasi
+from "@std/array" include Array
+from "@std/bytes" include Bytes
+from "@std/int64" include Int64
+from "@std/option" include Option
+from "@std/path" include Path
+from "@std/result" include Result
+from "@std/string" include String
+from "@std/wasi/file" include File
+from "@runtime/wasi" include Wasi
 
 /**
  * Potential errors that can be raised from system interactions.

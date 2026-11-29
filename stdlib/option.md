@@ -12,7 +12,7 @@ No other changes yet.
 </details>
 
 ```grain
-from "option" include Option
+from "@std/option" include Option
 ```
 
 ```grain

@@ -20,7 +20,7 @@ An immutable array implementation is available in the `Immutable` submodule.
 </details>
 
 ```grain
-from "array" include Array
+from "@std/array" include Array
 ```
 
 ```grain

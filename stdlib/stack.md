@@ -14,7 +14,7 @@ No other changes yet.
 </details>
 
 ```grain
-from "stack" include Stack
+from "@std/stack" include Stack
 ```
 
 ## Types

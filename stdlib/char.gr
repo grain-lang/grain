@@ -3,7 +3,7 @@
  *
  * The Char type represents a single [Unicode scalar value](https://www.unicode.org/glossary/#unicode_scalar_value).
  *
- * @example from "char" include Char
+ * @example from "@std/char" include Char
  *
  * @example 'a'
  * @example '1'
@@ -13,9 +13,9 @@
  */
 module Char
 
-from "runtime/unsafe/wasmi32" include WasmI32
-from "runtime/unsafe/wasmref" include WasmRef
-from "runtime/dataStructures" include DataStructures
+from "@runtime/unsafe/wasmi32" include WasmI32
+from "@runtime/unsafe/wasmref" include WasmRef
+from "@runtime/dataStructures" include DataStructures
 use DataStructures.{
   tagSimpleNumber,
   untagSimpleNumber,
@@ -24,7 +24,7 @@ use DataStructures.{
   allocateString,
   getStringArrayRef,
 }
-from "runtime/utf8" include Utf8
+from "@runtime/utf8" include Utf8
 use Utf8.{ usvEncodeLength, writeUtf8CodePoint }
 
 /**

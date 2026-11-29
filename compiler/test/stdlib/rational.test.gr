@@ -1,6 +1,6 @@
 module RationalTest
 
-from "rational" include Rational
+from "@std/rational" include Rational
 use Rational.{
   fromNumber,
   toNumber,
