@@ -22,6 +22,52 @@ assert !Range.inRange(-1, exclusiveDescendingRange)
 assert !Range.inRange(1, exclusiveSameRange)
 assert !Range.inRange(3, exclusiveSameRange)
 
+// Non-number ranges (Char)
+let exclusiveCharRange = { rangeStart: 'a', rangeEnd: 'd' }
+let exclusiveCharDescendingRange = { rangeStart: 'd', rangeEnd: 'a' }
+
+assert Range.inRange('a', exclusiveCharRange)
+assert Range.inRange('b', exclusiveCharRange)
+assert Range.inRange('c', exclusiveCharRange)
+assert !Range.inRange('d', exclusiveCharRange)
+assert !Range.inRange('z', exclusiveCharRange)
+
+assert Range.inRange('a', exclusiveCharDescendingRange)
+assert Range.inRange('c', exclusiveCharDescendingRange)
+assert !Range.inRange('d', exclusiveCharDescendingRange)
+
+// Custom compare (reverse numeric order)
+let revCompare = (a, b) => b - a
+
+// Under reverse compare, { rangeStart: 5, rangeEnd: 1 } is ascending
+assert Range.inRange(compare=revCompare, 5, { rangeStart: 5, rangeEnd: 1 })
+assert Range.inRange(compare=revCompare, 3, { rangeStart: 5, rangeEnd: 1 })
+assert !Range.inRange(compare=revCompare, 1, { rangeStart: 5, rangeEnd: 1 })
+assert !Range.inRange(compare=revCompare, 6, { rangeStart: 5, rangeEnd: 1 })
+assert Range.inRange(compare=revCompare, 3, { rangeStart: 1, rangeEnd: 5 })
+assert !Range.inRange(compare=revCompare, 1, { rangeStart: 1, rangeEnd: 5 })
+
+assert Range.inRange(
+  compare=revCompare,
+  3,
+  { rangeStart: 5, rangeEnd: 1 }
+)
+  == true
+
+assert Range.inRange(
+    compare=revCompare,
+    4,
+    { rangeStart: 5, rangeEnd: 1 }
+  )
+    == true
+
+assert Range.inRange(
+  compare=revCompare,
+  1,
+  { rangeStart: 5, rangeEnd: 1 }
+)
+  == false
+
 // Range.forEach
 // Note: the lists in these tests are reverse the iteration
 // order because we use `...results` to append the lists
@@ -68,6 +114,59 @@ module Inclusive {
 
   assert Range.inRange(1, inclusiveSameRange)
   assert !Range.inRange(3, inclusiveSameRange)
+
+  // Non-number ranges (Char)
+  let inclusiveCharRange = { rangeStart: 'a', rangeEnd: 'c' }
+  let inclusiveCharDescendingRange = { rangeStart: 'c', rangeEnd: 'a' }
+
+  assert Range.inRange('a', inclusiveCharRange)
+  assert Range.inRange('b', inclusiveCharRange)
+  assert Range.inRange('c', inclusiveCharRange)
+  assert !Range.inRange('d', inclusiveCharRange)
+
+  assert Range.inRange('a', inclusiveCharDescendingRange)
+  assert Range.inRange('c', inclusiveCharDescendingRange)
+  assert !Range.inRange('d', inclusiveCharDescendingRange)
+
+  assert Range.inRange(
+    'c',
+    { rangeStart: 'a', rangeEnd: 'c' }
+  )
+    == true
+  assert Range.inRange(
+    'c',
+    { rangeStart: 'c', rangeEnd: 'e' }
+  )
+    == true
+
+  // Custom compare (reverse numeric order)
+  let revCompare = (a, b) => b - a
+
+  // Under reverse compare, { rangeStart: 5, rangeEnd: 1 } is ascending
+  assert Range.inRange(compare=revCompare, 5, { rangeStart: 5, rangeEnd: 1 })
+  assert Range.inRange(compare=revCompare, 3, { rangeStart: 5, rangeEnd: 1 })
+  assert Range.inRange(compare=revCompare, 1, { rangeStart: 5, rangeEnd: 1 })
+  assert !Range.inRange(compare=revCompare, 6, { rangeStart: 5, rangeEnd: 1 })
+  assert Range.inRange(compare=revCompare, 1, { rangeStart: 1, rangeEnd: 5 })
+
+  assert Range.inRange(
+    compare=revCompare,
+    5,
+    { rangeStart: 5, rangeEnd: 1 }
+  )
+    == true
+  assert Range.inRange(
+    compare=revCompare,
+    3,
+    { rangeStart: 5, rangeEnd: 1 }
+  )
+    == true
+  assert Range.inRange(
+    compare=revCompare,
+    4,
+    { rangeStart: 5, rangeEnd: 1 }
+  )
+    == true
 
   let mut results = []
   Range.forEach(idx => {

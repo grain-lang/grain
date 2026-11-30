@@ -39,22 +39,26 @@ Functions and constants included in the Range module.
 </thead>
 <tbody>
 <tr><td><code>0.6.0</code></td><td>Treats all ranges as exclusive</td></tr>
+<tr><td><code>next</code></td><td>Added support for a custom comparison function</td></tr>
 </tbody>
 </table>
 </details>
 
 ```grain
-inRange: (value: Number, range: Range<Number>) => Bool
+inRange:
+  (?compare: ((value1: a, value2: a) => Number), value: a, range: Range<a>) =>
+   Bool
 ```
 
-Checks if the given number is within the range.
+Checks if the given value is within the range.
 
 Parameters:
 
-| param   | type            | description               |
-| ------- | --------------- | ------------------------- |
-| `value` | `Number`        | The number being checked  |
-| `range` | `Range<Number>` | The range to check within |
+| param      | type                               | description                               |
+| ---------- | ---------------------------------- | ----------------------------------------- |
+| `?compare` | `(value1: a, value2: a) => Number` | The comparison function used for ordering |
+| `value`    | `a`                                | The value being checked                   |
+| `range`    | `Range<a>`                         | The range to check within                 |
 
 Returns:
 
@@ -70,6 +74,14 @@ Range.inRange(1, { rangeStart: 0, rangeEnd: 2 }) == true
 
 ```grain
 Range.inRange(10, { rangeStart: 0, rangeEnd: 2 }) == false
+```
+
+```grain
+Range.inRange('b', { rangeStart: 'a', rangeEnd: 'c' }) == true
+```
+
+```grain
+Range.inRange(compare=(a, b) => b - a, 5, { rangeStart: 5, rangeEnd: 1 }) == true
 ```
 
 ### Range.**forEach**
@@ -168,22 +180,26 @@ Functions and constants included in the Range.Inclusive module.
 </thead>
 <tbody>
 <tr><td><code>0.3.0</code></td><td>Root APIs originally handled Inclusive & Exclusive variants</td></tr>
+<tr><td><code>next</code></td><td>Added support for a custom comparison function</td></tr>
 </tbody>
 </table>
 </details>
 
 ```grain
-inRange: (value: Number, range: Range<Number>) => Bool
+inRange:
+  (?compare: ((value1: a, value2: a) => Number), value: a, range: Range<a>) =>
+   Bool
 ```
 
-Checks if the given number is within the range.
+Checks if the given value is within the range.
 
 Parameters:
 
-| param   | type            | description               |
-| ------- | --------------- | ------------------------- |
-| `value` | `Number`        | The number being checked  |
-| `range` | `Range<Number>` | The range to check within |
+| param      | type                               | description                               |
+| ---------- | ---------------------------------- | ----------------------------------------- |
+| `?compare` | `(value1: a, value2: a) => Number` | The comparison function used for ordering |
+| `value`    | `a`                                | The value being checked                   |
+| `range`    | `Range<a>`                         | The range to check within                 |
 
 Returns:
 
@@ -199,6 +215,14 @@ Range.Inclusive.inRange(1, { rangeStart: 0, rangeEnd: 1 }) == true
 
 ```grain
 Range.Inclusive.inRange(10, { rangeStart: 0, rangeEnd: 2 }) == false
+```
+
+```grain
+Range.Inclusive.inRange('c', { rangeStart: 'a', rangeEnd: 'c' }) == true
+```
+
+```grain
+Range.Inclusive.inRange(compare=(a, b) => b - a, 5, { rangeStart: 5, rangeEnd: 1 }) == true
 ```
 
 #### Range.Inclusive.**forEach**
