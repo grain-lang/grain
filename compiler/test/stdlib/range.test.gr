@@ -56,6 +56,15 @@ assert Range.inRange(compare=revCompare, 4, { rangeStart: 5, rangeEnd: 1 })
 assert Range.inRange(compare=revCompare, 1, { rangeStart: 5, rangeEnd: 1 })
   == false
 
+// NaN uses compare's ordering: NaN == NaN and NaN < all other numbers
+assert !Range.inRange(NaN, exclusiveAscendingRange)
+assert !Range.inRange(NaN, exclusiveDescendingRange)
+assert !Range.inRange(3, { rangeStart: 1, rangeEnd: NaN })
+assert !Range.inRange(3, { rangeStart: NaN, rangeEnd: NaN })
+assert !Range.inRange(NaN, { rangeStart: NaN, rangeEnd: NaN })
+assert Range.inRange(3, { rangeStart: NaN, rangeEnd: 5 })
+assert Range.inRange(NaN, { rangeStart: NaN, rangeEnd: 5 })
+
 // Range.forEach
 // Note: the lists in these tests are reverse the iteration
 // order because we use `...results` to append the lists
@@ -135,6 +144,17 @@ module Inclusive {
     == true
   assert Range.inRange(compare=revCompare, 4, { rangeStart: 5, rangeEnd: 1 })
     == true
+
+  // NaN uses compare's ordering: NaN == NaN and NaN < all other numbers
+  assert !Range.inRange(NaN, inclusiveAscendingRange)
+  assert !Range.inRange(NaN, inclusiveDescendingRange)
+  assert !Range.inRange(3, { rangeStart: 1, rangeEnd: NaN })
+  assert !Range.inRange(3, { rangeStart: NaN, rangeEnd: NaN })
+  assert Range.inRange(3, { rangeStart: NaN, rangeEnd: 5 })
+  assert Range.inRange(5, { rangeStart: NaN, rangeEnd: 5 })
+  assert Range.inRange(NaN, { rangeStart: NaN, rangeEnd: 5 })
+  assert Range.inRange(NaN, { rangeStart: 1, rangeEnd: NaN })
+  assert Range.inRange(NaN, { rangeStart: NaN, rangeEnd: NaN })
 
   let mut results = []
   Range.forEach(idx => {
