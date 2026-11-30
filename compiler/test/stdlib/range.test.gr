@@ -47,25 +47,13 @@ assert !Range.inRange(compare=revCompare, 6, { rangeStart: 5, rangeEnd: 1 })
 assert Range.inRange(compare=revCompare, 3, { rangeStart: 1, rangeEnd: 5 })
 assert !Range.inRange(compare=revCompare, 1, { rangeStart: 1, rangeEnd: 5 })
 
-assert Range.inRange(
-  compare=revCompare,
-  3,
-  { rangeStart: 5, rangeEnd: 1 }
-)
+assert Range.inRange(compare=revCompare, 3, { rangeStart: 5, rangeEnd: 1 })
   == true
 
-assert Range.inRange(
-    compare=revCompare,
-    4,
-    { rangeStart: 5, rangeEnd: 1 }
-  )
-    == true
+assert Range.inRange(compare=revCompare, 4, { rangeStart: 5, rangeEnd: 1 })
+  == true
 
-assert Range.inRange(
-  compare=revCompare,
-  1,
-  { rangeStart: 5, rangeEnd: 1 }
-)
+assert Range.inRange(compare=revCompare, 1, { rangeStart: 5, rangeEnd: 1 })
   == false
 
 // Range.forEach
@@ -128,16 +116,8 @@ module Inclusive {
   assert Range.inRange('c', inclusiveCharDescendingRange)
   assert !Range.inRange('d', inclusiveCharDescendingRange)
 
-  assert Range.inRange(
-    'c',
-    { rangeStart: 'a', rangeEnd: 'c' }
-  )
-    == true
-  assert Range.inRange(
-    'c',
-    { rangeStart: 'c', rangeEnd: 'e' }
-  )
-    == true
+  assert Range.inRange('c', { rangeStart: 'a', rangeEnd: 'c' }) == true
+  assert Range.inRange('c', { rangeStart: 'c', rangeEnd: 'e' }) == true
 
   // Custom compare (reverse numeric order)
   let revCompare = (a, b) => b - a
@@ -149,23 +129,11 @@ module Inclusive {
   assert !Range.inRange(compare=revCompare, 6, { rangeStart: 5, rangeEnd: 1 })
   assert Range.inRange(compare=revCompare, 1, { rangeStart: 1, rangeEnd: 5 })
 
-  assert Range.inRange(
-    compare=revCompare,
-    5,
-    { rangeStart: 5, rangeEnd: 1 }
-  )
+  assert Range.inRange(compare=revCompare, 5, { rangeStart: 5, rangeEnd: 1 })
     == true
-  assert Range.inRange(
-    compare=revCompare,
-    3,
-    { rangeStart: 5, rangeEnd: 1 }
-  )
+  assert Range.inRange(compare=revCompare, 3, { rangeStart: 5, rangeEnd: 1 })
     == true
-  assert Range.inRange(
-    compare=revCompare,
-    4,
-    { rangeStart: 5, rangeEnd: 1 }
-  )
+  assert Range.inRange(compare=revCompare, 4, { rangeStart: 5, rangeEnd: 1 })
     == true
 
   let mut results = []
