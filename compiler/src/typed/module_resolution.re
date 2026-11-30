@@ -247,8 +247,8 @@ let resolve_stdlib = unit_name => {
   let unit_name =
     switch (Filepath.String.first_segment(unit_name)) {
     | Some(("@std", rest)) => Some(rest)
-    // TODO(#564): Handle runtime modules seperatly once we split it from the stdlib
-    | Some(("@runtime", rest)) => Some("runtime" ++ Filename.dir_sep ++ rest)
+    // TODO(#564): Handle runtime modules separately once we split it from the stdlib
+    | Some(("@runtime", rest)) => Some("runtime" ++ "/" ++ rest)
     // TODO(): Replace this with `None` once we remove legacy stdlib support
     | _ => Some(unit_name)
     };
@@ -257,7 +257,10 @@ let resolve_stdlib = unit_name => {
     Option.map(
       srcpath =>
         object_file_for_source(~origin=Stdlib, ~root=stdlib_root, srcpath),
-      find_source_under_root(stdlib_root, unit_name),
+      find_source_under_root(
+        stdlib_root,
+        Filepath.String.normalize_separators(unit_name),
+      ),
     )
   | (_, _) => None
   };

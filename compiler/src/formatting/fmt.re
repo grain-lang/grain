@@ -3295,7 +3295,7 @@ let normalize_stdlib_path = path => {
       | _ => (prefix, rest)
       };
 
-    prefix ++ Filename.dir_sep ++ rest;
+    Filepath.String.normalize_separators(prefix ++ "/" ++ rest);
   );
 };
 

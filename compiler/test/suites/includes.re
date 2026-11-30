@@ -283,6 +283,7 @@ describe("includes", ({test, testSkip}) => {
     ));
   });
 
+  // TODO(): This test serves no purpose once we drop legacy stdlib handling support.
   test("stdlib_preceeds_library", ({expect}) => {
     let library_dir = Fp.At.(test_libs_dir / "runtime");
     ignore @@
@@ -295,14 +296,14 @@ describe("includes", ({test, testSkip}) => {
       "stdlib_preceeds_library",
       {|
         module StdlibPreceedsLibrary
-        from "@runtime/string" include String
+        from "runtime/string" include String
         void
       |},
     );
     let obj_path =
       Grain_typed.Module_resolution.locate_unit_object_file(
         ~base_dir=Grain_utils.Filepath.to_string(Fp.At.(test_input_dir)),
-        "@runtime/string",
+        "runtime/string",
       );
     expect.string(obj_path).toMatch("deps/stdlib/");
   });
