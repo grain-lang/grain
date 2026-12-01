@@ -443,9 +443,10 @@ provide let diff = (set1, set2) => {
  * @param set2: The second set to combine
  * @returns A set containing only shared elements from both sets
  *
- * @since v0.3.0
+ * @since v0.8.0
+ * @history v0.3.0: Originally named `intersect`
  */
-provide let intersect = (set1, set2) => {
+provide let intersection = (set1, set2) => {
   let set = make()
   forEach(key => {
     if (contains(key, set2)) {
@@ -900,19 +901,20 @@ provide module Immutable {
    * @param set2: The second set to combine
    * @returns A set containing only shared elements from both sets
    *
-   * @since v0.6.0
+   * @since v0.8.0
    * @history v0.5.4: Originally in `"immutableset"` module
+   * @history v0.6.0: Originally named `intersect`
    */
-  provide let rec intersect = (set1, set2) => {
+  provide let rec intersection = (set1, set2) => {
     match ((set1, set2)) {
       (Empty, _) | (_, Empty) => Empty,
       (node1, Tree({ key: key2, left: left2, right: right2, _ })) => {
         let l = splitLt(key2, node1)
         let r = splitGt(key2, node1)
         if (contains(key2, node1)) {
-          concat3(key2, intersect(l, left2), intersect(r, right2))
+          concat3(key2, intersection(l, left2), intersection(r, right2))
         } else {
-          concat(intersect(l, left2), intersect(r, right2))
+          concat(intersection(l, left2), intersection(r, right2))
         }
       },
     }

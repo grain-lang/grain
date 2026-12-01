@@ -183,16 +183,16 @@ assert Set.contains(2, unionSet)
 assert Set.contains(3, unionSet)
 assert Set.contains(4, unionSet)
 
-// Set.intersect
+// Set.intersection
 
-let intersectSet = Set.intersect(d, e)
+let intersectionSet = Set.intersection(d, e)
 
-assert Set.size(intersectSet) == 3
-assert !Set.contains(0, intersectSet)
-assert Set.contains(1, intersectSet)
-assert Set.contains(2, intersectSet)
-assert Set.contains(3, intersectSet)
-assert !Set.contains(4, intersectSet)
+assert Set.size(intersectionSet) == 3
+assert !Set.contains(0, intersectionSet)
+assert Set.contains(1, intersectionSet)
+assert Set.contains(2, intersectionSet)
+assert Set.contains(3, intersectionSet)
+assert !Set.contains(4, intersectionSet)
 
 // Set.fromList
 
@@ -404,12 +404,12 @@ module Immutable {
   assert Set.size(unionSet) == 10
   assert [-3, -2, -1, 0, 1, 2, 3, 4, 5, 6] == Set.toList(unionSet)
 
-  // Set.intersect
+  // Set.intersection
 
-  let intersectSet = Set.intersect(d, e)
+  let intersectionSet = Set.intersection(d, e)
 
-  assert Set.size(intersectSet) == 5
-  assert [0, 1, 2, 3, 4] == Set.toList(intersectSet)
+  assert Set.size(intersectionSet) == 5
+  assert [0, 1, 2, 3, 4] == Set.toList(intersectionSet)
 
   // Set.fromList
 
