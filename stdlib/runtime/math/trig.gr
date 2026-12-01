@@ -3,18 +3,18 @@
  */
 module Trig
 
-from "runtime/unsafe/wasmi32" include WasmI32
-from "runtime/unsafe/wasmi64" include WasmI64
-from "runtime/unsafe/wasmf64" include WasmF64
-from "runtime/unsafe/conv" include Conv
+from "@runtime/unsafe/wasmi32" include WasmI32
+from "@runtime/unsafe/wasmi64" include WasmI64
+from "@runtime/unsafe/wasmf64" include WasmF64
+from "@runtime/unsafe/conv" include Conv
 use Conv.{ fromInt32, fromFloat64 }
-from "runtime/math/kernel/sin" include Sine
+from "@runtime/math/kernel/sin" include Sine
 use Sine.{ sin as kernSin }
-from "runtime/math/kernel/cos" include Cosine
+from "@runtime/math/kernel/cos" include Cosine
 use Cosine.{ cos as kernCos }
-from "runtime/math/kernel/tan" include Tangent
+from "@runtime/math/kernel/tan" include Tangent
 use Tangent.{ tan as kernTan }
-from "runtime/math/rempio2" include Rempio2
+from "@runtime/math/rempio2" include Rempio2
 use Rempio2.{ rempio2 }
 
 @unsafe

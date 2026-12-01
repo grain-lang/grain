@@ -1,13 +1,13 @@
 /**
  * Utilities for working with the Uint32 type.
- * @example from "uint32" include Uint32
+ * @example from "@std/uint32" include Uint32
  *
  * @since v0.6.0
  */
 module Uint32
 
-from "runtime/unsafe/wasmref" include WasmRef
-from "runtime/unsafe/wasmi32" include WasmI32
+from "@runtime/unsafe/wasmref" include WasmRef
+from "@runtime/unsafe/wasmi32" include WasmI32
 use WasmI32.{
   (+),
   (-),
@@ -25,11 +25,11 @@ use WasmI32.{
   gtU as (>),
   geU as (>=),
 }
-from "runtime/unsafe/wasmi64" include WasmI64
-from "runtime/exception" include Exception
-from "runtime/numbers" include Numbers
+from "@runtime/unsafe/wasmi64" include WasmI64
+from "@runtime/exception" include Exception
+from "@runtime/numbers" include Numbers
 use Numbers.{ reducedUnsignedInteger, coerceNumberToUnsignedWasmI32 }
-from "runtime/unsafe/conv" include Conv
+from "@runtime/unsafe/conv" include Conv
 
 /**
  * Converts a Number to a Uint32.

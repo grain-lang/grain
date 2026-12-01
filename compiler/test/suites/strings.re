@@ -367,17 +367,17 @@ bar", 1))|},
   assertRun("string_float3", {|print(-Infinityf)|}, "-Infinity\n");
   assertRun(
     "string_float4",
-    {|from "float64" include Float64; use Float64.*; print(0.0d / 0.0d)|},
+    {|from "@std/float64" include Float64; use Float64.*; print(0.0d / 0.0d)|},
     "NaN\n",
   );
   assertRun(
     "string_float5",
-    {|from "float64" include Float64; use Float64.*; print(1.0d / 0.0d)|},
+    {|from "@std/float64" include Float64; use Float64.*; print(1.0d / 0.0d)|},
     "Infinity\n",
   );
   assertRun(
     "string_float6",
-    {|from "float64" include Float64; use Float64.*; print(-1.0d / 0.0d)|},
+    {|from "@std/float64" include Float64; use Float64.*; print(-1.0d / 0.0d)|},
     "-Infinity\n",
   );
 

@@ -1,6 +1,6 @@
 module List
 
-from "list" include List
+from "@std/list" include List
 use List.*
 
 print("OK")

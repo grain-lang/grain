@@ -14,7 +14,7 @@ No other changes yet.
 </details>
 
 ```grain
-from "queue" include Queue
+from "@std/queue" include Queue
 ```
 
 ```grain

@@ -1,6 +1,6 @@
 module LongLists
 
-from "list" include List
+from "@std/list" include List
 use List.*
 
 let rec make_list = (x, n) => {

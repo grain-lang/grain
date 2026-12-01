@@ -1,7 +1,7 @@
 /**
  * Utilities for serializing and deserializing Grain data.
  *
- * @example from "marshal" include Marshal
+ * @example from "@std/marshal" include Marshal
  *
  * @example Marshal.marshal(1)
  * @example Marshal.marshal("Hello World")
@@ -23,7 +23,7 @@ module Marshal
   The first byte in the byte sequence is the tag of the root value.
 */
 
-from "runtime/unsafe/wasmi32" include WasmI32
+from "@runtime/unsafe/wasmi32" include WasmI32
 use WasmI32.{
   (+),
   (-),
@@ -39,13 +39,13 @@ use WasmI32.{
   (>>>),
   (<<),
 }
-from "runtime/unsafe/wasmi64" include WasmI64
-from "runtime/unsafe/wasmf32" include WasmF32
-from "runtime/unsafe/wasmf64" include WasmF64
-from "runtime/unsafe/wasmref" include WasmRef
+from "@runtime/unsafe/wasmi64" include WasmI64
+from "@runtime/unsafe/wasmf32" include WasmF32
+from "@runtime/unsafe/wasmf64" include WasmF64
+from "@runtime/unsafe/wasmref" include WasmRef
 use WasmRef.{ module WasmArrayRef }
-from "runtime/unsafe/tags" include Tags
-from "runtime/dataStructures" include DataStructures
+from "@runtime/unsafe/tags" include Tags
+from "@runtime/dataStructures" include DataStructures
 use DataStructures.{
   allocateBytes,
   allocateArray,

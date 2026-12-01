@@ -10,7 +10,7 @@ No other changes yet.
 </details>
 
 ```grain
-from "uri" include Uri
+from "@std/uri" include Uri
 ```
 
 ## Types

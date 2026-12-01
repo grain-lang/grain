@@ -10,7 +10,7 @@ No other changes yet.
 </details>
 
 ```grain
-from "regex" include Regex
+from "@std/regex" include Regex
 ```
 
 ## Types

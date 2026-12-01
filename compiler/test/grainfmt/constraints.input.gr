@@ -1,6 +1,6 @@
 module Constraints
 
-from "list" include List
+from "@std/list" include List
 let test = test => {
   // Comments
   List.forEach(i => {

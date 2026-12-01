@@ -1,7 +1,7 @@
 /**
  * Utilities for working with the Int64 type.
  *
- * @example from "int64" include Int64
+ * @example from "@std/int64" include Int64
  *
  * @example 1L
  * @example -1L
@@ -10,7 +10,7 @@
  */
 module Int64
 
-from "runtime/unsafe/wasmi64" include WasmI64
+from "@runtime/unsafe/wasmi64" include WasmI64
 use WasmI64.{
   (+),
   (-),
@@ -28,9 +28,9 @@ use WasmI64.{
   (>),
   (>=),
 }
-from "runtime/exception" include Exception
-from "runtime/unsafe/conv" include Conv
-from "runtime/numbers" include Numbers
+from "@runtime/exception" include Exception
+from "@runtime/unsafe/conv" include Conv
+from "@runtime/numbers" include Numbers
 use Numbers.{
   coerceNumberToInt64 as fromNumber,
   coerceInt64ToNumber as toNumber,

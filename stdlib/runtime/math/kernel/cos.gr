@@ -10,7 +10,7 @@
  */
 module Cosine
 
-from "runtime/unsafe/wasmf64" include WasmF64
+from "@runtime/unsafe/wasmf64" include WasmF64
 
 /*
  * Source: https://git.musl-libc.org/cgit/musl/tree/src/math/__cos.c

@@ -5,7 +5,7 @@ module NumberUtils
  * This file was inspired by AssemblyScript's std/assembly/util/number.ts
  */
 
-from "runtime/unsafe/wasmi32" include WasmI32
+from "@runtime/unsafe/wasmi32" include WasmI32
 use WasmI32.{
   (==),
   (!=),
@@ -16,12 +16,12 @@ use WasmI32.{
   (|),
   // no signed imports, as care should be taken to use signed or unsigned operators
 }
-from "runtime/unsafe/wasmi64" include WasmI64
-from "runtime/unsafe/wasmf64" include WasmF64
-from "runtime/unsafe/wasmref" include WasmRef
+from "@runtime/unsafe/wasmi64" include WasmI64
+from "@runtime/unsafe/wasmf64" include WasmF64
+from "@runtime/unsafe/wasmref" include WasmRef
 use WasmRef.{ module WasmArrayRef }
-from "runtime/exception" include Exception
-from "runtime/dataStructures" include DataStructures
+from "@runtime/exception" include Exception
+from "@runtime/dataStructures" include DataStructures
 use DataStructures.{ allocateString }
 
 primitive (!) = "@not"

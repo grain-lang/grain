@@ -10,7 +10,7 @@ No other changes yet.
 </details>
 
 ```grain
-from "pervasives" include Pervasives
+from "@std/pervasives" include Pervasives
 ```
 
 ## Values

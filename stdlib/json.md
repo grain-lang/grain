@@ -5,7 +5,7 @@ title: Json
 JSON (JavaScript Object Notation) parsing, printing, and access utilities.
 
 ```grain
-from "json" include Json
+from "@std/json" include Json
 ```
 
 ```grain

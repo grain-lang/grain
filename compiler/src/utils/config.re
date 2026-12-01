@@ -595,9 +595,9 @@ let all_implicit_opens = [Pervasives_mod, Exception_mod, Equal_mod];
 
 let get_implicit_filepath = m =>
   switch (m) {
-  | Pervasives_mod => "pervasives.gr"
-  | Exception_mod => "runtime/exception.gr"
-  | Equal_mod => "runtime/equal.gr"
+  | Pervasives_mod => "@std/pervasives.gr"
+  | Exception_mod => "@runtime/exception.gr"
+  | Equal_mod => "@runtime/equal.gr"
   };
 
 let get_implicit_opens = () => {

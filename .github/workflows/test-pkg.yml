@@ -17,18 +17,24 @@ jobs:
         include:
           - target: linux-x64
             os: ubuntu-latest
+            archive: tar.gz
           - target: linux-arm64
             os: ubuntu-24.04-arm
+            archive: tar.gz
           - target: mac-x64
             os: macos-latest
+            archive: tar.gz
           - target: mac-arm64
             os: macos-latest
+            archive: tar.gz
           - target: win-x64
             os: windows-latest
             ext: .exe
+            archive: zip
           - target: win-arm64
             os: windows-11-arm
             ext: .exe
+            archive: zip
     runs-on: ${{ matrix.os }}
 
     env:
@@ -45,9 +51,9 @@ jobs:
         with:
           name: grain-${{ matrix.target }}
 
-      - name: Untar download
+      - name: Extract download
         run: |
-          tar -xzvf grain-${{ matrix.target }}.tar.gz
+          tar -xvf grain-${{ matrix.target }}.${{ matrix.archive }}
 
       # This is to test the CLI is working
       - name: Log Grain version

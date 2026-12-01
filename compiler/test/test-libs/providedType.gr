@@ -1,8 +1,8 @@
 module ProvidedType
 
-from "map" include Map
+from "@std/map" include Map
 
-provide let apply = (f: Map.Map<String, String> => Void) => {
+provide let apply = (f: (Map.Map<String, String>) => Void) => {
   let map = Map.make()
   Map.set("foo", "bar", map)
   f(map)

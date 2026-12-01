@@ -1,8 +1,8 @@
 module ListTest
 
-from "list" include List
+from "@std/list" include List
 use List.*
-from "string" include String
+from "@std/string" include String
 
 let list = [1, 2, 3]
 

@@ -1,8 +1,8 @@
 module MapTest
 
-from "map" include Map
-from "list" include List
-from "array" include Array
+from "@std/map" include Map
+from "@std/list" include List
+from "@std/array" include Array
 
 // Data types used in multiple tests
 enum Resource {

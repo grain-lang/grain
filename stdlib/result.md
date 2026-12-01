@@ -13,7 +13,7 @@ No other changes yet.
 </details>
 
 ```grain
-from "result" include Result
+from "@std/result" include Result
 ```
 
 ```grain

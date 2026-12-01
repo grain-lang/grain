@@ -1,7 +1,7 @@
 module Umuldi
 
-from "runtime/unsafe/wasmi64" include WasmI64
-from "runtime/unsafe/conv" include Conv
+from "@runtime/unsafe/wasmi64" include WasmI64
+from "@runtime/unsafe/conv" include Conv
 use Conv.{ toUint64 }
 
 @unsafe

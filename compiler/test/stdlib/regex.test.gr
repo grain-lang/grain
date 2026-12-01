@@ -1,10 +1,10 @@
 module RegexTest
 
-from "array" include Array
-from "list" include List
-from "option" include Option
-from "result" include Result
-from "regex" include Regex
+from "@std/array" include Array
+from "@std/list" include List
+from "@std/option" include Option
+from "@std/result" include Result
+from "@std/regex" include Regex
 use Regex.{
   make,
   find,

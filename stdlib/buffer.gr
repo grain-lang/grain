@@ -3,7 +3,7 @@
  *
  * Buffers are data structures that automatically expand as more data is appended. They are useful for storing and operating on an unknown number of bytes. All set or append operations mutate the buffer.
  *
- * @example from "buffer" include Buffer
+ * @example from "@std/buffer" include Buffer
  *
  * @example Buffer.make(64)
  *
@@ -11,11 +11,11 @@
  */
 module Buffer
 
-from "runtime/unsafe/wasmref" include WasmRef
+from "@runtime/unsafe/wasmref" include WasmRef
 use WasmRef.{ module WasmArrayRef }
-from "runtime/unsafe/wasmi32" include WasmI32
-from "runtime/exception" include Exception
-from "runtime/dataStructures" include DataStructures
+from "@runtime/unsafe/wasmi32" include WasmI32
+from "@runtime/exception" include Exception
+from "@runtime/dataStructures" include DataStructures
 use DataStructures.{
   untagChar,
   tagSimpleNumber,
@@ -24,13 +24,13 @@ use DataStructures.{
   getStringSize,
   getStringArrayRef,
 }
-from "int32" include Int32
-from "bytes" include Bytes
-from "string" include String
-from "char" include Char
-from "runtime/numbers" include Numbers
+from "@std/int32" include Int32
+from "@std/bytes" include Bytes
+from "@std/string" include String
+from "@std/char" include Char
+from "@runtime/numbers" include Numbers
 use Numbers.{ coerceNumberToWasmI32 }
-from "runtime/utf8" include Utf8
+from "@runtime/utf8" include Utf8
 use Utf8.{ usvEncodeLength, utf8ByteCount, exception MalformedUnicode }
 
 abstract record Buffer {

@@ -12,7 +12,7 @@ No other changes yet.
 </details>
 
 ```grain
-from "exception" include Exception
+from "@std/exception" include Exception
 ```
 
 ```grain

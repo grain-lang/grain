@@ -12,7 +12,7 @@ No other changes yet.
 </details>
 
 ```grain
-from "set" include Set
+from "@std/set" include Set
 ```
 
 ## Types
@@ -462,15 +462,22 @@ Returns:
 | -------- | ------------------------------------------------------ |
 | `Set<a>` | A set containing only unshared elements from both sets |
 
-### Set.**intersect**
+### Set.**intersection**
 
-<details disabled>
-<summary tabindex="-1">Added in <code>0.3.0</code></summary>
-No other changes yet.
+<details>
+<summary>Added in <code>next</code></summary>
+<table>
+<thead>
+<tr><th>version</th><th>changes</th></tr>
+</thead>
+<tbody>
+<tr><td><code>0.3.0</code></td><td>Originally named `intersect`</td></tr>
+</tbody>
+</table>
 </details>
 
 ```grain
-intersect: (set1: Set<a>, set2: Set<a>) => Set<a>
+intersection: (set1: Set<a>, set2: Set<a>) => Set<a>
 ```
 
 Combines two sets into a single set containing only the elements shared between both sets.
@@ -928,22 +935,23 @@ Returns:
 | -------- | ------------------------------------------------------ |
 | `Set<a>` | A set containing only unshared elements from both sets |
 
-#### Set.Immutable.**intersect**
+#### Set.Immutable.**intersection**
 
 <details>
-<summary>Added in <code>0.6.0</code></summary>
+<summary>Added in <code>next</code></summary>
 <table>
 <thead>
 <tr><th>version</th><th>changes</th></tr>
 </thead>
 <tbody>
 <tr><td><code>0.5.4</code></td><td>Originally in `"immutableset"` module</td></tr>
+<tr><td><code>0.6.0</code></td><td>Originally named `intersect`</td></tr>
 </tbody>
 </table>
 </details>
 
 ```grain
-intersect: (set1: Set<a>, set2: Set<a>) => Set<a>
+intersection: (set1: Set<a>, set2: Set<a>) => Set<a>
 ```
 
 Combines two sets into a single set containing only the elements shared between both sets.

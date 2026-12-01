@@ -1,9 +1,9 @@
 module MarshalTest
 
-from "marshal" include Marshal
+from "@std/marshal" include Marshal
 use Marshal.*
-from "bytes" include Bytes
-from "result" include Result
+from "@std/bytes" include Bytes
+from "@std/result" include Result
 
 let roundtripOk = value => unmarshal(marshal(value)) == Ok(value)
 

@@ -1,7 +1,7 @@
 module WasmF64Test
 
-from "runtime/unsafe/wasmf64" include WasmF64
-from "runtime/unsafe/conv" include Conv
+from "@runtime/unsafe/wasmf64" include WasmF64
+from "@runtime/unsafe/conv" include Conv
 
 @unsafe
 let test = () => {

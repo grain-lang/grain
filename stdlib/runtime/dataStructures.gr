@@ -1,7 +1,7 @@
 @runtimeMode
 module DataStructures
 
-from "runtime/unsafe/wasmref" include WasmRef
+from "@runtime/unsafe/wasmref" include WasmRef
 use WasmRef.{ module WasmArrayRef }
 
 /**

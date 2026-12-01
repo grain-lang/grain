@@ -10,7 +10,7 @@ No other changes yet.
 </details>
 
 ```grain
-from "fs" include Fs
+from "@std/fs" include Fs
 ```
 
 ```grain

@@ -1,7 +1,7 @@
 module OptionTest
 
-from "option" include Option
-from "string" include String
+from "@std/option" include Option
+from "@std/string" include String
 
 // Option.isSome
 

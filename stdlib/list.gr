@@ -1,7 +1,7 @@
 /**
  * Utilities for working with lists.
  *
- * @example from "list" include List
+ * @example from "@std/list" include List
  *
  * @since v0.2.0
  * @history v0.1.0: Originally named `lists`
@@ -9,10 +9,10 @@
  */
 module List
 
-from "runtime/unsafe/wasmi32" include WasmI32
-from "runtime/unsafe/wasmref" include WasmRef
+from "@runtime/unsafe/wasmi32" include WasmI32
+from "@runtime/unsafe/wasmref" include WasmRef
 use WasmRef.{ module WasmArrayRef }
-from "runtime/dataStructures" include DataStructures
+from "@runtime/dataStructures" include DataStructures
 
 /**
  * Creates a new list with all elements in reverse order.

@@ -5,7 +5,7 @@ title: Time
 Access to system clocks.
 
 ```grain
-from "wasi/time" include Time
+from "@std/wasi/time" include Time
 ```
 
 ## Values
