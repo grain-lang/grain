@@ -72,7 +72,7 @@ Range.inRange(1, { rangeStart: 0, rangeEnd: 2 }) == true
 Range.inRange(10, { rangeStart: 0, rangeEnd: 2 }) == false
 ```
 
-### Range.**intersects**
+### Range.**intersection**
 
 <details disabled>
 <summary tabindex="-1">Added in <code>next</code></summary>
@@ -80,7 +80,7 @@ No other changes yet.
 </details>
 
 ```grain
-intersects:
+intersection:
   (?compare: ((value1: a, value2: a) => Number), range1: Range<a>,
    range2: Range<a>) => Option<Range<a>>
 ```
@@ -108,15 +108,15 @@ Returns:
 Examples:
 
 ```grain
-Range.intersects({ rangeStart: 0, rangeEnd: 3 }, { rangeStart: 2, rangeEnd: 5 }) == Some({ rangeStart: 2, rangeEnd: 3 })
+Range.intersection({ rangeStart: 0, rangeEnd: 3 }, { rangeStart: 2, rangeEnd: 5 }) == Some({ rangeStart: 2, rangeEnd: 3 })
 ```
 
 ```grain
-Range.intersects({ rangeStart: 0, rangeEnd: 2 }, { rangeStart: 2, rangeEnd: 4 }) == None
+Range.intersection({ rangeStart: 0, rangeEnd: 2 }, { rangeStart: 2, rangeEnd: 4 }) == None
 ```
 
 ```grain
-Range.intersects({ rangeStart: 'a', rangeEnd: 'd' }, { rangeStart: 'c', rangeEnd: 'f' }) == Some({ rangeStart: 'c', rangeEnd: 'd' })
+Range.intersection({ rangeStart: 'a', rangeEnd: 'd' }, { rangeStart: 'c', rangeEnd: 'f' }) == Some({ rangeStart: 'c', rangeEnd: 'd' })
 ```
 
 ### Range.**forEach**
@@ -248,7 +248,7 @@ Range.Inclusive.inRange(1, { rangeStart: 0, rangeEnd: 1 }) == true
 Range.Inclusive.inRange(10, { rangeStart: 0, rangeEnd: 2 }) == false
 ```
 
-#### Range.Inclusive.**intersects**
+#### Range.Inclusive.**intersection**
 
 <details disabled>
 <summary tabindex="-1">Added in <code>next</code></summary>
@@ -256,7 +256,7 @@ No other changes yet.
 </details>
 
 ```grain
-intersects:
+intersection:
   (?compare: ((value1: a, value2: a) => Number), range1: Range<a>,
    range2: Range<a>) => Option<Range<a>>
 ```
@@ -284,15 +284,15 @@ Returns:
 Examples:
 
 ```grain
-Range.Inclusive.intersects({ rangeStart: 0, rangeEnd: 2 }, { rangeStart: 2, rangeEnd: 4 }) == Some({ rangeStart: 2, rangeEnd: 2 })
+Range.Inclusive.intersection({ rangeStart: 0, rangeEnd: 2 }, { rangeStart: 2, rangeEnd: 4 }) == Some({ rangeStart: 2, rangeEnd: 2 })
 ```
 
 ```grain
-Range.Inclusive.intersects({ rangeStart: 0, rangeEnd: 1 }, { rangeStart: 2, rangeEnd: 3 }) == None
+Range.Inclusive.intersection({ rangeStart: 0, rangeEnd: 1 }, { rangeStart: 2, rangeEnd: 3 }) == None
 ```
 
 ```grain
-Range.Inclusive.intersects({ rangeStart: 'a', rangeEnd: 'c' }, { rangeStart: 'c', rangeEnd: 'e' }) == Some({ rangeStart: 'c', rangeEnd: 'c' })
+Range.Inclusive.intersection({ rangeStart: 'a', rangeEnd: 'c' }, { rangeStart: 'c', rangeEnd: 'e' }) == Some({ rangeStart: 'c', rangeEnd: 'c' })
 ```
 
 #### Range.Inclusive.**forEach**
