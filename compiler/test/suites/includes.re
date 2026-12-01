@@ -283,7 +283,7 @@ describe("includes", ({test, testSkip}) => {
     ));
   });
 
-  // TODO(): This test serves no purpose once we drop legacy stdlib handling support.
+  // TODO(#2434): These test serves no purpose once we drop legacy stdlib handling support.
   test("stdlib_preceeds_library", ({expect}) => {
     let library_dir = Fp.At.(test_libs_dir / "runtime");
     ignore @@
@@ -307,4 +307,22 @@ describe("includes", ({test, testSkip}) => {
       );
     expect.string(obj_path).toMatch("deps/stdlib/");
   });
+
+  assertRun(
+    "mixed_stdlib_includes",
+    {|
+    from "runtime/toString" include ToString
+    from "@runtime/toString" include ToString as OldToString
+
+    from "@std/pervasives" include Pervasives
+    from "pervasives" include Pervasives as OldPervasives
+
+    print(ToString.toString(1))
+    print(OldToString.toString(2))
+
+    print(Pervasives.toString(3))
+    print(OldPervasives.toString(4))
+    |},
+    "1\n2\n3\n4\n",
+  );
 });

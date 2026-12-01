@@ -3305,7 +3305,7 @@ let print_include_declaration =
   let path =
     if (!is_relpath(pinc_path.txt) && check_suffix(pinc_path.txt, ".gr")) {
       let path = chop_suffix(pinc_path.txt, ".gr");
-      // TODO(): Remove the special handling of stdlib once we hit 0.9
+      // TODO(#2434): Remove the special handling of stdlib once we hit 0.9
       Grain_typed.Module_resolution.resolve_in_stdlib(path)
         ? normalize_stdlib_path(path) : path;
     } else {

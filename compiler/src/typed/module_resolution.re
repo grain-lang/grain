@@ -249,7 +249,7 @@ let resolve_stdlib = unit_name => {
     | Some(("@std", rest)) => Some(rest)
     // TODO(#564): Handle runtime modules separately once we split it from the stdlib
     | Some(("@runtime", rest)) => Some("runtime" ++ "/" ++ rest)
-    // TODO(): Replace this with `None` once we remove legacy stdlib support
+    // TODO(#2434): Replace this with `None` once we remove legacy stdlib support
     | _ => Some(unit_name)
     };
   switch (Config.stdlib_dir^, unit_name) {
@@ -266,12 +266,8 @@ let resolve_stdlib = unit_name => {
   };
 };
 
-let resolve_in_stdlib = unit_name => {
-  switch (resolve_stdlib(unit_name)) {
-  | Some(_) => true
-  | None => false
-  };
-};
+let resolve_in_stdlib = unit_name =>
+  Option.is_some(resolve_stdlib(unit_name));
 
 let resolve_module_uncached = (base_dir, unit_name) =>
   if (!Filename.is_relative(unit_name)) {
