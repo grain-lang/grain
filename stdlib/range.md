@@ -87,10 +87,6 @@ intersection:
 
 Computes the intersection of the two ranges.
 
-Ranges that share only an endpoint do not intersect, since ranges are exclusive.
-Descending ranges are treated the same as their ascending counterparts.
-The resulting range is always ascending.
-
 Parameters:
 
 | param      | type                               | description                               |
@@ -262,10 +258,6 @@ intersection:
 ```
 
 Computes the intersection of the two ranges.
-
-Ranges that share an endpoint do intersect, since ranges are inclusive.
-Descending ranges are treated the same as their ascending counterparts.
-The resulting range is always ascending.
 
 Parameters:
 

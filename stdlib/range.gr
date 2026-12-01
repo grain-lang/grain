@@ -39,10 +39,6 @@ provide let inRange = (value, range) => {
 /**
  * Computes the intersection of the two ranges.
  *
- * Ranges that share only an endpoint do not intersect, since ranges are exclusive.
- * Descending ranges are treated the same as their ascending counterparts.
- * The resulting range is always ascending.
- *
  * @param compare: The comparator function used for ordering
  * @param range1: The first range
  * @param range2: The second range
@@ -171,10 +167,6 @@ provide module Inclusive {
 
   /**
    * Computes the intersection of the two ranges.
-   *
-   * Ranges that share an endpoint do intersect, since ranges are inclusive.
-   * Descending ranges are treated the same as their ascending counterparts.
-   * The resulting range is always ascending.
    *
    * @param compare: The comparator function used for ordering
    * @param range1: The first range
