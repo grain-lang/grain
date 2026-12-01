@@ -953,5 +953,5 @@ provide let toString = (value: a) => {
   // Note: This is a bit of hack to get around grain's lack of explicit forall types
   let value = magic(value): b
   let ast = Stringify.value(value, Stringify.makeState(_MAX_DEPTH))
-  Doc.Engine.toString(LF, 80, ast)
+  Doc.Engine.toString(Doc.LF, 80, ast)
 }
