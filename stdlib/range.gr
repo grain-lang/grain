@@ -16,28 +16,30 @@ module Range
 /**
  * Checks if the given value is within the range.
  *
- * @param compare: The comparison function used for ordering
+ * @param compare: The comparator function used for ordering.
  * @param value: The value being checked
  * @param range: The range to check within
- * @returns Whether or not the value is within range
+ * @returns `true` if the value is within the given range, otherwise `false`
  *
  * @example Range.inRange(1, { rangeStart: 0, rangeEnd: 2 }) == true
  * @example Range.inRange(10, { rangeStart: 0, rangeEnd: 2 }) == false
  * @example Range.inRange('b', { rangeStart: 'a', rangeEnd: 'c' }) == true
  * @example Range.inRange(compare=(a, b) => b - a, 5, { rangeStart: 5, rangeEnd: 1 }) == true
+ * @example 
+ * let compare = ((a1, b1), (a2, b2)) => {
+ *   let c = a1 - a2
+ *   if (c != 0) c else b1 - b2
+ * }
+ * Range.inRange(compare=compare, (1, 2), { rangeStart: (1, 0), rangeEnd: (1, 5) }) == true
  *
  * @since v0.3.0
  * @history v0.6.0: Treats all ranges as exclusive
- * @history v0.8.0: Added support for a custom comparison function
+ * @history v0.8.0: Add support for non-numeric ranges via a comparator function
  */
 provide let inRange = (compare=compare, value, range) => {
-  match (range) {
-    { rangeStart: lower, rangeEnd: upper } when compare(value, lower) >= 0
-      && compare(value, upper) < 0 => true,
-    { rangeStart: upper, rangeEnd: lower } when compare(value, lower) >= 0
-      && compare(value, upper) < 0 => true,
-    _ => false,
-  }
+  let a = compare(range.rangeStart, value)
+  let b = compare(value, range.rangeEnd)
+  return a <= 0 && b < 0 || a > 0 && b >= 0
 }
 
 /**
@@ -115,28 +117,30 @@ provide module Inclusive {
   /**
    * Checks if the given value is within the range.
    *
-   * @param compare: The comparison function used for ordering
+   * @param compare: The comparator function used for ordering.
    * @param value: The value being checked
    * @param range: The range to check within
-   * @returns Whether or not the value is within range
+   * @returns `true` if the value is within the given range (inclusive), otherwise `false`
    *
    * @example Range.Inclusive.inRange(1, { rangeStart: 0, rangeEnd: 1 }) == true
    * @example Range.Inclusive.inRange(10, { rangeStart: 0, rangeEnd: 2 }) == false
    * @example Range.Inclusive.inRange('c', { rangeStart: 'a', rangeEnd: 'c' }) == true
    * @example Range.Inclusive.inRange(compare=(a, b) => b - a, 5, { rangeStart: 5, rangeEnd: 1 }) == true
+   * @example
+   * let compare = ((a1, b1), (a2, b2)) => {
+   *   let c = a1 - a2
+   *   if (c != 0) c else b1 - b2
+   * }
+   * Range.Inclusive.inRange(compare=compare, (1, 2), { rangeStart: (1, 0), rangeEnd: (1, 5) }) == true
    *
    * @since v0.6.0
    * @history v0.3.0: Root APIs originally handled Inclusive & Exclusive variants
-   * @history v0.8.0: Added support for a custom comparison function
+   * @history v0.8.0: Add support for non-numeric ranges via a comparator function
    */
   provide let inRange = (compare=compare, value, range) => {
-    match (range) {
-      { rangeStart: lower, rangeEnd: upper } when compare(value, lower) >= 0
-        && compare(value, upper) <= 0 => true,
-      { rangeStart: upper, rangeEnd: lower } when compare(value, lower) >= 0
-        && compare(value, upper) <= 0 => true,
-      _ => false,
-    }
+    let a = compare(range.rangeStart, value)
+    let b = compare(value, range.rangeEnd)
+    return a <= 0 && b <= 0 || a >= 0 && b >= 0
   }
 
   /**

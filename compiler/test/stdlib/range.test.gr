@@ -36,6 +36,44 @@ assert Range.inRange('a', exclusiveCharDescendingRange)
 assert Range.inRange('c', exclusiveCharDescendingRange)
 assert !Range.inRange('d', exclusiveCharDescendingRange)
 
+// String ranges
+let exclusiveStringRange = { rangeStart: "abc", rangeEnd: "def" }
+let exclusiveStringDescendingRange = { rangeStart: "def", rangeEnd: "abc" }
+
+assert Range.inRange("abc", exclusiveStringRange)
+assert Range.inRange("abd", exclusiveStringRange)
+assert Range.inRange("c", exclusiveStringRange)
+assert !Range.inRange("def", exclusiveStringRange)
+assert !Range.inRange("xyz", exclusiveStringRange)
+
+assert Range.inRange("abc", exclusiveStringDescendingRange)
+assert Range.inRange("c", exclusiveStringDescendingRange)
+assert !Range.inRange("def", exclusiveStringDescendingRange)
+
+// Record ranges
+record Point {
+  x: Number,
+  y: Number,
+}
+let exclusiveRecordRange = {
+  rangeStart: { x: 1, y: 0 },
+  rangeEnd: { x: 1, y: 5 },
+}
+let exclusiveRecordDescendingRange = {
+  rangeStart: { x: 1, y: 5 },
+  rangeEnd: { x: 1, y: 0 },
+}
+
+assert Range.inRange({ x: 1, y: 0 }, exclusiveRecordRange)
+assert Range.inRange({ x: 1, y: 2 }, exclusiveRecordRange)
+assert !Range.inRange({ x: 1, y: 5 }, exclusiveRecordRange)
+assert !Range.inRange({ x: 0, y: 0 }, exclusiveRecordRange)
+assert !Range.inRange({ x: 2, y: 0 }, exclusiveRecordRange)
+
+assert Range.inRange({ x: 1, y: 0 }, exclusiveRecordDescendingRange)
+assert Range.inRange({ x: 1, y: 2 }, exclusiveRecordDescendingRange)
+assert !Range.inRange({ x: 1, y: 5 }, exclusiveRecordDescendingRange)
+
 // Custom compare (reverse numeric order)
 let revCompare = (a, b) => b - a
 
@@ -127,6 +165,40 @@ module Inclusive {
 
   assert Range.inRange('c', { rangeStart: 'a', rangeEnd: 'c' }) == true
   assert Range.inRange('c', { rangeStart: 'c', rangeEnd: 'e' }) == true
+
+  // String ranges
+  let inclusiveStringRange = { rangeStart: "abc", rangeEnd: "def" }
+  let inclusiveStringDescendingRange = { rangeStart: "def", rangeEnd: "abc" }
+
+  assert Range.inRange("abc", inclusiveStringRange)
+  assert Range.inRange("abd", inclusiveStringRange)
+  assert Range.inRange("c", inclusiveStringRange)
+  assert Range.inRange("def", inclusiveStringRange)
+  assert !Range.inRange("xyz", inclusiveStringRange)
+
+  assert Range.inRange("abc", inclusiveStringDescendingRange)
+  assert Range.inRange("def", inclusiveStringDescendingRange)
+  assert !Range.inRange("xyz", inclusiveStringDescendingRange)
+
+  // Record ranges
+  let inclusiveRecordRange = {
+    rangeStart: { x: 1, y: 0 },
+    rangeEnd: { x: 1, y: 5 },
+  }
+  let inclusiveRecordDescendingRange = {
+    rangeStart: { x: 1, y: 5 },
+    rangeEnd: { x: 1, y: 0 },
+  }
+
+  assert Range.inRange({ x: 1, y: 0 }, inclusiveRecordRange)
+  assert Range.inRange({ x: 1, y: 2 }, inclusiveRecordRange)
+  assert Range.inRange({ x: 1, y: 5 }, inclusiveRecordRange)
+  assert !Range.inRange({ x: 0, y: 0 }, inclusiveRecordRange)
+  assert !Range.inRange({ x: 2, y: 0 }, inclusiveRecordRange)
+
+  assert Range.inRange({ x: 1, y: 0 }, inclusiveRecordDescendingRange)
+  assert Range.inRange({ x: 1, y: 5 }, inclusiveRecordDescendingRange)
+  assert !Range.inRange({ x: 2, y: 0 }, inclusiveRecordDescendingRange)
 
   // Custom compare (reverse numeric order)
   let revCompare = (a, b) => b - a
