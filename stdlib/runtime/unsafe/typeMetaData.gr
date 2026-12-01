@@ -31,6 +31,8 @@ let _OPTION_ID = DS.untagSimpleNumber(builtinId("Option"))
 let _RESULT_ID = DS.untagSimpleNumber(builtinId("Result"))
 @unsafe
 let _RANGE_ID = DS.untagSimpleNumber(builtinId("Range"))
+@unsafe
+let _BOX_ID = untagSimpleNumber(builtinId("Box"))
 
 /**
  * Provides the tuples contents.
@@ -268,4 +270,18 @@ provide let isListVariant = (ref: WasmRef) => {
   use WasmI32.{ (==) }
   let typeId = DS.untagSimpleNumber(DS.ADT.getTypeId(ref))
   typeId == _LIST_ID
+}
+
+/**
+ * Checks if the given record value is a Box record.
+ *
+ * @param ref: The record value to check.
+ *
+ * @returns `true` if the record value is a Box record, `false` otherwise.
+ */
+@unsafe
+provide let isBoxRecord = (ref: WasmRef) => {
+  use WasmI32.{ (==) }
+  let typeId = untagSimpleNumber(DataStructures.loadRecordTypeId(ref))
+  typeId == _BOX_ID
 }

@@ -115,3 +115,23 @@ Returns:
 | ------ | ------------------------------------------------------------- |
 | `Bool` | `true` if the ADT value is a List variant, `false` otherwise. |
 
+### TypeMetaData.**isBoxRecord**
+
+```grain
+isBoxRecord: (ref: WasmRef) => Bool
+```
+
+Checks if the given record value is a Box record.
+
+Parameters:
+
+| param | type      | description                |
+| ----- | --------- | -------------------------- |
+| `ref` | `WasmRef` | The record value to check. |
+
+Returns:
+
+| type   | description                                                    |
+| ------ | -------------------------------------------------------------- |
+| `Bool` | `true` if the record value is a Box record, `false` otherwise. |
+
