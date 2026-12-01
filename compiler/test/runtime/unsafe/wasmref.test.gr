@@ -1,10 +1,10 @@
 @noPervasives
 module WasmRefTest
 
-from "runtime/unsafe/wasmref" include WasmRef
-from "runtime/unsafe/wasmi32" include WasmI32
-from "runtime/unsafe/wasmi64" include WasmI64
-from "runtime/dataStructures" include DataStructures
+from "@runtime/unsafe/wasmref" include WasmRef
+from "@runtime/unsafe/wasmi32" include WasmI32
+from "@runtime/unsafe/wasmi64" include WasmI64
+from "@runtime/dataStructures" include DataStructures
 
 primitive (!) = "@not"
 primitive (is) = "@is"

@@ -1,18 +1,18 @@
 /**
  * Pseudo-random number generation.
  *
- * @example from "random" include Random
+ * @example from "@std/random" include Random
  *
  * @since v0.5.0
  */
 module Random
 
-from "wasi/random" include Random as WasiRandom
-from "uint32" include Uint32
-from "uint64" include Uint64
-from "runtime/unsafe/wasmi32" include WasmI32
-from "runtime/unsafe/wasmi64" include WasmI64
-from "runtime/unsafe/conv" include Conv
+from "@std/wasi/random" include Random as WasiRandom
+from "@std/uint32" include Uint32
+from "@std/uint64" include Uint64
+from "@runtime/unsafe/wasmi32" include WasmI32
+from "@runtime/unsafe/wasmi64" include WasmI64
+from "@runtime/unsafe/conv" include Conv
 
 abstract record Random {
   seed: Uint64,

@@ -10,7 +10,7 @@ No other changes yet.
 </details>
 
 ```grain
-from "int64" include Int64
+from "@std/int64" include Int64
 ```
 
 ```grain

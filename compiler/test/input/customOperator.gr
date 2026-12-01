@@ -1,6 +1,6 @@
 module CustomOperator
 
-from "result" include Result
+from "@std/result" include Result
 
 let (>>=) = (a, b) => Result.flatMap(b, a)
 

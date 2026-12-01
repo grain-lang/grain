@@ -30,14 +30,14 @@ module Slow
 
 //! Slow, fallback algorithm for cases the Eisel-Lemire algorithm cannot round.
 
-from "runtime/unsafe/wasmi32" include WasmI32
-from "runtime/unsafe/wasmi64" include WasmI64
-from "runtime/unsafe/wasmref" include WasmRef
+from "@runtime/unsafe/wasmi32" include WasmI32
+from "@runtime/unsafe/wasmi64" include WasmI64
+from "@runtime/unsafe/wasmref" include WasmRef
 use WasmRef.{ module WasmArrayRef }
-from "runtime/dataStructures" include DataStructures
+from "@runtime/dataStructures" include DataStructures
 use DataStructures.{ newInt32, newInt64, getInt32Value, getBytesArrayRef }
 
-from "runtime/atof/common" include Common
+from "@runtime/atof/common" include Common
 use Common.{
   type BiasedFp,
   fpZero,
@@ -48,7 +48,7 @@ use Common.{
   _MANTISSA_EXPLICIT_BITS_32,
   _MANTISSA_EXPLICIT_BITS_64,
 }
-from "runtime/atof/decimal" include Decimal
+from "@runtime/atof/decimal" include Decimal
 use Decimal.{ parseDecimal, _DECIMAL_POINT_RANGE }
 
 @unsafe

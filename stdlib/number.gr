@@ -14,7 +14,7 @@
 /**
  * Utilities for working with numbers.
  *
- * @example from "number" include Number
+ * @example from "@std/number" include Number
  *
  * @example 1
  * @example -1
@@ -27,13 +27,13 @@
  */
 module Number
 
-from "runtime/unsafe/wasmi32" include WasmI32
-from "runtime/unsafe/wasmi64" include WasmI64
-from "runtime/unsafe/wasmf32" include WasmF32
-from "runtime/unsafe/wasmf64" include WasmF64
-from "runtime/unsafe/wasmref" include WasmRef
+from "@runtime/unsafe/wasmi32" include WasmI32
+from "@runtime/unsafe/wasmi64" include WasmI64
+from "@runtime/unsafe/wasmf32" include WasmF32
+from "@runtime/unsafe/wasmf64" include WasmF64
+from "@runtime/unsafe/wasmref" include WasmRef
 use WasmRef.{ module WasmArrayRef }
-from "runtime/dataStructures" include DataStructures
+from "@runtime/dataStructures" include DataStructures
 use DataStructures.{
   newFloat64,
   allocateString,
@@ -41,7 +41,7 @@ use DataStructures.{
   getNumberTag,
   getFloat64Value,
 }
-from "runtime/numbers" include Numbers
+from "@runtime/numbers" include Numbers
 use Numbers.{
   coerceNumberToWasmF64,
   reducedInteger,
@@ -51,11 +51,11 @@ use Numbers.{
   isBoxedNumber,
   isNaN,
 }
-from "runtime/atoi/parse" include Parse as Atoi
-from "runtime/atof/parse" include Parse as Atof
-from "runtime/unsafe/tags" include Tags
-from "runtime/exception" include Exception
-from "runtime/math/trig" include Trig
+from "@runtime/atoi/parse" include Parse as Atoi
+from "@runtime/atof/parse" include Parse as Atof
+from "@runtime/unsafe/tags" include Tags
+from "@runtime/exception" include Exception
+from "@runtime/math/trig" include Trig
 use Trig.{ sin, cos, tan }
 
 use Atoi.{ type ParseIntError }

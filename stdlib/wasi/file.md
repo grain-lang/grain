@@ -7,7 +7,7 @@ Utilities for accessing the filesystem & working with files.
 Many of the functions in this module are not intended to be used directly, but rather for other libraries to be built on top of them.
 
 ```grain
-from "wasi/file" include File
+from "@std/wasi/file" include File
 ```
 
 ## Types

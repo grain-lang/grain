@@ -1,6 +1,6 @@
 module MixedPatternMatching
 
-from "list" include List
+from "@std/list" include List
 use List.*
 
 provide record Rec {

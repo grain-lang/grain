@@ -39,12 +39,12 @@ describe("chars", ({test, testSkip}) => {
   assertRun("char_eq2", "print('🌾' == '💯')", "false\n");
   assertRun(
     "char_eq3",
-    "from \"char\" include Char; print(Char.fromCode(0x1F33E) == '🌾')",
+    "from \"@std/char\" include Char; print(Char.fromCode(0x1F33E) == '🌾')",
     "true\n",
   );
   assertRun(
     "char_eq4",
-    "from \"char\" include Char; print(Char.fromCode(0x1F33E) == '💯')",
+    "from \"@std/char\" include Char; print(Char.fromCode(0x1F33E) == '💯')",
     "false\n",
   );
   assertRun("char_toString_escape1", {|print(('\\', 1))|}, "('\\\\', 1)\n");

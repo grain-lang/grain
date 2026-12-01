@@ -1,6 +1,6 @@
 /**
  * Utilities for working with the Uint16 type.
- * @example from "uint16" include Uint16
+ * @example from "@std/uint16" include Uint16
  *
  * @example 1uS
  * @example 10uS
@@ -9,7 +9,7 @@
  */
 module Uint16
 
-from "runtime/unsafe/wasmi32" include WasmI32
+from "@runtime/unsafe/wasmi32" include WasmI32
 use WasmI32.{
   (+),
   (-),
@@ -27,9 +27,9 @@ use WasmI32.{
   gtU as (>),
   geU as (>=),
 }
-from "runtime/dataStructures" include DataStructures
+from "@runtime/dataStructures" include DataStructures
 use DataStructures.{ untagInt16, tagUint16, untagUint16 }
-from "runtime/numbers" include Numbers
+from "@runtime/numbers" include Numbers
 use Numbers.{
   coerceNumberToUint16 as fromNumber,
   coerceUint16ToNumber as toNumber,

@@ -38,7 +38,7 @@ It can sometimes be helpful to run small Grain programs directly to test some fu
 It's usually easiest to create a small Grain program that includes your library to try it out, like so:
 
 ```grain
-from "array" include Array
+from "@std/array" include Array
 
 let appended = Array.append([> 1, 2, 3], [> 4, 5, 6])
 print(appended)

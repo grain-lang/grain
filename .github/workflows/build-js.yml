@@ -97,18 +97,24 @@ jobs:
         include:
           - target: linux-x64
             runner: ubuntu-latest
+            archive: tar.gz
           - target: linux-arm64
             runner: ubuntu-latest
+            archive: tar.gz
           - target: mac-x64
             runner: macos-latest
+            archive: tar.gz
           - target: mac-arm64
             runner: macos-latest
+            archive: tar.gz
           - target: win-x64
             runner: ubuntu-latest
             ext: .exe
+            archive: zip
           - target: win-arm64
             runner: ubuntu-latest
             ext: .exe
+            archive: zip
 
     steps:
       - name: Checkout project
@@ -136,10 +142,19 @@ jobs:
       - name: Build pkg binary
         run: |
           npm run cli build-pkg -- --target=${{ matrix.target }}
+
+      - name: Archive pkg binary
+        if: matrix.archive == 'tar.gz'
+        run: |
           tar -czvf grain-${{ matrix.target }}.tar.gz -C pkg grain${{ matrix.ext }}
+
+      - name: Archive pkg binary
+        if: matrix.archive == 'zip'
+        run: |
+          cd pkg && zip -X ../grain-${{ matrix.target }}.zip grain${{ matrix.ext }}
 
       - name: Upload pkg binary
         uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
         with:
-          path: ./grain-${{ matrix.target }}.tar.gz
+          path: ./grain-${{ matrix.target }}.${{ matrix.archive }}
           name: grain-${{ matrix.target }}

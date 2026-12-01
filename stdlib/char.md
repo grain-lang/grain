@@ -12,7 +12,7 @@ No other changes yet.
 </details>
 
 ```grain
-from "char" include Char
+from "@std/char" include Char
 ```
 
 ```grain

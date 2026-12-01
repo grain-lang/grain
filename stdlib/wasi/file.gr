@@ -3,13 +3,13 @@
  *
  * Many of the functions in this module are not intended to be used directly, but rather for other libraries to be built on top of them.
  *
- * @example from "wasi/file" include File
+ * @example from "@std/wasi/file" include File
  */
 module File
 
-from "runtime/unsafe/wasmref" include WasmRef
+from "@runtime/unsafe/wasmref" include WasmRef
 use WasmRef.{ module WasmArrayRef }
-from "runtime/unsafe/wasmi32" include WasmI32
+from "@runtime/unsafe/wasmi32" include WasmI32
 use WasmI32.{
   (+),
   (-),
@@ -26,11 +26,11 @@ use WasmI32.{
   (&),
   (|),
 }
-from "runtime/unsafe/wasmi64" include WasmI64
-from "runtime/wasi" include Wasi
-from "runtime/malloc" include Malloc
-from "runtime/unsafe/memory" include Memory
-from "runtime/dataStructures" include DataStructures
+from "@runtime/unsafe/wasmi64" include WasmI64
+from "@runtime/wasi" include Wasi
+from "@runtime/malloc" include Malloc
+from "@runtime/unsafe/memory" include Memory
+from "@runtime/dataStructures" include DataStructures
 use DataStructures.{
   tagSimpleNumber,
   untagSimpleNumber,
@@ -44,9 +44,9 @@ use DataStructures.{
   newInt32,
   newInt64,
 }
-from "runtime/unsafe/conv" include Conv
+from "@runtime/unsafe/conv" include Conv
 
-from "list" include List
+from "@std/list" include List
 
 /**
  * Represents a handle to an open file on the system.

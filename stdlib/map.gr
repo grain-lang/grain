@@ -2,19 +2,19 @@
  * A Map holds key-value pairs. Any value may be used as a key or value. Operations on a Map mutate the internal state, so it never needs to be re-assigned.
  *
  * An immutable map implementation is available in the `Immutable` submodule.
- * @example from "map" include Map
+ * @example from "@std/map" include Map
  *
  * @since v0.2.0
  */
 module Map
 
-from "runtime/unsafe/wasmref" include WasmRef
-from "runtime/dataStructures" include DataStructures
+from "@runtime/unsafe/wasmref" include WasmRef
+from "@runtime/dataStructures" include DataStructures
 use DataStructures.{ allocateArray, untagSimpleNumber }
-from "list" include List
-from "array" include Array
-from "option" include Option
-from "hash" include Hash
+from "@std/list" include List
+from "@std/array" include Array
+from "@std/option" include Option
+from "@std/hash" include Hash
 
 // TODO: Consider implementing this as List<(Box<k>, Box<v>)>
 record rec Bucket<k, v> {

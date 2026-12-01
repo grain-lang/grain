@@ -10,15 +10,15 @@
  */
 module Rempio2
 
-from "runtime/unsafe/wasmref" include WasmRef
+from "@runtime/unsafe/wasmref" include WasmRef
 use WasmRef.{ module WasmArrayRef }
-from "runtime/unsafe/wasmi32" include WasmI32
-from "runtime/unsafe/wasmi64" include WasmI64
-from "runtime/unsafe/wasmf64" include WasmF64
-from "runtime/unsafe/conv" include Conv
+from "@runtime/unsafe/wasmi32" include WasmI32
+from "@runtime/unsafe/wasmi64" include WasmI64
+from "@runtime/unsafe/wasmf64" include WasmF64
+from "@runtime/unsafe/conv" include Conv
 use Conv.{ toInt32, toUint64, toFloat64, fromInt32, fromUint64, fromFloat64 }
-from "runtime/dataStructures" include DataStructures
-from "runtime/math/umuldi" include Umuldi
+from "@runtime/dataStructures" include DataStructures
+from "@runtime/math/umuldi" include Umuldi
 use Umuldi.{ umuldi }
 
 // Note: This file could be simplified if we add support for i128

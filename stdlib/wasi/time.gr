@@ -1,18 +1,18 @@
 /**
  * Access to system clocks.
  *
- * @example from "wasi/time" include Time
+ * @example from "@std/wasi/time" include Time
  */
 module Time
 
-from "runtime/unsafe/wasmi32" include WasmI32
+from "@runtime/unsafe/wasmi32" include WasmI32
 use WasmI32.{ (+), (==), (!=) }
-from "runtime/unsafe/wasmi64" include WasmI64
-from "runtime/malloc" include Malloc
-from "runtime/wasi" include Wasi
-from "runtime/dataStructures" include DataStructures
+from "@runtime/unsafe/wasmi64" include WasmI64
+from "@runtime/malloc" include Malloc
+from "@runtime/wasi" include Wasi
+from "@runtime/dataStructures" include DataStructures
 use DataStructures.{ tagSimpleNumber }
-from "runtime/unsafe/conv" include Conv
+from "@runtime/unsafe/conv" include Conv
 
 @unsafe
 let getClockTime = (clockid, precision) => {

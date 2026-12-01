@@ -7,7 +7,7 @@
 @runtimeMode
 module WasmRef
 
-from "runtime/unsafe/wasmi32" include WasmI32
+from "@runtime/unsafe/wasmi32" include WasmI32
 
 /**
  * Casts a Grain value to a WebAssembly reference type.

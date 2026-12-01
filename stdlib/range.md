@@ -22,7 +22,7 @@ of all APIs are available in the `Inclusive` submodule.
 </details>
 
 ```grain
-from "range" include Range
+from "@std/range" include Range
 ```
 
 ## Values

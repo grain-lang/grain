@@ -25,7 +25,7 @@ No other changes yet.
 </details>
 
 ```grain
-from "path" include Path
+from "@std/path" include Path
 ```
 
 ```grain

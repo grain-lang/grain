@@ -1,7 +1,7 @@
 /**
  * Utilities for working with the Float32 type.
  *
- * @example from "float32" include Float32
+ * @example from "@std/float32" include Float32
  *
  * @example 4.0f
  * @example -4.0f
@@ -12,17 +12,17 @@
  */
 module Float32
 
-from "runtime/unsafe/wasmi32" include WasmI32
-from "runtime/unsafe/wasmf32" include WasmF32
-from "runtime/unsafe/wasmf64" include WasmF64
+from "@runtime/unsafe/wasmi32" include WasmI32
+from "@runtime/unsafe/wasmf32" include WasmF32
+from "@runtime/unsafe/wasmf64" include WasmF64
 use WasmF32.{ (+), (-), (*), (/), (==), (!=), (<), (<=), (>), (>=) }
-from "runtime/unsafe/conv" include Conv
-from "runtime/numbers" include Numbers
+from "@runtime/unsafe/conv" include Conv
+from "@runtime/numbers" include Numbers
 use Numbers.{
   coerceNumberToFloat32 as fromNumber,
   coerceFloat32ToNumber as toNumber,
 }
-from "runtime/math/trig" include Trig
+from "@runtime/math/trig" include Trig
 use Trig.{ sin, cos, tan }
 
 /**

@@ -10,7 +10,7 @@ No other changes yet.
 </details>
 
 ```grain
-from "number" include Number
+from "@std/number" include Number
 ```
 
 ```grain

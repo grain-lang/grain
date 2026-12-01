@@ -1,7 +1,7 @@
 module QueueTest
 
-from "queue" include Queue
-from "list" include List
+from "@std/queue" include Queue
+from "@std/list" include List
 
 // Mutable queue tests
 

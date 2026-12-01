@@ -1,7 +1,7 @@
 /**
  * Utilities for working with strings.
  *
- * @example from "string" include String
+ * @example from "@std/string" include String
  *
  * @since v0.2.0
  * @history v0.1.0: Originally named `strings`
@@ -9,13 +9,13 @@
  */
 module String
 
-from "char" include Char
-from "runtime/unsafe/wasmi32" include WasmI32
-from "runtime/unsafe/wasmref" include WasmRef
+from "@std/char" include Char
+from "@runtime/unsafe/wasmi32" include WasmI32
+from "@runtime/unsafe/wasmref" include WasmRef
 use WasmRef.{ module WasmArrayRef }
-from "runtime/exception" include Exception
-from "runtime/unsafe/conv" include Conv
-from "runtime/dataStructures" include DataStructures
+from "@runtime/exception" include Exception
+from "@runtime/unsafe/conv" include Conv
+from "@runtime/dataStructures" include DataStructures
 use DataStructures.{
   untagSimpleNumber,
   tagSimpleNumber,
@@ -30,7 +30,7 @@ use DataStructures.{
   getBytesArrayRef,
   getCompoundValueArrayRef,
 }
-from "runtime/utf8" include Utf8
+from "@runtime/utf8" include Utf8
 use Utf8.{
   isLeadingByte,
   utf8ByteCount,

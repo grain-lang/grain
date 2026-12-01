@@ -1,6 +1,6 @@
 module Float32Test
 
-from "float32" include Float32
+from "@std/float32" include Float32
 use Float32.*
 use Pervasives.{ (-) as numberSub, (==) as numberEq }
 
