@@ -1,6 +1,6 @@
 module Uint8Test
 
-from "uint8" include Uint8
+from "@std/uint8" include Uint8
 use Uint8.{
   fromNumber,
   toNumber,

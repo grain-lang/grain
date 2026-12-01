@@ -10,7 +10,7 @@ No other changes yet.
 </details>
 
 ```grain
-from "random" include Random
+from "@std/random" include Random
 ```
 
 ## Types

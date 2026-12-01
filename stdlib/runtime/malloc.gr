@@ -5,7 +5,7 @@ module Malloc
  * This module implements a generic memory allocator.
  */
 
-from "runtime/unsafe/wasmi32" include WasmI32
+from "@runtime/unsafe/wasmi32" include WasmI32
 use WasmI32.{
   (+),
   (-),
@@ -22,7 +22,7 @@ use WasmI32.{
   (^),
 }
 
-from "runtime/unsafe/wasmi64" include WasmI64
+from "@runtime/unsafe/wasmi64" include WasmI64
 
 foreign wasm fd_write:
   (WasmI32, WasmI32, WasmI32, WasmI32) => WasmI32 from "wasi_snapshot_preview1"

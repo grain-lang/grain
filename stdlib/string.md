@@ -18,7 +18,7 @@ Utilities for working with strings.
 </details>
 
 ```grain
-from "string" include String
+from "@std/string" include String
 ```
 
 ## Types

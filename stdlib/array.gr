@@ -3,7 +3,7 @@
  *
  * An immutable array implementation is available in the `Immutable` submodule.
  *
- * @example from "array" include Array
+ * @example from "@std/array" include Array
  * @example [> 1, 2, 3]
  *
  * @since v0.2.0
@@ -12,12 +12,12 @@
  */
 module Array
 
-from "number" include Number
-from "list" include List
-from "runtime/unsafe/wasmi32" include WasmI32
-from "runtime/unsafe/wasmref" include WasmRef
+from "@std/number" include Number
+from "@std/list" include List
+from "@runtime/unsafe/wasmi32" include WasmI32
+from "@runtime/unsafe/wasmref" include WasmRef
 use WasmRef.{ module WasmArrayRef }
-from "runtime/dataStructures" include DataStructures
+from "@runtime/dataStructures" include DataStructures
 use DataStructures.{
   allocateArray,
   tagSimpleNumber,
@@ -25,8 +25,8 @@ use DataStructures.{
   getStringArrayRef,
   getCompoundValueArrayRef,
 }
-from "runtime/exception" include Exception
-from "runtime/numbers" include Numbers
+from "@runtime/exception" include Exception
+from "@runtime/numbers" include Numbers
 use Numbers.{ coerceNumberToWasmI32 }
 
 @unsafe

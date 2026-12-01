@@ -18,7 +18,7 @@ Utilities for working with lists.
 </details>
 
 ```grain
-from "list" include List
+from "@std/list" include List
 ```
 
 ## Values

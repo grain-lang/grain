@@ -10,7 +10,7 @@ No other changes yet.
 </details>
 
 ```grain
-from "bytes" include Bytes
+from "@std/bytes" include Bytes
 ```
 
 ```grain

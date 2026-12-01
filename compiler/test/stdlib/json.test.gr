@@ -30,12 +30,12 @@ http://www.json.org/JSON_checker/
 */
 module JsonTest
 
-from "json" include Json
-from "result" include Result
-from "buffer" include Buffer
-from "char" include Char
-from "list" include List
-from "option" include Option
+from "@std/json" include Json
+from "@std/result" include Result
+from "@std/buffer" include Buffer
+from "@std/char" include Char
+from "@std/list" include List
+from "@std/option" include Option
 use Json.*
 module Validation {
   // Valid

@@ -12,7 +12,7 @@ No other changes yet.
 </details>
 
 ```grain
-from "set" include Set
+from "@std/set" include Set
 ```
 
 ## Types

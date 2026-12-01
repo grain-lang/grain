@@ -1,14 +1,14 @@
 @noPervasives
 module String
 
-from "runtime/unsafe/wasmi32" include WasmI32
-from "runtime/unsafe/wasmref" include WasmRef
+from "@runtime/unsafe/wasmi32" include WasmI32
+from "@runtime/unsafe/wasmref" include WasmRef
 use WasmRef.{ module WasmArrayRef }
-from "runtime/unsafe/memory" include Memory
-from "runtime/malloc" include Malloc
-from "runtime/dataStructures" include DataStructures
+from "@runtime/unsafe/memory" include Memory
+from "@runtime/malloc" include Malloc
+from "@runtime/dataStructures" include DataStructures
 use DataStructures.{ allocateString, getStringArrayRef }
-from "runtime/toString" include ToString
+from "@runtime/toString" include ToString
 use ToString.{ toString }
 
 foreign wasm fd_write:

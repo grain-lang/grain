@@ -1,8 +1,8 @@
 module FileTest
 
-from "wasi/file" include File as Fs
-from "bytes" include Bytes
-from "result" include Result
+from "@std/wasi/file" include File as Fs
+from "@std/bytes" include Bytes
+from "@std/result" include Result
 
 // fdRead
 let foo = Result.unwrap(

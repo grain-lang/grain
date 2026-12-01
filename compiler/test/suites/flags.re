@@ -26,7 +26,7 @@ describe("flags", ({test, testSkip}) => {
       @runtimeMode
       module NoBulkMemoryCalls
 
-      from "runtime/unsafe/memory" include Memory
+      from "@runtime/unsafe/memory" include Memory
       @unsafe
       provide let foo = Memory.fill
       @unsafe

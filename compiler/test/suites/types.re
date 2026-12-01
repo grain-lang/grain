@@ -491,7 +491,7 @@ describe("function types", ({test, testSkip}) => {
   assertRun(
     "type_fn_4",
     {|
-      from "map" include Map
+      from "@std/map" include Map
       type Foo = Map.Map<List<Number>, Map.Map<Number, Number>> => Map.Map<Number, Number>
       let f: Foo = a => Map.make()
       print(f(Map.make()) == Map.make())
@@ -501,7 +501,7 @@ describe("function types", ({test, testSkip}) => {
   assertRun(
     "type_fn_5",
     {|
-      from "map" include Map
+      from "@std/map" include Map
       type Foo = Map.Map<Number, Number> => Map.Map<Number, Number> => Number
       let f: Foo = a => b => 1
       print(f(Map.make())(Map.make()))

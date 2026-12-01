@@ -1,7 +1,7 @@
 /**
  * Utilities for working with the Float64 type.
  *
- * @example from "float64" include Float64
+ * @example from "@std/float64" include Float64
  *
  * @example 5.0d
  * @example -5.0d
@@ -12,16 +12,16 @@
  */
 module Float64
 
-from "runtime/unsafe/wasmi32" include WasmI32
-from "runtime/unsafe/wasmf64" include WasmF64
+from "@runtime/unsafe/wasmi32" include WasmI32
+from "@runtime/unsafe/wasmf64" include WasmF64
 use WasmF64.{ (-), (+), (*), (/), (==), (!=), (<), (<=), (>), (>=) }
-from "runtime/unsafe/conv" include Conv
-from "runtime/numbers" include Numbers
+from "@runtime/unsafe/conv" include Conv
+from "@runtime/numbers" include Numbers
 use Numbers.{
   coerceNumberToFloat64 as fromNumber,
   coerceFloat64ToNumber as toNumber,
 }
-from "runtime/math/trig" include Trig
+from "@runtime/math/trig" include Trig
 use Trig.{ sin, cos, tan }
 
 /**

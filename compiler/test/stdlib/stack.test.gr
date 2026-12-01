@@ -1,6 +1,6 @@
 module StackTest
 
-from "stack" include Stack
+from "@std/stack" include Stack
 
 // Mutable stack tests
 

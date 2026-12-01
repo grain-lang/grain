@@ -1,7 +1,7 @@
 /**
  * Utilities for working with the Int32 type.
  *
- * @example from "int32" include Int32
+ * @example from "@std/int32" include Int32
  *
  * @example 1l
  * @example -1l
@@ -10,7 +10,7 @@
  */
 module Int32
 
-from "runtime/unsafe/wasmi32" include WasmI32
+from "@runtime/unsafe/wasmi32" include WasmI32
 use WasmI32.{
   (+),
   (-),
@@ -28,9 +28,9 @@ use WasmI32.{
   (>),
   (>=),
 }
-from "runtime/exception" include Exception
-from "runtime/unsafe/conv" include Conv
-from "runtime/numbers" include Numbers
+from "@runtime/exception" include Exception
+from "@runtime/unsafe/conv" include Conv
+from "@runtime/numbers" include Numbers
 use Numbers.{
   coerceNumberToInt32 as fromNumber,
   coerceInt32ToNumber as toNumber,

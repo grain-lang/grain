@@ -1,6 +1,6 @@
 module Int8Test
 
-from "int8" include Int8
+from "@std/int8" include Int8
 use Int8.{
   fromNumber,
   toNumber,

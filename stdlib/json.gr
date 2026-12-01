@@ -1,7 +1,7 @@
 /**
  * JSON (JavaScript Object Notation) parsing, printing, and access utilities.
  *
- * @example from "json" include Json
+ * @example from "@std/json" include Json
  * @example Json.parse("{\"currency\":\"€\",\"price\":99.99}")
  * @example
  * print(
@@ -13,24 +13,24 @@
  */
 module Json
 
-from "runtime/bigint" include Bigint as BI
-from "runtime/dataStructures" include DataStructures
-from "runtime/numbers" include Numbers
-from "runtime/numberUtils" include NumberUtils
-from "runtime/utf8" include Utf8
+from "@runtime/bigint" include Bigint as BI
+from "@runtime/dataStructures" include DataStructures
+from "@runtime/numbers" include Numbers
+from "@runtime/numberUtils" include NumberUtils
+from "@runtime/utf8" include Utf8
 use Utf8.{ getCodePoint }
-from "runtime/string" include String as RuntimeString
-from "runtime/unsafe/tags" include Tags
-from "runtime/unsafe/wasmref" include WasmRef
-from "runtime/unsafe/wasmi32" include WasmI32
-from "runtime/unsafe/wasmi64" include WasmI64
-from "runtime/unsafe/wasmf64" include WasmF64
-from "runtime/atof/parse" include Parse as Atof
-from "buffer" include Buffer
-from "char" include Char
-from "string" include String
-from "list" include List
-from "uint8" include Uint8
+from "@runtime/string" include String as RuntimeString
+from "@runtime/unsafe/tags" include Tags
+from "@runtime/unsafe/wasmref" include WasmRef
+from "@runtime/unsafe/wasmi32" include WasmI32
+from "@runtime/unsafe/wasmi64" include WasmI64
+from "@runtime/unsafe/wasmf64" include WasmF64
+from "@runtime/atof/parse" include Parse as Atof
+from "@std/buffer" include Buffer
+from "@std/char" include Char
+from "@std/string" include String
+from "@std/list" include List
+from "@std/uint8" include Uint8
 use RuntimeString.{ toString as runtimeToString }
 use Numbers.{ coerceNumberToWasmI32 }
 use DataStructures.{ tagSimpleNumber, untagSimpleNumber }

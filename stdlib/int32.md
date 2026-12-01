@@ -10,7 +10,7 @@ No other changes yet.
 </details>
 
 ```grain
-from "int32" include Int32
+from "@std/int32" include Int32
 ```
 
 ```grain

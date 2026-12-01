@@ -243,16 +243,31 @@ let resolve_object = unit_name =>
     find_object_in_path(object_search_path(), unit_name),
   );
 
-let resolve_stdlib = unit_name =>
-  switch (Config.stdlib_dir^) {
-  | Some(stdlib_root) =>
+let resolve_stdlib = unit_name => {
+  let unit_name =
+    switch (Filepath.String.first_segment(unit_name)) {
+    | Some(("@std", rest)) => Some(rest)
+    // TODO(#564): Handle runtime modules separately once we split it from the stdlib
+    | Some(("@runtime", rest)) => Some("runtime" ++ "/" ++ rest)
+    // TODO(#2434): Replace this with `None` once we remove legacy stdlib support
+    | _ => Some(unit_name)
+    };
+  switch (Config.stdlib_dir^, unit_name) {
+  | (Some(stdlib_root), Some(unit_name)) =>
     Option.map(
       srcpath =>
         object_file_for_source(~origin=Stdlib, ~root=stdlib_root, srcpath),
-      find_source_under_root(stdlib_root, unit_name),
+      find_source_under_root(
+        stdlib_root,
+        Filepath.String.normalize_separators(unit_name),
+      ),
     )
-  | None => None
+  | (_, _) => None
   };
+};
+
+let resolve_in_stdlib = unit_name =>
+  Option.is_some(resolve_stdlib(unit_name));
 
 let resolve_module_uncached = (base_dir, unit_name) =>
   if (!Filename.is_relative(unit_name)) {
@@ -274,7 +289,7 @@ let resolve_module_uncached = (base_dir, unit_name) =>
       };
     };
   } else {
-    // Library path, i.e. "foo/bar"
+    // Library path, i.e. "foo/bar" or Stdlib path, i.e. "@std/foo/bar" or "@runtime/foo/bar"
     switch (resolve_stdlib(unit_name)) {
     | Some(result) => result
     | None =>

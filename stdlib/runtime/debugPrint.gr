@@ -1,15 +1,15 @@
 @noPervasives
 module DebugPrint
 
-from "runtime/numberUtils" include NumberUtils as Utils
-from "runtime/unsafe/wasmi32" include WasmI32
+from "@runtime/numberUtils" include NumberUtils as Utils
+from "@runtime/unsafe/wasmi32" include WasmI32
 use WasmI32.{ (+) }
-from "runtime/unsafe/wasmf64" include WasmF64
-from "runtime/unsafe/wasmref" include WasmRef
+from "@runtime/unsafe/wasmf64" include WasmF64
+from "@runtime/unsafe/wasmref" include WasmRef
 use WasmRef.{ module WasmArrayRef }
-from "runtime/unsafe/memory" include Memory
-from "runtime/malloc" include Malloc
-from "runtime/dataStructures" include DataStructures
+from "@runtime/unsafe/memory" include Memory
+from "@runtime/malloc" include Malloc
+from "@runtime/dataStructures" include DataStructures
 
 foreign wasm fd_write:
   (WasmI32, WasmI32, WasmI32, WasmI32) => WasmI32 from "wasi_snapshot_preview1"

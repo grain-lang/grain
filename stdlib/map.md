@@ -12,7 +12,7 @@ No other changes yet.
 </details>
 
 ```grain
-from "map" include Map
+from "@std/map" include Map
 ```
 
 ## Types

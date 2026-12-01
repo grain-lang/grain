@@ -12,7 +12,7 @@ No other changes yet.
 </details>
 
 ```grain
-from "priorityqueue" include Priorityqueue
+from "@std/priorityqueue" include Priorityqueue
 ```
 
 ## Types
