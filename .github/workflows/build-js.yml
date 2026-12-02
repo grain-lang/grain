@@ -29,6 +29,11 @@ on:
         description: Git reference to checkout
         type: string
         required: false
+      playground:
+        description: Build the compiler for the website playground
+        type: boolean
+        required: false
+        default: false
 
 env:
   ESY__PREFIX: ${{ github.workspace }}/.esy/
@@ -84,6 +89,18 @@ jobs:
         with:
           name: js-compiler
           path: cli/bin/*.bc.js
+
+      - name: Build playground compiler
+        if: inputs.playground
+        run: |
+          npm run compiler build:playground
+
+      - name: Upload playground compiler
+        if: inputs.playground
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        with:
+          name: playground-compiler
+          path: compiler/playground/grainc.bc.mjs
 
   package:
     name: (js) Package ${{ matrix.target }}

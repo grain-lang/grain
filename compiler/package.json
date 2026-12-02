@@ -21,6 +21,8 @@
     "postbuild": "esy copy:exe",
     "build:js": "esy build:js",
     "postbuild:js": "esy copy:js",
+    "build:playground": "esy build:playground",
+    "postbuild:playground": "esy copy:playground",
     "pretest": "npm run build",
     "test": "esy test",
     "pretest:js": "npm run build:js",

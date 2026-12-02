@@ -44,5 +44,6 @@ cli/bin/grainformat.exe
 cli/bin/grainformat.bc.js
 cli/bin/grainlsp.exe
 cli/bin/grainlsp.bc.js
+compiler/playground/grainc.bc.mjs
 
 .DS_Store

@@ -1,0 +1,14 @@
+(copy_files# ../grainc/grainc.re)
+
+(executable
+ (name grainc)
+ (modules grainc)
+ (modes js)
+ (libraries grain grain_diagnostics binaryen dune-build-info)
+ (js_of_ocaml
+  (flags
+   (:standard)
+   --disable
+   share
+   --wrap-with-fun=grainc
+   "--custom-header=export default grainc;")))

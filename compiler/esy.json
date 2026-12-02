@@ -16,6 +16,7 @@
       "GRAINFORMAT_JS_PATH": "#{self.target_dir / 'default' / 'grainformat' / 'grainformat.bc.js'}",
       "GRAINLSP_BIN_PATH": "#{self.target_dir / 'default' / 'grainlsp' / 'grainlsp.exe'}",
       "GRAINLSP_JS_PATH": "#{self.target_dir / 'default' / 'grainlsp' / 'grainlsp.bc.js'}",
+      "GRAINC_PLAYGROUND_JS_PATH": "#{self.target_dir / 'default' / 'playground' / 'grainc.bc.js'}",
       "CLI_BIN_DIR": "#{self.root / '..' / 'cli' / 'bin'}",
       "TEST_EXEC_PATH": "#{self.target_dir / 'default' / 'test' / 'test.exe'}",
       "TEST_JS_PATH": "#{self.target_dir / 'default' / 'test' / 'test.bc.js'}"
@@ -24,8 +25,10 @@
   "scripts": {
     "copy:exe": "cp -f #{$GRAINC_BIN_PATH} #{$GRAINDOC_BIN_PATH} #{$GRAINFORMAT_BIN_PATH} #{$GRAINLSP_BIN_PATH} #{$CLI_BIN_DIR}",
     "copy:js": "cp -f #{$GRAINC_JS_PATH} #{$GRAINDOC_JS_PATH} #{$GRAINFORMAT_JS_PATH} #{$GRAINLSP_JS_PATH}  #{$CLI_BIN_DIR}",
+    "copy:playground": "cp -f #{$GRAINC_PLAYGROUND_JS_PATH} #{self.root / 'playground' / 'grainc.bc.mjs'}",
     "clean": "rm -rf #{self.root}/_esy",
     "build:js": "esy b dune build @js --no-buffer -j 2",
+    "build:playground": "esy b dune build ./playground/grainc.bc.js --no-buffer",
     "test": "#{$TEST_EXEC_PATH}",
     "test:js": "node #{$TEST_JS_PATH}",
     "format": "dune build @fmt --auto-promote",
