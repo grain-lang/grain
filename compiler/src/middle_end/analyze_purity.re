@@ -137,7 +137,7 @@ module PurityArg: Anf_iterator.IterArgument = {
           _,
         ) =>
         false
-      | CPrimN(WasmMemoryCompare | AllocateAdt | AllocateRecord, _) => true
+      | CPrimN(AllocateAdt | AllocateRecord, _) => true
       | CArraySet(_)
       | CBoxAssign(_)
       | CAssign(_)

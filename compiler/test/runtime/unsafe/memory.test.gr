@@ -1,10 +1,10 @@
 module MemoryTest
 
-from "runtime/unsafe/wasmi32" include WasmI32
-from "runtime/unsafe/memory" include Memory
-from "runtime/malloc" include Malloc
+from "@runtime/unsafe/wasmi32" include WasmI32
+from "@runtime/unsafe/memory" include Memory
+from "@runtime/malloc" include Malloc
 
-from "runtime/debugPrint" include DebugPrint
+from "@runtime/unsafe/debugPrint" include DebugPrint
 
 // Memory.copy
 @unsafe
