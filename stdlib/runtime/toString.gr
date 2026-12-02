@@ -888,15 +888,15 @@ module Stringify {
     if (DS.loadCycleMarker(ref) != 0n) {
       reportCycle(ref, state.cycleMap)
     } else {
-      DataStructures.storeCycleMarker(ref, _VISITED_BIT)
+      DS.storeCycleMarker(ref, _VISITED_BIT)
       let content = if (TypeMetaData.isBoxRecord(ref)) {
-        let { _value } = WasmRef.toGrain(ref): Box<a>
+        let { boxValue } = WasmRef.toGrain(ref): Box<a>
         let state = nextState(state)
         Doc.Builder.asciiString("box")
           ++ Doc.Builder.parens(
             Doc.Builder.indent(
               Doc.Builder._break
-                ++ Doc.Builder.group(value(_value, state))
+                ++ Doc.Builder.group(value(boxValue, state))
                 ++ Doc.Builder.trailingComma()
             )
               ++ Doc.Builder._break
@@ -904,7 +904,7 @@ module Stringify {
       } else {
         _recordHelp(TypeMetaData.getRecordData(ref), state)
       }
-      DataStructures.storeCycleMarker(ref, 0n)
+      DS.storeCycleMarker(ref, 0n)
       cyclePrefix(ref, state.cycleMap, content)
     }
   }

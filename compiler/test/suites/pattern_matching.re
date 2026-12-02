@@ -104,7 +104,7 @@ describe("pattern matching", ({test, testSkip}) => {
   );
   assertSnapshot(
     "box_record_match",
-    "match(box(1)) { { _value: 1 } => true, _ => false}",
+    "match(box(1)) { { boxValue: 1 } => true, _ => false}",
   );
   /* Pattern matching on ADTs */
   assertSnapshot(

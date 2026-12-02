@@ -32,7 +32,7 @@ let _RESULT_ID = DS.untagSimpleNumber(builtinId("Result"))
 @unsafe
 let _RANGE_ID = DS.untagSimpleNumber(builtinId("Range"))
 @unsafe
-let _BOX_ID = untagSimpleNumber(builtinId("Box"))
+let _BOX_ID = DS.untagSimpleNumber(builtinId("Box"))
 
 /**
  * Provides the tuples contents.
@@ -282,6 +282,6 @@ provide let isListVariant = (ref: WasmRef) => {
 @unsafe
 provide let isBoxRecord = (ref: WasmRef) => {
   use WasmI32.{ (==) }
-  let typeId = untagSimpleNumber(DataStructures.loadRecordTypeId(ref))
+  let typeId = DS.untagSimpleNumber(DS.Record.getTypeId(ref))
   typeId == _BOX_ID
 }
