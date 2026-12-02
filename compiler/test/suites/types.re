@@ -621,3 +621,21 @@ describe("scoped types", ({test, testSkip}) => {
     "Error: Unbound constructor VariantC",
   );
 });
+
+describe("unsafe types", ({test, testSkip}) => {
+  let assertCompileError = makeCompileErrorRunner(test);
+
+  assertCompileError(
+    "internal_refs_are_unsafe",
+    {|
+      from "@std/string" include String
+      from "@runtime/unsafe/dataStructures" include DataStructures
+
+      let notAString: String = DataStructures.Tuple.toGrain(
+        DataStructures.Tuple.fromGrain((1, 2))
+      )
+      print(String.length(notAString))
+    |},
+    "Error: Wasm types cannot be used outside of an @unsafe context",
+  );
+});

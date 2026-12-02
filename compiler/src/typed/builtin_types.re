@@ -69,6 +69,14 @@ and ident_index_out_of_bounds = ident_create_predef_exn("IndexOutOfBounds")
 and ident_index_non_integer = ident_create_predef_exn("IndexNonInteger")
 and ident_match_failure = ident_create_predef_exn("MatchFailure");
 
+// GrainInternalRuntimeTypes module
+let ident_grain_internal_runtime_types =
+  ident_create("GrainInternalRuntimeTypes")
+and ident_runtime_tuple_ref = ident_create("TupleRef")
+and ident_runtime_array_ref = ident_create("ArrayRef")
+and ident_runtime_string_ref = ident_create("StringRef")
+and ident_runtime_bytes_ref = ident_create("BytesRef");
+
 let path_number = PIdent(ident_number)
 and path_exception = PIdent(ident_exception)
 and path_option = PIdent(ident_option)
@@ -99,6 +107,28 @@ and path_char = PIdent(ident_char)
 and path_void = PIdent(ident_void)
 and path_box = PIdent(ident_box)
 and path_array = PIdent(ident_array);
+
+// GrainInternalRuntimeTypes module
+let path_runtime_tuple_ref =
+  PExternal(
+    PIdent(ident_grain_internal_runtime_types),
+    ident_runtime_tuple_ref.name,
+  )
+and path_runtime_array_ref =
+  PExternal(
+    PIdent(ident_grain_internal_runtime_types),
+    ident_runtime_array_ref.name,
+  )
+and path_runtime_string_ref =
+  PExternal(
+    PIdent(ident_grain_internal_runtime_types),
+    ident_runtime_string_ref.name,
+  )
+and path_runtime_bytes_ref =
+  PExternal(
+    PIdent(ident_grain_internal_runtime_types),
+    ident_runtime_bytes_ref.name,
+  );
 
 let type_number = newgenty(TTyConstr(path_number, [], ref(TMemNil)))
 and type_exception = newgenty(TTyConstr(path_exception, [], ref(TMemNil)))
@@ -141,6 +171,16 @@ and type_array = var =>
   newgenty(TTyConstr(path_array, [var], ref(TMemNil)))
 and type_lambda = (args, res) => newgenty(TTyArrow(args, res, TComOk));
 
+// GrainInternalRuntimeTypes module
+let type_runtime_tuple_ref =
+  newgenty(TTyConstr(path_runtime_tuple_ref, [], ref(TMemNil)))
+and type_runtime_array_ref =
+  newgenty(TTyConstr(path_runtime_array_ref, [], ref(TMemNil)))
+and type_runtime_string_ref =
+  newgenty(TTyConstr(path_runtime_string_ref, [], ref(TMemNil)))
+and type_runtime_bytes_ref =
+  newgenty(TTyConstr(path_runtime_bytes_ref, [], ref(TMemNil)));
+
 let decl_abstr = (repr, path) => {
   type_params: [],
   type_arity: 0,
@@ -150,6 +190,12 @@ let decl_abstr = (repr, path) => {
   type_manifest: None,
   type_newtype_level: Some((0, 0)),
   type_allocation: repr,
+};
+
+let decl_module = items => {
+  md_type: TModSignature(items),
+  md_filepath: None,
+  md_loc: Location.dummy_loc,
 };
 
 let cstr = (id, args) => {
@@ -282,7 +328,30 @@ let decl_index_non_integer =
 let decl_match_failure =
   exception_create(ident_match_failure, [], TConstrSingleton);
 
-let initial_env = (add_type, add_extension, empty_env) =>
+let decl_grain_internal_runtime_types = [
+  TSigType(
+    ident_runtime_tuple_ref,
+    decl_abstr(WasmValue(WasmRef), path_runtime_tuple_ref),
+    TRecNot,
+  ),
+  TSigType(
+    ident_runtime_array_ref,
+    decl_abstr(WasmValue(WasmRef), path_runtime_array_ref),
+    TRecNot,
+  ),
+  TSigType(
+    ident_runtime_string_ref,
+    decl_abstr(WasmValue(WasmRef), path_runtime_string_ref),
+    TRecNot,
+  ),
+  TSigType(
+    ident_runtime_bytes_ref,
+    decl_abstr(WasmValue(WasmRef), path_runtime_bytes_ref),
+    TRecNot,
+  ),
+];
+
+let initial_env = (add_type, add_extension, add_module, empty_env) =>
   empty_env
   |> add_type(ident_number, decl_abstr(GrainValue, path_number))
   |> add_type(ident_exception, decl_exception)
@@ -317,7 +386,11 @@ let initial_env = (add_type, add_extension, empty_env) =>
   |> add_extension(ident_assertion_error, decl_assertion_error)
   |> add_extension(ident_index_out_of_bounds, decl_index_out_of_bounds)
   |> add_extension(ident_index_non_integer, decl_index_non_integer)
-  |> add_extension(ident_match_failure, decl_match_failure);
+  |> add_extension(ident_match_failure, decl_match_failure)
+  |> add_module(
+       ident_grain_internal_runtime_types,
+       decl_module(decl_grain_internal_runtime_types),
+     );
 
 let builtin_values =
   List.map(

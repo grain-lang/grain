@@ -2,7 +2,7 @@
 
 As of Grain `v0.8` [Wasm GC](https://github.com/WebAssembly/gc) is used to represent all grain values. This means that all values are represented either as an `ref i31` or `struct`. We use `ref i31`s to represent "stack" values, which are values that can be stored directly in a WebAssembly `i32`, and we use `struct`s to represent "heap" values, which are values that require more than 32 bits of data to represent. The layout of the `struct`s is described in the section on heap-allocated data.
 
-While this document describes the structure of grain values directly it is preferable to use helper functions provided by the runtime through `runtime/unsafe/conv` and `runtime/dataStructures` when manipulating grain values.
+While this document describes the structure of grain values directly it is preferable to use helper functions provided by the runtime through `@runtime/unsafe/dataStructures` when manipulating grain values.
 
 ## Value tagging
 
@@ -21,7 +21,7 @@ reserved         0b100
 constants        0b110
 ```
 
-Since all values are stored as `WasmRef`s we can use `WasmRef.isRefI31` from `runtime/unsafe/wasmref` to check if the value is a "stack" value, otherwise we can assume that it is a grain value however to be sure `isGrainHeapValue` can be used to ensure that the value is a grain value as opposed to a generic WebAssembly reference type. See the section on heap-allocated data for more information on determining the type of "heap" values.
+Since all values are stored as `WasmRef`s we can use `WasmRef.isRefI31` from `@runtime/unsafe/wasmref` to check if the value is a "stack" value, otherwise we can assume that it is a grain value however to be sure `isGrainHeapValue` can be used to ensure that the value is a grain value as opposed to a generic WebAssembly reference type. See the section on heap-allocated data for more information on determining the type of "heap" values.
 
 ## Structure of Stack-Allocated Data
 
@@ -251,7 +251,7 @@ The payload for rational numbers consists of two `wasmRef`s that contain the num
 
 #### BigInt
 
-The payload for big integers consist of a field for bitflags (e.g. to indicate the sign of the integer) and an array of 64-bit integers that represent the magnitude of the big integer. More information of the data layout of big integers can be found in the runtime in `runtime/bigint`
+The payload for big integers consist of a field for bitflags (e.g. to indicate the sign of the integer) and an array of 64-bit integers that represent the magnitude of the big integer. More information of the data layout of big integers can be found in the runtime in `@runtime/bigint`
 
 ```wasm
 (type $GrainBigInt (struct
