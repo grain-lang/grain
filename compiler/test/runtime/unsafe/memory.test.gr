@@ -66,7 +66,7 @@ let test = () => {
   // Equal regions
   Memory.fill(section1, 0n, length)
   Memory.fill(section2, 0n, length)
-  assert Memory.compare(section1, section2, 0n) == 0n
+  assert Memory.compare(section1, section2, length) == 0n
   // First region less than second
   Memory.fill(section1, 0n, length)
   Memory.fill(section2, 1n, length)
