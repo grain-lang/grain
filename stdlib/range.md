@@ -39,7 +39,7 @@ Functions and constants included in the Range module.
 </thead>
 <tbody>
 <tr><td><code>0.6.0</code></td><td>Treats all ranges as exclusive</td></tr>
-<tr><td><code>next</code></td><td>Add support for non-numeric ranges via a comparator function</td></tr>
+<tr><td><code>0.8.0</code></td><td>Add support for non-numeric ranges via a comparator function</td></tr>
 </tbody>
 </table>
 </details>
@@ -95,7 +95,7 @@ Range.inRange(compare=compare, (1, 2), { rangeStart: (1, 0), rangeEnd: (1, 5) })
 ### Range.**intersection**
 
 <details disabled>
-<summary tabindex="-1">Added in <code>next</code></summary>
+<summary tabindex="-1">Added in <code>0.8.0</code></summary>
 No other changes yet.
 </details>
 
@@ -231,7 +231,7 @@ Functions and constants included in the Range.Inclusive module.
 </thead>
 <tbody>
 <tr><td><code>0.3.0</code></td><td>Root APIs originally handled Inclusive & Exclusive variants</td></tr>
-<tr><td><code>next</code></td><td>Add support for non-numeric ranges via a comparator function</td></tr>
+<tr><td><code>0.8.0</code></td><td>Add support for non-numeric ranges via a comparator function</td></tr>
 </tbody>
 </table>
 </details>
@@ -287,7 +287,7 @@ Range.Inclusive.inRange(compare=compare, (1, 2), { rangeStart: (1, 0), rangeEnd:
 #### Range.Inclusive.**intersection**
 
 <details disabled>
-<summary tabindex="-1">Added in <code>next</code></summary>
+<summary tabindex="-1">Added in <code>0.8.0</code></summary>
 No other changes yet.
 </details>
 
