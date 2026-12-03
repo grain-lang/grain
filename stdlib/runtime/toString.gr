@@ -690,7 +690,7 @@ module Stringify {
   and tupleHelp = (items: Array<WasmRef>, isVariant, state) => {
     use Doc.Builder.{ (++) }
     let state = nextState(state)
-    let content = Doc.Builder.parens(
+    Doc.Builder.parens(
       Doc.Builder.indent(
         Doc.Builder.concatArrayMap(
           lead=next => Doc.Builder._break,
@@ -703,10 +703,6 @@ module Stringify {
       )
         ++ Doc.Builder._break
     )
-    match (items) {
-      [> _] when !isVariant => Doc.Builder.asciiString("box") ++ content,
-      _ => content,
-    }
   }
   /**
    * Converts a tuple value to its string representation.
@@ -887,12 +883,27 @@ module Stringify {
    * @returns A document layout representing the stringified record value
    */
   and _record = (ref: WasmRef, state) => {
+    use Doc.Builder.{ (++) }
     use WasmI32.{ (!=) }
     if (DS.loadCycleMarker(ref) != 0n) {
       reportCycle(ref, state.cycleMap)
     } else {
       DS.storeCycleMarker(ref, _VISITED_BIT)
-      let content = _recordHelp(TypeMetaData.getRecordData(ref), state)
+      let content = if (TypeMetaData.isBoxRecord(ref)) {
+        let { boxValue } = WasmRef.toGrain(ref): Box<a>
+        let state = nextState(state)
+        Doc.Builder.asciiString("box")
+          ++ Doc.Builder.parens(
+            Doc.Builder.indent(
+              Doc.Builder._break
+                ++ Doc.Builder.group(value(boxValue, state))
+                ++ Doc.Builder.trailingComma()
+            )
+              ++ Doc.Builder._break
+          )
+      } else {
+        _recordHelp(TypeMetaData.getRecordData(ref), state)
+      }
       DS.storeCycleMarker(ref, 0n)
       cyclePrefix(ref, state.cycleMap, content)
     }
