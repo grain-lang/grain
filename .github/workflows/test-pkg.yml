@@ -22,7 +22,7 @@ jobs:
             os: ubuntu-24.04-arm
             archive: tar.gz
           - target: mac-x64
-            os: macos-latest
+            os: macos-26-intel
             archive: tar.gz
           - target: mac-arm64
             os: macos-latest
