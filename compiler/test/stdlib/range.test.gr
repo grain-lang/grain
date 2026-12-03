@@ -65,6 +65,16 @@ assert Range.intersection(exclusiveAscendingRange, exclusiveSameRange) == None
 let exclusiveCharRange = { rangeStart: 'a', rangeEnd: 'd' }
 let exclusiveCharDescendingRange = { rangeStart: 'd', rangeEnd: 'a' }
 
+assert Range.inRange('a', exclusiveCharRange)
+assert Range.inRange('b', exclusiveCharRange)
+assert Range.inRange('c', exclusiveCharRange)
+assert !Range.inRange('d', exclusiveCharRange)
+assert !Range.inRange('z', exclusiveCharRange)
+
+assert Range.inRange('a', exclusiveCharDescendingRange)
+assert Range.inRange('c', exclusiveCharDescendingRange)
+assert !Range.inRange('d', exclusiveCharDescendingRange)
+
 assert Range.intersection(
   { rangeStart: 'a', rangeEnd: 'd' },
   { rangeStart: 'c', rangeEnd: 'f' }
@@ -76,8 +86,72 @@ assert Range.intersection(
 )
   == None
 
+// String ranges
+let exclusiveStringRange = { rangeStart: "abc", rangeEnd: "def" }
+let exclusiveStringDescendingRange = { rangeStart: "def", rangeEnd: "abc" }
+
+assert Range.inRange("abc", exclusiveStringRange)
+assert Range.inRange("abd", exclusiveStringRange)
+assert Range.inRange("c", exclusiveStringRange)
+assert !Range.inRange("def", exclusiveStringRange)
+assert !Range.inRange("xyz", exclusiveStringRange)
+
+assert Range.inRange("abc", exclusiveStringDescendingRange)
+assert Range.inRange("c", exclusiveStringDescendingRange)
+assert !Range.inRange("def", exclusiveStringDescendingRange)
+
+// Record ranges
+record Point {
+  x: Number,
+  y: Number,
+}
+let exclusiveRecordRange = {
+  rangeStart: { x: 1, y: 0 },
+  rangeEnd: { x: 1, y: 5 },
+}
+let exclusiveRecordDescendingRange = {
+  rangeStart: { x: 1, y: 5 },
+  rangeEnd: { x: 1, y: 0 },
+}
+
+assert Range.inRange({ x: 1, y: 0 }, exclusiveRecordRange)
+assert Range.inRange({ x: 1, y: 2 }, exclusiveRecordRange)
+assert !Range.inRange({ x: 1, y: 5 }, exclusiveRecordRange)
+assert !Range.inRange({ x: 0, y: 0 }, exclusiveRecordRange)
+assert !Range.inRange({ x: 2, y: 0 }, exclusiveRecordRange)
+
+assert Range.inRange({ x: 1, y: 0 }, exclusiveRecordDescendingRange)
+assert Range.inRange({ x: 1, y: 2 }, exclusiveRecordDescendingRange)
+assert !Range.inRange({ x: 1, y: 5 }, exclusiveRecordDescendingRange)
+
 // Custom compare (reverse numeric order)
 let revCompare = (a, b) => b - a
+
+// Under reverse compare, { rangeStart: 5, rangeEnd: 1 } is ascending
+assert Range.inRange(compare=revCompare, 5, { rangeStart: 5, rangeEnd: 1 })
+assert Range.inRange(compare=revCompare, 3, { rangeStart: 5, rangeEnd: 1 })
+assert !Range.inRange(compare=revCompare, 1, { rangeStart: 5, rangeEnd: 1 })
+assert !Range.inRange(compare=revCompare, 6, { rangeStart: 5, rangeEnd: 1 })
+assert Range.inRange(compare=revCompare, 3, { rangeStart: 1, rangeEnd: 5 })
+assert !Range.inRange(compare=revCompare, 1, { rangeStart: 1, rangeEnd: 5 })
+
+assert Range.inRange(compare=revCompare, 3, { rangeStart: 5, rangeEnd: 1 })
+  == true
+
+assert Range.inRange(compare=revCompare, 4, { rangeStart: 5, rangeEnd: 1 })
+  == true
+
+assert Range.inRange(compare=revCompare, 1, { rangeStart: 5, rangeEnd: 1 })
+  == false
+
+// NaN uses compare's ordering: NaN == NaN and NaN < all other numbers
+assert !Range.inRange(NaN, exclusiveAscendingRange)
+assert !Range.inRange(NaN, exclusiveDescendingRange)
+assert !Range.inRange(3, { rangeStart: 1, rangeEnd: NaN })
+assert !Range.inRange(3, { rangeStart: NaN, rangeEnd: NaN })
+assert !Range.inRange(NaN, { rangeStart: NaN, rangeEnd: NaN })
+assert Range.inRange(3, { rangeStart: NaN, rangeEnd: 5 })
+assert Range.inRange(NaN, { rangeStart: NaN, rangeEnd: 5 })
 
 assert Range.intersection(
   compare=revCompare,
@@ -183,6 +257,18 @@ module Inclusive {
   let inclusiveCharRange = { rangeStart: 'a', rangeEnd: 'c' }
   let inclusiveCharDescendingRange = { rangeStart: 'c', rangeEnd: 'a' }
 
+  assert Range.inRange('a', inclusiveCharRange)
+  assert Range.inRange('b', inclusiveCharRange)
+  assert Range.inRange('c', inclusiveCharRange)
+  assert !Range.inRange('d', inclusiveCharRange)
+
+  assert Range.inRange('a', inclusiveCharDescendingRange)
+  assert Range.inRange('c', inclusiveCharDescendingRange)
+  assert !Range.inRange('d', inclusiveCharDescendingRange)
+
+  assert Range.inRange('c', { rangeStart: 'a', rangeEnd: 'c' }) == true
+  assert Range.inRange('c', { rangeStart: 'c', rangeEnd: 'e' }) == true
+
   assert Range.intersection(
     { rangeStart: 'a', rangeEnd: 'c' },
     { rangeStart: 'c', rangeEnd: 'e' }
@@ -194,8 +280,67 @@ module Inclusive {
   )
     == None
 
+  // String ranges
+  let inclusiveStringRange = { rangeStart: "abc", rangeEnd: "def" }
+  let inclusiveStringDescendingRange = { rangeStart: "def", rangeEnd: "abc" }
+
+  assert Range.inRange("abc", inclusiveStringRange)
+  assert Range.inRange("abd", inclusiveStringRange)
+  assert Range.inRange("c", inclusiveStringRange)
+  assert Range.inRange("def", inclusiveStringRange)
+  assert !Range.inRange("xyz", inclusiveStringRange)
+
+  assert Range.inRange("abc", inclusiveStringDescendingRange)
+  assert Range.inRange("def", inclusiveStringDescendingRange)
+  assert !Range.inRange("xyz", inclusiveStringDescendingRange)
+
+  // Record ranges
+  let inclusiveRecordRange = {
+    rangeStart: { x: 1, y: 0 },
+    rangeEnd: { x: 1, y: 5 },
+  }
+  let inclusiveRecordDescendingRange = {
+    rangeStart: { x: 1, y: 5 },
+    rangeEnd: { x: 1, y: 0 },
+  }
+
+  assert Range.inRange({ x: 1, y: 0 }, inclusiveRecordRange)
+  assert Range.inRange({ x: 1, y: 2 }, inclusiveRecordRange)
+  assert Range.inRange({ x: 1, y: 5 }, inclusiveRecordRange)
+  assert !Range.inRange({ x: 0, y: 0 }, inclusiveRecordRange)
+  assert !Range.inRange({ x: 2, y: 0 }, inclusiveRecordRange)
+
+  assert Range.inRange({ x: 1, y: 0 }, inclusiveRecordDescendingRange)
+  assert Range.inRange({ x: 1, y: 5 }, inclusiveRecordDescendingRange)
+  assert !Range.inRange({ x: 2, y: 0 }, inclusiveRecordDescendingRange)
+
   // Custom compare (reverse numeric order)
   let revCompare = (a, b) => b - a
+
+  // Under reverse compare, { rangeStart: 5, rangeEnd: 1 } is ascending
+  assert Range.inRange(compare=revCompare, 5, { rangeStart: 5, rangeEnd: 1 })
+  assert Range.inRange(compare=revCompare, 3, { rangeStart: 5, rangeEnd: 1 })
+  assert Range.inRange(compare=revCompare, 1, { rangeStart: 5, rangeEnd: 1 })
+  assert !Range.inRange(compare=revCompare, 6, { rangeStart: 5, rangeEnd: 1 })
+  assert Range.inRange(compare=revCompare, 1, { rangeStart: 1, rangeEnd: 5 })
+
+  assert Range.inRange(compare=revCompare, 5, { rangeStart: 5, rangeEnd: 1 })
+    == true
+  assert Range.inRange(compare=revCompare, 3, { rangeStart: 5, rangeEnd: 1 })
+    == true
+  assert Range.inRange(compare=revCompare, 4, { rangeStart: 5, rangeEnd: 1 })
+    == true
+
+  // NaN uses compare's ordering: NaN == NaN and NaN < all other numbers
+  assert !Range.inRange(NaN, inclusiveAscendingRange)
+  assert !Range.inRange(NaN, inclusiveDescendingRange)
+  assert !Range.inRange(3, { rangeStart: 1, rangeEnd: NaN })
+  assert !Range.inRange(3, { rangeStart: NaN, rangeEnd: NaN })
+  assert Range.inRange(3, { rangeStart: NaN, rangeEnd: 5 })
+  assert Range.inRange(5, { rangeStart: NaN, rangeEnd: 5 })
+  assert Range.inRange(NaN, { rangeStart: NaN, rangeEnd: 5 })
+  assert Range.inRange(NaN, { rangeStart: 1, rangeEnd: NaN })
+  assert Range.inRange(NaN, { rangeStart: NaN, rangeEnd: NaN })
 
   assert Range.intersection(
     compare=revCompare,
