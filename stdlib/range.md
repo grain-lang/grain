@@ -72,6 +72,49 @@ Range.inRange(1, { rangeStart: 0, rangeEnd: 2 }) == true
 Range.inRange(10, { rangeStart: 0, rangeEnd: 2 }) == false
 ```
 
+### Range.**intersection**
+
+<details disabled>
+<summary tabindex="-1">Added in <code>next</code></summary>
+No other changes yet.
+</details>
+
+```grain
+intersection:
+  (?compare: ((value1: a, value2: a) => Number), range1: Range<a>,
+   range2: Range<a>) => Option<Range<a>>
+```
+
+Computes the intersection of the two ranges.
+
+Parameters:
+
+| param      | type                               | description                               |
+| ---------- | ---------------------------------- | ----------------------------------------- |
+| `?compare` | `(value1: a, value2: a) => Number` | The comparator function used for ordering |
+| `range1`   | `Range<a>`                         | The first range                           |
+| `range2`   | `Range<a>`                         | The second range                          |
+
+Returns:
+
+| type               | description                                                                        |
+| ------------------ | ---------------------------------------------------------------------------------- |
+| `Option<Range<a>>` | `Some(range)` containing the intersecting range if one exists, or `None` otherwise |
+
+Examples:
+
+```grain
+Range.intersection({ rangeStart: 0, rangeEnd: 3 }, { rangeStart: 2, rangeEnd: 5 }) == Some({ rangeStart: 2, rangeEnd: 3 })
+```
+
+```grain
+Range.intersection({ rangeStart: 0, rangeEnd: 2 }, { rangeStart: 2, rangeEnd: 4 }) == None
+```
+
+```grain
+Range.intersection({ rangeStart: 'a', rangeEnd: 'd' }, { rangeStart: 'c', rangeEnd: 'f' }) == Some({ rangeStart: 'c', rangeEnd: 'd' })
+```
+
 ### Range.**forEach**
 
 <details>
@@ -199,6 +242,49 @@ Range.Inclusive.inRange(1, { rangeStart: 0, rangeEnd: 1 }) == true
 
 ```grain
 Range.Inclusive.inRange(10, { rangeStart: 0, rangeEnd: 2 }) == false
+```
+
+#### Range.Inclusive.**intersection**
+
+<details disabled>
+<summary tabindex="-1">Added in <code>next</code></summary>
+No other changes yet.
+</details>
+
+```grain
+intersection:
+  (?compare: ((value1: a, value2: a) => Number), range1: Range<a>,
+   range2: Range<a>) => Option<Range<a>>
+```
+
+Computes the intersection of the two ranges.
+
+Parameters:
+
+| param      | type                               | description                               |
+| ---------- | ---------------------------------- | ----------------------------------------- |
+| `?compare` | `(value1: a, value2: a) => Number` | The comparator function used for ordering |
+| `range1`   | `Range<a>`                         | The first range                           |
+| `range2`   | `Range<a>`                         | The second range                          |
+
+Returns:
+
+| type               | description                                                                        |
+| ------------------ | ---------------------------------------------------------------------------------- |
+| `Option<Range<a>>` | `Some(range)` containing the intersecting range if one exists, or `None` otherwise |
+
+Examples:
+
+```grain
+Range.Inclusive.intersection({ rangeStart: 0, rangeEnd: 2 }, { rangeStart: 2, rangeEnd: 4 }) == Some({ rangeStart: 2, rangeEnd: 2 })
+```
+
+```grain
+Range.Inclusive.intersection({ rangeStart: 0, rangeEnd: 1 }, { rangeStart: 2, rangeEnd: 3 }) == None
+```
+
+```grain
+Range.Inclusive.intersection({ rangeStart: 'a', rangeEnd: 'c' }, { rangeStart: 'c', rangeEnd: 'e' }) == Some({ rangeStart: 'c', rangeEnd: 'c' })
 ```
 
 #### Range.Inclusive.**forEach**

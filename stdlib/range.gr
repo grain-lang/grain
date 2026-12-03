@@ -37,6 +37,40 @@ provide let inRange = (value, range) => {
 }
 
 /**
+ * Computes the intersection of the two ranges.
+ *
+ * @param compare: The comparator function used for ordering
+ * @param range1: The first range
+ * @param range2: The second range
+ * @returns `Some(range)` containing the intersecting range if one exists, or `None` otherwise
+ *
+ * @example Range.intersection({ rangeStart: 0, rangeEnd: 3 }, { rangeStart: 2, rangeEnd: 5 }) == Some({ rangeStart: 2, rangeEnd: 3 })
+ * @example Range.intersection({ rangeStart: 0, rangeEnd: 2 }, { rangeStart: 2, rangeEnd: 4 }) == None
+ * @example Range.intersection({ rangeStart: 'a', rangeEnd: 'd' }, { rangeStart: 'c', rangeEnd: 'f' }) == Some({ rangeStart: 'c', rangeEnd: 'd' })
+ *
+ * @since v0.8.0
+ */
+provide let intersection = (compare=compare, range1, range2) => {
+  let (lower1, upper1) = match (range1) {
+    { rangeStart: lower, rangeEnd: upper } when compare(lower, upper) <= 0 =>
+      (lower, upper),
+    { rangeStart: upper, rangeEnd: lower } => (lower, upper),
+  }
+  let (lower2, upper2) = match (range2) {
+    { rangeStart: lower, rangeEnd: upper } when compare(lower, upper) <= 0 =>
+      (lower, upper),
+    { rangeStart: upper, rangeEnd: lower } => (lower, upper),
+  }
+  let start = if (compare(lower1, lower2) >= 0) lower1 else lower2
+  let end = if (compare(upper1, upper2) <= 0) upper1 else upper2
+  if (compare(start, end) < 0) {
+    Some({ rangeStart: start, rangeEnd: end })
+  } else {
+    None
+  }
+}
+
+/**
  * Calls the given function with each number in the range.
  *
  * For increasing ranges, the value is increased by `1` in each iteration,
@@ -128,6 +162,40 @@ provide module Inclusive {
       { rangeStart: upper, rangeEnd: lower } when value >= lower
         && value <= upper => true,
       _ => false,
+    }
+  }
+
+  /**
+   * Computes the intersection of the two ranges.
+   *
+   * @param compare: The comparator function used for ordering
+   * @param range1: The first range
+   * @param range2: The second range
+   * @returns `Some(range)` containing the intersecting range if one exists, or `None` otherwise
+   *
+   * @example Range.Inclusive.intersection({ rangeStart: 0, rangeEnd: 2 }, { rangeStart: 2, rangeEnd: 4 }) == Some({ rangeStart: 2, rangeEnd: 2 })
+   * @example Range.Inclusive.intersection({ rangeStart: 0, rangeEnd: 1 }, { rangeStart: 2, rangeEnd: 3 }) == None
+   * @example Range.Inclusive.intersection({ rangeStart: 'a', rangeEnd: 'c' }, { rangeStart: 'c', rangeEnd: 'e' }) == Some({ rangeStart: 'c', rangeEnd: 'c' })
+   *
+   * @since v0.8.0
+   */
+  provide let intersection = (compare=compare, range1, range2) => {
+    let (lower1, upper1) = match (range1) {
+      { rangeStart: lower, rangeEnd: upper } when compare(lower, upper) <= 0 =>
+        (lower, upper),
+      { rangeStart: upper, rangeEnd: lower } => (lower, upper),
+    }
+    let (lower2, upper2) = match (range2) {
+      { rangeStart: lower, rangeEnd: upper } when compare(lower, upper) <= 0 =>
+        (lower, upper),
+      { rangeStart: upper, rangeEnd: lower } => (lower, upper),
+    }
+    let start = if (compare(lower1, lower2) >= 0) lower1 else lower2
+    let end = if (compare(upper1, upper2) <= 0) upper1 else upper2
+    if (compare(start, end) <= 0) {
+      Some({ rangeStart: start, rangeEnd: end })
+    } else {
+      None
     }
   }
 
