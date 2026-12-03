@@ -22,6 +22,45 @@ assert !Range.inRange(-1, exclusiveDescendingRange)
 assert !Range.inRange(1, exclusiveSameRange)
 assert !Range.inRange(3, exclusiveSameRange)
 
+// Range.intersection
+assert Range.intersection(
+  { rangeStart: 0, rangeEnd: 3 },
+  { rangeStart: 2, rangeEnd: 5 }
+)
+  == Some({ rangeStart: 2, rangeEnd: 3 })
+assert Range.intersection(
+  { rangeStart: 2, rangeEnd: 5 },
+  { rangeStart: 0, rangeEnd: 3 }
+)
+  == Some({ rangeStart: 2, rangeEnd: 3 })
+assert Range.intersection(
+  { rangeStart: 0, rangeEnd: 5 },
+  { rangeStart: 1, rangeEnd: 2 }
+)
+  == Some({ rangeStart: 1, rangeEnd: 2 })
+assert Range.intersection(
+  { rangeStart: 1, rangeEnd: 2 },
+  { rangeStart: 0, rangeEnd: 5 }
+)
+  == Some({ rangeStart: 1, rangeEnd: 2 })
+assert Range.intersection(
+  { rangeStart: 3, rangeEnd: 0 },
+  { rangeStart: 5, rangeEnd: 2 }
+)
+  == Some({ rangeStart: 2, rangeEnd: 3 })
+assert Range.intersection(
+  { rangeStart: 0, rangeEnd: 2 },
+  { rangeStart: 2, rangeEnd: 4 }
+)
+  == None
+assert Range.intersection(
+  { rangeStart: 0, rangeEnd: 2 },
+  { rangeStart: 3, rangeEnd: 5 }
+)
+  == None
+assert Range.intersection(exclusiveSameRange, exclusiveAscendingRange) == None
+assert Range.intersection(exclusiveAscendingRange, exclusiveSameRange) == None
+
 // Non-number ranges (Char)
 let exclusiveCharRange = { rangeStart: 'a', rangeEnd: 'd' }
 let exclusiveCharDescendingRange = { rangeStart: 'd', rangeEnd: 'a' }
@@ -35,6 +74,17 @@ assert !Range.inRange('z', exclusiveCharRange)
 assert Range.inRange('a', exclusiveCharDescendingRange)
 assert Range.inRange('c', exclusiveCharDescendingRange)
 assert !Range.inRange('d', exclusiveCharDescendingRange)
+
+assert Range.intersection(
+  { rangeStart: 'a', rangeEnd: 'd' },
+  { rangeStart: 'c', rangeEnd: 'f' }
+)
+  == Some({ rangeStart: 'c', rangeEnd: 'd' })
+assert Range.intersection(
+  { rangeStart: 'a', rangeEnd: 'c' },
+  { rangeStart: 'c', rangeEnd: 'e' }
+)
+  == None
 
 // String ranges
 let exclusiveStringRange = { rangeStart: "abc", rangeEnd: "def" }
@@ -103,6 +153,25 @@ assert !Range.inRange(NaN, { rangeStart: NaN, rangeEnd: NaN })
 assert Range.inRange(3, { rangeStart: NaN, rangeEnd: 5 })
 assert Range.inRange(NaN, { rangeStart: NaN, rangeEnd: 5 })
 
+assert Range.intersection(
+  compare=revCompare,
+  { rangeStart: 5, rangeEnd: 1 },
+  { rangeStart: 4, rangeEnd: 0 }
+)
+  == Some({ rangeStart: 4, rangeEnd: 1 })
+assert Range.intersection(
+  compare=revCompare,
+  { rangeStart: 5, rangeEnd: 3 },
+  { rangeStart: 3, rangeEnd: 1 }
+)
+  == None
+assert Range.intersection(
+  compare=(a, b) => a - b,
+  { rangeStart: 0, rangeEnd: 3 },
+  { rangeStart: 2, rangeEnd: 5 }
+)
+  == Some({ rangeStart: 2, rangeEnd: 3 })
+
 // Range.forEach
 // Note: the lists in these tests are reverse the iteration
 // order because we use `...results` to append the lists
@@ -150,6 +219,40 @@ module Inclusive {
   assert Range.inRange(1, inclusiveSameRange)
   assert !Range.inRange(3, inclusiveSameRange)
 
+  // Range.intersect
+  assert Range.intersection(
+    { rangeStart: 0, rangeEnd: 3 },
+    { rangeStart: 2, rangeEnd: 5 }
+  )
+    == Some({ rangeStart: 2, rangeEnd: 3 })
+  assert Range.intersection(
+    { rangeStart: 0, rangeEnd: 2 },
+    { rangeStart: 2, rangeEnd: 4 }
+  )
+    == Some({ rangeStart: 2, rangeEnd: 2 })
+  assert Range.intersection(
+    { rangeStart: 0, rangeEnd: 5 },
+    { rangeStart: 1, rangeEnd: 2 }
+  )
+    == Some({ rangeStart: 1, rangeEnd: 2 })
+  assert Range.intersection(
+    { rangeStart: 3, rangeEnd: 0 },
+    { rangeStart: 5, rangeEnd: 2 }
+  )
+    == Some({ rangeStart: 2, rangeEnd: 3 })
+  assert Range.intersection(inclusiveSameRange, inclusiveSameRange)
+    == Some({ rangeStart: 1, rangeEnd: 1 })
+  assert Range.intersection(
+    { rangeStart: 0, rangeEnd: 1 },
+    { rangeStart: 2, rangeEnd: 3 }
+  )
+    == None
+  assert Range.intersection(
+    { rangeStart: 0, rangeEnd: 1 },
+    { rangeStart: 3, rangeEnd: 2 }
+  )
+    == None
+
   // Non-number ranges (Char)
   let inclusiveCharRange = { rangeStart: 'a', rangeEnd: 'c' }
   let inclusiveCharDescendingRange = { rangeStart: 'c', rangeEnd: 'a' }
@@ -165,6 +268,17 @@ module Inclusive {
 
   assert Range.inRange('c', { rangeStart: 'a', rangeEnd: 'c' }) == true
   assert Range.inRange('c', { rangeStart: 'c', rangeEnd: 'e' }) == true
+
+  assert Range.intersection(
+    { rangeStart: 'a', rangeEnd: 'c' },
+    { rangeStart: 'c', rangeEnd: 'e' }
+  )
+    == Some({ rangeStart: 'c', rangeEnd: 'c' })
+  assert Range.intersection(
+    { rangeStart: 'a', rangeEnd: 'b' },
+    { rangeStart: 'd', rangeEnd: 'e' }
+  )
+    == None
 
   // String ranges
   let inclusiveStringRange = { rangeStart: "abc", rangeEnd: "def" }
@@ -227,6 +341,31 @@ module Inclusive {
   assert Range.inRange(NaN, { rangeStart: NaN, rangeEnd: 5 })
   assert Range.inRange(NaN, { rangeStart: 1, rangeEnd: NaN })
   assert Range.inRange(NaN, { rangeStart: NaN, rangeEnd: NaN })
+
+  assert Range.intersection(
+    compare=revCompare,
+    { rangeStart: 5, rangeEnd: 1 },
+    { rangeStart: 4, rangeEnd: 0 }
+  )
+    == Some({ rangeStart: 4, rangeEnd: 1 })
+  assert Range.intersection(
+    compare=revCompare,
+    { rangeStart: 5, rangeEnd: 3 },
+    { rangeStart: 3, rangeEnd: 1 }
+  )
+    == Some({ rangeStart: 3, rangeEnd: 3 })
+  assert Range.intersection(
+    compare=revCompare,
+    { rangeStart: 5, rangeEnd: 4 },
+    { rangeStart: 2, rangeEnd: 1 }
+  )
+    == None
+  assert Range.intersection(
+    compare=(a, b) => a - b,
+    { rangeStart: 0, rangeEnd: 2 },
+    { rangeStart: 2, rangeEnd: 4 }
+  )
+    == Some({ rangeStart: 2, rangeEnd: 2 })
 
   let mut results = []
   Range.forEach(idx => {

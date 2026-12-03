@@ -24,14 +24,16 @@ from "@runtime/unsafe/wasmf32" include WasmF32
 from "@runtime/unsafe/wasmf64" include WasmF64
 from "@runtime/unsafe/wasmref" include WasmRef
 use WasmRef.{ module WasmArrayRef }
+from "@runtime/unsafe/dataStructures" include DataStructures as DS
+use GrainInternalRuntimeTypes.{ type StringRef }
 from "@runtime/exception" include Exception
-from "@runtime/dataStructures" include DataStructures as DS
 
 // things we need which are missing due to --no-pervasives:
 primitive (!) = "@not"
 primitive (&&) = "@and"
 primitive (||) = "@or"
 primitive throw = "@throw"
+primitive magic = "@magic"
 
 /*
  * Layout:
@@ -102,15 +104,15 @@ let lnot = n => {
 }
 
 @unsafe
-let init = DS.allocateBigInt
+let init = DS.BigInt.make
 
 @unsafe
-provide let getSize = DS.getBigIntSize
+provide let getSize = DS.BigInt.getSize
 
 @unsafe
-provide let getFlags = DS.getBigIntFlags
+provide let getFlags = DS.BigInt.getFlags
 @unsafe
-provide let setFlags = DS.setBigIntFlags
+provide let setFlags = DS.BigInt.setFlags
 
 @unsafe
 let flagIsSet = (ref, flag) => {
@@ -141,12 +143,12 @@ let setFlag = (ref, flag, value) => {
 
 @unsafe
 provide let getLimb = (ref, i) => {
-  WasmArrayRef.getI64(DS.getBigIntArrayRef(ref), i)
+  WasmArrayRef.getI64(DS.BigInt.getLimbData(ref), i)
 }
 
 @unsafe
 let setLimb = (ref, i, v) => {
-  WasmArrayRef.setI64(DS.getBigIntArrayRef(ref), i, v)
+  WasmArrayRef.setI64(DS.BigInt.getLimbData(ref), i, v)
 }
 
 @unsafe
@@ -204,9 +206,9 @@ let clone = num => {
   let size = getSize(num)
   let ret = init(size)
   WasmArrayRef.copyI64(
-    DS.getBigIntArrayRef(ret),
+    DS.BigInt.getLimbData(ret),
     0n,
-    DS.getBigIntArrayRef(num),
+    DS.BigInt.getLimbData(num),
     0n,
     size
   )
@@ -219,9 +221,9 @@ let cloneWithLen = (num, len) => {
   let oldlen = getSize(num)
   let ret = init(len)
   WasmArrayRef.copyI64(
-    DS.getBigIntArrayRef(ret),
+    DS.BigInt.getLimbData(ret),
     0n,
-    DS.getBigIntArrayRef(num),
+    DS.BigInt.getLimbData(num),
     0n,
     if (WasmI32.ltU(oldlen, len)) oldlen else len
   )
@@ -699,7 +701,9 @@ let getDigit = n => {
   if (WasmRef.isRefI31(_DIGITS)) {
     _DIGITS = WasmRef.fromGrain("0123456789abcdefghijklmnopqrstuvwxyz")
   }
-  DS.tagChar(WasmArrayRef.getI8U(DS.getStringArrayRef(_DIGITS), n))
+  DS.tagChar(
+    WasmArrayRef.getI8U(DS.String.getData(magic(_DIGITS): StringRef), n)
+  )
 }
 
 @unsafe
@@ -783,8 +787,16 @@ provide let bigIntToString = (num, base) => {
       result = ['-', ...result]
       length += 1n
     }
-    let ret = DS.allocateString(length)
-    let retArray = DS.getStringArrayRef(ret)
+    @unsafe
+    let rec computeLength = (lst, acc) => {
+      match (lst) {
+        [] => acc,
+        [_, ...tl] => computeLength(tl, acc + 1n),
+      }
+    }
+    let length = computeLength(result, 0n)
+    let ret = DS.String.make(length)
+    let retArray = DS.String.getData(ret)
     for (let mut i = 0n; i < length; i += 1n) {
       match (result) {
         [hd, ...tl] => {
@@ -794,7 +806,7 @@ provide let bigIntToString = (num, base) => {
         [] => break, // <- impossible as length == result.length
       }
     }
-    WasmRef.toGrain(ret): String
+    DS.String.toGrain(ret)
   }
 }
 
@@ -869,9 +881,9 @@ let unsignedAddInt = (num1, int) => {
     if (WasmI64.eqz(carry) && i < n - 1n) {
       // if we're not carrying, then there's nothing left to do but copy
       WasmArrayRef.copyI64(
-        DS.getBigIntArrayRef(dest),
+        DS.BigInt.getLimbData(dest),
         i + 1n,
-        DS.getBigIntArrayRef(num1),
+        DS.BigInt.getLimbData(num1),
         i + 1n,
         num1Limbs - (i + 1n)
       )
@@ -968,9 +980,9 @@ let unsignedSubIntImpl = (num1, int) => {
     if (WasmI64.eqz(carry) && i < n - 1n) {
       // if we're not carrying, then there's nothing left to do but copy
       WasmArrayRef.copyI64(
-        DS.getBigIntArrayRef(dest),
+        DS.BigInt.getLimbData(dest),
         i + 1n,
-        DS.getBigIntArrayRef(num1),
+        DS.BigInt.getLimbData(num1),
         i + 1n,
         num1Limbs - (i + 1n)
       )
@@ -1544,7 +1556,7 @@ provide let popcnt = num => {
       let limbtz = WasmI64.popcnt(limb)
       ret += limbtz
     }
-    Some(WasmRef.toGrain(DS.newInt64(ret)): Int64)
+    Some(DS.Int64.toInt64(ret))
   }
 }
 
