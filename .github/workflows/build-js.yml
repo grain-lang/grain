@@ -13,7 +13,7 @@ on:
         default: "ubuntu-latest"
         options:
           - ubuntu-latest
-          - macos-latest
+          - macos-26-intel
           - windows-latest
       ref:
         description: Git reference to checkout
@@ -102,7 +102,7 @@ jobs:
             runner: ubuntu-latest
             archive: tar.gz
           - target: mac-x64
-            runner: macos-latest
+            runner: macos-26-intel
             archive: tar.gz
           - target: mac-arm64
             runner: macos-latest
