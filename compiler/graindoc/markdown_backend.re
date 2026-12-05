@@ -100,6 +100,14 @@ module Markdown = {
   let code = doc => group(string("`") ++ doc ++ string("`"));
 
   /**
+   * Sanitizes inline text content for a markdown document by replacing newlines with `<br/>` tags.
+   * @param text The text to make inline
+   * @return A doctree containing the inline text
+   */
+  let inline_text = text =>
+    string(Str.global_replace(Str.regexp("[\r\n]+"), "<br/>", text));
+
+  /**
    * Generates a bullet list for a markdown document.
    * @param items The items in the bullet list
    * @return A doctree containing the bullet list
@@ -114,6 +122,36 @@ module Markdown = {
     )
     ++ hardline
     ++ hardline;
+  };
+
+  /**
+   * Generates a table for a markdown document.
+   *
+   * All columns will be padded to the width of the widest cell in that column,
+   * and all rows must have the same number of cells.
+   *
+   * @param headers The headers of the table
+   * @param rows The rows of the table
+   * @return A doctree containing the table
+   */
+  let table = (~headers: list(Doc.t), rows: list(list(Doc.t))) => {
+    let header_count = List.length(headers);
+    let all_match =
+      List.for_all(row => List.length(row) == header_count, rows);
+    if (all_match) {
+      Doc.tabulate(
+        ~min_column_width=3,
+        ~row_prefix=string("| "),
+        ~column_separator=string(" | "),
+        ~row_suffix=string(" |"),
+        ~padding_char=(row_index, column_index) => row_index == 1 ? '-' : ' ',
+        [headers, List.map(_ => string("-"), headers), ...rows],
+      )
+      ++ hardline
+      ++ hardline;
+    } else {
+      failwith("Your rows didn't all have the correct length");
+    };
   };
 };
 
@@ -268,19 +306,23 @@ let emit_record_info = (record_info: record_info) =>
   if (has_any_record_field_descrs(record_info)) {
     group(
       Markdown.paragraph(string("Fields:"))
-      ++ string(
-           Grain_utils.Markdown.table(
-             ~headers=["name", "type", "description"],
-             List.map(
-               rf => {
-                 [
-                   Grain_utils.Markdown.code(rf.field_name),
-                   Grain_utils.Markdown.code(rf.field_type),
+      ++ Markdown.table(
+           ~headers=[
+             string("name"),
+             string("type"),
+             string("description"),
+           ],
+           List.map(
+             rf => {
+               [
+                 Markdown.code(string(rf.field_name)),
+                 Markdown.code(string(rf.field_type)),
+                 Markdown.inline_text(
                    Option.value(rf.field_desc, ~default=""),
-                 ]
-               },
-               record_info,
-             ),
+                 ),
+               ]
+             },
+             record_info,
            ),
          ),
     );
@@ -332,22 +374,20 @@ let emit_params = params => {
   | [] => empty
   | _ when List.exists(param => Option.is_some(param.param_desc), params) =>
     Markdown.paragraph(string("Parameters:"))
-    ++ string(
-         Grain_utils.Markdown.table(
-           ~headers=["param", "type", "description"],
-           List.map(
-             ({param_name, param_type, param_desc}) => {
-               [
-                 Grain_utils.Markdown.code(param_name),
-                 Grain_utils.Markdown.code(param_type),
-                 switch (param_desc) {
-                 | None => ""
-                 | Some(msg) => msg
-                 },
-               ]
-             },
-             params,
-           ),
+    ++ Markdown.table(
+         ~headers=[string("param"), string("type"), string("description")],
+         List.map(
+           ({param_name, param_type, param_desc}) => {
+             [
+               Markdown.code(string(param_name)),
+               Markdown.code(string(param_type)),
+               switch (param_desc) {
+               | None => string("")
+               | Some(msg) => Markdown.inline_text(msg)
+               },
+             ]
+           },
+           params,
          ),
        )
   | _ => empty
@@ -358,14 +398,12 @@ let emit_returns = (returns: returns) => {
   switch (returns.returns_desc) {
   | None => empty
   | Some(returns_desc) =>
-    let returns_type = Grain_utils.Markdown.code(returns.returns_type);
+    let returns_type = Markdown.code(string(returns.returns_type));
     Markdown.paragraph(string("Returns:"))
-    ++ string(
-         Grain_utils.Markdown.table(
-           ~headers=["type", "description"],
-           // Returns is only 1 item but we want to put it in a table, so we wrap in an outer list
-           [[returns_type, returns_desc]],
-         ),
+    ++ Markdown.table(
+         ~headers=[string("type"), string("description")],
+         // Returns is only 1 item but we want to put it in a table, so we wrap in an outer list
+         [[returns_type, Markdown.inline_text(returns_desc)]],
        );
   };
 };
