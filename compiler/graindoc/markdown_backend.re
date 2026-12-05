@@ -4,9 +4,7 @@ open Docblock.Errors;
 open Grain_formatting;
 open Grain_formatting.Doc;
 
-// ┌──────────────────────────────────────────────────────────────────────────┐
-// │                             DOCTREE PRINTERS                             │
-// └──────────────────────────────────────────────────────────────────────────┘
+// DOCTREE PRINTERS
 /** Utilities for generating markdown doctrees. */
 module Markdown = {
   /**
@@ -155,9 +153,7 @@ module Html = {
   let code = doc => group(string("<code>") ++ doc ++ string("</code>"));
 };
 
-// ┌──────────────────────────────────────────────────────────────────────────┐
-// │                                 HELPERS                                  │
-// └──────────────────────────────────────────────────────────────────────────┘
+// HELPERS
 let has_any_record_field_descrs = fields =>
   List.exists(f => Option.is_some(f.field_desc), fields);
 let variant_has_desc = variant =>
@@ -172,9 +168,7 @@ let get_api_title = (~namespace, name) => {
   Option.fold(~none=name, ~some=ns => ns ++ "." ++ name, namespace);
 };
 
-// ┌──────────────────────────────────────────────────────────────────────────┐
-// │                            ATTRIBUTE EMITTERS                            │
-// └──────────────────────────────────────────────────────────────────────────┘
+// ATTRIBUTE EMITTERS
 let join = (f, lst) => {
   List.fold_left((acc, item) => acc ++ f(item), empty, lst);
 };
@@ -383,8 +377,8 @@ let emit_throws = (throws: list(throw)) => {
     // Used for joining multiple `@throws` annotations with the exact same type
     module StringMap = Map.Make(String);
     let entries =
-      List.fold_left(
-        (map, {txt: {throw_type, throw_msg}}: throw) => {
+      List.fold_right(
+        ({txt: {throw_type, throw_msg}}: throw, map) => {
           StringMap.update(
             throw_type,
             descs => {
@@ -396,8 +390,8 @@ let emit_throws = (throws: list(throw)) => {
             map,
           )
         },
-        StringMap.empty,
         throws,
+        StringMap.empty,
       );
     Markdown.paragraph(string("Throws:"))
     ++ join(
@@ -418,9 +412,7 @@ let emit_function_info = (function_info: option(function_info)) => {
   };
 };
 
-// ┌──────────────────────────────────────────────────────────────────────────┐
-// │                              ITEM EMITTERS                               │
-// └──────────────────────────────────────────────────────────────────────────┘
+// ITEM EMITTERS
 
 /**
  * Emits a markdown doctree for the given value documentation.

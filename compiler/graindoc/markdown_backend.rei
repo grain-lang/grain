@@ -2,9 +2,7 @@ open Docblock.Docir;
 open Grain_formatting;
 open Grain_formatting.Doc;
 
-// ┌──────────────────────────────────────────────────────────────────────────┐
-// │                              ITEM EMITTERS                               │
-// └──────────────────────────────────────────────────────────────────────────┘
+// ITEM EMITTERS
 
 /**
  * Emits a markdown doctree for the given value documentation.
