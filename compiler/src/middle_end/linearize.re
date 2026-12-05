@@ -1088,7 +1088,7 @@ let rec transl_imm =
           Array.to_list(args),
         ),
       );
-    let (typath, _, tydecl) = Ctype.extract_concrete_typedecl(env, typ);
+    let (_, typath, tydecl) = Ctype.extract_concrete_typedecl(env, typ);
     let ty_id = get_type_id(typath, env);
     let type_hash = get_type_hash(tydecl);
     (
