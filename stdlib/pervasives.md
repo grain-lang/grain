@@ -956,8 +956,8 @@ Parameters:
 
 Returns:
 
-| type | description                                                     |
-| ---- | --------------------------------------------------------------- |
+| type | description                                                   |
+| ---- | ------------------------------------------------------------- |
 | `a`  | Anything and nothing—your program won't continue past a throw |
 
 ### Pervasives.**fail**
@@ -977,8 +977,8 @@ Parameters:
 
 Returns:
 
-| type | description                                                               |
-| ---- | ------------------------------------------------------------------------- |
+| type | description                                                             |
+| ---- | ----------------------------------------------------------------------- |
 | `a`  | Anything and nothing—your program won't continue past a fail expression |
 
 ### Pervasives.**identity**
