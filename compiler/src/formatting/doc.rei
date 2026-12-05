@@ -29,6 +29,17 @@ let concat_map:
   ) =>
   t;
 
+let tabulate:
+  (
+    ~min_column_width: int=?,
+    ~row_prefix: t=?,
+    ~column_separator: t=?,
+    ~row_suffix: t=?,
+    ~padding_char: (int, int) => char=?,
+    list(list(t))
+  ) =>
+  t;
+
 let comma: t;
 let comma_breakable_space: t;
 let trailing_comma: t;
