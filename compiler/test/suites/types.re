@@ -237,6 +237,24 @@ describe("aliased types", ({test, testSkip}) => {
     |},
     "8\n",
   );
+
+  assertRun(
+    "regression_aliased_builtin_type_1",
+    {|
+      type Interval = Range<Number>
+      print({ rangeStart: 1, rangeEnd: 10 }: Interval)
+    |},
+    "{ rangeStart: 1, rangeEnd: 10 }\n",
+  );
+  assertRun(
+    "regression_aliased_builtin_type_2",
+    {|
+      type Interval = Range<Number>
+      type IntervalInterval = Interval
+      print({ rangeStart: 1, rangeEnd: 10 }: IntervalInterval)
+    |},
+    "{ rangeStart: 1, rangeEnd: 10 }\n",
+  );
 });
 
 describe("abstract types", ({test, testSkip}) => {
