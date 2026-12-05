@@ -6,9 +6,7 @@ open Errors;
 module Docir = Docir;
 module Errors = Errors;
 
-// ┌──────────────────────────────────────────────────────────────────────────┐
-// │                               AST GENERATION                             │
-// └──────────────────────────────────────────────────────────────────────────┘
+// AST GENERATION
 
 /**
  * Generates a docir from a type description.

@@ -1,9 +1,7 @@
 open Grain_parsing;
 open Sexplib.Conv;
 
-// ┌──────────────────────────────────────────────────────────────────────────┐
-// │                             ATTRIBUTE TYPES                              │
-// └──────────────────────────────────────────────────────────────────────────┘
+// ATTRIBUTE TYPES
 
 /** The graindoc information for a description attribute. */
 [@deriving sexp]
@@ -65,9 +63,7 @@ type throw_info = {
 [@deriving sexp]
 type throw = Location.loc(throw_info);
 
-// ┌──────────────────────────────────────────────────────────────────────────┐
-// │                             STRUCTURAL TYPES                             │
-// └──────────────────────────────────────────────────────────────────────────┘
+// STRUCTURAL TYPES
 
 /** The base graindoc information for a `type`, `value`, or `module`. */
 [@deriving sexp]

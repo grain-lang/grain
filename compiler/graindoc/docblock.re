@@ -7,9 +7,7 @@ open Errors;
 module Docir = Docir;
 module Errors = Errors;
 
-// ┌──────────────────────────────────────────────────────────────────────────┐
-// │                              COMMENT HANDLING                            │
-// └──────────────────────────────────────────────────────────────────────────┘
+// COMMENT HANDLING
 
 type comment_info = (Comments.description, Comments.attributes);
 
@@ -57,9 +55,7 @@ let get_comment_for_loc =
   };
 };
 
-// ┌──────────────────────────────────────────────────────────────────────────┐
-// │                             EXTRACTION HELPERS                           │
-// └──────────────────────────────────────────────────────────────────────────┘
+// EXTRACTION HELPERS
 
 /**
  * Extracts the base graindoc information from a comment.
@@ -276,7 +272,7 @@ let extract_function_info =
           returns_type: Printtyp.string_of_type_sch(returns_type),
           returns_desc,
         },
-        throws,
+        throws: List.rev(throws),
       }),
       (description, attributes),
     );
@@ -352,9 +348,7 @@ let extract_adt_type_content = (content: list(Types.constructor_declaration)) =>
   content;
 };
 
-// ┌──────────────────────────────────────────────────────────────────────────┐
-// │                               AST GENERATION                             │
-// └──────────────────────────────────────────────────────────────────────────┘
+// AST GENERATION
 
 /**
  * Generates a docir from a type description.

@@ -2,12 +2,7 @@
  (name docblock)
  (public_name graindoc.docblock)
  (modules docblock docir errors)
- (libraries
-  grain
-  grain_diagnostics
-  grain_utils
-  ppx_sexp_conv.runtime-lib
-  sexplib)
+ (libraries grain grain_diagnostics grain_utils sexplib)
  (preprocess
   (pps ppx_sexp_conv)))
 
