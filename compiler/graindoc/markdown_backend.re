@@ -135,23 +135,16 @@ module Markdown = {
    * @return A doctree containing the table
    */
   let table = (~headers: list(Doc.t), rows: list(list(Doc.t))) => {
-    let header_count = List.length(headers);
-    let all_match =
-      List.for_all(row => List.length(row) == header_count, rows);
-    if (all_match) {
-      Doc.tabulate(
-        ~min_column_width=3,
-        ~row_prefix=string("| "),
-        ~column_separator=string(" | "),
-        ~row_suffix=string(" |"),
-        ~padding_char=(row_index, column_index) => row_index == 1 ? '-' : ' ',
-        [headers, List.map(_ => string("-"), headers), ...rows],
-      )
-      ++ hardline
-      ++ hardline;
-    } else {
-      failwith("Your rows didn't all have the correct length");
-    };
+    Doc.tabulate(
+      ~min_column_width=3,
+      ~row_prefix=string("| "),
+      ~column_separator=string(" | "),
+      ~row_suffix=string(" |"),
+      ~padding_char=(row_index, column_index) => row_index == 1 ? '-' : ' ',
+      [headers, List.map(_ => string("-"), headers), ...rows],
+    )
+    ++ hardline
+    ++ hardline;
   };
 };
 
@@ -608,16 +601,14 @@ let rec emit_module =
  * Emits a markdown doctree for the given module documentation.
  *
  * @param current_version The current version of the document being documented. Used for `@since` and `@history` attributes.
- * @param module_name The name of the module being documented.
  * @param module_info The module documentation to emit.
  * @return The markdown document for the given module documentation.
  *
  * @raise Error if the `current_version` is not provided and there are `@since` or `@history` attributes in the documentation.
  */
-let emit_document =
-    (~current_version, module_name: string, module_info: module_info) => {
+let emit_document = (~current_version, module_info: module_info) => {
   group(
-    Markdown.frontmatter([("title", module_name)])
+    Markdown.frontmatter([("title", module_info.name)])
     ++ emit_module(
          ~current_version,
          ~top_level=true,

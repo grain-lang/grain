@@ -51,11 +51,9 @@ let emit_module:
  * Emits a markdown doctree for the given module documentation.
  *
  * @param current_version The current version of the document being documented. Used for `@since` and `@history` attributes.
- * @param module_name The name of the module being documented.
  * @param module_info The module documentation to emit.
  * @return The markdown document for the given module documentation.
  *
  * @raise Error if the `current_version` is not provided and there are `@since` or `@history` attributes in the documentation.
  */
-let emit_document:
-  (~current_version: option(string), string, module_info) => Doc.t;
+let emit_document: (~current_version: option(string), module_info) => Doc.t;

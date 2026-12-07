@@ -75,8 +75,8 @@ let extract_base_info =
   };
 
   let (base_info, attributes) =
-    List.fold_right(
-      (attribute, (base_info, attributes)) => {
+    List.fold_left(
+      ((base_info, attributes), attribute) => {
         let {attr, attr_loc}: Comment_attributes.t = attribute;
         switch (attr) {
         | Deprecated({attr_desc}) => (
@@ -137,13 +137,21 @@ let extract_base_info =
         | _ => (base_info, [attribute, ...attributes])
         };
       },
-      attributes,
       (base_info, []),
+      attributes,
     );
 
-  let comment_info = (description, attributes);
+  let comment_info = (description, List.rev(attributes));
 
-  (base_info, comment_info);
+  (
+    {
+      ...base_info,
+      deprecations: List.rev(base_info.deprecations),
+      history: List.rev(base_info.history),
+      examples: List.rev(base_info.examples),
+    },
+    comment_info,
+  );
 };
 
 /**

@@ -80,11 +80,8 @@ let compile = (input: Fp.t(Fp.absolute)) => {
 
 let generate_docs =
     (~current_version, ~output=?, program: Typedtree.typed_program) => {
-  let module_name = program.module_name.txt;
-
   let docir = Docblock.from_program(program);
-  let doctree =
-    Markdown_backend.emit_document(~current_version, module_name, docir);
+  let doctree = Markdown_backend.emit_document(~current_version, docir);
   let contents =
     Grain_formatting.Doc.Engine.to_string(
       ~eol=Fs_access.LF,
