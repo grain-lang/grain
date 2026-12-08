@@ -263,6 +263,30 @@ path_rename:
   (WasmI32, WasmI32, WasmI32, WasmI32, WasmI32, WasmI32) => WasmI32
 ```
 
+### Wasi.**sock_accept**
+
+```grain
+sock_accept: (WasmI32, WasmI32, WasmI32) => WasmI32
+```
+
+### Wasi.**sock_recv**
+
+```grain
+sock_recv: (WasmI32, WasmI32, WasmI32, WasmI32, WasmI32, WasmI32) => WasmI32
+```
+
+### Wasi.**sock_send**
+
+```grain
+sock_send: (WasmI32, WasmI32, WasmI32, WasmI32, WasmI32) => WasmI32
+```
+
+### Wasi.**sock_shutdown**
+
+```grain
+sock_shutdown: (WasmI32, WasmI32) => WasmI32
+```
+
 ### Wasi.**_CLOCK_REALTIME**
 
 ```grain
@@ -369,6 +393,42 @@ _FDFLAG_RSYNC: WasmI32
 
 ```grain
 _FDFLAG_SYNC: WasmI32
+```
+
+### Wasi.**_RIPEEK**
+
+```grain
+_RIPEEK: WasmI32
+```
+
+### Wasi.**_RIWAITALL**
+
+```grain
+_RIWAITALL: WasmI32
+```
+
+### Wasi.**_RODATA_TRUNCATED**
+
+```grain
+_RODATA_TRUNCATED: WasmI32
+```
+
+### Wasi.**_SDRD**
+
+```grain
+_SDRD: WasmI32
+```
+
+### Wasi.**_SDWR**
+
+```grain
+_SDWR: WasmI32
+```
+
+### Wasi.**_SIDEFAULT**
+
+```grain
+_SIDEFAULT: WasmI32
 ```
 
 ### Wasi.**_WHENCE_SET**

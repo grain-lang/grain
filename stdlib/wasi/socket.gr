@@ -1,0 +1,281 @@
+/**
+ * @module Socket: Utilities for handling server sockets
+ *
+ * @example from "@std/wasi/socket" include Socket
+ *
+ * @since v0.8.0
+ */
+module Socket
+
+from "@runtime/unsafe/wasmi32" include WasmI32
+use WasmI32.{ (+), (*), (<<), (>>), (!=), (&), (|) }
+from "@runtime/unsafe/dataStructures" include DataStructures as DS
+from "@runtime/wasi" include Wasi
+from "@runtime/unsafe/memory" include Memory
+from "@runtime/malloc" include Malloc
+from "@std/wasi/file" include File
+from "@std/string" include String
+from "@std/bytes" include Bytes
+
+use File.{ type FileDescriptor }
+
+/** File descriptor flags to apply to the accepted socket in `socketAccept`. */
+provide enum SockFlags {
+  /** Append writes to the end of the file. This flag generally does not apply to sockets. */
+  Append,
+  /** Complete writes after synchronizing file data. This flag generally does not apply to sockets. */
+  DSync,
+  /** Make socket operations return immediately when they would otherwise block. */
+  NonBlock,
+  /** Synchronize read operations. This flag generally does not apply to sockets. */
+  RSync,
+  /** Complete writes after synchronizing file data and metadata. This flag generally does not apply to sockets. */
+  Sync,
+}
+
+/** Input flags passed to `sock_recv` by `socketReceive`. */
+provide enum RiFlags {
+  /** Return received data without removing it from the socket's receive queue. */
+  Peek,
+  /** For byte-stream sockets, wait until the requested amount of data is available or the peer closes. */
+  WaitAll,
+}
+
+/** Output flags returned by `sock_recv` through `socketReceive`. */
+provide enum RoFlags {
+  /** The received message was truncated because it exceeded the supplied buffer. */
+  DataTruncated,
+}
+
+/** Directions to disable during socket shutdown in `socketClose`. */
+provide enum SdFlags {
+  /** Disable further receive operations. */
+  Rd,
+  /** Disable further send operations. */
+  Wr,
+}
+
+@unsafe
+let rec combineSockFlags = (acc, fdflags) => {
+  match (fdflags) {
+    [hd, ...tl] => {
+      let flag = match (hd) {
+        Append => Wasi._FDFLAG_APPEND,
+        DSync => Wasi._FDFLAG_DSYNC,
+        NonBlock => Wasi._FDFLAG_NONBLOCK,
+        RSync => Wasi._FDFLAG_RSYNC,
+        Sync => Wasi._FDFLAG_SYNC,
+      }
+      combineSockFlags(acc | flag, tl)
+    },
+    [] => acc,
+  }
+}
+
+@unsafe
+let rec combineRiFlags = (acc, riflags) => {
+  match (riflags) {
+    [hd, ...tl] => {
+      let flag = match (hd) {
+        Peek => Wasi._RIPEEK,
+        WaitAll => Wasi._RIWAITALL,
+      }
+      combineRiFlags(acc | flag, tl)
+    },
+    [] => acc,
+  }
+}
+
+/**
+ * Combines all given flags
+ *
+ * Combines all flags starting with the acc value
+ *
+ * @param acc: The accomulated value
+ * @param sdflags: Array with the used sd_flags
+ * @returns Combined flag value
+ *
+ * @example combineSdFlags(0n, [Peek])
+ *
+ * @since v0.8.0
+ *
+ */
+@unsafe
+let rec combineSdFlags = (acc, sdflags) => {
+  match (sdflags) {
+    [hd, ...tl] => {
+      let flag = match (hd) {
+        Rd => Wasi._SDRD,
+        Wr => Wasi._SDWR,
+      }
+      combineSdFlags(acc | flag, tl)
+    },
+    [] => acc,
+  }
+}
+
+/**
+ * Accepts a new incoming client connection on the specified socket file descriptor.
+ *
+ * @param sock: The file descriptor of the listening socket
+ * @param flags: Flags to apply to the accepted socket; defaults to blocking behavior
+ * @returns `Ok(FileDescriptor)` with the new client file descriptor on success, or `Err(Wasi.SystemError)` on failure
+ *
+ * @since v0.8.0
+ *
+ */
+@unsafe
+provide let socketAccept = (sock: FileDescriptor, flags=[]) => {
+  let sock = match (sock) {
+    FileDescriptor(n) => DS.untagSimpleNumber(n),
+  }
+
+  let flags = combineSockFlags(0n, flags)
+  let newFd = Malloc.malloc(4n)
+
+  let err = Wasi.sock_accept(sock, flags, newFd)
+  if (err != Wasi._ESUCCESS) {
+    Malloc.free(newFd)
+    return Err(Wasi.SystemError(DS.tagSimpleNumber(err)))
+  }
+
+  let rawFd = WasmI32.load(newFd, 0n)
+  Malloc.free(newFd)
+  return Ok(FileDescriptor(DS.tagSimpleNumber(rawFd)))
+}
+
+/**
+ * Sends the provided message to the client connected to the specified socket file descriptor.
+ *
+ * @param sock: The client file descriptor, opened and returned by sock_accept
+ * @param payload: The payload to send to the client
+ * @returns `Ok(Number)` with the number of bytes written, which may be less than the payload size, or `Err(Wasi.SystemError)` on failure
+ *
+ * @since v0.8.0
+ */
+@unsafe
+provide let socketSend = (sock: FileDescriptor, payload: Bytes) => {
+  let sock = match (sock) {
+    FileDescriptor(n) => DS.untagSimpleNumber(n),
+  }
+
+  let payloadRef = DS.Bytes.fromGrain(payload)
+  let payloadSize = DS.Bytes.getSize(payloadRef)
+  let payloadData = DS.Bytes.getData(payloadRef)
+
+  let payloadPtr = Malloc.malloc(payloadSize)
+  Memory.copyRefArrayToLinearMemory(payloadPtr, payloadData, payloadSize)
+
+  // ptr to buffer (4 bytes) | length of buffer (4 bytes) | bytes written output (4 bytes)
+  let iovs = Malloc.malloc(3n * 4n)
+  WasmI32.store(iovs, payloadPtr, 0n)
+  WasmI32.store(iovs, payloadSize, 4n)
+
+  let nWrittenPtr = iovs + 2n * 4n
+
+  let err = Wasi.sock_send(sock, iovs, 1n, 0n, nWrittenPtr)
+  if (err != Wasi._ESUCCESS) {
+    Malloc.free(payloadPtr)
+    Malloc.free(iovs)
+    return Err(Wasi.SystemError(DS.tagSimpleNumber(err)))
+  }
+
+  let nwritten = WasmI32.load(nWrittenPtr, 0n)
+  Malloc.free(payloadPtr)
+  Malloc.free(iovs)
+  return Ok(DS.tagSimpleNumber(nwritten))
+}
+
+/**
+ * Receives data from the client connected to the specified socket file descriptor.
+ *
+ * @param sock: The client file descriptor, opened and returned by sock_accept
+ * @param maxPayloadSize: The maximum number of bytes to read from the client
+ * @param flags: Receive flags such as `WaitAll` or `Peek`; defaults to no flags
+ * @returns `Ok((Bytes, Number, [RoFlags]))` with the payload, bytes read, and receive output flags on success, or `Err(Wasi.SystemError)` on failure
+ *
+ * @since v0.8.0
+ *
+ */
+@unsafe
+provide let socketReceive = (
+  sock: FileDescriptor,
+  maxPayloadSize: Number,
+  flags=[],
+) => {
+  let sock = match (sock) {
+    FileDescriptor(n) => DS.untagSimpleNumber(n),
+  }
+
+  let iflags = combineRiFlags(0n, flags)
+
+  let maxPayloadSize = DS.untagSimpleNumber(maxPayloadSize)
+  let payloadPtr = Malloc.malloc(maxPayloadSize)
+
+  // ptr to buffer (4 bytes) | length of buffer (4 bytes) | bytes written output (4 bytes)
+  let iovs = Malloc.malloc(3n * 4n)
+  WasmI32.store(iovs, payloadPtr, 0n)
+  WasmI32.store(iovs, maxPayloadSize, 4n)
+
+  let nReadPtr = iovs + 2n * 4n
+
+  let roflags = Malloc.malloc(4n)
+  WasmI32.store(roflags, 0n, 0n)
+
+  // sock, ri_data, ri_data_len, ri_flags, ro_datalen, ro_flags
+  let err = Wasi.sock_recv(sock, iovs, 1n, iflags, nReadPtr, roflags)
+  if (err != Wasi._ESUCCESS) {
+    Malloc.free(payloadPtr)
+    Malloc.free(iovs)
+    Malloc.free(roflags)
+    return Err(Wasi.SystemError(DS.tagSimpleNumber(err)))
+  }
+
+  let nRead = WasmI32.load(nReadPtr, 0n)
+  let rawRoFlags = WasmI32.load16U(roflags, 0n)
+  let roFlags = if ((rawRoFlags & Wasi._RODATA_TRUNCATED) != 0n) {
+    [DataTruncated]
+  } else {
+    []
+  }
+  let payloadRef = DS.Bytes.make(nRead)
+  let payloadData = DS.Bytes.getData(payloadRef)
+  Memory.copyLinearMemoryToRefArray(payloadData, payloadPtr, nRead)
+  let payload = DS.Bytes.toGrain(payloadRef)
+
+  Malloc.free(payloadPtr)
+  Malloc.free(iovs)
+  Malloc.free(roflags)
+
+  return Ok((payload, DS.tagSimpleNumber(nRead), roFlags))
+}
+
+/**
+ * Closes the specified socket file descriptor, shutting down the connection and releasing associated resources.
+ *
+ * @param sock: The file descriptor of the socket to close
+ * @param flags: Directions to shut down before closing; defaults to `[Rd, Wr]`
+ *
+ * @since v0.8.0
+ *
+ */
+@unsafe
+provide let socketClose = (sock, flags=[Rd, Wr]) => {
+  let sock = match (sock) {
+    FileDescriptor(n) => n,
+  }
+  let rawSock = DS.untagSimpleNumber(sock)
+
+  let err = Wasi.sock_shutdown(rawSock, combineSdFlags(0n, flags))
+
+  match (File.fdClose(File.FileDescriptor(sock))) {
+    Ok(_) => void,
+    Err(e) => return Err(e),
+  }
+
+  if (err != Wasi._ESUCCESS) {
+    return Err(Wasi.SystemError(DS.tagSimpleNumber(err)))
+  }
+
+  return Ok(void)
+}
