@@ -110,6 +110,16 @@ provide foreign wasm path_remove_directory:
 provide foreign wasm path_rename:
   (WasmI32, WasmI32, WasmI32, WasmI32, WasmI32, WasmI32) => WasmI32 from "wasi_snapshot_preview1"
 
+// sockets
+provide foreign wasm sock_accept:
+  (WasmI32, WasmI32, WasmI32) => WasmI32 from "wasi_snapshot_preview1"
+provide foreign wasm sock_recv:
+  (WasmI32, WasmI32, WasmI32, WasmI32, WasmI32, WasmI32) => WasmI32 from "wasi_snapshot_preview1"
+provide foreign wasm sock_send:
+  (WasmI32, WasmI32, WasmI32, WasmI32, WasmI32) => WasmI32 from "wasi_snapshot_preview1"
+provide foreign wasm sock_shutdown:
+  (WasmI32, WasmI32) => WasmI32 from "wasi_snapshot_preview1"
+
 // clocks
 @unsafe
 provide let _CLOCK_REALTIME = 0n
@@ -156,6 +166,26 @@ provide let _FDFLAG_NONBLOCK = 4n
 provide let _FDFLAG_RSYNC = 8n
 @unsafe
 provide let _FDFLAG_SYNC = 16n
+
+// RiFlags
+@unsafe
+provide let _RIPEEK = 1n
+@unsafe
+provide let _RIWAITALL = 2n
+
+// RoFlags
+@unsafe
+provide let _RODATA_TRUNCATED = 1n
+
+// SdFlags
+@unsafe
+provide let _SDRD = 1n
+@unsafe
+provide let _SDWR = 2n
+
+// SiFlags
+@unsafe
+provide let _SIDEFAULT = 0n
 
 // whence
 @unsafe
