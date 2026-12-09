@@ -96,23 +96,23 @@ jobs:
       matrix:
         include:
           - target: linux-x64
-            runner: ubuntu-latest
+            runner: blacksmith-2vcpu-ubuntu-2604
             archive: tar.gz
           - target: linux-arm64
-            runner: ubuntu-latest
+            runner: blacksmith-2vcpu-ubuntu-2604
             archive: tar.gz
           - target: mac-x64
-            runner: macos-latest
+            runner: blacksmith-6vcpu-macos-26
             archive: tar.gz
           - target: mac-arm64
-            runner: macos-latest
+            runner: blacksmith-6vcpu-macos-26
             archive: tar.gz
           - target: win-x64
-            runner: ubuntu-latest
+            runner: blacksmith-2vcpu-ubuntu-2604
             ext: .exe
             archive: zip
           - target: win-arm64
-            runner: ubuntu-latest
+            runner: blacksmith-2vcpu-ubuntu-2604
             ext: .exe
             archive: zip
 
