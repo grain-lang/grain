@@ -10,11 +10,11 @@ on:
         description: Operating system to run CI on
         type: choice
         required: true
-        default: "ubuntu-latest"
+        default: "blacksmith-4vcpu-ubuntu-2604"
         options:
-          - ubuntu-latest
-          - macos-latest
-          - windows-latest
+          - blacksmith-4vcpu-ubuntu-2604
+          - blacksmith-6vcpu-macos-26
+          - blacksmith-4vcpu-windows-2025
       ref:
         description: Git reference to checkout
         type: string
@@ -40,7 +40,7 @@ jobs:
 
     steps:
       - name: Checkout project
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        uses: useblacksmith/checkout@v1
         with:
           ref: ${{ inputs.ref }}
 
@@ -79,7 +79,7 @@ jobs:
           npm run compiler test:js
 
       - name: Upload js compiler artifacts
-        if: inputs.os == 'ubuntu-latest'
+        if: runner.os == 'Linux'
         uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
         with:
           name: js-compiler
@@ -88,7 +88,7 @@ jobs:
   package:
     name: (js) Package ${{ matrix.target }}
     needs: [build]
-    if: inputs.os == 'ubuntu-latest'
+    if: runner.os == 'Linux'
     runs-on: ${{ matrix.runner }}
 
     strategy:
@@ -118,7 +118,7 @@ jobs:
 
     steps:
       - name: Checkout project
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        uses: useblacksmith/checkout@v1
         with:
           ref: ${{ inputs.ref }}
 

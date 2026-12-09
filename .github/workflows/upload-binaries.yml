@@ -22,7 +22,7 @@ on:
 jobs:
   upload:
     name: Upload binaries to ${{ inputs.tag }}
-    runs-on: blacksmith-4vcpu-ubuntu-2604
+    runs-on: blacksmith-2vcpu-ubuntu-2604
     steps:
       - name: Setup bot user
         run: |
@@ -30,7 +30,7 @@ jobs:
           git config --global user.name "Grain Bot"
 
       - name: Checkout project
-        uses:  useblacksmith/checkout@v1 # v7.0.1
+        uses: useblacksmith/checkout@v1
         with:
           ref: ${{ inputs.ref }}
           token: ${{ secrets.UPLOAD_TOKEN }}

@@ -20,7 +20,7 @@ jobs:
     runs-on: blacksmith-4vcpu-ubuntu-2604
     steps:
       - name: Checkout project
-        uses:  useblacksmith/checkout@v1 # v7.0.1
+        uses:  useblacksmith/checkout@v1
 
       - name: Parse tag
         # This step converts Grain tags into standard semver, i.e. grain-v1.2.3 -> v1.2.3
@@ -85,7 +85,7 @@ jobs:
           password: ${{ secrets.GITHUB_TOKEN }}
 
       - name: Build and push image
-        uses: useblacksmith/build-push-action@v2 # v6.15.0
+        uses: useblacksmith/build-push-action@v2
         with:
           context: .
           file: Dockerfile
@@ -100,7 +100,7 @@ jobs:
     runs-on: blacksmith-4vcpu-ubuntu-2604
     steps:
       - name: Checkout project
-        uses:  useblacksmith/checkout@v1 # 7.0.1
+        uses: useblacksmith/checkout@v1
 
       - name: Parse tag
         # This step converts Grain tags into standard semver, i.e. grain-v1.2.3 -> v1.2.3
@@ -167,7 +167,7 @@ jobs:
           password: ${{ secrets.GITHUB_TOKEN }}
 
       - name: Build and push slim image
-        uses: useblacksmith/build-push-action@v2 # v6.15.0
+        uses: useblacksmith/build-push-action@v2
         with:
           context: .
           file: Dockerfile-slim

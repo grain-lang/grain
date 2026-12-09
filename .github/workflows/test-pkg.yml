@@ -62,14 +62,14 @@ jobs:
 
       # If we have a working grain CLI, we can run graindoc on stdlib
       - name: (stdlib) Check documentation
-        if: ${{ !startsWith(matrix.target, 'win') }}
+        if: ${{ runner.os != 'Windows' }}
         run: |
           ${{ env.GRAIN }} doc stdlib -o stdlib --current-version="$(${{ env.GRAIN }} -v)"
           git diff --exit-code --name-only
 
       # If we have a working grain CLI, we can run grainfmt on stdlib & tests
       - name: (stdlib) Check formatting
-        if: ${{ !startsWith(matrix.target, 'win') }}
+        if: ${{ runner.os != 'Windows' }}
         run: |
           ${{ env.GRAIN }} format stdlib -o stdlib
           ${{ env.GRAIN }} format compiler/test/stdlib -o compiler/test/stdlib

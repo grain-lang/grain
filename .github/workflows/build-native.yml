@@ -10,11 +10,11 @@ on:
         description: Operating system to run CI on
         type: choice
         required: true
-        default: "ubuntu-latest"
+        default: "blacksmith-4vcpu-ubuntu-2604"
         options:
-          - ubuntu-latest
-          - macos-latest
-          - windows-latest
+          - blacksmith-4vcpu-ubuntu-2604
+          - blacksmith-6vcpu-macos-26
+          - blacksmith-4vcpu-windows-2025
       ref:
         description: Git reference to checkout
         type: string
@@ -40,7 +40,7 @@ jobs:
 
     steps:
       - name: Checkout project
-        uses:  actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        uses:  useblacksmith/checkout@v1
         with:
           ref: ${{ inputs.ref }}
 
@@ -95,12 +95,12 @@ jobs:
 
       # Check formatting last because building is more important
       - name: (compiler) Check formatting
-        if: inputs.os != 'windows-latest'
+        if: runner.os != 'Windows'
         run: |
           npm run compiler check-format
 
       - name: (cli) Check formatting
-        if: inputs.os != 'windows-latest'
+        if: runner.os != 'Windows'
         run: |
           npm run cli check-format
 
@@ -111,14 +111,14 @@ jobs:
 
       # If we have a working grain CLI, we can run graindoc on stdlib
       - name: (stdlib) Check documentation
-        if: inputs.os != 'windows-latest'
+        if: runner.os != 'Windows'
         run: |
           npm run stdlib doc
           git diff --exit-code --name-only
 
       # If we have a working grain CLI, we can run grainfmt on stdlib & tests
       - name: (stdlib) Check formatting
-        if: inputs.os != 'windows-latest'
+        if: runner.os != 'Windows'
         run: |
           npm run stdlib format
           grain format compiler/test/stdlib -o compiler/test/stdlib
