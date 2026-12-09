@@ -88,7 +88,7 @@ jobs:
   package:
     name: (js) Package ${{ matrix.target }}
     needs: [build]
-    if: runner.os == 'Linux'
+    if: ${{ contains(inputs.os, 'ubuntu') }}
     runs-on: ${{ matrix.runner }}
 
     strategy:
