@@ -22,7 +22,7 @@ jobs:
             os: blacksmith-2vcpu-ubuntu-2404-arm
             archive: tar.gz
           - target: mac-x64
-            os: blacksmith-6vcpu-macos-26
+            os: macos-26-intel
             archive: tar.gz
           - target: mac-arm64
             os: blacksmith-6vcpu-macos-26
