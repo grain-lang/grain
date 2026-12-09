@@ -17,7 +17,10 @@ module of this library is parameterised by the type of S-expressions.
 
 [1] https://en.wikipedia.org/wiki/Canonical_S-expressions
 """
-maintainer: ["Jeremie Dimino <jeremie@dimino.org>"]
+maintainer: [
+  "Jeremie Dimino <jeremie@dimino.org>"
+  "Ali Caglayan <alizter@gmail.com>"
+]
 authors: [
   "Quentin Hocquet <mefyl@gruntech.org>"
   "Jane Street Group, LLC <opensource@janestreet.com>"
@@ -29,7 +32,8 @@ doc: "https://ocaml-dune.github.io/csexp/"
 bug-reports: "https://github.com/ocaml-dune/csexp/issues"
 depends: [
   "dune" {>= "3.4"}
-  "ocaml" {>= "4.03.0"}
+  "ocaml" {>= "4.11.0"}
+  "ocamlformat" {with-dev-setup & = "0.30.0"}
   "odoc" {with-doc}
 ]
 dev-repo: "git+https://github.com/ocaml-dune/csexp.git"
@@ -47,12 +51,13 @@ build: [
     "@doc" {with-doc}
   ]
 ]
+x-maintenance-intent: ["(latest)"]
 url {
   src:
-    "https://github.com/ocaml-dune/csexp/releases/download/1.5.2/csexp-1.5.2.tbz"
+    "https://github.com/ocaml-dune/csexp/releases/download/1.6.0/csexp-1.6.0.tbz"
   checksum: [
-    "sha256=1a14dd04bb4379a41990248550628c77913a9c07f3c35c1370b6960e697787ff"
-    "sha512=be281018bcfc20d4db14894ef51c4b836d6338d2fdfe22e63d46f405f8dea7349e16f1c0ecd65f73d4c85a2a80e618cdbb8c9dafcbb9f229f04f1adca5b1973c"
+    "sha256=83cd85f3af9d37d2da68205cf5ead34f347ce4518cc50705913fa844b24502a5"
+    "sha512=d81747ad0ac80df76ca0a45ac822f6c56424275150113c7745b9c15685ea9a00d3910ec8f473859315437886e5e1ea1ec03f583a0632ad45df6528190ad19d5e"
   ]
 }
-x-commit-hash: "e6c4768e10c61bcb04d09748744dad55602149c6"
+x-commit-hash: "66390c515f75b6aeef16d32755dee3cc69452d28"

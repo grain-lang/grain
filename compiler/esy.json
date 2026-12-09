@@ -58,13 +58,13 @@
     "@opam/rely": "^4.0.0"
   },
   "resolutions": {
-    "@opam/fp": "reasonml/reason-native:fp.opam#20b1997b6451d9715dfdbeec86a9d274c7430ed8",
-    "@opam/fs": "reasonml/reason-native:fs.opam#20b1997b6451d9715dfdbeec86a9d274c7430ed8",
-    "@opam/utf8": "reasonml/reason-native:utf8.opam#20b1997b6451d9715dfdbeec86a9d274c7430ed8",
-    "@opam/cli": "reasonml/reason-native:cli.opam#20b1997b6451d9715dfdbeec86a9d274c7430ed8",
-    "@opam/file-context-printer": "reasonml/reason-native:file-context-printer.opam#20b1997b6451d9715dfdbeec86a9d274c7430ed8",
-    "@opam/pastel": "reasonml/reason-native:pastel.opam#20b1997b6451d9715dfdbeec86a9d274c7430ed8",
-    "@opam/rely": "reasonml/reason-native:rely.opam#20b1997b6451d9715dfdbeec86a9d274c7430ed8",
+    "@opam/fp": "reasonml/reason-native:fp.opam#5f32644e9fde245bd19cdc3c974f5a3f4bdb04fc",
+    "@opam/fs": "reasonml/reason-native:fs.opam#5f32644e9fde245bd19cdc3c974f5a3f4bdb04fc",
+    "@opam/utf8": "reasonml/reason-native:utf8.opam#5f32644e9fde245bd19cdc3c974f5a3f4bdb04fc",
+    "@opam/cli": "reasonml/reason-native:cli.opam#5f32644e9fde245bd19cdc3c974f5a3f4bdb04fc",
+    "@opam/file-context-printer": "reasonml/reason-native:file-context-printer.opam#5f32644e9fde245bd19cdc3c974f5a3f4bdb04fc",
+    "@opam/pastel": "reasonml/reason-native:pastel.opam#5f32644e9fde245bd19cdc3c974f5a3f4bdb04fc",
+    "@opam/rely": "reasonml/reason-native:rely.opam#5f32644e9fde245bd19cdc3c974f5a3f4bdb04fc",
     "@opam/ocamlfind": "1.9.8",
     "@opam/num": "1.5"
   },
