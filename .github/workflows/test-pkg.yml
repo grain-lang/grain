@@ -16,10 +16,10 @@ jobs:
       matrix:
         include:
           - target: linux-x64
-            os: blacksmith-4vcpu-ubuntu-2604
+            os: blacksmith-2vcpu-ubuntu-2604
             archive: tar.gz
           - target: linux-arm64
-            os: blacksmith-4vcpu-ubuntu-2404-arm
+            os: blacksmith-2vcpu-ubuntu-2404-arm
             archive: tar.gz
           - target: mac-x64
             os: blacksmith-6vcpu-macos-26
@@ -28,11 +28,11 @@ jobs:
             os: blacksmith-6vcpu-macos-26
             archive: tar.gz
           - target: win-x64
-            os: blacksmith-4vcpu-windows-2025
+            os: blacksmith-2vcpu-windows-2025
             ext: .exe
             archive: zip
           - target: win-arm64
-            os: blacksmith-4vcpu-windows-2025
+            os: windows-11-arm
             ext: .exe
             archive: zip
     runs-on: ${{ matrix.os }}
@@ -42,7 +42,7 @@ jobs:
 
     steps:
       - name: Checkout project
-        uses:  actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        uses: useblacksmith/checkout@75c49b6ed30ce59336e9252425796cfcfac155f8 # v1.8.3
         with:
           ref: ${{ inputs.ref }}
 

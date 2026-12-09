@@ -30,7 +30,7 @@ jobs:
           git config --global user.name "Grain Bot"
 
       - name: Checkout project
-        uses: useblacksmith/checkout@v1
+        uses: useblacksmith/checkout@75c49b6ed30ce59336e9252425796cfcfac155f8 # v1.8.3
         with:
           ref: ${{ inputs.ref }}
           token: ${{ secrets.UPLOAD_TOKEN }}

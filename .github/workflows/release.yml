@@ -32,7 +32,7 @@ jobs:
     if: ${{ needs.release-please.outputs.release-pr }}
     uses: ./.github/workflows/build-js.yml
     with:
-      os: ubuntu-latest
+      os: blacksmith-4vcpu-ubuntu-2604
       ref: ${{ fromJSON(needs.release-please.outputs.release-pr).headBranchName }}
 
   generate-docs:
@@ -65,7 +65,7 @@ jobs:
     if: ${{ needs.release-please.outputs.releases-created }}
     uses: ./.github/workflows/build-js.yml
     with:
-      os: ubuntu-latest
+      os: blacksmith-4vcpu-ubuntu-2604
       ref: ${{ needs.release-please.outputs.tag-name }}
 
   upload-release:
@@ -88,7 +88,7 @@ jobs:
       stdlib-download-url: ${{ steps.stdlib-upload.outputs.browser_download_url }}
     steps:
       - name: Checkout project
-        uses: useblacksmith/checkout@v1
+        uses: useblacksmith/checkout@75c49b6ed30ce59336e9252425796cfcfac155f8 # v1.8.3
         with:
           ref: ${{ needs.release-please.outputs.tag-name }}
 
