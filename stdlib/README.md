@@ -53,5 +53,5 @@ npm run stdlib format
 To run the `stdlib` tests you can run:
 
 ```sh
-npm run compiler test -- --filter stdlib
+npm run stdlib test
 ```

@@ -40,10 +40,11 @@ build: [
 dev-repo: "git+https://github.com/ocaml-ppx/ocamlformat.git"
 url {
   src:
-    "https://github.com/ocaml-ppx/ocamlformat/releases/download/0.29.0/ocamlformat-0.29.0.tbz"
+    "https://github.com/ocaml-ppx/ocamlformat/releases/download/0.30.0/ocamlformat-0.30.0.tbz"
   checksum: [
-    "sha256=dac77f0a957ae782bb4b869b07b9803a872a34f8c1eae8901b42d21b623c9db5"
-    "sha512=b4ae6fda3c28e91dc12411b577df7b216e9b1afe5887bcb9e89c158e1313dc92183c29ffb256f47f5c9384af3ac8c505ec76849b26ae950b82c9b4c21a460819"
+    "sha256=586a5cc2f4aa5949d2059189eb2dd25d3505fc9224f4b07b994ca819ec640de4"
+    "sha512=141612346985dd3de57a2aa3db28d20230d3e612c42ea2ca6e0cb7713de15009bc362843de4511b8a95590d7a2dbab35ba659cb8d44cdf1fda79774be8b9cc67"
   ]
 }
-x-commit-hash: "195e470387ecdcfb0f9ce309b0d8d17807bde25d"
+x-commit-hash: "8700adc1dad91f5d38eac7dc857e881c3674db86"
+x-maintenance-intent: ["(any).(any).(latest)"]
