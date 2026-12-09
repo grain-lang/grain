@@ -54,7 +54,6 @@ provide enum LookupFlag {
   SymlinkFollow,
 }
 
-// TODO(#775): This has specific ordering requirements because of ambiguous type inference
 @unsafe
 let rec combineLookupFlagsHelp = (acc, dirflags) => {
   match (dirflags) {
@@ -94,7 +93,6 @@ provide enum OpenFlag {
   Truncate,
 }
 
-// TODO(#775): This has specific ordering requirements because of ambiguous type inference
 @unsafe
 let rec combineOpenFlagsHelp = (acc, dirflags) => {
   match (dirflags) {
@@ -311,7 +309,6 @@ let _RIGHT_POLL_FD_READWRITE = 134217728N
 @unsafe
 let _RIGHT_SOCK_SHUTDOWN = 268435456N
 
-// TODO(#775): This has specific ordering requirements because of ambiguous type inference
 @unsafe
 let rec combineRightsHelp = (acc, dirflags) => {
   use WasmI64.{ (|) }
@@ -390,7 +387,6 @@ provide enum FdFlag {
   Sync,
 }
 
-// TODO(#775): This has specific ordering requirements because of ambiguous type inference
 @unsafe
 let rec combineFdFlagsHelp = (acc, dirflags) => {
   match (dirflags) {
@@ -450,7 +446,6 @@ provide enum Filetype {
   SymbolicLink,
 }
 
-// TODO(#775): This has specific ordering requirements because of ambiguous type inference
 @unsafe
 let filetypeFromNumber = filetype => {
   match (filetype) {
@@ -634,7 +629,7 @@ provide let fdRead = (fd: FileDescriptor, size: Number) => {
   let iovs = Malloc.malloc(3n * 4n)
   WasmI32.store(iovs, dataPtr, 0n)
   WasmI32.store(iovs, n, 4n)
-  let nreadPtr = iovs + 3n * 4n
+  let nreadPtr = iovs + 2n * 4n
 
   let err = Wasi.fd_read(fd, iovs, 1n, nreadPtr)
   if (err != Wasi._ESUCCESS) {
@@ -672,7 +667,7 @@ provide let fdPread = (fd: FileDescriptor, offset: Int64, size: Number) => {
   let iovs = Malloc.malloc(3n * 4n)
   WasmI32.store(iovs, dataPtr, 0n)
   WasmI32.store(iovs, n, 4n)
-  let nreadPtr = iovs + 3n * 4n
+  let nreadPtr = iovs + 2n * 4n
 
   let err = Wasi.fd_pread(fd, iovs, 1n, offset, nreadPtr)
   if (err != Wasi._ESUCCESS) {
@@ -762,7 +757,7 @@ provide let fdWrite = (fd: FileDescriptor, data: Bytes) => {
   WasmI32.store(iovs, dataPtr, 0n)
   WasmI32.store(iovs, dstSize, 4n)
 
-  let nWrittenPtr = iovs + 3n * 4n
+  let nWrittenPtr = iovs + 2n * 4n
 
   let err = Wasi.fd_write(fd, iovs, 1n, nWrittenPtr)
   Malloc.free(dataPtr)
@@ -801,7 +796,7 @@ provide let fdPwrite = (fd: FileDescriptor, data: Bytes, offset: Int64) => {
 
   let offset = DS.Int64.fromInt64(offset)
 
-  let nWrittenPtr = iovs + 3n * 4n
+  let nWrittenPtr = iovs + 2n * 4n
 
   let err = Wasi.fd_pwrite(fd, iovs, 1n, offset, nWrittenPtr)
   Malloc.free(dataPtr)
@@ -2115,7 +2110,6 @@ let makeAbsolute = (path: String) => {
     len -= 2n
   }
 
-  // TODO: Does this litterally just check if the cwd ends with a slash??
   let cwdRef = DS.String.fromGrain(cwd)
   let cwdLen = DS.String.getSize(cwdRef)
   let cwdData = DS.String.getData(cwdRef)
