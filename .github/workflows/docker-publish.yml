@@ -1,7 +1,7 @@
 name: Publish Docker images
 on:
   push:
-    branches: [main]
+    branches: [main, blacksmith-migration-132f06a]
   workflow_dispatch:
     inputs:
       tag:
