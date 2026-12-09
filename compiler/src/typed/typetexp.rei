@@ -48,7 +48,6 @@ type error =
   | Unbound_value_in_module(Identifier.t, string)
   | Unbound_constructor(Identifier.t)
   | Unbound_exception(Identifier.t)
-  | Unbound_label(Identifier.t)
   | Unbound_module(Identifier.t)
   | Unbound_modtype(Identifier.t)
   | Wrong_use_of_module(
@@ -91,5 +90,4 @@ let find_modtype:
 
 let type_attributes: Asttypes.attributes => Typedtree.attributes;
 
-let unbound_label_error: (Env.t, Location.loc(Identifier.t)) => 'a;
 let unbound_constructor_error: (Env.t, Location.loc(Identifier.t)) => 'a;

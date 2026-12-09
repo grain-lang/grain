@@ -36,7 +36,6 @@ type error =
   | Unbound_value_in_module(Identifier.t, string)
   | Unbound_constructor(Identifier.t)
   | Unbound_exception(Identifier.t)
-  | Unbound_label(Identifier.t)
   | Unbound_module(Identifier.t)
   | Unbound_modtype(Identifier.t)
   | Wrong_use_of_module(
@@ -177,9 +176,6 @@ let find_modtype = (env, loc, lid) => {
 
   r;
 };
-
-let unbound_label_error = (env, lid) =>
-  narrow_unbound_lid_error(env, lid.loc, lid.txt, lid => Unbound_label(lid));
 
 let unbound_constructor_error = (env, lid) =>
   narrow_unbound_lid_error(env, lid.loc, lid.txt, lid =>
@@ -691,10 +687,6 @@ let report_error = (env, ppf) =>
   | Unbound_exception(lid) => {
       fprintf(ppf, "Unbound exception %a", identifier, lid);
       spellcheck(ppf, fold_constructors, env, lid);
-    }
-  | Unbound_label(lid) => {
-      fprintf(ppf, "Unbound record label %a", identifier, lid);
-      spellcheck(ppf, fold_labels, env, lid);
     }
   | Unbound_modtype(lid) => {
       fprintf(ppf, "Unbound module type %a", identifier, lid);
