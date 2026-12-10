@@ -1,5 +1,47 @@
 # Changelog
 
+## [0.8.0](https://github.com/grain-lang/grain/compare/grain-v0.7.3...grain-v0.8.0) (2026-12-10)
+
+
+### ⚠ BREAKING CHANGES
+
+* **stdlib:** Allow ranges to work on more than just numbers ([#2429](https://github.com/grain-lang/grain/issues/2429))
+* **compiler:** Convert `box` from a tuple to a record ([#2402](https://github.com/grain-lang/grain/issues/2402))
+* **compiler:** Correct constructors incorrectly being brought in scope ([#2350](https://github.com/grain-lang/grain/issues/2350))
+* **stdlib:** Rename `Set.intersect` to `Set.intersection` ([#2433](https://github.com/grain-lang/grain/issues/2433))
+* **compiler:** Out of source builds ([#2384](https://github.com/grain-lang/grain/issues/2384))
+* Switch to Wasm GC ([#2378](https://github.com/grain-lang/grain/issues/2378))
+
+### Features
+
+* Add blacksmith sponsor logo ([#2440](https://github.com/grain-lang/grain/issues/2440)) ([f579779](https://github.com/grain-lang/grain/commit/f579779b7ba7cb928c95b6e64cb028f1f7729ab7))
+* **ci:** Ship Windows binaries as zips ([#2432](https://github.com/grain-lang/grain/issues/2432)) ([8c48093](https://github.com/grain-lang/grain/commit/8c48093e0050dd0743013e82803eede070003920))
+* Cleanup to shrink smallest program size ([#2389](https://github.com/grain-lang/grain/issues/2389)) ([a775d52](https://github.com/grain-lang/grain/commit/a775d52b75e395d198b5b46608e78cb97a479e61))
+* **compiler:** Convert `box` from a tuple to a record ([#2402](https://github.com/grain-lang/grain/issues/2402)) ([4677412](https://github.com/grain-lang/grain/commit/467741282058135df61a6c8abbe6a7e3831ecaf7))
+* **compiler:** Correct purity analysis of memory primitives ([#2387](https://github.com/grain-lang/grain/issues/2387)) ([4b8c40e](https://github.com/grain-lang/grain/commit/4b8c40efdc6a89b090a777c81356a0bd28bd27be))
+* **compiler:** Improve error for unbound labels on record set and get ([#2442](https://github.com/grain-lang/grain/issues/2442)) ([3b6ec96](https://github.com/grain-lang/grain/commit/3b6ec96c5a3ede5c9e16e916916a160b2d770da2))
+* **compiler:** Namespace stdlib `[@std](https://github.com/std)`  and runtime `[@runtime](https://github.com/runtime)` ([#2428](https://github.com/grain-lang/grain/issues/2428)) ([2794872](https://github.com/grain-lang/grain/commit/2794872e666dd8e906c6029cf049f61872802268))
+* **compiler:** Out of source builds ([#2384](https://github.com/grain-lang/grain/issues/2384)) ([adbbb94](https://github.com/grain-lang/grain/commit/adbbb94d6769bb3b43b0454fa9a63625f732b251))
+* **compiler:** Remove except keyword ([#2405](https://github.com/grain-lang/grain/issues/2405)) ([20a6184](https://github.com/grain-lang/grain/commit/20a6184a88959df21fdb5a92fc0faf9f1a09c756))
+* **compiler:** Stub panic with unreachable to prevent bad codegen ([#2382](https://github.com/grain-lang/grain/issues/2382)) ([20a43c2](https://github.com/grain-lang/grain/commit/20a43c271ab21c40b1a3e990467be0d5cdf17d53))
+* **graindoc:** Complete refactor ([#2404](https://github.com/grain-lang/grain/issues/2404)) ([45e7d5e](https://github.com/grain-lang/grain/commit/45e7d5ef3471646da8750b5349d8215ad214eab9))
+* Migrate workflows to Blacksmith runners ([#2445](https://github.com/grain-lang/grain/issues/2445)) ([96968bc](https://github.com/grain-lang/grain/commit/96968bc4e2b71a7667f3a7bcaa3f4933a898911d))
+* **runtime:** Move `Memory.compare` from compiler to runtime ([#2376](https://github.com/grain-lang/grain/issues/2376)) ([493a271](https://github.com/grain-lang/grain/commit/493a2713e1bdeda61b05778c30fd3612e3f38935))
+* **runtime:** Refactor/Re-organize `runtime/dataStructures` ([#2391](https://github.com/grain-lang/grain/issues/2391)) ([703768e](https://github.com/grain-lang/grain/commit/703768ec03c8359fb6eb7a2ab7222fda58019c34))
+* **stdlib:** Add `Range.intersection` ([#2430](https://github.com/grain-lang/grain/issues/2430)) ([c8225ae](https://github.com/grain-lang/grain/commit/c8225ae8abddcebd2cb817d4e3517858754c97a5))
+* **stdlib:** Allow ranges to work on more than just numbers ([#2429](https://github.com/grain-lang/grain/issues/2429)) ([0b5a01a](https://github.com/grain-lang/grain/commit/0b5a01a15e488a81266cb53a19b39f375b0462ea))
+* **stdlib:** Rename `Set.intersect` to `Set.intersection` ([#2433](https://github.com/grain-lang/grain/issues/2433)) ([f584a87](https://github.com/grain-lang/grain/commit/f584a870077de4b30ea4098fde7faaf04111c2ba))
+* **stdlib:** Rewrite `toString` to use a layout tree ([#2385](https://github.com/grain-lang/grain/issues/2385)) ([eb997ec](https://github.com/grain-lang/grain/commit/eb997ecb93d9ceb7ea626f17a18582cd7430433a))
+* Switch to Wasm GC ([#2378](https://github.com/grain-lang/grain/issues/2378)) ([8607be3](https://github.com/grain-lang/grain/commit/8607be3e9d5c45d431ad56c7a9a35097ba5f9ffa))
+
+
+### Bug Fixes
+
+* **compiler:** Correct constructors incorrectly being brought in scope ([#2350](https://github.com/grain-lang/grain/issues/2350)) ([9fe561f](https://github.com/grain-lang/grain/commit/9fe561ff83791609db4106121b410bd29b6a8235))
+* **compiler:** Correct resolution of record type ids ([#2436](https://github.com/grain-lang/grain/issues/2436)) ([c5f033b](https://github.com/grain-lang/grain/commit/c5f033b812f716439d5d4f13c362c9abb59f2eb1))
+* **stdlib:** Correct out of bounds memory access in `wasi/file.gr` ([#2443](https://github.com/grain-lang/grain/issues/2443)) ([09fa35c](https://github.com/grain-lang/grain/commit/09fa35c6386f53daac43087cd1dcb47b21c00195))
+* **stdlib:** Out of bounds reads in WASI path lookup ([#2447](https://github.com/grain-lang/grain/issues/2447)) ([30fd98c](https://github.com/grain-lang/grain/commit/30fd98c0349dc3460b01effdabd741c5465a51f3))
+
 ## [0.7.3](https://github.com/grain-lang/grain/compare/grain-v0.7.2...grain-v0.7.3) (2026-11-16)
 
 
