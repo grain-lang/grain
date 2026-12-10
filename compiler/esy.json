@@ -64,7 +64,7 @@
     "@opam/cli": "reasonml/reason-native:cli.opam#20b1997b6451d9715dfdbeec86a9d274c7430ed8",
     "@opam/file-context-printer": "reasonml/reason-native:file-context-printer.opam#20b1997b6451d9715dfdbeec86a9d274c7430ed8",
     "@opam/pastel": "reasonml/reason-native:pastel.opam#20b1997b6451d9715dfdbeec86a9d274c7430ed8",
-    "@opam/rely": "reasonml/reason-native:rely.opam#20b1997b6451d9715dfdbeec86a9d274c7430ed8",
+    "@opam/rely": "spotandjake/reason-native:rely.opam#51c6e4f5d71eceeaad7168061b2fc69d661df10c",
     "@opam/ocamlfind": "1.9.8",
     "@opam/num": "1.5"
   },
