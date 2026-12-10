@@ -44,4 +44,10 @@ To reset your compiler build:
 npm run compiler clean
 ```
 
+## Sponsors
+
+### Blacksmith
+
+[![Blacksmith logo](./.github/blacksmith-logo-white-on-black.svg)](https://blacksmith.sh/)
+
 Copyright ©️ 2017-2025 Philip Blair, Oscar Spencer, & contributors.
