@@ -10,11 +10,11 @@ on:
         description: Operating system to run CI on
         type: choice
         required: true
-        default: "ubuntu-latest"
+        default: "blacksmith-4vcpu-ubuntu-2604"
         options:
-          - ubuntu-latest
-          - macos-latest
-          - windows-latest
+          - blacksmith-4vcpu-ubuntu-2604
+          - blacksmith-6vcpu-macos-26
+          - blacksmith-8vcpu-windows-2025
       ref:
         description: Git reference to checkout
         type: string
@@ -35,12 +35,12 @@ env:
   
 jobs:
   build:
-    name: (js) Build and test
+    name: Build and test
     runs-on: ${{ inputs.os }}
 
     steps:
       - name: Checkout project
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        uses: useblacksmith/checkout@75c49b6ed30ce59336e9252425796cfcfac155f8 # v1.8.3
         with:
           ref: ${{ inputs.ref }}
 
@@ -79,16 +79,16 @@ jobs:
           npm run compiler test:js
 
       - name: Upload js compiler artifacts
-        if: inputs.os == 'ubuntu-latest'
+        if: runner.os == 'Linux'
         uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
         with:
           name: js-compiler
           path: cli/bin/*.bc.js
 
   package:
-    name: (js) Package ${{ matrix.target }}
+    name: Package ${{ matrix.target }}
     needs: [build]
-    if: inputs.os == 'ubuntu-latest'
+    if: ${{ contains(inputs.os, 'ubuntu') }}
     runs-on: ${{ matrix.runner }}
 
     strategy:
@@ -96,29 +96,29 @@ jobs:
       matrix:
         include:
           - target: linux-x64
-            runner: ubuntu-latest
+            runner: blacksmith-2vcpu-ubuntu-2604
             archive: tar.gz
           - target: linux-arm64
-            runner: ubuntu-latest
+            runner: blacksmith-2vcpu-ubuntu-2604
             archive: tar.gz
           - target: mac-x64
-            runner: macos-latest
+            runner: blacksmith-6vcpu-macos-26
             archive: tar.gz
           - target: mac-arm64
-            runner: macos-latest
+            runner: blacksmith-6vcpu-macos-26
             archive: tar.gz
           - target: win-x64
-            runner: ubuntu-latest
+            runner: blacksmith-2vcpu-ubuntu-2604
             ext: .exe
             archive: zip
           - target: win-arm64
-            runner: ubuntu-latest
+            runner: blacksmith-2vcpu-ubuntu-2604
             ext: .exe
             archive: zip
 
     steps:
       - name: Checkout project
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        uses: useblacksmith/checkout@75c49b6ed30ce59336e9252425796cfcfac155f8 # v1.8.3
         with:
           ref: ${{ inputs.ref }}
 

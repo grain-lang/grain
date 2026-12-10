@@ -3,6 +3,22 @@ name: Test pkg binaries
 on:
   workflow_call:
     inputs:
+      target:
+        description: Target to test
+        type: string
+        required: true
+      runner:
+        description: Runner to use for testing
+        type: string
+        required: true
+      archive:
+        description: Archive format for the pkg binary
+        type: string
+        required: true
+      ext:
+        description: File extension for the pkg binary (if any)
+        type: string
+        required: false
       ref:
         description: Git reference to checkout
         type: string
@@ -10,50 +26,26 @@ on:
 
 jobs:
   test-pkg:
-    name: Test pkg binary for ${{ matrix.target }}
-    strategy:
-      fail-fast: false
-      matrix:
-        include:
-          - target: linux-x64
-            os: ubuntu-latest
-            archive: tar.gz
-          - target: linux-arm64
-            os: ubuntu-24.04-arm
-            archive: tar.gz
-          - target: mac-x64
-            os: macos-latest
-            archive: tar.gz
-          - target: mac-arm64
-            os: macos-latest
-            archive: tar.gz
-          - target: win-x64
-            os: windows-latest
-            ext: .exe
-            archive: zip
-          - target: win-arm64
-            os: windows-11-arm
-            ext: .exe
-            archive: zip
-    runs-on: ${{ matrix.os }}
+    name: Test pkg
+    runs-on: ${{ inputs.runner }}
 
     env:
-      GRAIN: ./grain${{ matrix.ext }}
+      GRAIN: ./grain${{ inputs.ext }}
 
     steps:
       - name: Checkout project
-        uses:  actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        uses: useblacksmith/checkout@75c49b6ed30ce59336e9252425796cfcfac155f8 # v1.8.3
         with:
           ref: ${{ inputs.ref }}
 
       - name: Fetch pkg binary
         uses: actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c # v8.0.1
         with:
-          name: grain-${{ matrix.target }}
+          name: grain-${{ inputs.target }}
 
       - name: Extract download
         run: |
-          tar -xvf grain-${{ matrix.target }}.${{ matrix.archive }}
+          tar -xvf grain-${{ inputs.target }}.${{ inputs.archive }}
 
       # This is to test the CLI is working
       - name: Log Grain version
@@ -62,14 +54,14 @@ jobs:
 
       # If we have a working grain CLI, we can run graindoc on stdlib
       - name: (stdlib) Check documentation
-        if: ${{ !startsWith(matrix.target, 'win') }}
+        if: ${{ runner.os != 'Windows' }}
         run: |
           ${{ env.GRAIN }} doc stdlib -o stdlib --current-version="$(${{ env.GRAIN }} -v)"
           git diff --exit-code --name-only
 
       # If we have a working grain CLI, we can run grainfmt on stdlib & tests
       - name: (stdlib) Check formatting
-        if: ${{ !startsWith(matrix.target, 'win') }}
+        if: ${{ runner.os != 'Windows' }}
         run: |
           ${{ env.GRAIN }} format stdlib -o stdlib
           ${{ env.GRAIN }} format compiler/test/stdlib -o compiler/test/stdlib

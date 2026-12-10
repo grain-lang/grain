@@ -12,13 +12,12 @@ env:
 
 jobs:
   build_dependencies:
-    name: Create dependencies cache
+    name: Cache
     runs-on: ${{ inputs.os }}
 
     steps:
       - name: Checkout project
-        uses:  actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-
+        uses: useblacksmith/checkout@75c49b6ed30ce59336e9252425796cfcfac155f8 # v1.8.3
       - name: Esy dependency cache
         id: esy-cache
         uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.0.1
