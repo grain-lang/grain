@@ -272,7 +272,11 @@ module Label =
     let get_name = lbl => lbl.lbl_name;
     let get_type = lbl => lbl.lbl_res;
     let get_descrs = snd;
-    let unbound_name_error = Typetexp.unbound_label_error;
+    let unbound_name_error = (env, lid) => {
+      Env.error(
+        Env.Unbound_label(lid.loc, Identifier.string_of_ident(lid.txt)),
+      );
+    };
     let in_env = _ => true;
   });
 
