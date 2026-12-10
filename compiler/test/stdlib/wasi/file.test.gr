@@ -58,6 +58,15 @@ Fs.fdClose(foo)
 assert buf == Bytes.fromString("foo, bar, & baz")
 assert nread == 15
 
+assert Fs.open("", [], [Fs.FdReaddir], [], [])
+  == Fs.open(".", [], [Fs.FdReaddir], [], [])
+assert Fs.open("/", [], [Fs.FdReaddir], [], [])
+  == Fs.open(".", [], [Fs.FdReaddir], [], [])
+let testData = Result.unwrap(
+  Fs.open("/test/test-data", [], [Fs.FdReaddir], [], [])
+)
+Fs.fdClose(testData)
+
 // fdWrite
 let foo = Result.unwrap(
   Fs.open(

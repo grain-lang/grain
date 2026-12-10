@@ -1968,8 +1968,9 @@ let prefixMatches = (prefix: String, path: String, pathStart: WasmI32) => {
 
   // Check whether any bytes of the prefix differ.
   if (
-    WasmArrayRef.compareI8(pathData, pathStart, prefixData, 0n, prefixLen)
-    != 0n
+    prefixLen > pathLen - pathStart
+    || WasmArrayRef.compareI8(pathData, pathStart, prefixData, 0n, prefixLen)
+      != 0n
   ) {
     return false
   }
@@ -1981,8 +1982,9 @@ let prefixMatches = (prefix: String, path: String, pathStart: WasmI32) => {
   }
 
   // Match only complete path components.
-  let last = WasmArrayRef.getI8U(pathData, pathStart + i)
-  return last == _CHAR_SLASH || i == pathLen
+  let componentEnd = pathStart + i
+  return componentEnd == pathLen
+    || WasmArrayRef.getI8U(pathData, componentEnd) == _CHAR_SLASH
 }
 
 @unsafe
@@ -2087,11 +2089,6 @@ let makeAbsolute = (path: String) => {
   let origPathSize = DS.String.getSize(origPathRef)
   let origPathData = DS.String.getData(origPathRef)
 
-  // already absolute
-  if (WasmArrayRef.getI8U(origPathData, 0n) == _CHAR_SLASH) {
-    return path
-  }
-
   // pointing at the current directory
   if (
     origPathSize == 0n
@@ -2101,6 +2098,11 @@ let makeAbsolute = (path: String) => {
       && WasmArrayRef.getI8U(origPathData, 1n) == _CHAR_SLASH
   ) {
     return cwd
+  }
+
+  // already absolute
+  if (WasmArrayRef.getI8U(origPathData, 0n) == _CHAR_SLASH) {
+    return path
   }
 
   let mut ptr = 0n
