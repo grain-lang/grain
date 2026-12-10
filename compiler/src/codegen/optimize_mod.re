@@ -1,7 +1,7 @@
 open Binaryen;
 open Grain_utils;
 
-// Defaults from https://github.com/WebAssembly/binaryen/blob/version_133/src/pass.h#L249-L250
+// Defaults from https://github.com/WebAssembly/binaryen/blob/version_134/src/pass.h#L254-L255
 let default_optimize_level = 2;
 let default_shrink_level = 1;
 
@@ -11,8 +11,10 @@ let has_multivalue = wasm_mod =>
   List.mem(Module.Feature.multivalue, Module.get_features(wasm_mod));
 let has_strings = wasm_mod =>
   List.mem(Module.Feature.strings, Module.get_features(wasm_mod));
+let has_bulk_memory = wasm_mod =>
+  List.mem(Module.Feature.bulk_memory, Module.get_features(wasm_mod));
 
-// Translation of https://github.com/WebAssembly/binaryen/blob/version_133/src/passes/pass.cpp#L764-L810
+// Translation of https://github.com/WebAssembly/binaryen/blob/version_134/src/passes/pass.cpp#L785-L831
 let default_global_optimization_pre_passes =
     (~optimize_level, ~shrink_level, wasm_mod) => {
   List.concat([
@@ -81,7 +83,7 @@ let default_global_optimization_pre_passes =
   ]);
 };
 
-// Translation of https://github.com/WebAssembly/binaryen/blob/version_133/src/passes/pass.cpp#L649-L762
+// Translation of https://github.com/WebAssembly/binaryen/blob/version_134/src/passes/pass.cpp#L667-L783
 let default_function_optimization_passes =
     (~optimize_level, ~shrink_level, wasm_mod) => {
   List.concat([
@@ -112,6 +114,8 @@ let default_function_optimization_passes =
       [];
     },
     [
+      // Add unreachables on noreturn calls before DCE, so DCE cleans them up.
+      Passes.optimize_noreturn,
       Passes.dce,
       Passes.remove_unused_names,
       Passes.remove_unused_brs,
@@ -168,7 +172,7 @@ let default_function_optimization_passes =
       Passes.remove_unused_brs,
     ],
     if (optimize_level > 1 && has_gc(wasm_mod)) {
-      [Passes.heap2local];
+      [Passes.multi_heap2local, Passes.heap2local];
     } else {
       [];
     },
@@ -246,7 +250,7 @@ let default_function_optimization_passes =
   ]);
 };
 
-// Translation of https://github.com/WebAssembly/binaryen/blob/version_133/src/passes/pass.cpp#L821-L854
+// Translation of https://github.com/WebAssembly/binaryen/blob/version_134/src/passes/pass.cpp#L842-L883
 let default_global_optimization_post_passes =
     (~optimize_level, ~shrink_level, wasm_mod) => {
   List.concat([
@@ -277,6 +281,16 @@ let default_global_optimization_post_passes =
       [Passes.simplify_globals];
     },
     [Passes.remove_unused_module_elements],
+    if (has_gc(wasm_mod)
+        && has_bulk_memory(wasm_mod)
+        && (optimize_level >= 2 || shrink_level >= 1)) {
+      [
+        // Converting array.new_fixed to array.new_data inhibits optimizations that need constant expressions or know the contents of the array (and OptimizeInstructions may undo it), so only do it at the very end.
+        Passes.constant_arrays_to_data,
+      ];
+    } else {
+      [];
+    },
     if (optimize_level >= 2 && has_strings(wasm_mod)) {
       [
         // Gather strings to globals right before reorder-globals, which will then
@@ -302,7 +316,7 @@ let optimize =
       ~shrink_level=default_shrink_level,
       wasm_mod,
     ) => {
-  // Translation of https://github.com/WebAssembly/binaryen/blob/version_133/src/passes/pass.cpp#L643-L647
+  // Translation of https://github.com/WebAssembly/binaryen/blob/version_134/src/passes/pass.cpp#L661-L665
   let default_optimizations_passes =
     List.concat([
       default_global_optimization_pre_passes(

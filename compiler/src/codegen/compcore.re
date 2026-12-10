@@ -334,7 +334,7 @@ let compile_bind =
     | BindTee({value}) =>
       Expression.Block.make(
         wasm_mod,
-        gensym_label("BindTee"),
+        Some(gensym_label("BindTee")),
         [
           Expression.Global_set.make(wasm_mod, slot, value),
           Expression.Global_get.make(wasm_mod, slot, typ),
@@ -512,7 +512,7 @@ let compile_tuple_op = (wasm_mod, env, tup_imm, op) => {
     let idx_int = Int32.to_int(idx);
     Expression.Block.make(
       wasm_mod,
-      gensym_label("MTupleSet"),
+      Some(gensym_label("MTupleSet")),
       [
         Expression.Array.set(
           wasm_mod,
@@ -553,7 +553,7 @@ let compile_array_op = (wasm_mod, env, arr_imm, op) => {
     // PRECONDITION: array is in swap slot 0
     Expression.Block.make(
       wasm_mod,
-      gensym_label("resolve_idx"),
+      Some(gensym_label("resolve_idx")),
       [
         /* Maximum array length in 32-bit mode is less than 2^30, so any heap-allocated int is out of bounds. */
         /* Check that the index is a simple int. */
@@ -562,7 +562,7 @@ let compile_array_op = (wasm_mod, env, arr_imm, op) => {
           Expression.Ref.test(wasm_mod, get_idx(), env.types.grain_value),
           Expression.Block.make(
             wasm_mod,
-            gensym_label("IndexNotSimpleInteger"),
+            Some(gensym_label("IndexNotSimpleInteger")),
             [
               Expression.Drop.make(
                 wasm_mod,
@@ -651,7 +651,7 @@ let compile_array_op = (wasm_mod, env, arr_imm, op) => {
   | MArrayGet(idx_imm) =>
     Expression.Block.make(
       wasm_mod,
-      gensym_label("MArrayGet"),
+      Some(gensym_label("MArrayGet")),
       [
         set_swap(0, get_underlying_array()),
         Expression.Array.get(
@@ -666,7 +666,7 @@ let compile_array_op = (wasm_mod, env, arr_imm, op) => {
   | MArraySet(idx_imm, val_imm) =>
     Expression.Block.make(
       wasm_mod,
-      gensym_label("MArraySet"),
+      Some(gensym_label("MArraySet")),
       [
         set_swap(0, get_underlying_array()),
         Expression.Array.set(
@@ -733,7 +733,7 @@ let compile_record_op = (wasm_mod, env, rec_imm, op) => {
     let arg = () => compile_imm(wasm_mod, env, arg_imm);
     Expression.Block.make(
       wasm_mod,
-      gensym_label("record_set"),
+      Some(gensym_label("record_set")),
       [
         Expression.Array.set(
           wasm_mod,
@@ -859,7 +859,7 @@ let call_lambda =
 
     Expression.Block.make(
       wasm_mod,
-      gensym_label("call_lambda"),
+      Some(gensym_label("call_lambda")),
       [
         set_swap(wasm_mod, env, 0, compiled_func()),
         instr(
@@ -1652,14 +1652,14 @@ let compile_prim1 = (wasm_mod, env, p1, arg, loc): Expression.t => {
   | Ignore =>
     Expression.Block.make(
       wasm_mod,
-      gensym_label("Ignore"),
+      Some(gensym_label("Ignore")),
       [Expression.Drop.make(wasm_mod, compiled_arg), const_void(wasm_mod)],
     )
   | ArrayLength => compile_array_op(wasm_mod, env, arg, MArrayLength)
   | Throw =>
     Expression.Block.make(
       wasm_mod,
-      gensym_label("throw"),
+      Some(gensym_label("throw")),
       [
         Expression.Drop.make(
           wasm_mod,
@@ -1733,7 +1733,7 @@ let compile_wasm_store = (~sz=?, ~ty=?, wasm_mod, env, args) => {
   | MImmConst(MConstWasmI32(offset)) =>
     Expression.Block.make(
       wasm_mod,
-      gensym_label("wasm_prim_store"),
+      Some(gensym_label("wasm_prim_store")),
       [
         store(
           ~sz?,
@@ -1750,7 +1750,7 @@ let compile_wasm_store = (~sz=?, ~ty=?, wasm_mod, env, args) => {
   | _ =>
     Expression.Block.make(
       wasm_mod,
-      gensym_label("wasm_prim_store"),
+      Some(gensym_label("wasm_prim_store")),
       [
         store(
           ~sz?,
@@ -1853,7 +1853,7 @@ let compile_prim2 = (wasm_mod, env: codegen_env, p2, arg1, arg2): Expression.t =
   | StoreCycleMarker =>
     Expression.Block.make(
       wasm_mod,
-      gensym_label("store_cycle_marker"),
+      Some(gensym_label("store_cycle_marker")),
       [
         Expression.Struct.set(
           wasm_mod,
@@ -1871,7 +1871,7 @@ let compile_prim2 = (wasm_mod, env: codegen_env, p2, arg1, arg2): Expression.t =
   | BigIntSetFlags =>
     Expression.Block.make(
       wasm_mod,
-      gensym_label("bigint_set_flags"),
+      Some(gensym_label("bigint_set_flags")),
       [
         Expression.Struct.set(
           wasm_mod,
@@ -1957,7 +1957,7 @@ let compile_primn = (wasm_mod, env: codegen_env, p, args): Expression.t => {
   | WasmMemoryCopy =>
     Expression.Block.make(
       wasm_mod,
-      gensym_label("memory_copy"),
+      Some(gensym_label("memory_copy")),
       [
         Expression.Memory_copy.make(
           wasm_mod,
@@ -1973,7 +1973,7 @@ let compile_primn = (wasm_mod, env: codegen_env, p, args): Expression.t => {
   | WasmMemoryFill =>
     Expression.Block.make(
       wasm_mod,
-      gensym_label("memory_fill"),
+      Some(gensym_label("memory_fill")),
       [
         Expression.Memory_fill.make(
           wasm_mod,
@@ -1989,7 +1989,7 @@ let compile_primn = (wasm_mod, env: codegen_env, p, args): Expression.t => {
     let array_type = get_array_type(~env, array_type);
     Expression.Block.make(
       wasm_mod,
-      gensym_label("ref_array_i8_set"),
+      Some(gensym_label("ref_array_i8_set")),
       [
         Expression.Array.set(
           wasm_mod,
@@ -2008,7 +2008,7 @@ let compile_primn = (wasm_mod, env: codegen_env, p, args): Expression.t => {
     let array_type = get_array_type(~env, array_type);
     Expression.Block.make(
       wasm_mod,
-      gensym_label("ref_array_copy"),
+      Some(gensym_label("ref_array_copy")),
       [
         Expression.Array.copy(
           wasm_mod,
@@ -2033,7 +2033,7 @@ let compile_primn = (wasm_mod, env: codegen_env, p, args): Expression.t => {
     let array_type = get_array_type(~env, array_type);
     Expression.Block.make(
       wasm_mod,
-      gensym_label("ref_array_fill"),
+      Some(gensym_label("ref_array_fill")),
       [
         Expression.Array.fill(
           wasm_mod,
@@ -2247,7 +2247,7 @@ let do_backpatches = (wasm_mod, env, backpatches) => {
   };
   Expression.Block.make(
     wasm_mod,
-    gensym_label("do_backpatches"),
+    Some(gensym_label("do_backpatches")),
     List.concat @@ List.map(do_backpatch, backpatches),
   );
 };
@@ -2265,7 +2265,7 @@ let loop_stack = ref([]: list((string, string)));
 let expression_of_instrs = (wasm_mod, instrs) => {
   switch (instrs) {
   | [instr] => instr
-  | _ => Expression.Block.make(wasm_mod, gensym_label("block"), instrs)
+  | _ => Expression.Block.make(wasm_mod, None, instrs)
   };
 };
 
@@ -2301,7 +2301,7 @@ let rec compile_store = (wasm_mod, env, binds) => {
 and compile_set = (wasm_mod, env, b, i) => {
   Expression.Block.make(
     wasm_mod,
-    gensym_label("compile_set"),
+    Some(gensym_label("compile_set")),
     [
       compile_bind(
         ~action=
@@ -2358,13 +2358,13 @@ and compile_switch = (wasm_mod, env, arg, branches, default, ty) => {
       Expression.Block.make(
         ~return_type=switch_ty,
         wasm_mod,
-        branch_name,
+        Some(branch_name),
         [
           Expression.Drop.make(wasm_mod) @@
           Expression.Block.make(
             ~return_type=switch_ty,
             wasm_mod,
-            default_label,
+            Some(default_label),
             [inner_block_body],
           ),
           Expression.Break.make(
@@ -2379,7 +2379,7 @@ and compile_switch = (wasm_mod, env, arg, branches, default, ty) => {
       Expression.Block.make(
         ~return_type=switch_ty,
         wasm_mod,
-        branch_name,
+        Some(branch_name),
         [
           Expression.Drop.make(
             wasm_mod,
@@ -2402,7 +2402,7 @@ and compile_switch = (wasm_mod, env, arg, branches, default, ty) => {
   Expression.Block.make(
     ~return_type=switch_ty,
     wasm_mod,
-    outer_label,
+    Some(outer_label),
     [process_branches(0, [], branches)],
   );
 }
@@ -2429,7 +2429,7 @@ and compile_block = (~return_type=?, wasm_mod, env, block) => {
   Expression.Block.make(
     ~return_type?,
     wasm_mod,
-    gensym_label("compile_block"),
+    Some(gensym_label("compile_block")),
     List.concat_map(fst, compiled_instrs),
   );
 }
@@ -2576,7 +2576,7 @@ and compile_instr = (wasm_mod, env, instr) => {
     [
       Expression.Block.make(
         wasm_mod,
-        block_label,
+        Some(block_label),
         [
           Expression.Drop.make(wasm_mod) @@
           Expression.Loop.make(
@@ -2584,13 +2584,13 @@ and compile_instr = (wasm_mod, env, instr) => {
             loop_label,
             Expression.Block.make(
               wasm_mod,
-              gensym_label("MFor_loop_body"),
+              Some(gensym_label("MFor_loop_body")),
               List.concat([
                 compiled_cond,
                 [
                   Expression.Block.make(
                     wasm_mod,
-                    continue_label,
+                    Some(continue_label),
                     [Expression.Drop.make(wasm_mod, compiled_body)],
                   ),
                 ],
@@ -2678,7 +2678,7 @@ let compile_function =
     | Some(preamble) =>
       Expression.Block.make(
         wasm_mod,
-        gensym_label("compile_function_preamble"),
+        Some(gensym_label("compile_function_preamble")),
         [preamble, compile_block(wasm_mod, body_env, body_instrs)],
       )
     | None => compile_block(wasm_mod, body_env, body_instrs)
@@ -2688,7 +2688,7 @@ let compile_function =
     | Some(num_closure_args) =>
       Expression.Block.make(
         wasm_mod,
-        gensym_label("closure_elements"),
+        Some(gensym_label("closure_elements")),
         List.rev_append(
           List.init(num_closure_args, closure_slot =>
             compile_bind(
@@ -2911,7 +2911,7 @@ let compile_main = (wasm_mod, env, prog) => {
       Type.none,
       Type.none,
       [||],
-      Expression.Block.make(wasm_mod, grain_start, starts),
+      Expression.Block.make(wasm_mod, Some(grain_start), starts),
     );
   if (Grain_utils.Config.use_start_section^) {
     Function.set_start(wasm_mod, start);
