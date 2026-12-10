@@ -20,14 +20,14 @@ jobs:
       os: ${{ inputs.os }}
 
   build-native:
-    name: (native) Build and test
+    name: Native
     needs: [dependencies]
     uses: ./.github/workflows/build-native.yml
     with:
       os: ${{ inputs.os }}
 
   build-js:
-    name: (js) Build and test
+    name: JS
     needs: [dependencies]
     uses: ./.github/workflows/build-js.yml
     with:

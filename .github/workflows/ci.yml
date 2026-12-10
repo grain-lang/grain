@@ -1,4 +1,4 @@
-name: Grain CI Workflow
+name: CI
 
 # This is to avoid unnecessary runs.
 # e.g. push AND pull_request against a PR or push against a tag from workflow runs
@@ -14,22 +14,51 @@ concurrency:
 
 jobs:
   build:
-    name: Build and test on ${{ matrix.platform }}
+    name: ${{ matrix.platform }}
     strategy:
       fail-fast: false
       matrix:
         include:
-          - platform: Ubuntu
+          - platform: linux-x64
             runner: blacksmith-4vcpu-ubuntu-2604
-          - platform: macOS
+          - platform: mac-arm64
             runner: blacksmith-6vcpu-macos-26
-          - platform: Windows
+          - platform: win-x64
             runner: blacksmith-8vcpu-windows-2025
     uses: ./.github/workflows/build.yml
     with:
       os: ${{ matrix.runner }}
 
   test-pkg:
-    name: Test pkg binaries
+    name: ${{ matrix.target }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - target: linux-x64
+            runner: blacksmith-2vcpu-ubuntu-2604
+            archive: tar.gz
+          - target: linux-arm64
+            runner: blacksmith-2vcpu-ubuntu-2404-arm
+            archive: tar.gz
+          - target: mac-x64
+            runner: macos-26-intel
+            archive: tar.gz
+          - target: mac-arm64
+            runner: blacksmith-6vcpu-macos-26
+            archive: tar.gz
+          - target: win-x64
+            runner: blacksmith-2vcpu-windows-2025
+            ext: .exe
+            archive: zip
+          - target: win-arm64
+            runner: windows-11-arm
+            ext: .exe
+            archive: zip
     needs: [build]
     uses: ./.github/workflows/test-pkg.yml
+    with:
+      target: ${{ matrix.target }}
+      runner: ${{ matrix.runner }}
+      archive: ${{ matrix.archive }}
+      ext: ${{ matrix.ext }}

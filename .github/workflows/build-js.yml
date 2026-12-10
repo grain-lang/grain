@@ -35,7 +35,7 @@ env:
   
 jobs:
   build:
-    name: (js) Build and test
+    name: Build and test
     runs-on: ${{ inputs.os }}
 
     steps:
@@ -86,7 +86,7 @@ jobs:
           path: cli/bin/*.bc.js
 
   package:
-    name: (js) Package ${{ matrix.target }}
+    name: Package ${{ matrix.target }}
     needs: [build]
     if: ${{ contains(inputs.os, 'ubuntu') }}
     runs-on: ${{ matrix.runner }}
