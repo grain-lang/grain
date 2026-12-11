@@ -38,20 +38,6 @@ exception Error(Location.t, Env.t, error);
 
 open Typedtree;
 
-let extract_sig = (env, loc, mty) =>
-  switch (Env.scrape_alias(env, mty)) {
-  | TModSignature(sg) => sg
-  | TModAlias(path) => raise(Error(loc, env, Cannot_scrape_alias(path)))
-  | _ => raise(Error(loc, env, Signature_expected))
-  };
-
-let extract_sig_open = (env, loc, mty) =>
-  switch (Env.scrape_alias(env, mty)) {
-  | TModSignature(sg) => sg
-  | TModAlias(path) => raise(Error(loc, env, Cannot_scrape_alias(path)))
-  | mty => raise(Error(loc, env, Structure_expected(mty)))
-  };
-
 /* Compute the environment after opening a module */
 
 let include_module = (env, sod) => {
@@ -131,27 +117,6 @@ let simplify_signature = sg => {
   sg;
 };
 
-/* Add recursion flags on declarations arising from a mutually recursive
-   block. */
-
-let map_rec = (fn, decls, rem) =>
-  switch (decls) {
-  | [] => rem
-  | [d1, ...dl] => [fn(TRecFirst, d1), ...map_end(fn(TRecNext), dl, rem)]
-  };
-
-let map_rec_type = (~rec_flag, fn, decls, rem) =>
-  switch (decls) {
-  | [] => rem
-  | [d1, ...dl] =>
-    let first =
-      switch (rec_flag) {
-      | Recursive => TRecFirst
-      | Nonrecursive => TRecNot
-      };
-    [fn(first, d1), ...map_end(fn(TRecNext), dl, rem)];
-  };
-
 let rec map2_end = (fn, lst, others, rem) => {
   switch (lst, others) {
   | ([], _) => rem
@@ -177,16 +142,6 @@ let map2_rec_type = (~rec_flag, fn, decls, others, rem) =>
     [fn(first, d1, o1), ...map2_end(fn(TRecNext), dl, ol, rem)];
   };
 
-let rec map_rec_type_with_row_types = (~rec_flag, fn, decls, rem) =>
-  switch (decls) {
-  | [] => rem
-  | [d1, ...dl] =>
-    /*if Btype.is_row_name (Ident.name d1.typ_id) then
-        fn Trec_not d1 :: map_rec_type_with_row_types ~rec_flag fn dl rem
-      else*/
-    map_rec_type(~rec_flag, fn, decls, rem)
-  };
-
 let rec map2_rec_type_with_row_types = (~rec_flag, fn, decls, others, rem) =>
   switch (decls) {
   | [] => rem
@@ -200,40 +155,6 @@ module StringSet =
     type t = string;
     let compare = (x: t, y) => String.compare(x, y);
   });
-
-let check = (cl, loc, set_ref, name) =>
-  if (StringSet.mem(name, set_ref^)) {
-    raise(Error(loc, Env.empty, Repeated_name(cl, name)));
-  } else {
-    set_ref := StringSet.add(name, set_ref^);
-  };
-
-type names = {
-  types: ref(StringSet.t),
-  modules: ref(StringSet.t),
-  modtypes: ref(StringSet.t),
-  typexts: ref(StringSet.t),
-};
-
-let new_names = () => {
-  types: ref(StringSet.empty),
-  modules: ref(StringSet.empty),
-  modtypes: ref(StringSet.empty),
-  typexts: ref(StringSet.empty),
-};
-
-let check_name = (check, names, name) => check(names, name.loc, name.txt);
-let check_type = (names, loc, s) => check("type", loc, names.types, s);
-let check_module = (names, loc, s) => check("module", loc, names.modules, s);
-let check_modtype = (names, loc, s) =>
-  check("module type", loc, names.modtypes, s);
-
-let check_sig_item = (names, loc) =>
-  fun
-  | TSigType(id, _, _) => check_type(names, loc, Ident.name(id))
-  | TSigModule(id, _, _) => check_module(names, loc, Ident.name(id))
-  | TSigModType(id, _) => check_modtype(names, loc, Ident.name(id))
-  | _ => ();
 
 /* Check that all core type schemes in a structure are closed */
 

@@ -266,5 +266,3 @@ let compile_file = (~hook=?, ~object_outfile=?, filename) => {
     compile_resume(~hook?, cstate)
   );
 };
-
-let anf = Linearize.transl_anf_module;

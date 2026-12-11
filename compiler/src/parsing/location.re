@@ -248,8 +248,6 @@ let input_lexbuf = ref(None: option(lexbuf));
 
 /* Terminal info */
 
-let status = ref(Terminfo.Uninitialised);
-
 let num_loc_lines = ref(0); /* number of lines already printed after input */
 
 let print_updating_num_loc_lines = (ppf, f, arg) => {

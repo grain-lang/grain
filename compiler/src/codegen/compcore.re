@@ -787,20 +787,6 @@ let compile_closure_op = (wasm_mod, env, closure_imm, op) => {
   };
 };
 
-let buf_to_ints = (buf: Buffer.t): list(int64) => {
-  let num_bytes = Buffer.length(buf);
-  let num_ints = num_bytes / 8;
-  let num_ints = num_bytes mod 8 == 0 ? num_ints : num_ints + 1;
-  let total_bytes = num_ints * 8;
-
-  let bytes = Buffer.to_bytes(buf);
-  let bytes = Bytes.extend(bytes, 0, total_bytes - num_bytes);
-  // Clear out those uninitialized bytes
-  Bytes.fill(bytes, num_bytes, total_bytes - num_bytes, '\000');
-
-  List.init(num_ints, i => {Bytes.get_int64_le(bytes, i * 8)});
-};
-
 let call_lambda =
     (~tail=false, ~known=?, wasm_mod, env, func, (argsty, retty), args) => {
   let compiled_func = () => compile_imm(wasm_mod, env, func);
@@ -990,12 +976,6 @@ let allocate_bytes = (wasm_mod, env, bytes) => {
 let allocate_bytes_uninitialized = (wasm_mod, env, size) => {
   allocate_byte_like_uninitialized(wasm_mod, env, size, BytesType);
 };
-
-type int_type =
-  | Int8Type
-  | Int16Type
-  | Uint8Type
-  | Uint16Type;
 
 let allocate_closure =
     (
@@ -2253,12 +2233,6 @@ let do_backpatches = (wasm_mod, env, backpatches) => {
 };
 
 let current_function = ref(None);
-let get_current_function = () => {
-  switch (current_function^) {
-  | Some(func) => func
-  | None => failwith("No current function set")
-  };
-};
 let set_current_function = func => current_function := Some(func);
 let loop_stack = ref([]: list((string, string)));
 

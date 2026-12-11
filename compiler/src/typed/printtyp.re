@@ -743,26 +743,8 @@ and tree_of_argtyplist = (sch, al) =>
     al,
   )
 
-and is_non_gen = (sch, ty) => sch && is_Tvar(ty) && ty.level != generic_level
-
-and tree_of_typfields = (sch, rest) =>
-  fun
-  | [] => {
-      let rest =
-        switch (rest.desc) {
-        | TTyVar(_)
-        | TTyUniVar(_) => Some(is_non_gen(sch, rest))
-        | TTyConstr(_) => Some(false)
-        | _ => fatal_error("typfields (1)")
-        };
-
-      ([], rest);
-    }
-  | [(s, t), ...l] => {
-      let field = (s, tree_of_typexp(sch, t));
-      let (fields, rest) = tree_of_typfields(sch, rest, l);
-      ([field, ...fields], rest);
-    };
+and is_non_gen = (sch, ty) =>
+  sch && is_Tvar(ty) && ty.level != generic_level;
 
 let typexp = (sch, ppf, ty) =>
   Oprint.out_type^(ppf, tree_of_typexp(sch, ty));
@@ -1037,12 +1019,6 @@ let extension_constructor = (id, ppf, ext) =>
     ppf,
     tree_of_extension_constructor(id, ext, TExtException),
   );
-
-let extension_only_constructor = (id, ppf, ext) => {
-  let name = Ident.name(id);
-  let args = tree_of_constructor_arguments(ext.ext_args);
-  Format.fprintf(ppf, "@[<hv>%a@]", Oprint.out_constr^, (name, args, None));
-};
 
 let string_of_extension_constructor = (~ident, ext) => {
   asprintf("%a", extension_constructor(ident), ext);
@@ -1342,36 +1318,6 @@ let may_prepare_expansion = (compact, (t, t')) =>
   switch (repr(t').desc) {
   | _ => prepare_expansion((t, t'))
   };
-
-let print_tags = (ppf, fields) =>
-  switch (fields) {
-  | [] => ()
-  | [(t, _), ...fields] =>
-    fprintf(ppf, "`%s", t);
-    List.iter(((t, _)) => fprintf(ppf, ",@ `%s", t), fields);
-  };
-
-let is_unit = (env, ty) =>
-  switch (Ctype.expand_head(env, ty).desc) {
-  | TTyConstr(p, _, _) => false /*Path.same p Predef.path_unit*/
-  | _ => false
-  };
-
-let unifiable = (env, ty1, ty2) => {
-  let snap = Btype.snapshot();
-  let res =
-    try(
-      {
-        Ctype.unify(env, ty1, ty2);
-        true;
-      }
-    ) {
-    | Unify(_) => false
-    };
-
-  Btype.backtrack(snap);
-  res;
-};
 
 let explanation = (env, unif, t3, t4): option(Format.formatter => unit) =>
   switch (t3.desc, t4.desc) {
