@@ -222,11 +222,6 @@ let in_current_module =
   | Path.PIdent(_) => true
   | Path.PExternal(_) => false;
 
-let in_pervasives = p => failwith("NYI: in_pervasives");
-/*in_current_module p &&
-  try ignore (Env.find_type p Env.initial_env); true
-  with Not_found -> false*/
-
 let is_datatype = decl =>
   switch (decl.type_kind) {
   | TDataOpen
@@ -432,47 +427,6 @@ let rec generalize_spine = ty => {
 let forward_try_expand_once =
   /* Forward declaration */
   ref((_env, _ty) => raise(Cannot_expand));
-
-/*
-    Lower the levels of a type (assume [level] is not
-    [generic_level]).
- */
-/*
-     The level of a type constructor must be greater than its binding
-     time. That way, a type constructor cannot escape the scope of its
-     definition, as would be the case in
-       let x = ref []
-       module M = struct type t let _ = (x : t list ref) end
-     (without this constraint, the type system would actually be unsound.)
- */
-let get_level = (env, p) =>
-  try(
-    switch (Env.find_type(p, env).type_newtype_level) {
-    | None => Path.binding_time(p)
-    | Some((x, _)) => x
-    }
-  ) {
-  | Not_found =>
-    /* no newtypes in predef */
-    Path.binding_time(p)
-  };
-
-let rec normalize_package_path = (env, p) =>
-  failwith("NYI: normalize_package_path");
-/*let t =
-  try (Env.find_modtype p env).mtd_type
-  with Not_found -> None
-  in
-  match t with
-  | Some (Mty_ident p) -> normalize_package_path env p
-  | Some (Mty_signature _ | Mty_functor _ | Mty_alias _) | None ->
-    match p with
-      | Path.PExternal(p1, s, n) ->
-        (* For module aliases *)
-        let p1' = Env.normalize_path None env p1 in
-        if Path.same p1 p1' then p else
-        normalize_package_path env (Path.PExternal(p1', s, n))
-    | _ -> p*/
 
 let is_newtype = (env, p) =>
   try({
@@ -1216,22 +1170,6 @@ let expand_head_once = (env, ty) =>
   | Cannot_expand => assert(false)
   };
 
-/* Check whether a type can be expanded */
-let safe_abbrev = (env, ty) => {
-  let snap = Btype.snapshot();
-  try(
-    {
-      ignore(expand_abbrev(env, ty));
-      true;
-    }
-  ) {
-  | Cannot_expand
-  | Unify(_) =>
-    Btype.backtrack(snap);
-    false;
-  };
-};
-
 /* Expand the head of a type once.
    Raise Cannot_expand if the type cannot be expanded.
    May raise Unify, if a recursion was hidden in the type. */
@@ -1368,34 +1306,10 @@ let enforce_constraints = (env, ty) =>
    Also expand #-types. */
 let full_expand = (env, ty) => repr(expand_head(env, ty));
 
-/*
-    Check whether the abbreviation expands to a well-defined type.
-    During the typing of a class, abbreviations for correspondings
-    types expand to non-generic types.
- */
-let generic_abbrev = (env, path) =>
-  try({
-    let (_, body, _) = Env.find_type_expansion(path, env);
-    repr(body).level == generic_level;
-  }) {
-  | Not_found => false
-  };
-
-let generic_private_abbrev = (env, path) =>
-  try(
-    switch (Env.find_type(path, env)) {
-    | {type_kind: TDataAbstract, type_manifest: Some(body)} =>
-      repr(body).level == generic_level
-    | _ => false
-    }
-  ) {
-  | Not_found => false
-  };
-
 let is_contractive = (env, p) =>
   try({
     let decl = Env.find_type(p, env);
-    in_pervasives(p) && decl.type_manifest == None || is_datatype(decl);
+    decl.type_manifest == None || is_datatype(decl);
   }) {
   | Not_found => false
   };
@@ -1491,73 +1405,6 @@ let occur_in = (env, ty0, t) =>
     }
   ) {
   | Unify(_) => true
-  };
-
-/* Check that a local constraint is well-founded */
-/* PR#6405: not needed since we allow recursion and work on normalized types */
-/* PR#6992: we actually need it for contractiveness */
-/* This is a simplified version of occur, only for the rectypes case */
-
-let rec local_non_recursive_abbrev = (strict, visited, env, p, ty) => {
-  /*Format.eprintf "@[Check %s =@ %a@]@." (Path.name p) !Btype.print_raw ty;*/
-  let ty = repr(ty);
-  if (!List.memq(ty, visited)) {
-    switch (ty.desc) {
-    | TTyConstr(p', args, _abbrev) =>
-      if (Path.same(p, p')) {
-        raise(Occur);
-      };
-      if (!strict && is_contractive(env, p')) {
-        ();
-      } else {
-        let visited = [ty, ...visited];
-        /* try expanding, since [p] could be hidden */
-        try(
-          local_non_recursive_abbrev(
-            strict,
-            visited,
-            env,
-            p,
-            try_expand_head(try_expand_once, env, ty),
-          )
-        ) {
-        | Cannot_expand =>
-          let params =
-            try(Env.find_type(p', env).type_params) {
-            | Not_found => args
-            };
-
-          List.iter2(
-            (tv, ty) => {
-              let strict = strict || !is_Tvar(repr(tv));
-              local_non_recursive_abbrev(strict, visited, env, p, ty);
-            },
-            params,
-            args,
-          );
-        };
-      };
-    | _ =>
-      if (strict) {
-        /* PR#7374 */
-        let visited = [ty, ...visited];
-        iter_type_expr(
-          local_non_recursive_abbrev(true, visited, env, p),
-          ty,
-        );
-      }
-    };
-  };
-};
-
-let local_non_recursive_abbrev = (env, p, ty) =>
-  try(
-    {
-      local_non_recursive_abbrev(false, [], env, p, ty);
-      true;
-    }
-  ) {
-  | Occur => false
   };
 
 /*****************************/
@@ -1920,19 +1767,7 @@ let reify = (env, t) => {
 };
 
 let non_aliasable = (p, decl) =>
-  /* in_pervasives p ||  (subsumed by in_current_module) */
   in_current_module(p) && decl.type_newtype_level == None;
-
-let is_instantiable = (env, p) =>
-  try({
-    let decl = Env.find_type(p, env);
-    decl.type_kind == TDataAbstract
-    && decl.type_arity == 0
-    && decl.type_manifest == None
-    && !non_aliasable(p, decl);
-  }) {
-  | Not_found => false
-  };
 
 /* PR#7113: -safe-string should be a global property */
 let compatible_paths = (p1, p2) => Builtin_types.(Path.same(p1, p2)); /*||
@@ -2137,23 +1972,6 @@ let mcomp = (env, t1, t2) => mcomp(TypePairs.create(4), env, t1, t2);
 
 /* Real unification */
 
-let find_lowest_level = ty => {
-  let lowest = ref(generic_level);
-  let rec find = ty => {
-    let ty = repr(ty);
-    if (ty.level >= lowest_level) {
-      if (ty.level < lowest^) {
-        lowest := ty.level;
-      };
-      ty.level = pivot_level - ty.level;
-      iter_type_expr(find, ty);
-    };
-  };
-  find(ty);
-  unmark_type(ty);
-  lowest^;
-};
-
 let find_newtype_level = (env, path) =>
   try(
     switch (Env.find_type(path, env).type_newtype_level) {
@@ -2178,96 +1996,8 @@ let order_type_pair = (t1, t2) =>
 let add_type_equality = (t1, t2) =>
   TypePairs.add(unify_eq_set, order_type_pair(t1, t2), ());
 
-let eq_package_path = (env, p1, p2) =>
-  Path.same(p1, p2)
-  || Path.same(
-       normalize_package_path(env, p1),
-       normalize_package_path(env, p2),
-     );
-
 let nondep_type' = ref((_, _, _) => assert(false));
 let package_subtype = ref((_, _, _, _, _, _, _) => assert(false));
-
-let rec concat_longident = lid1 =>
-  Identifier.(
-    fun
-    | IdentName(s) => IdentExternal(lid1, s)
-    | IdentExternal(lid2, s) =>
-      IdentExternal(concat_longident(lid1, lid2), s)
-  );
-
-let nondep_instance = (env, level, id, ty) => {
-  let ty = nondep_type'^(env, id, ty);
-  if (level == generic_level) {
-    duplicate_type(ty);
-  } else {
-    let old = current_level^;
-    current_level := level;
-    let ty = instance(env, ty);
-    current_level := old;
-    ty;
-  };
-};
-
-/* Find the type paths nl1 in the module type mty2, and add them to the
-   list (nl2, tl2). raise Not_found if impossible */
-let complete_type_list = (~allow_absent=false, env, nl1, lv2, mty2, nl2, tl2) => {
-  let id2 = Ident.create("Pkg");
-  let env' = Env.add_module(id2, mty2, None, Location.dummy_loc, env);
-  let rec complete = (nl1, ntl2) =>
-    switch (nl1, ntl2) {
-    | ([], _) => ntl2
-    | ([n, ...nl], [(n2, _) as nt2, ...ntl']) when n >= n2 => [
-        nt2,
-        ...complete(
-             if (n == n2) {
-               nl;
-             } else {
-               nl1;
-             },
-             ntl',
-           ),
-      ]
-    | ([n, ...nl], _) =>
-      try({
-        let path =
-          Env.lookup_type(
-            concat_longident(Identifier.IdentName(mknoloc("Pkg")), n),
-            env',
-          );
-
-        switch (Env.find_type(path, env')) {
-        | {type_arity: 0, type_kind: TDataAbstract, type_manifest: Some(t2)} => [
-            (n, nondep_instance(env', lv2, id2, t2)),
-            ...complete(nl, ntl2),
-          ]
-        | {type_arity: 0, type_kind: TDataAbstract, type_manifest: None}
-            when allow_absent =>
-          complete(nl, ntl2)
-        | _ => raise(Exit)
-        };
-      }) {
-      | Not_found when allow_absent => complete(nl, ntl2)
-      | Exit => raise(Not_found)
-      }
-    };
-
-  complete(nl1, List.combine(nl2, tl2));
-};
-
-/* raise Not_found rather than Unify if the module types are incompatible */
-let unify_package = (env, unify_list, lv1, p1, n1, tl1, lv2, p2, n2, tl2) => {
-  let ntl2 = complete_type_list(env, n1, lv2, TModIdent(p2), n2, tl2)
-  and ntl1 = complete_type_list(env, n2, lv1, TModIdent(p1), n1, tl1);
-  unify_list(List.map(snd, ntl1), List.map(snd, ntl2));
-  if (eq_package_path(env, p1, p2)
-      || package_subtype^(env, p1, n1, tl1, p2, n2, tl2)
-      && package_subtype^(env, p2, n2, tl2, p1, n1, tl1)) {
-    ();
-  } else {
-    raise(Not_found);
-  };
-};
 
 /* force unification in Reither when one side has a non-conjunctive type */
 let rigid_variants = ref(false);
@@ -2478,7 +2208,7 @@ and unify3 = (env, t1, t1', t2, t2') => {
             set_mode_pattern(~generate=true, ~injective=false, () =>
               unify_list(env, tl1, tl2)
             );
-          } else if (in_current_module(p1)  /* || in_pervasives p1 */
+          } else if (in_current_module(p1)
                      || List.exists(
                           expands_to_datatype(env^),
                           [t1', t1, t2],
@@ -3044,9 +2774,6 @@ let eqtype_list = (rename, type_pairs, subst, env, tl1, tl2) => {
   };
 };
 
-let eqtype = (rename, type_pairs, subst, env, t1, t2) =>
-  eqtype_list(rename, type_pairs, subst, env, [t1], [t2]);
-
 /* Two modes: with or without renaming of variables */
 let equal = (env, rename, tyl1, tyl2) =>
   try(
@@ -3062,16 +2789,6 @@ let equal = (env, rename, tyl1, tyl2) =>
 /*******************/
 
 /* Utility for printing. The resulting type is not used in computation. */
-let rec unalias_object = ty => {
-  let ty = repr(ty);
-  switch (ty.desc) {
-  | TTyVar(_) => newty2(ty.level, ty.desc)
-  | TTyUniVar(_) => ty
-  | TTyConstr(_) => newvar2(ty.level)
-  | _ => assert(false)
-  };
-};
-
 let unalias = ty => {
   let ty = repr(ty);
   switch (ty.desc) {

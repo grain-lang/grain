@@ -103,19 +103,6 @@ let rec module_path = (s, path) =>
     }
   };
 
-let modtype_path = s =>
-  fun
-  | PIdent(id) as p =>
-    try(
-      switch (Tbl.find(id, s.modtypes)) {
-      | TModIdent(p) => p
-      | _ => fatal_error("Subst.modtype_path")
-      }
-    ) {
-    | Not_found => p
-    }
-  | PExternal(p, n) => PExternal(module_path(s, p), n);
-
 let type_path = (s, path) =>
   switch (PathMap.find(path, s.types)) {
   | Path(p) => p
@@ -125,13 +112,6 @@ let type_path = (s, path) =>
     | PIdent(_) => path
     | PExternal(p, n) => PExternal(module_path(s, p), n)
     }
-  };
-
-let to_subst_by_type_function = (s, p) =>
-  switch (PathMap.find(p, s.types)) {
-  | Path(_) => false
-  | Type_function(_) => true
-  | exception Not_found => false
   };
 
 /* Special type ids for saved signatures */

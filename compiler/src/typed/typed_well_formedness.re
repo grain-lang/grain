@@ -248,16 +248,8 @@ let make_bool_stack = () => {
   (push, pop, pred, reset, dump);
 };
 
-let (
-  push_in_lambda,
-  pop_in_lambda,
-  is_in_lambda,
-  reset_in_lambda,
-  dump_in_lambda,
-) =
-  make_bool_stack();
-let (push_unsafe, pop_unsafe, is_unsafe, reset_unsafe, dump_unsafe) =
-  make_bool_stack();
+let (push_in_lambda, pop_in_lambda, _, _, _) = make_bool_stack();
+let (push_unsafe, pop_unsafe, is_unsafe, _, _) = make_bool_stack();
 
 module WellFormednessArg: TypedtreeIter.IteratorArgument = {
   include TypedtreeIter.DefaultIteratorArgument;

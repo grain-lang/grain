@@ -70,8 +70,6 @@ let is_Tconstr =
   | {desc: TTyConstr(_)} => true
   | _ => false;
 
-let dummy_method = "*dummy method*";
-
 /**** Definitions for backtracking ****/
 
 type change =

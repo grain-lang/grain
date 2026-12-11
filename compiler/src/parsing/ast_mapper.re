@@ -26,7 +26,6 @@ let map_loc = (sub, {loc, txt}) => {
   loc: sub.location(sub, loc),
   txt,
 };
-let map_opt = (sub, loc_opt) => Option.map(map_loc(sub), loc_opt);
 let map_identifier = (sub, {loc, txt}) => {
   open Identifier;
   let rec map_ident = id =>
