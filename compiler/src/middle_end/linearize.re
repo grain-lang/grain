@@ -61,7 +61,11 @@ let get_type_id = (typath, env) =>
   switch (Path_tbl.find_opt(type_map, typath)) {
   | Some(id) => id
   | None =>
-    let type_declaration = Env.find_type(typath, env);
+    let type_declaration =
+      switch (Env.find_type(typath, env)) {
+      | Some(v) => v
+      | None => raise(Not_found)
+      };
     let id = Path.stamp(type_declaration.type_path);
     Path_tbl.add(type_map, typath, id);
     id;

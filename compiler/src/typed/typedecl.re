@@ -85,7 +85,11 @@ let enter_type = (rec_flag, env, sdecl, id) => {
 
 let update_type = (temp_env, env, id, loc) => {
   let path = Path.PIdent(id);
-  let decl = Env.find_type(path, temp_env);
+  let decl =
+    switch (Env.find_type(path, temp_env)) {
+    | Some(decl) => decl
+    | None => raise(Not_found)
+    };
   switch (decl.type_manifest) {
   | None => ()
   | Some(ty) =>
@@ -414,15 +418,10 @@ let check_well_founded = (env, loc, path, to_check, ty) => {
       };
     };
     let (fini, parents) =
-      try({
-        let prev = TypeMap.find(ty, visited^);
-        if (TypeSet.subset(parents, prev)) {
-          (true, parents);
-        } else {
-          (false, TypeSet.union(parents, prev));
-        };
-      }) {
-      | Not_found => (false, parents)
+      switch (TypeMap.find_opt(ty, visited^)) {
+      | Some(prev) when TypeSet.subset(parents, prev) => (true, parents)
+      | Some(prev) => (false, TypeSet.union(parents, prev))
+      | None => (false, parents)
       };
 
     if (fini) {
@@ -533,8 +532,8 @@ let check_recursion = (env, loc, path, decl, to_check) =>
                   a non-regular abbreviation). */
             (to_check(path') && !List.mem(path', prev_exp)) {
             /* Attempt expansion */
-            try({
-              let (params0, body0, _) = Env.find_type_expansion(path', env);
+            switch (Env.find_type_expansion(path', env)) {
+            | Some((params0, body0, _)) =>
               let (params, body) =
                 Ctype.instance_parameterized_type(params0, body0);
               try(List.iter2(Ctype.unify(env), params, args')) {
@@ -547,8 +546,7 @@ let check_recursion = (env, loc, path, decl, to_check) =>
                 )
               };
               check_regular(path', args, [path', ...prev_exp], body);
-            }) {
-            | Not_found => ()
+            | None => ()
             };
           };
           List.iter(check_regular(cpath, args, prev_exp), args');
@@ -598,15 +596,13 @@ let check_duplicates = sdecl_list => {
       | PDataVariant(cl) =>
         List.iter(
           pcd =>
-            try({
-              let name' = Hashtbl.find(constrs, pcd.pcd_name.txt);
-              ignore(name');
-            }) {
+            switch (Hashtbl.find_opt(constrs, pcd.pcd_name.txt)) {
+            | Some(name') => ignore(name')
             /*Location.prerr_warning pcd.pcd_loc
               (Warnings.Duplicate_definitions
                  ("constructor", pcd.pcd_name.txt, name',
                   sdecl.ptype_name.txt))*/
-            | Not_found =>
+            | None =>
               Hashtbl.add(constrs, pcd.pcd_name.txt, sdecl.pdata_name.txt)
             },
           cl,
@@ -614,16 +610,15 @@ let check_duplicates = sdecl_list => {
       | PDataRecord(ll) =>
         List.iter(
           pld =>
-            try({
-              let name' =
-                Hashtbl.find(labels, Identifier.last(pld.pld_name.txt));
-              ignore(name');
-            }) {
-            /*Location.prerr_warning pld.pcd_loc
-              (Warnings.Duplicate_definitions
-                 ("constructor", pld.pcd_name.txt, name',
-                  sdecl.ptype_name.txt))*/
-            | Not_found =>
+            switch (
+              Hashtbl.find_opt(labels, Identifier.last(pld.pld_name.txt))
+            ) {
+            | Some(name') => ignore(name')
+            | None =>
+              /*Location.prerr_warning pld.pcd_loc
+                (Warnings.Duplicate_definitions
+                   ("constructor", pld.pcd_name.txt, name',
+                    sdecl.ptype_name.txt))*/
               Hashtbl.add(
                 labels,
                 Identifier.last(pld.pld_name.txt),
@@ -916,7 +911,11 @@ let transl_extension_constructor =
       let (cstr_type_path, cstr_type_params) =
         switch (cdescr.cstr_res.desc) {
         | TTyConstr(p, _, _) =>
-          let decl = Env.find_type(p, env);
+          let decl =
+            switch (Env.find_type(p, env)) {
+            | Some(decl) => decl
+            | None => raise(Not_found)
+            };
           (p, decl.type_params);
         | _ => assert(false)
         };
@@ -1033,8 +1032,8 @@ let transl_exception = (env, sext) => {
 open Format;
 
 let explain_unbound_gen = (ppf, tv, tl, typ, kwd, pr) =>
-  try({
-    let ti = List.find(ti => Ctype.deep_occur(tv, typ(ti)), tl);
+  switch (List.find_opt(ti => Ctype.deep_occur(tv, typ(ti)), tl)) {
+  | Some(ti) =>
     let ty0 =
       /* Hack to force aliasing when needed */
       Btype.newgenty(TTyTuple([tv])) /*(Tobject(tv, ref None))*/;
@@ -1048,8 +1047,7 @@ let explain_unbound_gen = (ppf, tv, tl, typ, kwd, pr) =>
       Printtyp.type_expr,
       tv,
     );
-  }) {
-  | Not_found => ()
+  | None => ()
   };
 
 let explain_unbound = (ppf, tv, tl, typ, kwd, lab) =>

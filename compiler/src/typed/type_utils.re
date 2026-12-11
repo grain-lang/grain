@@ -3,10 +3,11 @@ open Types;
 let rec get_allocation_type = (env, ty) => {
   switch (ty.desc) {
   | TTyConstr(path, _, _) =>
-    try(Env.find_type(path, env).type_allocation) {
+    switch (Env.find_type(path, env)) {
+    | Some({type_allocation}) => type_allocation
     // Types not in the environment come from other modules and are nested in
     // types we do know about; we treat them as (ref any).
-    | Not_found => GrainValue
+    | None => GrainValue
     }
   | TTySubst(linked)
   | TTyLink(linked) => get_allocation_type(env, linked)
@@ -28,7 +29,11 @@ let rec get_fn_allocation_type = (env, ty) => {
       get_allocation_type(env, ret),
     )
   | TTyConstr(path, args, _) =>
-    let (ty_args, ty, _) = Env.find_type_expansion(path, env);
+    let (ty_args, ty, _) =
+      switch (Env.find_type_expansion(path, env)) {
+      | Some(expansion) => expansion
+      | None => raise(Not_found)
+      };
     get_fn_allocation_type(env, Ctype.apply(env, ty_args, ty, args));
   | TTyVar(_)
   | TTyTuple(_)
@@ -74,8 +79,11 @@ let rec returns_void = (env, ty) => {
   | TTyLink(linked) => returns_void(env, linked)
   | TTyArrow(args, ret, _) => is_void(ret)
   | TTyConstr(path, args, _) =>
-    let (ty_args, ty, _) = Env.find_type_expansion(path, env);
-    returns_void(env, Ctype.apply(env, ty_args, ty, args));
+    switch (Env.find_type_expansion(path, env)) {
+    | Some((ty_args, ty, _)) =>
+      returns_void(env, Ctype.apply(env, ty_args, ty, args))
+    | None => raise(Not_found)
+    }
   | TTyVar(_)
   | TTyTuple(_)
   | TTyRecord(_)

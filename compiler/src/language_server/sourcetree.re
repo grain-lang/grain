@@ -311,30 +311,34 @@ module Sourcetree: Sourcetree = {
                   desc,
                 ) =>
                 let mod_decl = Env.find_module(path, None, exp.exp_env);
-                let mod_def = Some(mod_decl.md_loc);
-                segments :=
-                  [
-                    (
-                      loc_to_interval(loc),
-                      Module({
-                        path,
-                        decl: mod_decl,
-                        loc,
-                        definition: mod_def,
-                      }),
-                    ),
-                    (
-                      loc_to_interval(exp.exp_loc),
-                      Value({
-                        env: exp.exp_env,
-                        value_type: desc.val_type,
-                        exp,
-                        loc: exp.exp_loc,
-                        definition: Some(desc.val_loc),
-                      }),
-                    ),
-                    ...segments^,
-                  ];
+                switch (mod_decl) {
+                | Some(mod_decl) =>
+                  let mod_def = Some(mod_decl.md_loc);
+                  segments :=
+                    [
+                      (
+                        loc_to_interval(loc),
+                        Module({
+                          path,
+                          decl: mod_decl,
+                          loc,
+                          definition: mod_def,
+                        }),
+                      ),
+                      (
+                        loc_to_interval(exp.exp_loc),
+                        Value({
+                          env: exp.exp_env,
+                          value_type: desc.val_type,
+                          exp,
+                          loc: exp.exp_loc,
+                          definition: Some(desc.val_loc),
+                        }),
+                      ),
+                      ...segments^,
+                    ];
+                | None => ()
+                };
               | TExpIdent(_, id, desc) =>
                 segments :=
                   [
@@ -353,78 +357,82 @@ module Sourcetree: Sourcetree = {
               | TExpUse(module_, items) =>
                 let mod_decl =
                   Env.find_module(module_.txt, None, exp.exp_env);
-                let mod_def = Some(mod_decl.md_loc);
-                segments :=
-                  [
-                    (
-                      loc_to_interval(module_.loc),
-                      Module({
-                        path: module_.txt,
-                        decl: mod_decl,
-                        loc: module_.loc,
-                        definition: mod_def,
-                      }),
-                    ),
-                    (
-                      loc_to_interval(exp.exp_loc),
-                      Value({
-                        env: exp.exp_env,
-                        value_type: exp.exp_type,
-                        exp,
-                        loc: exp.exp_loc,
-                        definition: None,
-                      }),
-                    ),
-                    ...switch (items) {
-                       | TUseAll => []
-                       | TUseItems(items) =>
-                         List.map(
-                           item => {
-                             switch (item) {
-                             | Types.TUseType({name, declaration, loc}) => (
-                                 loc_to_interval(loc),
-                                 Declaration({
-                                   ident: Ident.create(name),
-                                   decl: declaration,
-                                   loc,
-                                   definition: Some(declaration.type_loc),
-                                 }),
-                               )
-                             | TUseModule({name, declaration, loc}) => (
-                                 loc_to_interval(loc),
-                                 Module({
-                                   path: PIdent(Ident.create(name)),
-                                   decl: declaration,
-                                   loc,
-                                   definition: Some(declaration.md_loc),
-                                 }),
-                               )
-                             | TUseValue({value, loc}) => (
-                                 loc_to_interval(loc),
-                                 Value({
-                                   env: exp.exp_env,
-                                   value_type: value.val_type,
-                                   exp,
-                                   loc,
-                                   definition: Some(value.val_loc),
-                                 }),
-                               )
-                             | TUseException({name, ext, loc}) => (
-                                 loc_to_interval(loc),
-                                 Exception({
-                                   ident: Ident.create(name),
-                                   ext,
-                                   loc,
-                                   definition: Some(ext.ext_loc),
-                                 }),
-                               )
-                             }
-                           },
-                           items,
-                         )
-                       },
-                  ]
-                  @ segments^;
+                switch (mod_decl) {
+                | Some(mod_decl) =>
+                  let mod_def = Some(mod_decl.md_loc);
+                  segments :=
+                    [
+                      (
+                        loc_to_interval(module_.loc),
+                        Module({
+                          path: module_.txt,
+                          decl: mod_decl,
+                          loc: module_.loc,
+                          definition: mod_def,
+                        }),
+                      ),
+                      (
+                        loc_to_interval(exp.exp_loc),
+                        Value({
+                          env: exp.exp_env,
+                          value_type: exp.exp_type,
+                          exp,
+                          loc: exp.exp_loc,
+                          definition: None,
+                        }),
+                      ),
+                      ...switch (items) {
+                         | TUseAll => []
+                         | TUseItems(items) =>
+                           List.map(
+                             item => {
+                               switch (item) {
+                               | Types.TUseType({name, declaration, loc}) => (
+                                   loc_to_interval(loc),
+                                   Declaration({
+                                     ident: Ident.create(name),
+                                     decl: declaration,
+                                     loc,
+                                     definition: Some(declaration.type_loc),
+                                   }),
+                                 )
+                               | TUseModule({name, declaration, loc}) => (
+                                   loc_to_interval(loc),
+                                   Module({
+                                     path: PIdent(Ident.create(name)),
+                                     decl: declaration,
+                                     loc,
+                                     definition: Some(declaration.md_loc),
+                                   }),
+                                 )
+                               | TUseValue({value, loc}) => (
+                                   loc_to_interval(loc),
+                                   Value({
+                                     env: exp.exp_env,
+                                     value_type: value.val_type,
+                                     exp,
+                                     loc,
+                                     definition: Some(value.val_loc),
+                                   }),
+                                 )
+                               | TUseException({name, ext, loc}) => (
+                                   loc_to_interval(loc),
+                                   Exception({
+                                     ident: Ident.create(name),
+                                     ext,
+                                     loc,
+                                     definition: Some(ext.ext_loc),
+                                   }),
+                                 )
+                               }
+                             },
+                             items,
+                           )
+                         },
+                    ]
+                    @ segments^;
+                | None => ()
+                };
               | TExpConstruct(_, desc, _) =>
                 segments :=
                   [
@@ -493,10 +501,10 @@ module Sourcetree: Sourcetree = {
             switch (ty.ctyp_desc) {
             | TTyConstr(path, _, _) =>
               let decl = Env.find_type(path, ty.ctyp_env);
-              if (decl.type_loc == Location.dummy_loc) {
-                None;
-              } else {
-                Some(decl.type_loc);
+              switch (decl) {
+              | Some({type_loc}) when type_loc != Location.dummy_loc =>
+                Some(type_loc)
+              | _ => None
               };
             | _ => None
             };
@@ -531,8 +539,8 @@ module Sourcetree: Sourcetree = {
           switch (stmt.ttop_desc) {
           | TTopModule(decl) =>
             let path = Path.PIdent(decl.tmod_id);
-            try({
-              let mod_decl = Env.find_module(path, None, stmt.ttop_env);
+            switch (Env.find_module(path, None, stmt.ttop_env)) {
+            | Some(mod_decl) =>
               segments :=
                 [
                   (
@@ -545,9 +553,8 @@ module Sourcetree: Sourcetree = {
                     }),
                   ),
                   ...segments^,
-                ];
-            }) {
-            | Not_found => ()
+                ]
+            | None => ()
             };
           | TTopInclude(inc) =>
             segments :=
