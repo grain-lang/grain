@@ -830,6 +830,54 @@ Number.floor(5.5) == 5
 Number.floor(-5.5) == -6
 ```
 
+### Number.**divMod**
+
+<details disabled>
+<summary tabindex="-1">Added in <code>next</code></summary>
+No other changes yet.
+</details>
+
+```grain
+divMod: (num1: Number, num2: Number) => (Number, Number)
+```
+
+Computes the quotient and remainder of its operands using floored division.
+
+Parameters:
+
+| param  | type     | description  |
+| ------ | -------- | ------------ |
+| `num1` | `Number` | The dividend |
+| `num2` | `Number` | The divisor  |
+
+Returns:
+
+| type               | description                                |
+| ------------------ | ------------------------------------------ |
+| `(Number, Number)` | The quotient and remainder of its operands |
+
+Examples:
+
+```grain
+Number.divMod(7, 2) == (3, 1)
+```
+
+```grain
+Number.divMod(-7, 2) == (-4, 1)
+```
+
+```grain
+Number.divMod(7, -2) == (-4, -1)
+```
+
+```grain
+Number.divMod(-7, -2) == (3, -1)
+```
+
+```grain
+Number.divMod(7/2, 2) == (1, 3/2)
+```
+
 ### Number.**trunc**
 
 <details>

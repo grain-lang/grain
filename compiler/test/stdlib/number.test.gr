@@ -80,6 +80,72 @@ assert div(Int32.toNumber(4l), 2/3) == 6
 assert div(Int64.toNumber(4L), 2/3) == 6
 assert div(2/3, 4.0) == 0.16666666666666666
 assert div(4.0, 2/3) == 6.0
+// divMod
+assert Number.divMod(7, 2) == (3, 1)
+assert Number.divMod(-7, 2) == (-4, 1)
+assert Number.divMod(7, -2) == (-4, -1)
+assert Number.divMod(-7, -2) == (3, -1)
+assert Number.divMod(8, 3) == (2, 2)
+assert Number.divMod(-8, 3) == (-3, 1)
+assert Number.divMod(8, -3) == (-3, -1)
+assert Number.divMod(-8, -3) == (2, -2)
+assert Number.divMod(0, 5) == (0, 0)
+assert Number.divMod(0, -5) == (0, 0)
+assert Number.divMod(5, 5) == (1, 0)
+assert Number.divMod(-5, 5) == (-1, 0)
+assert Number.divMod(5, -5) == (-1, 0)
+assert Number.divMod(-5, -5) == (1, 0)
+assert Number.divMod(1, 1) == (1, 0)
+assert Number.divMod(Int32.toNumber(-7l), Int32.toNumber(2l)) == (-4, 1)
+assert Number.divMod(Int64.toNumber(-7L), Int64.toNumber(2L)) == (-4, 1)
+// Rational divMod
+assert Number.divMod(7/2, 2) == (1, 3/2)
+assert Number.divMod(-7/2, 3) == (-2, 5/2)
+assert Number.divMod(7/2, -2) == (-2, -1/2)
+assert Number.divMod(7/3, 1/2) == (4, 1/3)
+assert Number.divMod(-1/2, 1/3) == (-2, 1/6)
+assert Number.divMod(22/7, 1/3) == (9, 1/7)
+assert Number.divMod(5/2, 5/2) == (1, 0)
+assert Number.divMod(2/3, Int32.toNumber(4l)) == (0, 2/3)
+assert Number.divMod(Int64.toNumber(4L), 2/3) == (6, 0)
+// Float divMod
+assert Number.divMod(7.5, 2.0) == (3.0, 1.5)
+assert Number.divMod(-7.5, 2.0) == (-4.0, 0.5)
+assert Number.divMod(7.5, -2.0) == (-4.0, -0.5)
+assert Number.divMod(-7.5, -2.0) == (3.0, -1.5)
+assert Number.divMod(7.5, 2.5) == (3.0, 0.0)
+assert Number.divMod(5.0, 2.5) == (2.0, 0.0)
+assert Number.divMod(1.5, 0.5) == (3.0, 0.0)
+assert Number.divMod(-1.5, 0.5) == (-3.0, 0.0)
+assert Number.divMod(7/2, 2.0) == (1.0, 1.5)
+assert Number.divMod(5, 2.0) == (2.0, 1.0)
+assert Number.divMod(1.0, Infinity) == (0.0, 1.0)
+assert Number.divMod(-1.0, Infinity) == (-1.0, Infinity)
+assert Number.divMod(1.0, -Infinity) == (-1.0, -Infinity)
+assert Number.divMod(-1.0, -Infinity) == (0.0, -1.0)
+let assertDivModNaN = (n, d) => {
+  let (q, r) = Number.divMod(n, d)
+  assert Number.isNaN(q)
+  assert Number.isNaN(r)
+}
+assertDivModNaN(1.0, 0.0)
+assertDivModNaN(1.0, -0.0)
+assertDivModNaN(NaN, 1.0)
+assertDivModNaN(1.0, NaN)
+assertDivModNaN(Infinity, Infinity)
+assertDivModNaN(-Infinity, Infinity)
+assertDivModNaN(Infinity, -Infinity)
+assertDivModNaN(Infinity, 0.0)
+let (infQuot, infRem) = Number.divMod(Infinity, 2.0)
+assert infQuot == Infinity
+assert Number.isNaN(infRem)
+let (negInfQuot, negInfRem) = Number.divMod(-Infinity, 2.0)
+assert negInfQuot == -Infinity
+assert Number.isNaN(negInfRem)
+let (infNegQuot, infNegRem) = Number.divMod(Infinity, -2.0)
+assert infNegQuot == -Infinity
+assert Number.isNaN(infNegRem)
+
 // Number.pow tests are based on test cases from libc-test: http://nsz.repo.hu/git/?p=libc-test
 /*
   libc-test is licensed under the following standard MIT license:

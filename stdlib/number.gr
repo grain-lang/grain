@@ -405,6 +405,86 @@ provide let floor = (x: Number) => {
   }
 }
 
+// Floored division for values that are already floating point.
+@unsafe
+let floatDivMod = (num1: Number, num2: Number) => {
+  use WasmF64.{ (==), (!=), (<), (>), (/), (*), (-), (+) }
+  let x = coerceNumberToWasmF64(num1)
+  let y = coerceNumberToWasmF64(num2)
+
+  if (y == 0.0W || x != x || y != y) {
+    (NaN, NaN)
+  } else if (y == InfinityW || y == -InfinityW) {
+    if (x == InfinityW || x == -InfinityW) {
+      (NaN, NaN)
+    } else if (x == 0.0W) {
+      let q = WasmF64.copySign(0.0W, x / y)
+      let r = WasmF64.copySign(0.0W, y)
+      (
+        WasmRef.toGrain(DS.Float64.make(q)): Number,
+        WasmRef.toGrain(DS.Float64.make(r)): Number,
+      )
+    } else if (x < 0.0W && y < 0.0W || x > 0.0W && y > 0.0W) {
+      let q = WasmF64.copySign(0.0W, x / y)
+      (WasmRef.toGrain(DS.Float64.make(q)): Number, num1)
+    } else {
+      (-1.0, num2)
+    }
+  } else if (x == InfinityW || x == -InfinityW) {
+    let q = WasmF64.floor(x / y)
+    (WasmRef.toGrain(DS.Float64.make(q)): Number, NaN)
+  } else {
+    // Truncated remainder, then adjust so the remainder has the divisor's sign.
+    let mut r = x - WasmF64.trunc(x / y) * y
+    let mut q = (x - r) / y
+    let signsDiffer = if (r < 0.0W) !(y < 0.0W) else y < 0.0W
+    if (r != 0.0W && signsDiffer) {
+      r += y
+      q -= 1.0W
+    }
+    if (r == 0.0W) {
+      r = WasmF64.copySign(0.0W, y)
+    }
+    if (q != 0.0W && q == q) {
+      let floored = WasmF64.floor(q)
+      q = if (q - floored > 0.5W) floored + 1.0W else floored
+    } else if (q == 0.0W) {
+      q = WasmF64.copySign(0.0W, x / y)
+    }
+    let q = WasmRef.toGrain(DS.Float64.make(q)): Number
+    let r = WasmRef.toGrain(DS.Float64.make(r)): Number
+    (q, r)
+  }
+}
+
+/**
+ * Computes the quotient and remainder of its operands using floored division.
+ *
+ * @param num1: The dividend
+ * @param num2: The divisor
+ * @returns The quotient and remainder of its operands
+ *
+ * @example Number.divMod(7, 2) == (3, 1)
+ * @example Number.divMod(-7, 2) == (-4, 1)
+ * @example Number.divMod(7, -2) == (-4, -1)
+ * @example Number.divMod(-7, -2) == (3, -1)
+ * @example Number.divMod(7/2, 2) == (1, 3/2)
+ *
+ * @since v0.8.0
+ */
+@unsafe
+provide let divMod = (num1: Number, num2: Number) => {
+  let num1Val = WasmRef.fromGrain(num1)
+  let num2Val = WasmRef.fromGrain(num2)
+  if (isFloat(num1Val) || isFloat(num2Val)) {
+    floatDivMod(num1, num2)
+  } else {
+    let quotient = floor(num1 / num2)
+    let remainder = num1 - quotient * num2
+    (quotient, remainder)
+  }
+}
+
 /**
  * Returns the integer part of its operand, removing any fractional value.
  *
