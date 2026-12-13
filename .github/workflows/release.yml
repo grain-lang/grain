@@ -164,14 +164,13 @@ jobs:
     runs-on: blacksmith-2vcpu-ubuntu-2604
     steps:
       - name: Setup NodeJS
-        uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7.0.0
+        uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020
         with:
           node-version: ">=22.13 <23"
           check-latest: true
           registry-url: "https://registry.npmjs.org"
+          npm-token: ${{ secrets.NPM_TOKEN }}
 
       - name: Publish to npm
         run: |
           npm publish ${{ needs.upload-npm-artifacts.outputs.stdlib-download-url }}
-        env:
-          NODE_AUTH_TOKEN: ${{ secrets.NPM_RELEASE }}
