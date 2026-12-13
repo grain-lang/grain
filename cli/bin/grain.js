@@ -180,7 +180,7 @@ if (endOptsI === -1) {
 const argsToProcess = process.argv.slice(0, endOptsI);
 const unprocessedArgs = process.argv.slice(endOptsI + 1);
 
-const program = new GrainCommand();
+const program = new GrainCommand("grain");
 
 program
   .description("Compile and run Grain programs. 🌾")
