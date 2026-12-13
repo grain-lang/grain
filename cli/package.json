@@ -4,7 +4,7 @@
   "description": "A command line tool for the Grain language.",
   "main": "bin/index.js",
   "engines": {
-    "node": ">=24.21"
+    "node": ">=26"
   },
   "scripts": {
     "clean": "del-cli \"bin/*.exe\" \"bin/*.bc.js\"",
@@ -52,6 +52,6 @@
   "devDependencies": {
     "@yao-pkg/pkg": "github:spotandjake/pkg#58560b0c20991e43f84005b9ad97ec6d424b5abc",
     "del-cli": "^7.0.0",
-    "prettier": "^3.9.8"
+    "prettier": "^3.10.2"
   }
 }
