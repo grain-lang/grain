@@ -17,9 +17,7 @@ Type declarations included in the File module.
 ### File.**FileDescriptor**
 
 ```grain
-enum FileDescriptor {
-  FileDescriptor(Number),
-}
+type FileDescriptor
 ```
 
 Represents a handle to an open file on the system.
@@ -630,6 +628,20 @@ Returns:
 | type                         | description                                                       |
 | ---------------------------- | ----------------------------------------------------------------- |
 | `Result<Prestat, Exception>` | `Ok(Dir{prefix, fd})` if successful or `Err(exception)` otherwise |
+
+### File.**hasPreopens**
+
+```grain
+hasPreopens: () => Bool
+```
+
+Check whether any directories were preopened.
+
+Returns:
+
+| type   | description                                                 |
+| ------ | ----------------------------------------------------------- |
+| `Bool` | `true` if a preopened directory exists or `false` otherwise |
 
 ### File.**fdWrite**
 

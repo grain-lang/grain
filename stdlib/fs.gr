@@ -349,7 +349,7 @@ let openInfo = openMode => {
 
 let open = (parentFd=None, path, openInfo) => {
   let (openFlags, rights, rightsInheriting, flags) = openInfo
-  let noPreopens = Result.isErr(File.fdPrestatGet(File.FileDescriptor(3)))
+  let noPreopens = !File.hasPreopens()
   if (noPreopens) {
     // Exists for UX purposes, to let the user know if they forgot to specify preopens
     Err(NoPreopenedDirectories)

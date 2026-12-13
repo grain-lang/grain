@@ -37,12 +37,10 @@ from "@std/list" include List
 /**
  * Represents a handle to an open file on the system.
  */
-provide enum FileDescriptor {
-  FileDescriptor(Number),
-}
+abstract type FileDescriptor = Number
 
 @unsafe
-let getRawFileDescriptor = (FileDescriptor(fd)) => DS.untagSimpleNumber(fd)
+let getRawFileDescriptor = (fd: FileDescriptor) => DS.untagSimpleNumber(fd)
 
 /**
  * Flags that determine how paths should be resolved when looking up a file or directory.
@@ -535,15 +533,15 @@ provide enum Prestat {
 /**
  * The `FileDescriptor` for `stdin`.
  */
-provide let stdin = FileDescriptor(0)
+provide let stdin: FileDescriptor = 0
 /**
  * The `FileDescriptor` for `stdout`.
  */
-provide let stdout = FileDescriptor(1)
+provide let stdout: FileDescriptor = 1
 /**
  * The `FileDescriptor` for `stderr`.
  */
-provide let stderr = FileDescriptor(2)
+provide let stderr: FileDescriptor = 2
 
 /**
  * Open a file or directory.
@@ -605,7 +603,7 @@ provide let pathOpen = (
     return Err(Wasi.SystemError(DS.tagSimpleNumber(err)))
   }
 
-  let fd = FileDescriptor(DS.tagSimpleNumber(WasmI32.load(newFd, 0n)))
+  let fd: FileDescriptor = DS.tagSimpleNumber(WasmI32.load(newFd, 0n))
   Malloc.free(newFd)
   return Ok(fd)
 }
@@ -734,6 +732,20 @@ provide let fdPrestatGet = (fd: FileDescriptor) => {
   Malloc.free(prefix)
 
   return Ok(Dir{ prefix: DS.String.toGrain(prefixRef), fd: fdArg })
+}
+
+/**
+ * Check whether any directories were preopened.
+ *
+ * @returns `true` if a preopened directory exists or `false` otherwise
+ */
+@unsafe
+provide let hasPreopens = () => {
+  let fd: FileDescriptor = DS.tagSimpleNumber(3n)
+  match (fdPrestatGet(fd)) {
+    Ok(_) => true,
+    Err(_) => false,
+  }
 }
 
 /**
@@ -1930,7 +1942,7 @@ let populatePreopens = () => {
   let mut preopenedDirs = []
   // Skip stdin, stdout, and stderr.
   for (let mut fd = 3n; fd != 0n; fd += 1n) {
-    let fd = FileDescriptor(DS.tagSimpleNumber(fd))
+    let fd: FileDescriptor = DS.tagSimpleNumber(fd)
     match (fdPrestatGet(fd)) {
       Ok(Dir{ prefix, fd }) =>
         preopenedDirs = [(fd, stripPrefixes(prefix)), ...preopenedDirs],
