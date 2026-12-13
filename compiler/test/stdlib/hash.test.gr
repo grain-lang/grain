@@ -176,6 +176,36 @@ assert Hash.hash(globalInstance, { num: 12, var: E("wasm"), str: "gr" })
 assert Hash.hash(globalInstance, { num: 0, var: A, str: "" })
   == Hash.hash(globalInstance, { num: 0, var: A, str: "" })
 
+// Type ids differ between builds, so identical types stand in for two builds of one type
+module FirstBuild {
+  provide enum Shape {
+    Point,
+    Circle(Number),
+  }
+  provide record Size {
+    width: Number,
+    height: Number,
+  }
+  provide let size = { width: 1, height: 2 }
+}
+module SecondBuild {
+  provide enum Shape {
+    Point,
+    Circle(Number),
+  }
+  provide record Size {
+    width: Number,
+    height: Number,
+  }
+  provide let size = { width: 1, height: 2 }
+}
+assert Hash.hash(globalInstance, FirstBuild.Point)
+  == Hash.hash(globalInstance, SecondBuild.Point)
+assert Hash.hash(globalInstance, FirstBuild.Circle(1))
+  == Hash.hash(globalInstance, SecondBuild.Circle(1))
+assert Hash.hash(globalInstance, FirstBuild.size)
+  == Hash.hash(globalInstance, SecondBuild.size)
+
 assert Hash.hash(globalInstance, Bytes.fromString("foo"))
   == Hash.hash(globalInstance, Bytes.fromString("foo"))
 assert Hash.hash(globalInstance, Bytes.fromString("foo"))

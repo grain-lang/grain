@@ -160,11 +160,7 @@ let rec hashOne = (h, val: WasmRef, depth) => {
         finalize(h, length)
       },
       t when t == Tags._GRAIN_ADT_HEAP_TAG => {
-        // moduleId
         let h = hash32(h, DS.untagSimpleNumber(DS.ADT.getTypeHash(val)))
-        // typeId
-        let h = hash32(h, DS.untagSimpleNumber(DS.ADT.getTypeId(val)))
-        // variantId
         let h = hash32(h, DS.untagSimpleNumber(DS.ADT.getVariantId(val)))
 
         let data = DS.ADT.getData(val)
@@ -178,10 +174,7 @@ let rec hashOne = (h, val: WasmRef, depth) => {
         finalize(h, arity)
       },
       t when t == Tags._GRAIN_RECORD_HEAP_TAG => {
-        // moduleId
         let h = hash32(h, DS.untagSimpleNumber(DS.Record.getTypeHash(val)))
-        // typeId
-        let h = hash32(h, DS.untagSimpleNumber(DS.Record.getTypeId(val)))
 
         let data = DS.Record.getData(val)
         let arity = WasmArrayRef.length(data)
