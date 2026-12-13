@@ -1170,6 +1170,32 @@ Returns:
 | -------- | -------------------------------- |
 | `Number` | The quotient of the two operands |
 
+### Numbers.**divMod**
+
+<details disabled>
+<summary tabindex="-1">Added in <code>next</code></summary>
+No other changes yet.
+</details>
+
+```grain
+divMod: (num1: Number, num2: Number) => (Number, Number)
+```
+
+Computes the quotient and remainder of its operands using floored division.
+
+Parameters:
+
+| param  | type     | description  |
+| ------ | -------- | ------------ |
+| `num1` | `Number` | The dividend |
+| `num2` | `Number` | The divisor  |
+
+Returns:
+
+| type               | description                                                                                                                                                                                                                                               |
+| ------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `(Number, Number)` | `(quotient, remainder)` where `quotient` is the floored result of the division and `remainder` is the leftover. When divided by a floating point zero, the result is `(NaN, NaN)`. When divided by an integer zero, it throws a DivisionByZero exception. |
+
 ### Numbers.**(%)**
 
 <details disabled>

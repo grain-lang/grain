@@ -852,9 +852,9 @@ Parameters:
 
 Returns:
 
-| type               | description                                |
-| ------------------ | ------------------------------------------ |
-| `(Number, Number)` | The quotient and remainder of its operands |
+| type               | description                                                                                                                                                                                                                                               |
+| ------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `(Number, Number)` | `(quotient, remainder)` where `quotient` is the floored result of the division and `remainder` is the leftover. When divided by a floating point zero, the result is `(NaN, NaN)`. When divided by an integer zero, it throws a DivisionByZero exception. |
 
 Examples:
 
