@@ -23,6 +23,7 @@ type cmi_type_metadata = {
 [@deriving (sexp, yojson)]
 type cmi_infos = {
   cmi_name: string,
+  cmi_content_hash: Digest.t,
   cmi_sign: list(Types.signature_item),
   cmi_crcs: list((string, Digest.t)),
   cmi_crc: Digest.t,

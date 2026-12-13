@@ -5,6 +5,32 @@
 open Sexplib.Conv;
 open Asttypes;
 
+/** Type for the content hash */
+type content_hash = Digest.t;
+let content_hash_of_sexp = d =>
+  try(Digest.from_hex(Sexplib.Conv.string_of_sexp(d))) {
+  | Invalid_argument(_) =>
+    of_sexp_error("content_hash_of_sexp: Invalid Digest", d)
+  };
+let sexp_of_content_hash = d =>
+  Sexplib.Conv.sexp_of_string(Digest.to_hex(d));
+let content_hash_to_yojson = d => `String(Digest.to_hex(d));
+let content_hash_of_yojson =
+  fun
+  | `String(s) as d =>
+    try(Result.Ok(Digest.from_hex(s))) {
+    | Invalid_argument(_) =>
+      Result.Error(
+        "content_hash_of_yojson: Invalid Digest: " ++ Yojson.Safe.to_string(d),
+      )
+    }
+  | d =>
+    Result.Error(
+      "content_hash_of_yojson: Invalid Digest: " ++ Yojson.Safe.to_string(d),
+    );
+
+/** Type for locations in the parse tree */
+
 let sexp_locs_disabled = _ => ! Grain_utils.Config.sexp_locs_enabled^;
 
 [@deriving yojson]
@@ -735,6 +761,7 @@ type comment =
 
 [@deriving (sexp, yojson)]
 type parsed_program = {
+  content_hash,
   attributes,
   module_name: loc(string),
   statements: list(toplevel_stmt),

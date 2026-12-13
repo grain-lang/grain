@@ -2261,7 +2261,7 @@ let imports = () => {
 
 /* Build a module signature */
 let build_signature_with_imports =
-    (~deprecated=?, sg, modname, imports, type_metadata) => {
+    (~deprecated=?, content_hash, sg, modname, imports, type_metadata) => {
   Btype.cleanup_abbrev();
   let sg =
     Subst.with_reset_state(() =>
@@ -2272,6 +2272,7 @@ let build_signature_with_imports =
 
   {
     cmi_name: modname,
+    cmi_content_hash: content_hash,
     cmi_sign: sg,
     cmi_crcs: imports,
     cmi_crc: crc,
@@ -2313,9 +2314,11 @@ let add_cmi_to_persistent_structures = (filename, cmi) => {
   save_pers_struct(ps);
 };
 
-let build_signature = (~deprecated=?, sg, modname, type_metadata) =>
+let build_signature =
+    (~deprecated=?, content_hash, sg, modname, type_metadata) =>
   build_signature_with_imports(
     ~deprecated?,
+    content_hash,
     sg,
     modname,
     imports(),

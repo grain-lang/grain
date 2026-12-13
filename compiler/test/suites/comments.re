@@ -8,10 +8,9 @@ describe("comments", ({test}) => {
   let assertCompileError = makeCompileErrorRunner(test);
   let assertParse = makeParseRunner(test);
 
-  assertParse(
-    "comment_parse_1",
-    "// Test\nmodule Test",
+  assertParse("comment_parse_1", "// Test\nmodule Test", (~content_hash) =>
     {
+      content_hash,
       attributes: [],
       module_name: Location.mknoloc("Test"),
       statements: [],
@@ -24,12 +23,11 @@ describe("comments", ({test}) => {
       ],
       prog_loc: Location.dummy_loc,
       prog_core_loc: Location.dummy_loc,
-    },
+    }
   );
-  assertParse(
-    "comment_parse_2",
-    "/* Test */module Test",
+  assertParse("comment_parse_2", "/* Test */module Test", (~content_hash) =>
     {
+      content_hash,
       attributes: [],
       module_name: Location.mknoloc("Test"),
       statements: [],
@@ -42,12 +40,14 @@ describe("comments", ({test}) => {
       ],
       prog_loc: Location.dummy_loc,
       prog_core_loc: Location.dummy_loc,
-    },
+    }
   );
   assertParse(
     "comment_parse_block_multiline_trim",
     "/* Test\n    Weird indent\n  Normal indent */module Test",
+    (~content_hash) =>
     {
+      content_hash,
       attributes: [],
       module_name: Location.mknoloc("Test"),
       statements: [],
@@ -60,12 +60,14 @@ describe("comments", ({test}) => {
       ],
       prog_loc: Location.dummy_loc,
       prog_core_loc: Location.dummy_loc,
-    },
+    }
   );
   assertParse(
     "comment_parse_block_multiline_trim2",
     "/* Test\r\n    Weird indent\r\n  Normal indent */module Test",
+    (~content_hash) =>
     {
+      content_hash,
       attributes: [],
       module_name: Location.mknoloc("Test"),
       statements: [],
@@ -78,12 +80,11 @@ describe("comments", ({test}) => {
       ],
       prog_loc: Location.dummy_loc,
       prog_core_loc: Location.dummy_loc,
-    },
+    }
   );
-  assertParse(
-    "comment_parse_3",
-    "/** Test */module Test",
+  assertParse("comment_parse_3", "/** Test */module Test", (~content_hash) =>
     {
+      content_hash,
       attributes: [],
       module_name: Location.mknoloc("Test"),
       statements: [],
@@ -96,12 +97,14 @@ describe("comments", ({test}) => {
       ],
       prog_loc: Location.dummy_loc,
       prog_core_loc: Location.dummy_loc,
-    },
+    }
   );
   assertParse(
     "comment_parse_doc_multiline_trim_all_same_indent",
     "/**\n  Test\n  Weird indent\n  Normal indent */module Test",
+    (~content_hash) =>
     {
+      content_hash,
       attributes: [],
       module_name: Location.mknoloc("Test"),
       statements: [],
@@ -114,12 +117,14 @@ describe("comments", ({test}) => {
       ],
       prog_loc: Location.dummy_loc,
       prog_core_loc: Location.dummy_loc,
-    },
+    }
   );
   assertParse(
     "comment_parse_doc_multiline_trim_keeps_differnt_indent",
     "/** Test\n    Weird indent\n  Normal indent */module Test",
+    (~content_hash) =>
     {
+      content_hash,
       attributes: [],
       module_name: Location.mknoloc("Test"),
       statements: [],
@@ -132,13 +137,15 @@ describe("comments", ({test}) => {
       ],
       prog_loc: Location.dummy_loc,
       prog_core_loc: Location.dummy_loc,
-    },
+    }
   );
   assertParse(
     "comment_parse_doc_multiline_trim_normalizes_tabs",
     // Note: There are explicit tab characters in this string to test them
     "/**\n		Test\r\n	 Weird indent\r\n  Normal indent */module Test",
+    (~content_hash) =>
     {
+      content_hash,
       attributes: [],
       module_name: Location.mknoloc("Test"),
       statements: [],
@@ -151,12 +158,11 @@ describe("comments", ({test}) => {
       ],
       prog_loc: Location.dummy_loc,
       prog_core_loc: Location.dummy_loc,
-    },
+    }
   );
-  assertParse(
-    "comment_parse_4",
-    "#!/bin/grain\nmodule Test",
+  assertParse("comment_parse_4", "#!/bin/grain\nmodule Test", (~content_hash) =>
     {
+      content_hash,
       attributes: [],
       module_name: Location.mknoloc("Test"),
       statements: [],
@@ -169,12 +175,14 @@ describe("comments", ({test}) => {
       ],
       prog_loc: Location.dummy_loc,
       prog_core_loc: Location.dummy_loc,
-    },
+    }
   );
   assertParse(
     "comment_parse_block_deasterisk",
     "/* Test\n* no space before\n * space before\n  * tab before\n *no space after */module Test",
+    (~content_hash) =>
     {
+      content_hash,
       attributes: [],
       module_name: Location.mknoloc("Test"),
       statements: [],
@@ -187,12 +195,14 @@ describe("comments", ({test}) => {
       ],
       prog_loc: Location.dummy_loc,
       prog_core_loc: Location.dummy_loc,
-    },
+    }
   );
   assertParse(
     "comment_parse_doc_deasterisk",
     "/** Test\n* no space before\n * space before\n  * tab before\n *no space after */module Test",
+    (~content_hash) =>
     {
+      content_hash,
       attributes: [],
       module_name: Location.mknoloc("Test"),
       statements: [],
@@ -205,12 +215,14 @@ describe("comments", ({test}) => {
       ],
       prog_loc: Location.dummy_loc,
       prog_core_loc: Location.dummy_loc,
-    },
+    }
   );
   assertParse(
     "comment_parse_doc_deasterisk2",
     "/** Test\n* no space before\n * space before\n  * tab before\n * trailing space after */module Test",
+    (~content_hash) =>
     {
+      content_hash,
       attributes: [],
       module_name: Location.mknoloc("Test"),
       statements: [],
@@ -223,7 +235,7 @@ describe("comments", ({test}) => {
       ],
       prog_loc: Location.dummy_loc,
       prog_core_loc: Location.dummy_loc,
-    },
+    }
   );
   assertCompileError(
     "comment_line_numbers_1",

@@ -1090,7 +1090,12 @@ let type_implementation = (prog: Parsetree.parsed_program) => {
       ctm_offsets_tbl: [],
     };
   let signature =
-    Env.build_signature(normalized_sig, module_name, type_metadata);
+    Env.build_signature(
+      prog.content_hash,
+      normalized_sig,
+      module_name,
+      type_metadata,
+    );
   {
     attributes:
       Typetexp.type_attributes(

@@ -322,7 +322,9 @@ describe("basic functionality", ({test, testSkip}) => {
 
           type Über = Number
         |},
+        (~content_hash) =>
         {
+          content_hash,
           attributes: [],
           module_name: Location.mknoloc("Test"),
           statements: [
@@ -412,7 +414,7 @@ describe("basic functionality", ({test, testSkip}) => {
           comments: [],
           prog_loc: Location.dummy_loc,
           prog_core_loc: Location.dummy_loc,
-        },
+        }
       )
     )
   );

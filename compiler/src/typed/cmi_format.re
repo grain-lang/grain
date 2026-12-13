@@ -71,6 +71,7 @@ type cmi_type_metadata = {
 [@deriving (sexp, yojson)]
 type cmi_infos = {
   cmi_name: string,
+  cmi_content_hash: Grain_parsing.Parsetree.content_hash,
   cmi_sign: Types.signature,
   cmi_crcs,
   cmi_crc,
