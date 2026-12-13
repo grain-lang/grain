@@ -37,10 +37,11 @@ use WasmI32.{
   ltU as (<),
 }
 from "@runtime/unsafe/wasmi64" include WasmI64
+from "@runtime/unsafe/wasmf64" include WasmF64
 from "@runtime/unsafe/tags" include Tags
 from "@runtime/unsafe/dataStructures" include DataStructures as DS
 from "@runtime/numbers" include Numbers
-use Numbers.{ coerceNumberToWasmI32 }
+use Numbers.{ coerceNumberToWasmF64, coerceNumberToWasmI32, reducedInteger }
 from "@runtime/bigint" include Bigint as BI
 from "@std/wasi/random" include Random
 from "@std/result" include Result
@@ -101,6 +102,78 @@ let finalize = (h, len) => {
   let h = h ^ h >>> 13n
   let h = h * 0xc2b2ae35n
   h ^ h >>> 16n
+}
+
+@unsafe
+let hashInteger = (h, value) => {
+  let reduced = reducedInteger(value)
+  if (WasmRef.isRefI31(reduced)) {
+    hash32(h, WasmRef.i31GetU(reduced))
+  } else {
+    hash64(h, value)
+  }
+}
+
+@unsafe
+let hashLimbs = (h, val) => {
+  let size = BI.getSize(val)
+  let mut h = hash32(h, BI.getFlags(val))
+  for (let mut i = 0n; i < size; i += 1n) {
+    h = hash64(h, BI.getLimb(val, i))
+  }
+  h
+}
+
+@unsafe
+let hashBigInt = (h, val) => {
+  if (BI.eqz(val)) {
+    hashInteger(h, 0N)
+  } else if (BI.getSize(val) == 1n) {
+    use WasmI64.{ (*), (<), (>) }
+    let limb = BI.getLimb(val, 0n)
+    let isNegative = BI.isNegative(val)
+    let value = if (isNegative) -1N * limb else limb
+    let fitsInt64 = if (isNegative) value < 0N else value > 0N
+    if (fitsInt64) hashInteger(h, value) else hashLimbs(h, val)
+  } else {
+    hashLimbs(h, val)
+  }
+}
+
+@unsafe
+let largeFloat64ToBigInt = value => {
+  use WasmI64.{ (&), (|), (>>>) }
+  let bits = WasmI64.reinterpretF64(WasmF64.abs(value))
+  let significand = bits & 0xfffffffffffffN | 0x10000000000000N
+  let exponent = WasmI32.wrapI64(bits >>> 52N) - 1075n
+  let magnitude = BI.shl(BI.makeWrappedInt64(significand), exponent)
+  use WasmF64.{ (<) }
+  if (value < 0.0W) BI.negate(magnitude) else magnitude
+}
+
+@unsafe
+let hashFloat64 = (h, value) => {
+  use WasmF64.{ (==), (!=), (<), (>=) }
+  if (value != WasmF64.trunc(value) || WasmF64.abs(value) == InfinityW) {
+    hash64(h, WasmI64.reinterpretF64(value))
+  } else if (value >= -9223372036854775808.0W && value < 9223372036854775808.0W) {
+    hashInteger(h, WasmI64.truncF64S(value))
+  } else {
+    hashBigInt(h, largeFloat64ToBigInt(value))
+  }
+}
+
+@unsafe
+let hashRational = (h, val) => {
+  use WasmF64.{ (!=) }
+  let quotient = coerceNumberToWasmF64(WasmRef.toGrain(val): Number)
+  let isNaN = quotient != quotient
+  if (isNaN) {
+    let h = hashBigInt(h, DS.Rational.getNumerator(val))
+    hashBigInt(h, DS.Rational.getDenominator(val))
+  } else {
+    hashFloat64(h, quotient)
+  }
 }
 
 @unsafe
@@ -219,25 +292,16 @@ let rec hashOne = (h, val: WasmRef, depth) => {
         let tag = DS.getBoxedNumberTag(val)
         match (tag) {
           t when t == Tags._GRAIN_INT64_BOXED_NUM_TAG => {
-            hash64(h, DS.Int64.getValue(val))
+            hashInteger(h, DS.Int64.getValue(val))
           },
           t when t == Tags._GRAIN_BIGINT_BOXED_NUM_TAG => {
-            // TODO(#1187): should include fixint size once implemented
-            let size = BI.getSize(val)
-            let h = hash32(h, size)
-            let mut h = hash32(h, BI.getFlags(val))
-            for (let mut i = 0n; i < size; i += 1n) {
-              h = hash64(h, BI.getLimb(val, i))
-            }
-            h
+            hashBigInt(h, val)
           },
           t when t == Tags._GRAIN_FLOAT64_BOXED_NUM_TAG => {
-            hash64(h, WasmI64.reinterpretF64(DS.Float64.getValue(val)))
+            hashFloat64(h, DS.Float64.getValue(val))
           },
           t when t == Tags._GRAIN_RATIONAL_BOXED_NUM_TAG => {
-            let h = hashOne(h, DS.Rational.getNumerator(val), depth + 1n)
-            let h = hashOne(h, DS.Rational.getDenominator(val), depth + 1n)
-            h
+            hashRational(h, val)
           },
           _ => {
             // TODO(#1192): Just fail directly once typechecking is fixed

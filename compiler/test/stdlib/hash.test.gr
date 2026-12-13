@@ -7,6 +7,10 @@ from "@std/list" include List
 from "@std/array" include Array
 from "@std/string" include String
 from "@std/bytes" include Bytes
+from "@std/bigint" include BigInt
+from "@std/int64" include Int64
+from "@std/map" include Map
+from "@std/rational" include Rational
 
 let uniq = list => {
   let mut itemsSeen = []
@@ -210,6 +214,80 @@ assert Hash.hash(globalInstance, Bytes.fromString("foo"))
   == Hash.hash(globalInstance, Bytes.fromString("foo"))
 assert Hash.hash(globalInstance, Bytes.fromString("foo"))
   != Hash.hash(globalInstance, Bytes.fromString("bar"))
+
+let assertEqualNumbersHashEqually = (numbers: List<Number>) => {
+  List.forEach(a => {
+    List.forEach(b => {
+      assert a == b
+      assert Hash.hash(globalInstance, a) == Hash.hash(globalInstance, b)
+    }, numbers)
+  }, numbers)
+}
+assertEqualNumbersHashEqually([0, 0.0, -0.0, BigInt.toNumber(0t)])
+assertEqualNumbersHashEqually([1, 1.0, Rational.toNumber(3/3r)])
+assertEqualNumbersHashEqually([-1, -1.0, Rational.toNumber(-3/3r)])
+assertEqualNumbersHashEqually([536870911, 536870911.0])
+assertEqualNumbersHashEqually([536870912, 536870912.0])
+assertEqualNumbersHashEqually([-536870912, -536870912.0])
+assertEqualNumbersHashEqually([-536870913, -536870913.0])
+assertEqualNumbersHashEqually(
+  [1099511627776, 1099511627776.0, BigInt.toNumber(1099511627776t)]
+)
+assertEqualNumbersHashEqually(
+  [-1099511627776, -1099511627776.0, BigInt.toNumber(-1099511627776t)]
+)
+assertEqualNumbersHashEqually(
+  [9007199254740991, 9007199254740991.0, BigInt.toNumber(9007199254740991t)]
+)
+assertEqualNumbersHashEqually(
+  [9223372036854775807, BigInt.toNumber(9223372036854775807t)]
+)
+assertEqualNumbersHashEqually(
+  [
+    Int64.toNumber(-9223372036854775808L),
+    BigInt.toNumber(-9223372036854775808t),
+  ]
+)
+assertEqualNumbersHashEqually(
+  [-9223372036854775808.0, BigInt.toNumber(-9223372036854775808t)]
+)
+assertEqualNumbersHashEqually(
+  [9223372036854775808.0, BigInt.toNumber(9223372036854775808t)]
+)
+assertEqualNumbersHashEqually(
+  [18446744073709551616.0, BigInt.toNumber(18446744073709551616t)]
+)
+assertEqualNumbersHashEqually(
+  [-18446744073709551616.0, BigInt.toNumber(-18446744073709551616t)]
+)
+assertEqualNumbersHashEqually([1/2, 0.5])
+assertEqualNumbersHashEqually([-1/2, -0.5])
+assertEqualNumbersHashEqually([1/3, 1.0 / 3.0])
+assert Hash.hash(globalInstance, 0.0d) == Hash.hash(globalInstance, -0.0d)
+assert uniq(
+  List.map(
+    n => Hash.hash(globalInstance, n),
+    [
+      0,
+      1,
+      -1,
+      0.5,
+      -0.5,
+      1/3,
+      9223372036854775807,
+      9223372036854775808.0,
+      -9223372036854775808.0,
+      18446744073709551616.0,
+      -18446744073709551616.0,
+      Infinity,
+      -Infinity,
+    ]
+  )
+)
+
+let numberKeys = Map.make()
+Map.set(1, "one", numberKeys)
+assert Map.get(1.0, numberKeys) == Some("one")
 
 // hashInstance tests
 let globalInstance1 = Hash.make()
