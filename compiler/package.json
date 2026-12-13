@@ -6,7 +6,7 @@
     "grainc": "_esy/default/build/install/default/bin/grainc"
   },
   "engines": {
-    "node": ">=24.21"
+    "node": ">=26"
   },
   "devDependencies": {
     "esy": "0.9.2",
