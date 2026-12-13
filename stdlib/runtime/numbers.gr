@@ -1546,10 +1546,8 @@ let numberMod = (x, y) => {
 }
 
 @unsafe
-let floatDivMod = (num1: Number, num2: Number) => {
+provide let floatDivMod = (x: WasmF64, y: WasmF64) => {
   use WasmF64.{ (==), (!=), (<), (>), (/), (*), (-), (+) }
-  let x = coerceNumberToWasmF64(num1)
-  let y = coerceNumberToWasmF64(num2)
 
   if (y == 0.0W || x != x || y != y) {
     (NaN, NaN)
@@ -1565,9 +1563,12 @@ let floatDivMod = (num1: Number, num2: Number) => {
       )
     } else if (x < 0.0W && y < 0.0W || x > 0.0W && y > 0.0W) {
       let q = WasmF64.copySign(0.0W, x / y)
-      (WasmRef.toGrain(DS.Float64.make(q)): Number, num1)
+      (
+        WasmRef.toGrain(DS.Float64.make(q)): Number,
+        WasmRef.toGrain(DS.Float64.make(x)): Number,
+      )
     } else {
-      (-1.0, num2)
+      (-1.0, WasmRef.toGrain(DS.Float64.make(y)): Number)
     }
   } else if (x == InfinityW || x == -InfinityW) {
     let q = WasmF64.floor(x / y)
@@ -2644,10 +2645,13 @@ provide let (/) = (num1: Number, num2: Number) => {
 
 /**
  * Computes the quotient and remainder of its operands using floored division.
+ * NOTE: When divided by a floating point zero, the result is `(NaN, NaN)`.
  *
  * @param num1: The dividend
  * @param num2: The divisor
- * @returns `(quotient, remainder)` where `quotient` is the floored result of the division and `remainder` is the leftover. When divided by a floating point zero, the result is `(NaN, NaN)`. When divided by an integer zero, it throws a DivisionByZero exception.
+ * @returns `(quotient, remainder)` where `quotient` is the floored result of the division and `remainder` is the leftover.
+ * 
+ * @throws DivisionByZero: If the divisor is an integer zero
  *
  * @since v0.8.0
  */
@@ -2656,7 +2660,7 @@ provide let divMod = (num1: Number, num2: Number) => {
   let num1Val = WasmRef.fromGrain(num1)
   let num2Val = WasmRef.fromGrain(num2)
   if (isFloat(num1Val) || isFloat(num2Val)) {
-    floatDivMod(num1, num2)
+    floatDivMod(coerceNumberToWasmF64(num1), coerceNumberToWasmF64(num2))
   } else {
     let divided = num1 / num2
     let dividedVal = WasmRef.fromGrain(divided)
@@ -2685,6 +2689,7 @@ provide let divMod = (num1: Number, num2: Number) => {
  * @returns The modulus of its operands
  *
  * @since v0.1.0
+ * @history v0.8.0: Correct rounding of float and rational remainders
  */
 @unsafe
 provide let (%) = (num1: Number, num2: Number) => {

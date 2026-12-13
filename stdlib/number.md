@@ -283,9 +283,16 @@ assert 10 / 2.5 == 4
 
 ### Number.**(%)**
 
-<details disabled>
-<summary tabindex="-1">Added in <code>0.7.1</code></summary>
-No other changes yet.
+<details>
+<summary>Added in <code>0.7.1</code></summary>
+<table>
+<thead>
+<tr><th>version</th><th>changes</th></tr>
+</thead>
+<tbody>
+<tr><td><code>next</code></td><td>Correct rounding of float and rational remainders</td></tr>
+</tbody>
+</table>
 </details>
 
 ```grain

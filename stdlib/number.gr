@@ -152,6 +152,7 @@ provide let (/) = (/)
  * assert 10 % 3 == 1
  *
  * @since v0.7.1
+ * @history v0.8.0: Correct rounding of float and rational remainders
  */
 provide let (%) = (%)
 
@@ -421,7 +422,9 @@ provide let floor = (x: Number) => {
  * @since v0.8.0
  */
 @unsafe
-provide let divMod = (num1: Number, num2: Number) => Numbers.divMod(num1, num2)
+provide let divMod = (num1: Number, num2: Number) => {
+  Numbers.divMod(num1, num2)
+}
 
 /**
  * Returns the integer part of its operand, removing any fractional value.
