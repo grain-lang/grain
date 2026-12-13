@@ -115,4 +115,5 @@ describe("stdlib", ({test, testSkip}) => {
   assertStdlib(~code=5, "wasi/process.test");
   assertStdlib("wasi/random.test");
   assertStdlib("wasi/time.test");
+  assertStdlib("wasi/socket.test");
 });

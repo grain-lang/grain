@@ -1,0 +1,79 @@
+// These tests are designed to run in both the Grain CLI (Node.js)
+// and Wasmtime. They are smoke tests that verify socket operations
+// fail with expected errors across runtimes.
+//
+// Node.js does not currently provide socket support through the
+// WASI Preview 1 interface, so all socket operations are expected
+// to fail when running under the Grain CLI.
+module SocketTest
+
+from "@std/wasi/socket" include Socket
+from "@std/wasi/file" include File
+from "@runtime/wasi" include Wasi
+from "@runtime/unsafe/dataStructures" include DataStructures as DS
+
+// Safe wasi errors
+@unsafe
+let _EAGAIN = DS.tagSimpleNumber(Wasi._EAGAIN)
+@unsafe
+let _EBADF = DS.tagSimpleNumber(Wasi._EBADF)
+@unsafe
+let _EINVAL = DS.tagSimpleNumber(Wasi._EINVAL)
+@unsafe
+let _ENOTSUP = DS.tagSimpleNumber(Wasi._ENOTSUP)
+@unsafe
+let _EOVERFLOW = DS.tagSimpleNumber(Wasi._EOVERFLOW)
+@unsafe
+let _ENOTCAPABLE = DS.tagSimpleNumber(Wasi._ENOTCAPABLE)
+
+// Socket.sockAccept
+let connection = Socket.sockAccept(File.FileDescriptor(-1)) // Bad file descriptor, we expect this to fail.
+assert connection == Err(Wasi.SystemError(_EBADF))
+  || connection == Err(Wasi.SystemError(_EINVAL))
+
+let connection = Socket.sockAccept(File.FileDescriptor(1)) // We expect this to fail because 1 is stdout, not a socket.
+
+assert connection == Err(Wasi.SystemError(_EBADF))
+  || connection == Err(Wasi.SystemError(_ENOTCAPABLE))
+
+let connection = Socket.sockAccept(File.FileDescriptor(3)) // We expect this to fail because 3 is not a valid socket
+assert connection == Err(Wasi.SystemError(_EBADF))
+  || connection == Err(Wasi.SystemError(_EAGAIN)) // In wasmtime this returns EAGAIN because the socket is not listening
+
+// Socket.sockSend
+let sendResult = Socket.sockSend(File.FileDescriptor(-1), b"Hello, world!")
+assert sendResult == Err(Wasi.SystemError(_EBADF))
+  || sendResult == Err(Wasi.SystemError(_EINVAL))
+let sendResult = Socket.sockSend(File.FileDescriptor(1), b"Hello, world!")
+assert sendResult == Err(Wasi.SystemError(_EBADF))
+  || sendResult == Err(Wasi.SystemError(_ENOTCAPABLE))
+let sendResult = Socket.sockSend(File.FileDescriptor(3), b"Hello, world!")
+assert sendResult == Err(Wasi.SystemError(_EBADF))
+
+// Socket.sockRec
+let recvResult = Socket.sockRecv(File.FileDescriptor(-1), 1024)
+assert recvResult == Err(Wasi.SystemError(_EBADF))
+  || recvResult == Err(Wasi.SystemError(_EINVAL))
+let recvResult = Socket.sockRecv(File.FileDescriptor(1), 1024)
+assert recvResult == Err(Wasi.SystemError(_EBADF))
+  || recvResult == Err(Wasi.SystemError(_ENOTCAPABLE))
+let recvResult = Socket.sockRecv(File.FileDescriptor(3), 1024)
+assert recvResult == Err(Wasi.SystemError(_EBADF))
+
+let recvResult = Socket.sockRecv(File.FileDescriptor(3), 0)
+assert recvResult == Err(Wasi.SystemError(_EBADF))
+
+let recvResult = Socket.sockRecv(File.FileDescriptor(3), -1)
+assert recvResult == Err(Wasi.SystemError(_EOVERFLOW))
+
+// Socket.sockShutdown
+let shutdownResult = Socket.sockShutdown(File.FileDescriptor(-1))
+
+assert shutdownResult == Err(Wasi.SystemError(_EBADF))
+  || shutdownResult == Err(Wasi.SystemError(_EINVAL))
+let shutdownResult = Socket.sockShutdown(File.FileDescriptor(1))
+assert shutdownResult == Err(Wasi.SystemError(_EBADF))
+  || shutdownResult == Err(Wasi.SystemError(_ENOTSUP)) // This operation is unsupported by node
+let shutdownResult = Socket.sockShutdown(File.FileDescriptor(3))
+assert shutdownResult == Err(Wasi.SystemError(_EBADF))
+  || shutdownResult == Err(Wasi.SystemError(_ENOTSUP))

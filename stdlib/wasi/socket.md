@@ -4,6 +4,11 @@ title: Socket
 
 @module Socket: Utilities for handling server sockets
 
+Warning:
+This module is based on the WASI Preview 1 socket API, which never saw widespread adoption.
+Use of this module is at your own risk. All operations will fail when run using the
+standard Grain cli.
+
 <details disabled>
 <summary tabindex="-1">Added in <code>next</code></summary>
 No other changes yet.
@@ -16,52 +21,6 @@ from "@std/wasi/socket" include Socket
 ## Types
 
 Type declarations included in the Socket module.
-
-### Socket.**SockFlags**
-
-```grain
-enum SockFlags {
-  Append,
-  DSync,
-  NonBlock,
-  RSync,
-  Sync,
-}
-```
-
-File descriptor flags to apply to the accepted socket in `socketAccept`.
-
-Variants:
-
-```grain
-Append
-```
-
-Append writes to the end of the file. This flag generally does not apply to sockets.
-
-```grain
-DSync
-```
-
-Complete writes after synchronizing file data. This flag generally does not apply to sockets.
-
-```grain
-NonBlock
-```
-
-Make socket operations return immediately when they would otherwise block.
-
-```grain
-RSync
-```
-
-Synchronize read operations. This flag generally does not apply to sockets.
-
-```grain
-Sync
-```
-
-Complete writes after synchronizing file data and metadata. This flag generally does not apply to sockets.
 
 ### Socket.**RiFlags**
 
@@ -135,7 +94,7 @@ Disable further send operations.
 
 Functions and constants included in the Socket module.
 
-### Socket.**socketAccept**
+### Socket.**sockAccept**
 
 <details disabled>
 <summary tabindex="-1">Added in <code>next</code></summary>
@@ -143,8 +102,8 @@ No other changes yet.
 </details>
 
 ```grain
-socketAccept:
-  (sock: File.FileDescriptor, ?flags: List<SockFlags>) =>
+sockAccept:
+  (sock: File.FileDescriptor, ?flags: List<File.FdFlag>) =>
    Result<File.FileDescriptor, Exception>
 ```
 
@@ -155,7 +114,7 @@ Parameters:
 | param    | type                  | description                                                          |
 | -------- | --------------------- | -------------------------------------------------------------------- |
 | `sock`   | `File.FileDescriptor` | The file descriptor of the listening socket                          |
-| `?flags` | `List<SockFlags>`     | Flags to apply to the accepted socket; defaults to blocking behavior |
+| `?flags` | `List<File.FdFlag>`   | Flags to apply to the accepted socket; defaults to blocking behavior |
 
 Returns:
 
@@ -163,7 +122,7 @@ Returns:
 | ---------------------------------------- | ---------------------------------------------------------------------------------------------------------- |
 | `Result<File.FileDescriptor, Exception>` | `Ok(FileDescriptor)` with the new client file descriptor on success, or `Err(Wasi.SystemError)` on failure |
 
-### Socket.**socketSend**
+### Socket.**sockSend**
 
 <details disabled>
 <summary tabindex="-1">Added in <code>next</code></summary>
@@ -171,7 +130,7 @@ No other changes yet.
 </details>
 
 ```grain
-socketSend:
+sockSend:
   (sock: File.FileDescriptor, payload: Bytes) => Result<Number, Exception>
 ```
 
@@ -190,7 +149,7 @@ Returns:
 | --------------------------- | ----------------------------------------------------------------------------------------------------------------------------- |
 | `Result<Number, Exception>` | `Ok(Number)` with the number of bytes written, which may be less than the payload size, or `Err(Wasi.SystemError)` on failure |
 
-### Socket.**socketReceive**
+### Socket.**sockRecv**
 
 <details disabled>
 <summary tabindex="-1">Added in <code>next</code></summary>
@@ -198,7 +157,7 @@ No other changes yet.
 </details>
 
 ```grain
-socketReceive:
+sockRecv:
   (sock: File.FileDescriptor, maxPayloadSize: Number, ?flags: List<RiFlags>) =>
    Result<(Bytes, Number, List<RoFlags>), Exception>
 ```
@@ -219,7 +178,7 @@ Returns:
 | --------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------- |
 | `Result<(Bytes, Number, List<RoFlags>), Exception>` | `Ok((Bytes, Number, [RoFlags]))` with the payload, bytes read, and receive output flags on success, or `Err(Wasi.SystemError)` on failure |
 
-### Socket.**socketClose**
+### Socket.**sockShutdown**
 
 <details disabled>
 <summary tabindex="-1">Added in <code>next</code></summary>
@@ -227,12 +186,15 @@ No other changes yet.
 </details>
 
 ```grain
-socketClose:
+sockShutdown:
   (sock: File.FileDescriptor, ?flags: List<SdFlags>) =>
    Result<Void, Exception>
 ```
 
-Closes the specified socket file descriptor, shutting down the connection and releasing associated resources.
+Shuts down the specified socket file descriptor, disabling further send and/or receive operations.
+
+This function does not close the socket, it only disables the specified directions.
+You should call `File.fdClose` after shutting down the socket to release the file descriptor.
 
 Parameters:
 
@@ -240,4 +202,12 @@ Parameters:
 | -------- | --------------------- | -------------------------------------------------------------- |
 | `sock`   | `File.FileDescriptor` | The file descriptor of the socket to close                     |
 | `?flags` | `List<SdFlags>`       | Directions to shut down before closing; defaults to `[Rd, Wr]` |
+
+Examples:
+
+```grain
+let sock = Socket.sockAccept(listeningSock)
+Socket.sockShutdown(sock, [Rd, Wr])
+File.fdClose(sock)
+```
 

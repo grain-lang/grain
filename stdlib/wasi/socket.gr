@@ -1,6 +1,11 @@
 /**
  * @module Socket: Utilities for handling server sockets
  *
+ * Warning:
+ * This module is based on the WASI Preview 1 socket API, which never saw widespread adoption.
+ * Use of this module is at your own risk. All operations will fail when run using the
+ * standard Grain cli.
+ *
  * @example from "@std/wasi/socket" include Socket
  *
  * @since v0.8.0
@@ -8,30 +13,17 @@
 module Socket
 
 from "@runtime/unsafe/wasmi32" include WasmI32
-use WasmI32.{ (+), (*), (<<), (>>), (!=), (&), (|) }
+use WasmI32.{ (+), (*), (!=), (&), (|) }
 from "@runtime/unsafe/dataStructures" include DataStructures as DS
 from "@runtime/wasi" include Wasi
 from "@runtime/unsafe/memory" include Memory
 from "@runtime/malloc" include Malloc
 from "@std/wasi/file" include File
-from "@std/string" include String
-from "@std/bytes" include Bytes
 
-use File.{ type FileDescriptor }
+use File.{ type FileDescriptor, type FdFlag }
 
-/** File descriptor flags to apply to the accepted socket in `socketAccept`. */
-provide enum SockFlags {
-  /** Append writes to the end of the file. This flag generally does not apply to sockets. */
-  Append,
-  /** Complete writes after synchronizing file data. This flag generally does not apply to sockets. */
-  DSync,
-  /** Make socket operations return immediately when they would otherwise block. */
-  NonBlock,
-  /** Synchronize read operations. This flag generally does not apply to sockets. */
-  RSync,
-  /** Complete writes after synchronizing file data and metadata. This flag generally does not apply to sockets. */
-  Sync,
-}
+@unsafe
+let getRawFileDescriptor = (FileDescriptor(fd)) => DS.untagSimpleNumber(fd)
 
 /** Input flags passed to `sock_recv` by `socketReceive`. */
 provide enum RiFlags {
@@ -39,6 +31,20 @@ provide enum RiFlags {
   Peek,
   /** For byte-stream sockets, wait until the requested amount of data is available or the peer closes. */
   WaitAll,
+}
+
+@unsafe
+let rec combineRiFlags = (acc, riflags) => {
+  match (riflags) {
+    [hd, ...tl] => {
+      let flag = match (hd) {
+        Peek => Wasi._RIPEEK,
+        WaitAll => Wasi._RIWAITALL,
+      }
+      combineRiFlags(acc | flag, tl)
+    },
+    [] => acc,
+  }
 }
 
 /** Output flags returned by `sock_recv` through `socketReceive`. */
@@ -56,51 +62,6 @@ provide enum SdFlags {
 }
 
 @unsafe
-let rec combineSockFlags = (acc, fdflags) => {
-  match (fdflags) {
-    [hd, ...tl] => {
-      let flag = match (hd) {
-        Append => Wasi._FDFLAG_APPEND,
-        DSync => Wasi._FDFLAG_DSYNC,
-        NonBlock => Wasi._FDFLAG_NONBLOCK,
-        RSync => Wasi._FDFLAG_RSYNC,
-        Sync => Wasi._FDFLAG_SYNC,
-      }
-      combineSockFlags(acc | flag, tl)
-    },
-    [] => acc,
-  }
-}
-
-@unsafe
-let rec combineRiFlags = (acc, riflags) => {
-  match (riflags) {
-    [hd, ...tl] => {
-      let flag = match (hd) {
-        Peek => Wasi._RIPEEK,
-        WaitAll => Wasi._RIWAITALL,
-      }
-      combineRiFlags(acc | flag, tl)
-    },
-    [] => acc,
-  }
-}
-
-/**
- * Combines all given flags
- *
- * Combines all flags starting with the acc value
- *
- * @param acc: The accomulated value
- * @param sdflags: Array with the used sd_flags
- * @returns Combined flag value
- *
- * @example combineSdFlags(0n, [Peek])
- *
- * @since v0.8.0
- *
- */
-@unsafe
 let rec combineSdFlags = (acc, sdflags) => {
   match (sdflags) {
     [hd, ...tl] => {
@@ -114,6 +75,27 @@ let rec combineSdFlags = (acc, sdflags) => {
   }
 }
 
+@unsafe
+let rec combineFdFlagsHelp = (acc, dirflags) => {
+  match (dirflags) {
+    [hd, ...tl] => {
+      let flag = match (hd) {
+        Append => Wasi._FDFLAG_APPEND,
+        Dsync => Wasi._FDFLAG_DSYNC,
+        Nonblock => Wasi._FDFLAG_NONBLOCK,
+        Rsync => Wasi._FDFLAG_RSYNC,
+        Sync => Wasi._FDFLAG_SYNC,
+      }
+      combineFdFlagsHelp(acc | flag, tl)
+    },
+    [] => acc,
+  }
+}
+@unsafe
+let combineFdFlags = dirflags => {
+  combineFdFlagsHelp(0n, dirflags)
+}
+
 /**
  * Accepts a new incoming client connection on the specified socket file descriptor.
  *
@@ -125,12 +107,10 @@ let rec combineSdFlags = (acc, sdflags) => {
  *
  */
 @unsafe
-provide let socketAccept = (sock: FileDescriptor, flags=[]) => {
-  let sock = match (sock) {
-    FileDescriptor(n) => DS.untagSimpleNumber(n),
-  }
+provide let sockAccept = (sock: FileDescriptor, flags=[]) => {
+  let sock = getRawFileDescriptor(sock)
 
-  let flags = combineSockFlags(0n, flags)
+  let flags = combineFdFlags(flags)
   let newFd = Malloc.malloc(4n)
 
   let err = Wasi.sock_accept(sock, flags, newFd)
@@ -154,10 +134,8 @@ provide let socketAccept = (sock: FileDescriptor, flags=[]) => {
  * @since v0.8.0
  */
 @unsafe
-provide let socketSend = (sock: FileDescriptor, payload: Bytes) => {
-  let sock = match (sock) {
-    FileDescriptor(n) => DS.untagSimpleNumber(n),
-  }
+provide let sockSend = (sock: FileDescriptor, payload: Bytes) => {
+  let sock = getRawFileDescriptor(sock)
 
   let payloadRef = DS.Bytes.fromGrain(payload)
   let payloadSize = DS.Bytes.getSize(payloadRef)
@@ -198,14 +176,11 @@ provide let socketSend = (sock: FileDescriptor, payload: Bytes) => {
  *
  */
 @unsafe
-provide let socketReceive = (
-  sock: FileDescriptor,
-  maxPayloadSize: Number,
-  flags=[],
-) => {
-  let sock = match (sock) {
-    FileDescriptor(n) => DS.untagSimpleNumber(n),
+provide let sockRecv = (sock: FileDescriptor, maxPayloadSize: Number, flags=[]) => {
+  if (maxPayloadSize < 0) {
+    return Err(Wasi.SystemError(DS.tagSimpleNumber(Wasi._EOVERFLOW)))
   }
+  let sock = getRawFileDescriptor(sock)
 
   let iflags = combineRiFlags(0n, flags)
 
@@ -251,27 +226,27 @@ provide let socketReceive = (
 }
 
 /**
- * Closes the specified socket file descriptor, shutting down the connection and releasing associated resources.
+ * Shuts down the specified socket file descriptor, disabling further send and/or receive operations.
+ *
+ * This function does not close the socket, it only disables the specified directions.
+ * You should call `File.fdClose` after shutting down the socket to release the file descriptor.
  *
  * @param sock: The file descriptor of the socket to close
  * @param flags: Directions to shut down before closing; defaults to `[Rd, Wr]`
+ *
+ * @example
+ * let sock = Socket.sockAccept(listeningSock)
+ * Socket.sockShutdown(sock, [Rd, Wr])
+ * File.fdClose(sock)
  *
  * @since v0.8.0
  *
  */
 @unsafe
-provide let socketClose = (sock, flags=[Rd, Wr]) => {
-  let sock = match (sock) {
-    FileDescriptor(n) => n,
-  }
-  let rawSock = DS.untagSimpleNumber(sock)
+provide let sockShutdown = (sock, flags=[Rd, Wr]) => {
+  let sock = getRawFileDescriptor(sock)
 
-  let err = Wasi.sock_shutdown(rawSock, combineSdFlags(0n, flags))
-
-  match (File.fdClose(File.FileDescriptor(sock))) {
-    Ok(_) => void,
-    Err(e) => return Err(e),
-  }
+  let err = Wasi.sock_shutdown(sock, combineSdFlags(0n, flags))
 
   if (err != Wasi._ESUCCESS) {
     return Err(Wasi.SystemError(DS.tagSimpleNumber(err)))
