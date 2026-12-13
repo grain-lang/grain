@@ -283,9 +283,16 @@ assert 10 / 2.5 == 4
 
 ### Number.**(%)**
 
-<details disabled>
-<summary tabindex="-1">Added in <code>0.7.1</code></summary>
-No other changes yet.
+<details>
+<summary>Added in <code>0.7.1</code></summary>
+<table>
+<thead>
+<tr><th>version</th><th>changes</th></tr>
+</thead>
+<tbody>
+<tr><td><code>next</code></td><td>Correct rounding of float and rational remainders</td></tr>
+</tbody>
+</table>
 </details>
 
 ```grain
@@ -828,6 +835,54 @@ Number.floor(5.5) == 5
 
 ```grain
 Number.floor(-5.5) == -6
+```
+
+### Number.**divMod**
+
+<details disabled>
+<summary tabindex="-1">Added in <code>next</code></summary>
+No other changes yet.
+</details>
+
+```grain
+divMod: (num1: Number, num2: Number) => (Number, Number)
+```
+
+Computes the quotient and remainder of its operands using floored division.
+
+Parameters:
+
+| param  | type     | description  |
+| ------ | -------- | ------------ |
+| `num1` | `Number` | The dividend |
+| `num2` | `Number` | The divisor  |
+
+Returns:
+
+| type               | description                                                                                                                                                                                                                                               |
+| ------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `(Number, Number)` | `(quotient, remainder)` where `quotient` is the floored result of the division and `remainder` is the leftover. When divided by a floating point zero, the result is `(NaN, NaN)`. When divided by an integer zero, it throws a DivisionByZero exception. |
+
+Examples:
+
+```grain
+Number.divMod(7, 2) == (3, 1)
+```
+
+```grain
+Number.divMod(-7, 2) == (-4, 1)
+```
+
+```grain
+Number.divMod(7, -2) == (-4, -1)
+```
+
+```grain
+Number.divMod(-7, -2) == (3, -1)
+```
+
+```grain
+Number.divMod(7/2, 2) == (1, 3/2)
 ```
 
 ### Number.**trunc**

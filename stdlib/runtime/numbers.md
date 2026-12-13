@@ -202,6 +202,12 @@ Returns:
 | -------- | -------------------------------------- |
 | `Number` | The denominator of the rational number |
 
+### Numbers.**floatDivMod**
+
+```grain
+floatDivMod: (x: WasmF64, y: WasmF64) => (Number, Number)
+```
+
 ### Numbers.**cmp**
 
 ```grain
@@ -1170,11 +1176,51 @@ Returns:
 | -------- | -------------------------------- |
 | `Number` | The quotient of the two operands |
 
-### Numbers.**(%)**
+### Numbers.**divMod**
 
 <details disabled>
-<summary tabindex="-1">Added in <code>0.1.0</code></summary>
+<summary tabindex="-1">Added in <code>next</code></summary>
 No other changes yet.
+</details>
+
+```grain
+divMod: (num1: Number, num2: Number) => (Number, Number)
+```
+
+Computes the quotient and remainder of its operands using floored division.
+NOTE: When divided by a floating point zero, the result is `(NaN, NaN)`.
+
+Parameters:
+
+| param  | type     | description  |
+| ------ | -------- | ------------ |
+| `num1` | `Number` | The dividend |
+| `num2` | `Number` | The divisor  |
+
+Returns:
+
+| type               | description                                                                                                     |
+| ------------------ | --------------------------------------------------------------------------------------------------------------- |
+| `(Number, Number)` | `(quotient, remainder)` where `quotient` is the floored result of the division and `remainder` is the leftover. |
+
+Throws:
+
+`DivisionByZero`
+
+* If the divisor is an integer zero
+
+### Numbers.**(%)**
+
+<details>
+<summary>Added in <code>0.1.0</code></summary>
+<table>
+<thead>
+<tr><th>version</th><th>changes</th></tr>
+</thead>
+<tbody>
+<tr><td><code>next</code></td><td>Correct rounding of float and rational remainders</td></tr>
+</tbody>
+</table>
 </details>
 
 ```grain

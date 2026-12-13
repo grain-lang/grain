@@ -87,6 +87,17 @@ assert isNaN(Infinity % NaN)
 assert isNaN(-Infinity % NaN)
 assert isNaN(NaN % Infinity)
 assert isNaN(NaN % -Infinity)
+assert 1e17 % 3.0 == 1.0
+assert -1e17 % 3.0 == -1.0
+assert 1e17 % -3.0 == 1.0
+assert -1e17 % -3.0 == -1.0
+assert 1.0 % 0.1 == 0.09999999999999995
+assert -1.0 % 0.1 == -0.09999999999999995
+assert 1.0 % -0.1 == 0.09999999999999995
+assert -1.0 % -0.1 == -0.09999999999999995
+assert 1e308 % 3.0 == 2.0
+assert -1e308 % 3.0 == -2.0
+assert 1e-320 % 3e-320 == 1e-320
 assert -17 % 4 == 3
 assert -17 % -4 == -1
 assert 17 % -4 == -3

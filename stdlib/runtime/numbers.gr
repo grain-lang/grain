@@ -1438,21 +1438,92 @@ let i64abs = x => {
   if (x >= 0N) x else 0N - x
 }
 
+// fmod is based on https://git.musl-libc.org/cgit/musl/tree/src/math/fmod.c
+/*
+ * ====================================================
+ * Copyright (C) 2004 by Sun Microsystems, Inc. All rights reserved.
+ *
+ * Permission to use, copy, modify, and distribute this
+ * software is freely granted, provided that this notice
+ * is preserved.
+ * ====================================================
+*/
+@unsafe
+let fmod = (x: WasmF64, y: WasmF64) => {
+  use WasmF64.{ (!=) }
+  use WasmI64.{ (<<), (>>>), (&), (|), (-), (+), (==), (>) }
+  let ux = WasmI64.reinterpretF64(x)
+  let uy = WasmI64.reinterpretF64(y)
+  let mut ex = ux >>> 52N & 0x7FFN
+  let mut ey = uy >>> 52N & 0x7FFN
+  let sx = ux >>> 63N
+  let mut uxi = ux
+  let mut uyi = uy
+  if (WasmI64.eqz(uy << 1N) || y != y || ex == 0x7FFN) {
+    return NaNW
+  }
+  let xMag = uxi << 1N
+  let yMag = uyi << 1N
+  if (WasmI64.leU(xMag, yMag)) {
+    return if (xMag == yMag) WasmF64.copySign(0.0W, x) else x
+  }
+  if (ex == 0N) {
+    let mut i = uxi << 12N
+    while (i >>> 63N == 0N) {
+      ex -= 1N
+      i = i << 1N
+    }
+    uxi = uxi << (0N - ex + 1N)
+  } else {
+    uxi = uxi & -1N >>> 12N | 1N << 52N
+  }
+  if (ey == 0N) {
+    let mut i = uyi << 12N
+    while (i >>> 63N == 0N) {
+      ey -= 1N
+      i = i << 1N
+    }
+    uyi = uyi << (0N - ey + 1N)
+  } else {
+    uyi = uyi & -1N >>> 12N | 1N << 52N
+  }
+  while (ex > ey) {
+    let i = uxi - uyi
+    if (i >>> 63N == 0N) {
+      if (i == 0N) {
+        return WasmF64.copySign(0.0W, x)
+      }
+      uxi = i
+    }
+    uxi = uxi << 1N
+    ex -= 1N
+  }
+  let i = uxi - uyi
+  if (i >>> 63N == 0N) {
+    if (i == 0N) {
+      return WasmF64.copySign(0.0W, x)
+    }
+    uxi = i
+  }
+  while (uxi >>> 52N == 0N) {
+    uxi = uxi << 1N
+    ex -= 1N
+  }
+  if (ex > 0N) {
+    uxi = uxi - (1N << 52N) | ex << 52N
+  } else {
+    uxi = uxi >>> (0N - ex + 1N)
+  }
+  return WasmF64.reinterpretI64(uxi | sx << 63N)
+}
+
 @unsafe
 let numberMod = (x, y) => {
   use WasmI64.{ (!=), (-), (*), (<), (>), (^) }
   if (isFloat(x) || isFloat(y) || isRational(x) || isRational(y)) {
-    use WasmF64.{ (==), (/), (*), (-) }
     let xval = coerceNumberToWasmF64(WasmRef.toGrain(x): Number)
     let yval = coerceNumberToWasmF64(WasmRef.toGrain(y): Number)
-    let yInfinite = yval == InfinityW || yval == -InfinityW
-    if (yval == 0.0W || yInfinite && (xval == InfinityW || xval == -InfinityW)) {
-      DS.Float64.make(NaNW)
-    } else if (yInfinite) {
-      DS.Float64.make(xval)
-    } else {
-      DS.Float64.make(xval - WasmF64.trunc(xval / yval) * yval)
-    }
+    DS.Float64.make(fmod(xval, yval))
   } else {
     let xval = coerceNumberToWasmI64(WasmRef.toGrain(x): Number)
     let yval = coerceNumberToWasmI64(WasmRef.toGrain(y): Number)
@@ -1471,6 +1542,58 @@ let numberMod = (x, y) => {
     } else {
       reducedInteger(WasmI64.remS(xval, yval))
     }
+  }
+}
+
+@unsafe
+provide let floatDivMod = (x: WasmF64, y: WasmF64) => {
+  use WasmF64.{ (==), (!=), (<), (>), (/), (*), (-), (+) }
+
+  if (y == 0.0W || x != x || y != y) {
+    (NaN, NaN)
+  } else if (y == InfinityW || y == -InfinityW) {
+    if (x == InfinityW || x == -InfinityW) {
+      (NaN, NaN)
+    } else if (x == 0.0W) {
+      let q = WasmF64.copySign(0.0W, x / y)
+      let r = WasmF64.copySign(0.0W, y)
+      (
+        WasmRef.toGrain(DS.Float64.make(q)): Number,
+        WasmRef.toGrain(DS.Float64.make(r)): Number,
+      )
+    } else if (x < 0.0W && y < 0.0W || x > 0.0W && y > 0.0W) {
+      let q = WasmF64.copySign(0.0W, x / y)
+      (
+        WasmRef.toGrain(DS.Float64.make(q)): Number,
+        WasmRef.toGrain(DS.Float64.make(x)): Number,
+      )
+    } else {
+      (-1.0, WasmRef.toGrain(DS.Float64.make(y)): Number)
+    }
+  } else if (x == InfinityW || x == -InfinityW) {
+    let q = WasmF64.floor(x / y)
+    (WasmRef.toGrain(DS.Float64.make(q)): Number, NaN)
+  } else {
+    // Truncated remainder, then adjust so the remainder has the divisor's sign.
+    let mut r = fmod(x, y)
+    let mut q = (x - r) / y
+    let signsDiffer = if (r < 0.0W) !(y < 0.0W) else y < 0.0W
+    if (r != 0.0W && signsDiffer) {
+      r += y
+      q -= 1.0W
+    }
+    if (r == 0.0W) {
+      r = WasmF64.copySign(0.0W, y)
+    }
+    if (q != 0.0W && q == q) {
+      let floored = WasmF64.floor(q)
+      q = if (q - floored > 0.5W) floored + 1.0W else floored
+    } else if (q == 0.0W) {
+      q = WasmF64.copySign(0.0W, x / y)
+    }
+    let q = WasmRef.toGrain(DS.Float64.make(q)): Number
+    let r = WasmRef.toGrain(DS.Float64.make(r)): Number
+    (q, r)
   }
 }
 
@@ -2521,6 +2644,43 @@ provide let (/) = (num1: Number, num2: Number) => {
 }
 
 /**
+ * Computes the quotient and remainder of its operands using floored division.
+ * NOTE: When divided by a floating point zero, the result is `(NaN, NaN)`.
+ *
+ * @param num1: The dividend
+ * @param num2: The divisor
+ * @returns `(quotient, remainder)` where `quotient` is the floored result of the division and `remainder` is the leftover.
+ * 
+ * @throws DivisionByZero: If the divisor is an integer zero
+ *
+ * @since v0.8.0
+ */
+@unsafe
+provide let divMod = (num1: Number, num2: Number) => {
+  let num1Val = WasmRef.fromGrain(num1)
+  let num2Val = WasmRef.fromGrain(num2)
+  if (isFloat(num1Val) || isFloat(num2Val)) {
+    floatDivMod(coerceNumberToWasmF64(num1), coerceNumberToWasmF64(num2))
+  } else {
+    let divided = num1 / num2
+    let dividedVal = WasmRef.fromGrain(divided)
+    let quotient = if (isRational(dividedVal)) {
+      let floored = reducedBigInteger(
+        BI.div(
+          boxedRationalNumerator(dividedVal),
+          boxedRationalDenominator(dividedVal)
+        )
+      )
+      WasmRef.toGrain(floored): Number
+    } else {
+      divided
+    }
+    let remainder = num1 - quotient * num2
+    (quotient, remainder)
+  }
+}
+
+/**
  * Computes the remainder of the division of the first operand by the second.
  * The result will have the sign of the second operand.
  *
@@ -2529,6 +2689,7 @@ provide let (/) = (num1: Number, num2: Number) => {
  * @returns The modulus of its operands
  *
  * @since v0.1.0
+ * @history v0.8.0: Correct rounding of float and rational remainders
  */
 @unsafe
 provide let (%) = (num1: Number, num2: Number) => {
