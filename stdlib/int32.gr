@@ -208,13 +208,6 @@ provide let rem = (x: Int32, y: Int32) => {
   DS.Int32.toInt32(WasmI32.remS(xv, yv))
 }
 
-@unsafe
-let abs = n => {
-  use WasmI32.{ (-) }
-  let mask = n >> 31n
-  (n ^ mask) - mask
-}
-
 /**
  * Computes the remainder of the division of the first operand by the second.
  * The result will have the sign of the second operand.
@@ -234,7 +227,7 @@ let abs = n => {
  */
 @unsafe
 provide let (%) = (x: Int32, y: Int32) => {
-  use WasmI32.{ (-) }
+  use WasmI32.{ (+) }
   let xval = DS.Int32.fromInt32(x)
   let yval = DS.Int32.fromInt32(y)
 
@@ -242,16 +235,11 @@ provide let (%) = (x: Int32, y: Int32) => {
     throw Exception.ModuloByZero
   }
 
-  if ((xval ^ yval) < 0n) {
-    let xabs = abs(xval)
-    let yabs = abs(yval)
-    let mval = WasmI32.remS(xabs, yabs)
-    let mres = yabs - mval
-    DS.Int32.toInt32(
-      if (mval != 0n) (if (yval < 0n) 0n - mres else mres) else 0n
-    )
+  let remainder = WasmI32.remS(xval, yval)
+  if (remainder != 0n && (remainder ^ yval) < 0n) {
+    DS.Int32.toInt32(remainder + yval)
   } else {
-    DS.Int32.toInt32(WasmI32.remS(xval, yval))
+    DS.Int32.toInt32(remainder)
   }
 }
 
