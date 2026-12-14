@@ -182,6 +182,7 @@ provide let (*) = (x: Int32, y: Int32) => {
  *
  * @since v0.6.0
  * @history v0.2.0: Originally named `div`
+ * @history v0.8.0: Dividing the minimum `Int32` by -1 now wraps instead of trapping on overflow
  */
 @unsafe
 provide let (/) = (x: Int32, y: Int32) => {
