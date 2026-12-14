@@ -440,14 +440,12 @@ provide let toInt64 = num => {
 
 @unsafe
 provide let toUnsignedInt64 = num => {
-  use WasmI64.{ leU as (<=) }
   use WasmI32.{ (==) }
   let numLimbs = getSize(num)
   if (numLimbs == 0n) {
     0N
-  } else if (numLimbs == 1n) {
-    let limb = getLimb(num, 0n)
-    limb
+  } else if (numLimbs == 1n && !flagIsSet(num, _IS_NEGATIVE)) {
+    getLimb(num, 0n)
   } else {
     throw Exception.Overflow
   }

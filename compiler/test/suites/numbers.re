@@ -188,6 +188,11 @@ describe("numbers", ({test, testSkip}) => {
     "Overflow: Number overflow",
   );
   assertRunError(
+    "unsigned_overflow_err5",
+    {|from "@std/uint64" include Uint64; let n = -9223372036854775809; print(Uint64.fromNumber(n))|},
+    "Overflow: Number overflow",
+  );
+  assertRunError(
     "shortnum_err1",
     {|
     from "@std/uint8" include Uint8;
