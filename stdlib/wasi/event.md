@@ -13,18 +13,24 @@ No other changes yet.
 from "@std/wasi/event" include Event
 ```
 
+```grain
+let sleep = nanoseconds => {
+  let subscription = {
+    id: 0L,
+    contents: SubscriptionClock{
+      clock: Time.Monotonic,
+      timeout: nanoseconds,
+      precision: 1L,
+      flags: [],
+    },
+  }
+  Event.pollOneoff([subscription])
+}
+```
+
 ## Types
 
 Type declarations included in the Event module.
-
-### Event.**Userdata**
-
-```grain
-type Userdata = Int64
-```
-
-User-provided value that may be attached to objects that is retained when
-extracted from the implementation.
 
 ### Event.**EventType**
 
@@ -44,21 +50,21 @@ Variants:
 Clock
 ```
 
-The time value of clock `SubscriptionClock.clock` has
-reached timestamp `SubscriptionClock.timeout`.
+The time value of the `SubscriptionClock` clock has
+reached its timeout.
 
 ```grain
 FdRead
 ```
 
-File descriptor `SubscriptionFdReadWrite.fileDescriptor` has data
+The `SubscriptionFdRead` file descriptor has data
 available for reading. This event always triggers for regular files.
 
 ```grain
 FdWrite
 ```
 
-File descriptor `SubscriptionFdReadWrite.fileDescriptor` has capacity
+The `SubscriptionFdWrite` file descriptor has capacity
 available for writing. This event always triggers for regular files.
 
 ### Event.**EventRWFlags**
@@ -85,7 +91,7 @@ The peer of this socket has closed or disconnected.
 ```grain
 record EventFdReadWrite {
   nbytes: Int64,
-  flags: List<EventRWFlags>,
+  flags: Option<EventRWFlags>,
 }
 ```
 
@@ -94,16 +100,16 @@ The contents of an `Event` when its type is `EventType.FdRead` or
 
 Fields:
 
-| name     | type                 | description                                           |
-| -------- | -------------------- | ----------------------------------------------------- |
-| `nbytes` | `Int64`              | The number of bytes available for reading or writing. |
-| `flags`  | `List<EventRWFlags>` | The state of the file descriptor.                     |
+| name     | type                   | description                                           |
+| -------- | ---------------------- | ----------------------------------------------------- |
+| `nbytes` | `Int64`                | The number of bytes available for reading or writing. |
+| `flags`  | `Option<EventRWFlags>` | The state of the file descriptor, if any.             |
 
 ### Event.**Event**
 
 ```grain
 record Event {
-  userdata: Userdata,
+  id: Int64,
   error: Number,
   eventType: EventType,
   fdReadWrite: Option<EventFdReadWrite>,
@@ -116,7 +122,7 @@ Fields:
 
 | name          | type                       | description                                                                                                                       |
 | ------------- | -------------------------- | --------------------------------------------------------------------------------------------------------------------------------- |
-| `userdata`    | `Userdata`                 | User-provided value that got attached to `Subscription.userdata`.                                                                 |
+| `id`          | `Int64`                    | The `id` of the subscription that this event occurred for.                                                                        |
 | `error`       | `Number`                   | If non-zero, an error that occurred while processing the subscription request.                                                    |
 | `eventType`   | `EventType`                | The type of event that occurred.                                                                                                  |
 | `fdReadWrite` | `Option<EventFdReadWrite>` | The contents of the event, if it is an `EventType.FdRead` or<br/>`EventType.FdWrite`. `EventType.Clock` events ignore this field. |
@@ -129,8 +135,7 @@ enum SubClockFlags {
 }
 ```
 
-Flags determining how to interpret the timestamp provided in
-`SubscriptionClock.timeout`.
+Flags determining how to interpret the timeout of a `SubscriptionClock`.
 
 Variants:
 
@@ -138,14 +143,35 @@ Variants:
 SubscriptionClockAbstime
 ```
 
-If set, treat the timestamp provided in `SubscriptionClock.timeout` as an
-absolute timestamp of clock `SubscriptionClock.clock`. If clear, treat the
-timestamp relative to the current time value of that clock.
+If set, treat the timeout as an absolute timestamp of the subscription's
+clock. If clear, treat the timeout relative to the current time value of
+that clock.
 
-### Event.**SubscriptionClock**
+### Event.**SubscriptionDescription**
 
 ```grain
-record SubscriptionClock {
+enum SubscriptionDescription {
+  SubscriptionClock{
+    clock: Time.Clock,
+    timeout: Int64,
+    precision: Int64,
+    flags: List<SubClockFlags>,
+  },
+  SubscriptionFdRead{
+    fileDescriptor: File.FileDescriptor,
+  },
+  SubscriptionFdWrite{
+    fileDescriptor: File.FileDescriptor,
+  },
+}
+```
+
+The description of an event subscription, and its configuration.
+
+Variants:
+
+```grain
+SubscriptionClock{
   clock: Time.Clock,
   timeout: Int64,
   precision: Int64,
@@ -153,7 +179,7 @@ record SubscriptionClock {
 }
 ```
 
-The contents of a `Subscription` when its type is `EventType.Clock`.
+Subscribes to an `EventType.Clock` event.
 
 Fields:
 
@@ -164,61 +190,40 @@ Fields:
 | `precision` | `Int64`               | The amount of time that the implementation may wait additionally<br/>to coalesce with other events. |
 | `flags`     | `List<SubClockFlags>` | Flags specifying whether the timeout is absolute or relative.                                       |
 
-### Event.**SubscriptionFdReadWrite**
-
 ```grain
-record SubscriptionFdReadWrite {
+SubscriptionFdRead{
   fileDescriptor: File.FileDescriptor,
 }
 ```
 
-The contents of a `Subscription` when its type is
-`EventType.FdRead` or `EventType.FdWrite`.
+Subscribes to an `EventType.FdRead` event.
 
 Fields:
 
-| name             | type                  | description                                                                         |
-| ---------------- | --------------------- | ----------------------------------------------------------------------------------- |
-| `fileDescriptor` | `File.FileDescriptor` | The file descriptor on which to wait for it to become ready for reading or writing. |
-
-### Event.**SubscriptionContents**
+| name             | type                  | description                                                              |
+| ---------------- | --------------------- | ------------------------------------------------------------------------ |
+| `fileDescriptor` | `File.FileDescriptor` | The file descriptor on which to wait for it to become ready for reading. |
 
 ```grain
-enum SubscriptionContents {
-  SubscriptionClock(SubscriptionClock),
-  SubscriptionFdRead(SubscriptionFdReadWrite),
-  SubscriptionFdWrite(SubscriptionFdReadWrite),
+SubscriptionFdWrite{
+  fileDescriptor: File.FileDescriptor,
 }
 ```
 
-The type of event to subscribe to, and its contents.
-
-Variants:
-
-```grain
-SubscriptionClock(SubscriptionClock)
-```
-
-Subscribes to an `EventType.Clock` event.
-
-```grain
-SubscriptionFdRead(SubscriptionFdReadWrite)
-```
-
-Subscribes to an `EventType.FdRead` event.
-
-```grain
-SubscriptionFdWrite(SubscriptionFdReadWrite)
-```
-
 Subscribes to an `EventType.FdWrite` event.
+
+Fields:
+
+| name             | type                  | description                                                              |
+| ---------------- | --------------------- | ------------------------------------------------------------------------ |
+| `fileDescriptor` | `File.FileDescriptor` | The file descriptor on which to wait for it to become ready for writing. |
 
 ### Event.**Subscription**
 
 ```grain
 record Subscription {
-  userdata: Userdata,
-  contents: SubscriptionContents,
+  id: Int64,
+  contents: SubscriptionDescription,
 }
 ```
 
@@ -226,10 +231,10 @@ Subscription to an event.
 
 Fields:
 
-| name       | type                   | description                                                                                                               |
-| ---------- | ---------------------- | ------------------------------------------------------------------------------------------------------------------------- |
-| `userdata` | `Userdata`             | User-provided value that is attached to the subscription in the<br/>implementation and returned through `Event.userdata`. |
-| `contents` | `SubscriptionContents` | The type of the event to which to subscribe, and its contents.                                                            |
+| name       | type                      | description                                                                                            |
+| ---------- | ------------------------- | ------------------------------------------------------------------------------------------------------ |
+| `id`       | `Int64`                   | A user-provided identifier, returned as `Event.id` on the events that<br/>occur for this subscription. |
+| `contents` | `SubscriptionDescription` | The description of the event to which to subscribe.                                                    |
 
 ## Values
 
@@ -266,14 +271,14 @@ Examples:
 ```grain
 Event.pollOneoff([
   {
-    userdata: 0L,
-    contents: SubscriptionClock({
+    id: 0L,
+    contents: SubscriptionClock{
       clock: Time.Monotonic,
       timeout: 1_000_000_000L,
       precision: 1L,
       flags: [],
-    }),
+    },
   },
-]) // Sleeps for one second
+]) // Sleeps for one second without busy-waiting
 ```
 

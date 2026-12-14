@@ -8,18 +8,14 @@ use Event.{
   type Event,
   type EventType,
   type Subscription,
-  type SubscriptionClock,
-  type SubscriptionContents,
+  type SubscriptionDescription,
   type SubClockFlags,
 }
 from "@std/wasi/time" include Time
 from "@runtime/wasi" include Wasi
 
-let clockSubscription = (userdata, clock, timeout, flags) => {
-  {
-    userdata,
-    contents: SubscriptionClock({ clock, timeout, precision: 1L, flags }),
-  }
+let clockSubscription = (id, clock, timeout, flags) => {
+  { id, contents: SubscriptionClock{ clock, timeout, precision: 1L, flags } }
 }
 
 // Node's WASI sleeps with millisecond granularity, so we allow some slack
@@ -32,7 +28,7 @@ let events = Event.pollOneoff(
 )
 let elapsed = Result.unwrap(Time.monotonicTime()) - start
 assert events
-  == Ok([{ userdata: 42L, error: 0, eventType: Clock, fdReadWrite: None }])
+  == Ok([{ id: 42L, error: 0, eventType: Clock, fdReadWrite: None }])
 assert elapsed >= minimumElapsed
 
 let events = Event.pollOneoff(
@@ -41,8 +37,7 @@ let events = Event.pollOneoff(
     clockSubscription(2L, Time.Monotonic, timeout, []),
   ]
 )
-assert events
-  == Ok([{ userdata: 2L, error: 0, eventType: Clock, fdReadWrite: None }])
+assert events == Ok([{ id: 2L, error: 0, eventType: Clock, fdReadWrite: None }])
 
 let start = Result.unwrap(Time.realTime())
 let events = Event.pollOneoff(
@@ -56,8 +51,7 @@ let events = Event.pollOneoff(
   ]
 )
 let elapsed = Result.unwrap(Time.realTime()) - start
-assert events
-  == Ok([{ userdata: 3L, error: 0, eventType: Clock, fdReadWrite: None }])
+assert events == Ok([{ id: 3L, error: 0, eventType: Clock, fdReadWrite: None }])
 assert elapsed >= minimumElapsed
 
 assert Event.pollOneoff([]) == Err(Wasi.SystemError(28))

@@ -2,6 +2,19 @@
  * Subscriptions to system events, such as clock timeouts and file descriptor readiness.
  *
  * @example from "@std/wasi/event" include Event
+ * @example
+ * let sleep = nanoseconds => {
+ *   let subscription = {
+ *     id: 0L,
+ *     contents: SubscriptionClock{
+ *       clock: Time.Monotonic,
+ *       timeout: nanoseconds,
+ *       precision: 1L,
+ *       flags: [],
+ *     },
+ *   }
+ *   Event.pollOneoff([subscription])
+ * }
  *
  * @since v0.8.0
  */
@@ -19,27 +32,21 @@ from "@std/wasi/file" include File
 from "@std/wasi/time" include Time
 
 /**
- * User-provided value that may be attached to objects that is retained when
- * extracted from the implementation.
- */
-provide type Userdata = Int64
-
-/**
  * Type of a subscription to an event or its occurrence.
  */
 provide enum EventType {
   /**
-   * The time value of clock `SubscriptionClock.clock` has
-   * reached timestamp `SubscriptionClock.timeout`.
+   * The time value of the `SubscriptionClock` clock has
+   * reached its timeout.
    */
   Clock,
   /**
-   * File descriptor `SubscriptionFdReadWrite.fileDescriptor` has data
+   * The `SubscriptionFdRead` file descriptor has data
    * available for reading. This event always triggers for regular files.
    */
   FdRead,
   /**
-   * File descriptor `SubscriptionFdReadWrite.fileDescriptor` has capacity
+   * The `SubscriptionFdWrite` file descriptor has capacity
    * available for writing. This event always triggers for regular files.
    */
   FdWrite,
@@ -66,9 +73,9 @@ provide record EventFdReadWrite {
    */
   nbytes: Int64,
   /**
-   * The state of the file descriptor.
+   * The state of the file descriptor, if any.
    */
-  flags: List<EventRWFlags>,
+  flags: Option<EventRWFlags>,
 }
 
 /**
@@ -76,9 +83,9 @@ provide record EventFdReadWrite {
  */
 provide record Event {
   /**
-   * User-provided value that got attached to `Subscription.userdata`.
+   * The `id` of the subscription that this event occurred for.
    */
-  userdata: Userdata,
+  id: Int64,
   /**
    * If non-zero, an error that occurred while processing the subscription request.
    */
@@ -95,68 +102,61 @@ provide record Event {
 }
 
 /**
- * Flags determining how to interpret the timestamp provided in
- * `SubscriptionClock.timeout`.
+ * Flags determining how to interpret the timeout of a `SubscriptionClock`.
  */
 provide enum SubClockFlags {
   /**
-   * If set, treat the timestamp provided in `SubscriptionClock.timeout` as an
-   * absolute timestamp of clock `SubscriptionClock.clock`. If clear, treat the
-   * timestamp relative to the current time value of that clock.
+   * If set, treat the timeout as an absolute timestamp of the subscription's
+   * clock. If clear, treat the timeout relative to the current time value of
+   * that clock.
    */
   SubscriptionClockAbstime,
 }
 
 /**
- * The contents of a `Subscription` when its type is `EventType.Clock`.
+ * The description of an event subscription, and its configuration.
  */
-provide record SubscriptionClock {
-  /**
-   * The clock against which to compare the timestamp.
-   */
-  clock: Time.Clock,
-  /**
-   * The absolute or relative timestamp.
-   */
-  timeout: Int64,
-  /**
-   * The amount of time that the implementation may wait additionally
-   * to coalesce with other events.
-   */
-  precision: Int64,
-  /**
-   * Flags specifying whether the timeout is absolute or relative.
-   */
-  flags: List<SubClockFlags>,
-}
-
-/**
- * The contents of a `Subscription` when its type is
- * `EventType.FdRead` or `EventType.FdWrite`.
- */
-provide record SubscriptionFdReadWrite {
-  /**
-   * The file descriptor on which to wait for it to become ready for reading or writing.
-   */
-  fileDescriptor: File.FileDescriptor,
-}
-
-/**
- * The type of event to subscribe to, and its contents.
- */
-provide enum SubscriptionContents {
+provide enum SubscriptionDescription {
   /**
    * Subscribes to an `EventType.Clock` event.
    */
-  SubscriptionClock(SubscriptionClock),
+  SubscriptionClock{
+    /**
+     * The clock against which to compare the timestamp.
+     */
+    clock: Time.Clock,
+    /**
+     * The absolute or relative timestamp.
+     */
+    timeout: Int64,
+    /**
+     * The amount of time that the implementation may wait additionally
+     * to coalesce with other events.
+     */
+    precision: Int64,
+    /**
+     * Flags specifying whether the timeout is absolute or relative.
+     */
+    flags: List<SubClockFlags>,
+  },
   /**
    * Subscribes to an `EventType.FdRead` event.
    */
-  SubscriptionFdRead(SubscriptionFdReadWrite),
+  SubscriptionFdRead{
+    /**
+     * The file descriptor on which to wait for it to become ready for reading.
+     */
+    fileDescriptor: File.FileDescriptor,
+  },
   /**
    * Subscribes to an `EventType.FdWrite` event.
    */
-  SubscriptionFdWrite(SubscriptionFdReadWrite),
+  SubscriptionFdWrite{
+    /**
+     * The file descriptor on which to wait for it to become ready for writing.
+     */
+    fileDescriptor: File.FileDescriptor,
+  },
 }
 
 /**
@@ -164,14 +164,14 @@ provide enum SubscriptionContents {
  */
 provide record Subscription {
   /**
-   * User-provided value that is attached to the subscription in the
-   * implementation and returned through `Event.userdata`.
+   * A user-provided identifier, returned as `Event.id` on the events that
+   * occur for this subscription.
    */
-  userdata: Userdata,
+  id: Int64,
   /**
-   * The type of the event to which to subscribe, and its contents.
+   * The description of the event to which to subscribe.
    */
-  contents: SubscriptionContents,
+  contents: SubscriptionDescription,
 }
 
 @unsafe
@@ -187,11 +187,11 @@ let _EVENTTYPE_FD_READ = 1n
 let _EVENTTYPE_FD_WRITE = 2n
 
 @unsafe
-let eventRWFlagsToList = flags => {
+let eventRWFlagsToOption = flags => {
   if (flags == 0n) {
-    []
+    None
   } else if (flags == Wasi._EVENT_FD_READWRITE_HANGUP) {
-    [FdReadWriteHangup]
+    Some(FdReadWriteHangup)
   } else {
     fail "Unknown event flag"
   }
@@ -210,11 +210,11 @@ let rec combineSubClockFlags = (acc, subclockFlags) => {
 let getRawFileDescriptor = (File.FileDescriptor(fd)) => DS.untagSimpleNumber(fd)
 
 @unsafe
-let writeSubscription = (subscriptionPtr, { contents, userdata }) => {
-  WasmI64.store(subscriptionPtr, DS.Int64.fromInt64(userdata), 0n)
+let writeSubscription = (subscriptionPtr, { contents, id }) => {
+  WasmI64.store(subscriptionPtr, DS.Int64.fromInt64(id), 0n)
 
   match (contents) {
-    SubscriptionClock({ clock, timeout, precision, flags }) => {
+    SubscriptionClock{ clock, timeout, precision, flags } => {
       WasmI32.store8(subscriptionPtr, _EVENTTYPE_CLOCK, 8n)
       let clockid = match (clock) {
         Time.Realtime => Wasi._CLOCK_REALTIME,
@@ -227,11 +227,11 @@ let writeSubscription = (subscriptionPtr, { contents, userdata }) => {
       WasmI64.store(subscriptionPtr, DS.Int64.fromInt64(precision), 32n)
       WasmI32.store16(subscriptionPtr, combineSubClockFlags(0n, flags), 40n)
     },
-    SubscriptionFdRead({ fileDescriptor }) => {
+    SubscriptionFdRead{ fileDescriptor } => {
       WasmI32.store8(subscriptionPtr, _EVENTTYPE_FD_READ, 8n)
       WasmI32.store(subscriptionPtr, getRawFileDescriptor(fileDescriptor), 16n)
     },
-    SubscriptionFdWrite({ fileDescriptor }) => {
+    SubscriptionFdWrite{ fileDescriptor } => {
       WasmI32.store8(subscriptionPtr, _EVENTTYPE_FD_WRITE, 8n)
       WasmI32.store(subscriptionPtr, getRawFileDescriptor(fileDescriptor), 16n)
     },
@@ -241,31 +241,21 @@ let writeSubscription = (subscriptionPtr, { contents, userdata }) => {
 @unsafe
 let readFdReadWrite = eventPtr => {
   let nbytes = DS.Int64.toInt64(WasmI64.load(eventPtr, 16n))
-  let flags = eventRWFlagsToList(WasmI32.load16U(eventPtr, 24n))
+  let flags = eventRWFlagsToOption(WasmI32.load16U(eventPtr, 24n))
   Some({ nbytes, flags })
 }
 
 @unsafe
 let readEvent = eventPtr => {
-  let userdata = DS.Int64.toInt64(WasmI64.load(eventPtr, 0n))
+  let id = DS.Int64.toInt64(WasmI64.load(eventPtr, 0n))
   let error = DS.tagSimpleNumber(WasmI32.load16U(eventPtr, 8n))
   let eventType = WasmI32.load8U(eventPtr, 10n)
   if (eventType == _EVENTTYPE_CLOCK) {
-    { userdata, error, eventType: Clock, fdReadWrite: None }
+    { id, error, eventType: Clock, fdReadWrite: None }
   } else if (eventType == _EVENTTYPE_FD_READ) {
-    {
-      userdata,
-      error,
-      eventType: FdRead,
-      fdReadWrite: readFdReadWrite(eventPtr),
-    }
+    { id, error, eventType: FdRead, fdReadWrite: readFdReadWrite(eventPtr) }
   } else if (eventType == _EVENTTYPE_FD_WRITE) {
-    {
-      userdata,
-      error,
-      eventType: FdWrite,
-      fdReadWrite: readFdReadWrite(eventPtr),
-    }
+    { id, error, eventType: FdWrite, fdReadWrite: readFdReadWrite(eventPtr) }
   } else {
     fail "Unknown event type"
   }
@@ -280,15 +270,15 @@ let readEvent = eventPtr => {
  * @example
  * Event.pollOneoff([
  *   {
- *     userdata: 0L,
- *     contents: SubscriptionClock({
+ *     id: 0L,
+ *     contents: SubscriptionClock{
  *       clock: Time.Monotonic,
  *       timeout: 1_000_000_000L,
  *       precision: 1L,
  *       flags: [],
- *     }),
+ *     },
  *   },
- * ]) // Sleeps for one second
+ * ]) // Sleeps for one second without busy-waiting
  *
  * @since v0.8.0
  */
@@ -310,8 +300,10 @@ provide let pollOneoff = (subscriptions: List<Subscription>) => {
     }
   }
 
-  let eventsPtr = Malloc.malloc(subscriptionCount * _EVENT_SIZE)
-  let eventCountPtr = Malloc.malloc(4n)
+  // WASI events need 8-byte alignment, so the count goes after them
+  let eventsSize = subscriptionCount * _EVENT_SIZE
+  let eventsPtr = Malloc.malloc(eventsSize + 4n)
+  let eventCountPtr = eventsPtr + eventsSize
 
   let err = Wasi.poll_oneoff(
     subscriptionsPtr,
@@ -321,7 +313,6 @@ provide let pollOneoff = (subscriptions: List<Subscription>) => {
   )
   let eventCount = WasmI32.load(eventCountPtr, 0n)
   Malloc.free(subscriptionsPtr)
-  Malloc.free(eventCountPtr)
 
   if (err != Wasi._ESUCCESS) {
     Malloc.free(eventsPtr)
