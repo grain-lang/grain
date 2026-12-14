@@ -185,9 +185,13 @@ provide let (*) = (x: Int64, y: Int64) => {
  */
 @unsafe
 provide let (/) = (x: Int64, y: Int64) => {
+  use WasmI64.{ (-) }
   let xv = DS.Int64.fromInt64(x)
   let yv = DS.Int64.fromInt64(y)
-  DS.Int64.toInt64(xv / yv)
+
+  // Wasm traps on division overflow, which only happens when dividing by -1
+  let quotient = if (yv == -1N) 0N - xv else xv / yv
+  DS.Int64.toInt64(quotient)
 }
 
 /**

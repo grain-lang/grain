@@ -185,9 +185,13 @@ provide let (*) = (x: Int32, y: Int32) => {
  */
 @unsafe
 provide let (/) = (x: Int32, y: Int32) => {
+  use WasmI32.{ (-) }
   let xv = DS.Int32.fromInt32(x)
   let yv = DS.Int32.fromInt32(y)
-  DS.Int32.toInt32(xv / yv)
+
+  // Wasm traps on division overflow, which only happens when dividing by -1
+  let quotient = if (yv == -1n) 0n - xv else xv / yv
+  DS.Int32.toInt32(quotient)
 }
 
 /**
