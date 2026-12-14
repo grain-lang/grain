@@ -62,6 +62,18 @@ assert -10s / -5s == 2s
 assert 5s / -10s == 0s
 assert -10s / 5s == -2s
 assert 1s / 2s == 0s
+assert 7s / 2s == 3s
+assert 7s / -2s == -3s
+assert -7s / 2s == -3s
+assert -7s / -2s == 3s
+assert 127s / -1s == -127s
+assert -127s / -1s == 127s
+assert -128s / 1s == -128s
+assert -128s / 2s == -64s
+assert -128s / -2s == 64s
+assert -128s / -1s == -128s
+assert -128s / -128s == 1s
+assert 127s / -128s == 0s
 
 assert rem(4s, 1s) == 0s
 assert rem(10s, 3s) == 1s

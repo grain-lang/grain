@@ -165,9 +165,7 @@ provide let (*) = (x: Int16, y: Int16) => {
 provide let (/) = (x: Int16, y: Int16) => {
   let x = untagInt16(x)
   let y = untagInt16(y)
-  // No need to re-sign-extend
-  let val = x / y
-  tagInt16(val)
+  tagInt16(WasmI32.extendS16(x / y))
 }
 
 /**
