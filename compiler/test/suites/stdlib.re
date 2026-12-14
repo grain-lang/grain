@@ -8,6 +8,7 @@ describe("stdlib", ({test, testSkip}) => {
   let assertSnapshot = makeSnapshotRunner(test);
   let assertCompileError = makeCompileErrorRunner(test);
   let assertRun = makeRunner(test_or_skip);
+  let assertRunError = makeErrorRunner(test_or_skip);
   let assertFileRun = makeFileRunner(test_or_skip);
   let assertStdlib = makeStdlibRunner(test_or_skip);
 
@@ -87,7 +88,17 @@ describe("stdlib", ({test, testSkip}) => {
   assertStdlib("int8.test");
   assertStdlib("int16.test");
   assertStdlib("int32.test");
+  assertRunError(
+    "int32_division_by_zero",
+    {|from "@std/int32" include Int32; use Int32.{ (/) }; print(9l / 0l)|},
+    "DivisionByZero: Division by zero",
+  );
   assertStdlib("int64.test");
+  assertRunError(
+    "int64_division_by_zero",
+    {|from "@std/int64" include Int64; use Int64.{ (/) }; print(9L / 0L)|},
+    "DivisionByZero: Division by zero",
+  );
   assertStdlib("json.test");
   assertStdlib("uint8.test");
   assertStdlib("uint16.test");

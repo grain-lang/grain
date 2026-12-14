@@ -176,18 +176,30 @@ provide let (*) = (x: Int64, y: Int64) => {
  * @param y: The second operand
  * @returns The quotient of its operands
  *
+ * @throws DivisionByZero: When `y` is zero
+ *
  * @example
  * use Int64.{ (/) }
  * assert 8L / 2L == 4L
  *
  * @since v0.6.0
  * @history v0.2.0: Originally named `div`
+ * @history v0.8.0: Dividing the minimum `Int64` by -1 now wraps instead of trapping on overflow
+ * @history v0.8.0: Dividing by zero now throws `DivisionByZero` instead of trapping
  */
 @unsafe
 provide let (/) = (x: Int64, y: Int64) => {
+  use WasmI64.{ (-) }
   let xv = DS.Int64.fromInt64(x)
   let yv = DS.Int64.fromInt64(y)
-  DS.Int64.toInt64(xv / yv)
+
+  if (WasmI64.eqz(yv)) {
+    throw Exception.DivisionByZero
+  }
+
+  // Wasm traps on division overflow, which only happens when dividing by -1
+  let quotient = if (yv == -1N) 0N - xv else xv / yv
+  DS.Int64.toInt64(quotient)
 }
 
 /**

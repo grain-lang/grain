@@ -121,3 +121,6 @@ assert 300L ** 1L == 300L
 assert -1L ** 1L == -1L
 assert -2L ** 1L == -2L
 assert -300L ** 1L == -300L
+
+assert -9223372036854775808L / -1L == -9223372036854775808L
+assert 7L / -1L == -7L

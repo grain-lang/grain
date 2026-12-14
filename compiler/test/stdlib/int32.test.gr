@@ -123,3 +123,6 @@ assert 300l ** 1l == 300l
 assert -1l ** 1l == -1l
 assert -2l ** 1l == -2l
 assert -300l ** 1l == -300l
+
+assert -2147483648l / -1l == -2147483648l
+assert 7l / -1l == -7l
