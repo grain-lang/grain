@@ -167,9 +167,7 @@ provide let (*) = (x: Int8, y: Int8) => {
 provide let (/) = (x: Int8, y: Int8) => {
   let x = untagInt8(x)
   let y = untagInt8(y)
-  // No need to re-sign-extend
-  let val = x / y
-  tagInt8(val)
+  tagInt8(WasmI32.extendS8(x / y))
 }
 
 /**
