@@ -286,10 +286,17 @@ let reducedFractionBigInt = (x, y, keepRational) => {
 
 @unsafe
 let reducedFraction64 = (x, y) => {
-  use WasmI64.{ (/), (<) }
+  use WasmI64.{ (/), (<), (==) }
   let mut x = x
   let mut y = y
 
+  if (x == _I64_MIN || y == _I64_MIN) {
+    return reducedFractionBigInt(
+      BI.makeWrappedInt64(x),
+      BI.makeWrappedInt64(y),
+      false
+    )
+  }
   if (y < 0N) {
     // Normalization 1: Never do negative/negative
     // Normalization 2: Never allow a negative denominator
@@ -299,7 +306,7 @@ let reducedFraction64 = (x, y) => {
   if (WasmI64.eqz(y)) {
     throw Exception.DivisionByZero
   }
-  if (WasmI64.eqz(WasmI64.remS(x, y))) {
+  return if (WasmI64.eqz(WasmI64.remS(x, y))) {
     reducedInteger(x / y)
   } else {
     let factor = gcd(x, y)
@@ -768,6 +775,24 @@ provide let numberEqual = (x, y) => {
  */
 
 @unsafe
+let safeI64AddSub = (x, y, isSub) => {
+  use WasmI64.{ (+), (-), (&), (^), (<) }
+  let result = if (isSub) x - y else x + y
+  let overflowed = if (isSub) {
+    ((x ^ y) & (x ^ result)) < 0N
+  } else {
+    ((x ^ result) & (y ^ result)) < 0N
+  }
+  if (overflowed) {
+    let xBig = BI.makeWrappedInt64(x)
+    let yBig = BI.makeWrappedInt64(y)
+    if (isSub) BI.sub(xBig, yBig) else BI.add(xBig, yBig)
+  } else {
+    reducedInteger(result)
+  }
+}
+
+@unsafe
 let numberAddSubSimpleHelp = (x, y, isSub) => {
   use WasmI64.{ (+), (-) }
   // PRECONDITION: x is a "simple" number (value tag is 0) and isNumber(y)
@@ -785,26 +810,7 @@ let numberAddSubSimpleHelp = (x, y, isSub) => {
     let yBoxedNumberTag = boxedNumberTag(y)
     match (yBoxedNumberTag) {
       t when t == Tags._GRAIN_INT64_BOXED_NUM_TAG => {
-        use WasmI64.{ (<), (>), (>=) }
-        let yBoxedVal = boxedInt64Number(y)
-        let xval64 = WasmI64.extendI32S(xval)
-        let result = if (isSub) xval64 - yBoxedVal else xval64 + yBoxedVal
-        if (
-          yBoxedVal >= 0N && result < xval64
-          || yBoxedVal < 0N && result > xval64
-        ) {
-          // Overflow. Promote to BigInt
-          let xBig = BI.makeWrappedInt32(xval)
-          let yBig = BI.makeWrappedInt64(yBoxedVal)
-          let res = if (isSub) {
-            BI.sub(xBig, yBig)
-          } else {
-            BI.add(xBig, yBig)
-          }
-          reducedBigInteger(res)
-        } else {
-          reducedInteger(result)
-        }
+        safeI64AddSub(WasmI64.extendI32S(xval), boxedInt64Number(y), isSub)
       },
       t when t == Tags._GRAIN_BIGINT_BOXED_NUM_TAG => {
         // Promote x to bigint and do operation
@@ -839,46 +845,13 @@ let numberAddSubSimpleHelp = (x, y, isSub) => {
 
 @unsafe
 let numberAddSubInt64Help = (xval, y, isSub) => {
-  use WasmI64.{ (+), (-), (<), (>), (>), (>=) }
   if (isSimpleNumber(y)) {
-    let yval = WasmI64.extendI32S(untagSimple(y))
-    let result = if (isSub) xval - yval else xval + yval
-    if (yval >= 0N && result < xval || yval < 0N && result > xval) {
-      // Overflow. Promote to BigInt
-      let xBig = BI.makeWrappedInt64(xval)
-      let yBig = BI.makeWrappedInt64(yval)
-      let res = if (isSub) {
-        BI.sub(xBig, yBig)
-      } else {
-        BI.add(xBig, yBig)
-      }
-      reducedBigInteger(res)
-    } else {
-      reducedInteger(result)
-    }
+    safeI64AddSub(xval, WasmI64.extendI32S(untagSimple(y)), isSub)
   } else {
     let yBoxedNumberTag = boxedNumberTag(y)
     match (yBoxedNumberTag) {
       t when t == Tags._GRAIN_INT64_BOXED_NUM_TAG => {
-        let yBoxedVal = boxedInt64Number(y)
-        let xval64 = xval
-        let result = if (isSub) xval64 - yBoxedVal else xval64 + yBoxedVal
-        if (
-          yBoxedVal >= 0N && result < xval64
-          || yBoxedVal < 0N && result > xval64
-        ) {
-          // Overflow. Promote to BigInt
-          let xBig = BI.makeWrappedInt64(xval64)
-          let yBig = BI.makeWrappedInt64(yBoxedVal)
-          let res = if (isSub) {
-            BI.sub(xBig, yBig)
-          } else {
-            BI.add(xBig, yBig)
-          }
-          reducedBigInteger(res)
-        } else {
-          reducedInteger(result)
-        }
+        safeI64AddSub(xval, boxedInt64Number(y), isSub)
       },
       t when t == Tags._GRAIN_BIGINT_BOXED_NUM_TAG => {
         // Promote x to bigint and do operation
@@ -1178,16 +1151,13 @@ let numberSub = (x, y) => {
 
 @unsafe
 let safeI64Multiply = (x, y) => {
-  use WasmI64.{ (!=), (*), (/) }
+  use WasmI64.{ (==), (!=), (*), (/) }
   let prod = x * y
-  if (x != 0N) {
-    if (prod / x != y) {
-      let xBig = BI.makeWrappedInt64(x)
-      let yBig = BI.makeWrappedInt64(y)
-      BI.mul(xBig, yBig)
-    } else {
-      reducedInteger(prod)
-    }
+  let overflowed = x != 0N && (x == -1N && y == _I64_MIN || prod / x != y)
+  if (overflowed) {
+    let xBig = BI.makeWrappedInt64(x)
+    let yBig = BI.makeWrappedInt64(y)
+    BI.mul(xBig, yBig)
   } else {
     reducedInteger(prod)
   }
@@ -1433,14 +1403,8 @@ let numberDivide = (x, y) => {
  */
 
 @unsafe
-let i64abs = x => {
-  use WasmI64.{ (-), (>=) }
-  if (x >= 0N) x else 0N - x
-}
-
-@unsafe
 let numberMod = (x, y) => {
-  use WasmI64.{ (!=), (-), (*), (<), (>), (^) }
+  use WasmI64.{ (!=), (+), (<), (^) }
   if (isFloat(x) || isFloat(y) || isRational(x) || isRational(y)) {
     use WasmF64.{ (==), (/), (*), (-) }
     let xval = coerceNumberToWasmF64(WasmRef.toGrain(x): Number)
@@ -1460,16 +1424,11 @@ let numberMod = (x, y) => {
       throw Exception.ModuloByZero
     }
     // We implement true modulo
-    if ((xval ^ yval) < 0N) {
-      let xabs = i64abs(xval)
-      let yabs = i64abs(yval)
-      let mval = WasmI64.remS(xabs, yabs)
-      let mres = yabs - mval
-      reducedInteger(
-        if (mval != 0N) (if (yval < 0N) 0N - mres else mres) else 0N
-      )
+    let remainder = WasmI64.remS(xval, yval)
+    if (remainder != 0N && (remainder ^ yval) < 0N) {
+      reducedInteger(remainder + yval)
     } else {
-      reducedInteger(WasmI64.remS(xval, yval))
+      reducedInteger(remainder)
     }
   }
 }
@@ -1860,7 +1819,7 @@ provide let lnot = (value: Number) => {
  */
 @unsafe
 provide let (<<) = (value: Number, amount: Number) => {
-  use WasmI64.{ (-), (<<) }
+  use WasmI64.{ (-), (<<), (<) }
   let xw32 = WasmRef.fromGrain(value)
   if (isBigInt(xw32)) {
     let yval = coerceNumberToWasmI32(amount)
@@ -1870,7 +1829,8 @@ provide let (<<) = (value: Number, amount: Number) => {
     let yval = coerceNumberToWasmI64(amount)
     // if the number will be shifted beyond the end of the i64 range, promote to BigInt
     // (note that we subtract one leading zero, since the leading bit is the sign bit)
-    if (WasmI64.leU(WasmI64.clz(i64abs(xval)) - 1N, yval)) {
+    let leadingZeros = WasmI64.clz(if (xval < 0N) i64not(xval) else xval)
+    if (WasmI64.leU(leadingZeros - 1N, yval)) {
       let xbi = coerceNumberToBigInt(value)
       let yval = coerceNumberToWasmI32(amount)
       WasmRef.toGrain(reducedBigInteger(BI.shl(xbi, yval))): Number
