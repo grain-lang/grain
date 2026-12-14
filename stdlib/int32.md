@@ -342,6 +342,7 @@ assert 2l * 2l == 4l
 <tbody>
 <tr><td><code>0.2.0</code></td><td>Originally named `div`</td></tr>
 <tr><td><code>next</code></td><td>Dividing the minimum `Int32` by -1 now wraps instead of trapping on overflow</td></tr>
+<tr><td><code>next</code></td><td>Dividing by zero now throws `DivisionByZero` instead of trapping</td></tr>
 </tbody>
 </table>
 </details>
@@ -364,6 +365,12 @@ Returns:
 | type    | description                  |
 | ------- | ---------------------------- |
 | `Int32` | The quotient of its operands |
+
+Throws:
+
+`DivisionByZero`
+
+* When `y` is zero
 
 Examples:
 

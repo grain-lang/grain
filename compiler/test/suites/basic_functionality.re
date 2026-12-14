@@ -129,6 +129,16 @@ describe("basic functionality", ({test, testSkip}) => {
     "let nine = 9; nine / 0",
     "Division by zero",
   );
+  assertRunError(
+    "int32_division_by_zero",
+    {|from "int32" include Int32; use Int32.{ (/) }; print(9l / 0l)|},
+    "DivisionByZero: Division by zero",
+  );
+  assertRunError(
+    "int64_division_by_zero",
+    {|from "int64" include Int64; use Int64.{ (/) }; print(9L / 0L)|},
+    "DivisionByZero: Division by zero",
+  );
   assertRunError("modulo_by_zero", "9 % 0", "Modulo by zero");
   assertSnapshot("division1", "5 / 2");
   assertSnapshot("modulo1", "-17 % 4");

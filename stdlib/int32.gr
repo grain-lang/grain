@@ -176,6 +176,8 @@ provide let (*) = (x: Int32, y: Int32) => {
  * @param y: The second operand
  * @returns The quotient of its operands
  *
+ * @throws DivisionByZero: When `y` is zero
+ *
  * @example
  * use Int32.{ (/) }
  * assert 8l / 2l == 4l
@@ -183,12 +185,17 @@ provide let (*) = (x: Int32, y: Int32) => {
  * @since v0.6.0
  * @history v0.2.0: Originally named `div`
  * @history v0.8.0: Dividing the minimum `Int32` by -1 now wraps instead of trapping on overflow
+ * @history v0.8.0: Dividing by zero now throws `DivisionByZero` instead of trapping
  */
 @unsafe
 provide let (/) = (x: Int32, y: Int32) => {
   use WasmI32.{ (-) }
   let xv = DS.Int32.fromInt32(x)
   let yv = DS.Int32.fromInt32(y)
+
+  if (WasmI32.eqz(yv)) {
+    throw Exception.DivisionByZero
+  }
 
   // Wasm traps on division overflow, which only happens when dividing by -1
   let quotient = if (yv == -1n) 0n - xv else xv / yv
