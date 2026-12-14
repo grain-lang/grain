@@ -17,6 +17,7 @@ assert Number.e == 2.718281828459045
 // Operations Tests
 // add
 assert 25 + 5 == 30
+assert 9223372036854775807 + 1 == 9223372036854775808
 assert Infinity + 10 == Infinity
 assert Infinity + Infinity == Infinity
 assert Number.isNaN(Infinity + NaN)
@@ -31,6 +32,8 @@ assert Int64.toNumber(4L) + 2/3 == 14/3
 assert 2/3 + 4.0 == 4.666666666666667
 // sub
 assert 25 - 5 == 20
+assert 9223372036854775807 - -1 == 9223372036854775808
+assert Int64.fromNumber(5000000000 - 3) == 4999999997L
 assert Infinity - 10 == Infinity
 assert Number.isNaN(Infinity - Infinity)
 assert Number.isNaN(Infinity - NaN)
@@ -46,6 +49,7 @@ assert 2/3 - 4.0 == -3.3333333333333335
 assert 4.0 - 2/3 == 3.3333333333333335
 // mul
 assert 5 * 5 == 25
+assert -1 * -9223372036854775808 == 9223372036854775808
 assert 9223372036854775809 * 5 == 46116860184273879045
 assert 9223372036854775809 * 9223372036854775809
   == 85070591730234615884290395931651604481
@@ -64,6 +68,9 @@ assert (2/3) * 4.0 < 2.666666666666667
 assert 2.6666666666666 < (2/3) * 4.0
 // div
 assert div(25, 5) == 5
+assert div(-9223372036854775808, -1) == 9223372036854775808
+assert div(-9223372036854775808, 6) == -4611686018427387904/3
+assert div(6, -9223372036854775808) == -3/4611686018427387904
 assert div(9223372036854775809, 9) == 1024819115206086201
 assert div(9223372036854775809, 9223372036854775809) == 1
 assert div(9223372036854775808, 27670116110564327424) == 1/3
@@ -80,6 +87,11 @@ assert div(Int32.toNumber(4l), 2/3) == 6
 assert div(Int64.toNumber(4L), 2/3) == 6
 assert div(2/3, 4.0) == 0.16666666666666666
 assert div(4.0, 2/3) == 6.0
+
+assert -9223372036854775808 % 3 == 1
+
+assert -9223372036854775808 << 1 == -18446744073709551616
+
 // Number.pow tests are based on test cases from libc-test: http://nsz.repo.hu/git/?p=libc-test
 /*
   libc-test is licensed under the following standard MIT license:
