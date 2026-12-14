@@ -17,7 +17,7 @@ Copyright 2019 Dennis Felsing
 */
 from "@runtime/unsafe/tags" include Tags
 from "@runtime/unsafe/constants" include Constants
-use Constants.{ _UMAX_I64, _SMAX32_I64, _SMAX_I64, _SMAX_I32 }
+use Constants.{ _UMAX_I64, _SMAX32_I64, _SMIN_I64, _SMAX_I64, _SMAX_I32 }
 from "@runtime/unsafe/wasmi32" include WasmI32
 from "@runtime/unsafe/wasmi64" include WasmI64
 from "@runtime/unsafe/wasmf32" include WasmF32
@@ -404,12 +404,11 @@ provide let canConvertToInt64 = num => {
   if (numLimbs == 0n) {
     true
   } else if (numLimbs == 1n) {
-    let limb = getLimb(num, 0n)
-    if (limb <= _SMAX32_I64) {
-      true
-    } else {
-      false
-    }
+    let maxMagnitude = if (flagIsSet(num, _IS_NEGATIVE))
+      _SMIN_I64
+    else
+      _SMAX_I64
+    getLimb(num, 0n) <= maxMagnitude
   } else {
     false
   }
@@ -417,24 +416,17 @@ provide let canConvertToInt64 = num => {
 
 @unsafe
 provide let toInt64 = num => {
-  use WasmI64.{ leU as (<=), (*) }
+  use WasmI64.{ (*) }
   use WasmI32.{ (==) }
-  let numLimbs = getSize(num)
-  if (numLimbs == 0n) {
-    0N
-  } else if (numLimbs == 1n) {
-    let limb = getLimb(num, 0n)
-    if (limb <= _SMAX32_I64) {
-      if (flagIsSet(num, _IS_NEGATIVE)) {
-        -1N * limb
-      } else {
-        limb
-      }
-    } else {
-      throw Exception.Overflow
-    }
-  } else {
+  if (!canConvertToInt64(num)) {
     throw Exception.Overflow
+  }
+  if (getSize(num) == 0n) {
+    0N
+  } else if (flagIsSet(num, _IS_NEGATIVE)) {
+    -1N * getLimb(num, 0n)
+  } else {
+    getLimb(num, 0n)
   }
 }
 
