@@ -2228,7 +2228,7 @@ provide let coerceNumberToRational = (number: Number) => {
       x
     } else if (tag == Tags._GRAIN_INT64_BOXED_NUM_TAG) {
       DS.Rational.make(
-        BI.makeWrappedInt32(coerceNumberToWasmI32(WasmRef.toGrain(x): Number)),
+        BI.makeWrappedInt64(boxedInt64Number(x)),
         BI.makeWrappedInt32(1n)
       )
     } else {
