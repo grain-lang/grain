@@ -27,6 +27,8 @@ let fromNumber = fromNumber
 assert fromNumber(5) == 5S
 assert fromNumber(0) == 0S
 assert fromNumber(-1) == -1S
+assert fromNumber(32767) == 32767S
+assert fromNumber(-32768) == -32768S
 
 assert toNumber(55S) == 55
 assert toNumber(0S) == 0
