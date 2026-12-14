@@ -208,13 +208,6 @@ provide let rem = (x: Int64, y: Int64) => {
   DS.Int64.toInt64(WasmI64.remS(xv, yv))
 }
 
-@unsafe
-let abs = n => {
-  use WasmI64.{ (-) }
-  let mask = n >> 63N
-  (n ^ mask) - mask
-}
-
 /**
  * Computes the remainder of the division of the first operand by the second.
  * The result will have the sign of the second operand.
@@ -234,7 +227,7 @@ let abs = n => {
  */
 @unsafe
 provide let (%) = (x: Int64, y: Int64) => {
-  use WasmI64.{ (-) }
+  use WasmI64.{ (+) }
   let xval = DS.Int64.fromInt64(x)
   let yval = DS.Int64.fromInt64(y)
 
@@ -242,16 +235,11 @@ provide let (%) = (x: Int64, y: Int64) => {
     throw Exception.ModuloByZero
   }
 
-  if ((xval ^ yval) < 0N) {
-    let xabs = abs(xval)
-    let yabs = abs(yval)
-    let mval = WasmI64.remS(xabs, yabs)
-    let mres = yabs - mval
-    DS.Int64.toInt64(
-      if (mval != 0N) (if (yval < 0N) 0N - mres else mres) else 0N
-    )
+  let remainder = WasmI64.remS(xval, yval)
+  if (remainder != 0N && (remainder ^ yval) < 0N) {
+    DS.Int64.toInt64(remainder + yval)
   } else {
-    DS.Int64.toInt64(WasmI64.remS(xval, yval))
+    DS.Int64.toInt64(remainder)
   }
 }
 

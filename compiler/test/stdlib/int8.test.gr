@@ -72,6 +72,26 @@ assert 4s % 1s == 0s
 assert 10s % 3s == 1s
 assert -1s % 10s == 9s
 assert 20s % -9s == -7s
+assert 7s % 3s == 1s
+assert -7s % 3s == 2s
+assert 7s % -3s == -2s
+assert -7s % -3s == -1s
+assert 6s % -3s == 0s
+assert -6s % 3s == 0s
+assert 0s % -3s == 0s
+assert -128s % 3s == 1s
+assert -128s % -3s == -2s
+assert -128s % 1s == 0s
+assert -128s % -1s == 0s
+assert -128s % 127s == 126s
+assert -128s % -128s == 0s
+assert 127s % -128s == -1s
+assert 5s % -128s == -123s
+assert -5s % -128s == -5s
+assert 0s % -128s == 0s
+assert 127s % -1s == 0s
+assert 127s % -2s == -1s
+assert -127s % 127s == 0s
 
 assert lnot(-1s) == 0s
 assert lnot(0s) == -1s

@@ -63,6 +63,27 @@ assert popcnt(0b1100110011l) == 6l
 assert rotl(0b11l, 3l) == 0b11000l
 assert rotr(0b110000l, 3l) == 0b110l
 
+assert 7l % 3l == 1l
+assert -7l % 3l == 2l
+assert 7l % -3l == -2l
+assert -7l % -3l == -1l
+assert 6l % -3l == 0l
+assert -6l % 3l == 0l
+assert 0l % -3l == 0l
+assert -2147483648l % 3l == 1l
+assert -2147483648l % -3l == -2l
+assert -2147483648l % 1l == 0l
+assert -2147483648l % -1l == 0l
+assert -2147483648l % 2147483647l == 2147483646l
+assert -2147483648l % -2147483648l == 0l
+assert 2147483647l % -2147483648l == -1l
+assert 5l % -2147483648l == -2147483643l
+assert -5l % -2147483648l == -5l
+assert 0l % -2147483648l == 0l
+assert 2147483647l % -1l == 0l
+assert 2147483647l % -2l == -1l
+assert -2147483647l % 2147483647l == 0l
+
 assert 5l == 5l
 assert !(5l == 55l)
 assert 5l != 55l
