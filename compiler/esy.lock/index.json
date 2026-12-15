@@ -1,5 +1,5 @@
 {
-  "checksum": "f1f4e84161e6152fecb08eb17a43f74b",
+  "checksum": "300d51102c4712358f15b3a5bbd4cbe3",
   "root": "@grain/compiler@link-dev:./esy.json",
   "node": {
     "ocaml@5.2.0@d41d8cd9": {
@@ -78,6 +78,36 @@
       ],
       "devDependencies": [
         "ocaml@5.2.0@d41d8cd9", "@opam/dune@opam:3.25.0@e9482589"
+      ],
+      "available": [
+        [ "darwin", "x86_64" ],
+        [ "darwin", "arm64" ],
+        [ "linux", "x86_64" ],
+        [ "windows", "x86_64" ]
+      ]
+    },
+    "@opam/wain@github:ospencer/wain:wain.opam#72100ebc53e48ab138a7235507dac8f884ff72a0@9ff53663": {
+      "id": "@opam/wain@github:ospencer/wain:wain.opam#72100ebc53e48ab138a7235507dac8f884ff72a0@9ff53663",
+      "name": "@opam/wain",
+      "version": "github:ospencer/wain:wain.opam#72100ebc53e48ab138a7235507dac8f884ff72a0",
+      "source": {
+        "type": "install",
+        "source": [
+          "github:ospencer/wain:wain.opam#72100ebc53e48ab138a7235507dac8f884ff72a0"
+        ]
+      },
+      "overrides": [
+        { "dependencies": { "@opam/cmdliner": ">= 2.1.1 < 3.0.0" } }
+      ],
+      "dependencies": [
+        "ocaml@5.2.0@d41d8cd9", "@opam/menhir@opam:20240715@454ed5d1",
+        "@opam/dune@opam:3.25.0@e9482589",
+        "@opam/cmdliner@opam:2.1.2@2365ab15",
+        "@esy-ocaml/substs@0.0.1@d41d8cd9"
+      ],
+      "devDependencies": [
+        "ocaml@5.2.0@d41d8cd9", "@opam/dune@opam:3.25.0@e9482589",
+        "@opam/cmdliner@opam:2.1.2@2365ab15"
       ],
       "available": [
         [ "darwin", "x86_64" ],
@@ -2417,6 +2447,7 @@
       "overrides": [],
       "dependencies": [
         "ocaml@5.2.0@d41d8cd9", "@opam/yojson@opam:2.1.1@ad5e299c",
+        "@opam/wain@github:ospencer/wain:wain.opam#72100ebc53e48ab138a7235507dac8f884ff72a0@9ff53663",
         "@opam/utf8@github:reasonml/reason-native:utf8.opam#20b1997b6451d9715dfdbeec86a9d274c7430ed8@d41d8cd9",
         "@opam/uri@opam:4.4.0@b5659e45",
         "@opam/sexplib@opam:v0.17.0@a275c991",

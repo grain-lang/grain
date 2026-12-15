@@ -162,7 +162,7 @@ class GrainCommand extends commander.Command {
       "--memory-base <addr>",
       "set the base address for the Grain heap",
     );
-    cmd.forwardOption("--source-map", "generate source maps");
+    cmd.forwardOption("--dwarf", "include DWARF debugging information");
     cmd.forwardOption("--strict-sequence", "enable strict sequencing");
     cmd.forwardOption(
       "--verbose",

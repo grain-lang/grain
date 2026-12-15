@@ -542,6 +542,12 @@ type export =
     });
 
 [@deriving sexp]
+type local_name = {
+  local_binding: binding,
+  local_ident: Ident.t,
+};
+
+[@deriving sexp]
 type mash_function = {
   id: Ident.t,
   name: option(string),
@@ -550,6 +556,8 @@ type mash_function = {
   closure: option(int),
   body: block,
   stack_size,
+  [@sexp_drop_if sexp_locs_disabled]
+  local_names: list(local_name),
   attrs: attributes,
   [@sexp_drop_if sexp_locs_disabled]
   func_loc: Location.t,
@@ -574,6 +582,8 @@ and mash_code = {
   exports: list(export),
   main_body: block,
   main_body_stack_size: stack_size,
+  [@sexp_drop_if sexp_locs_disabled]
+  main_body_local_names: list(local_name),
   globals: list(mash_global),
   compilation_mode: Grain_utils.Config.compilation_mode,
   type_metadata: [@sexp.opaque] list(Types.type_metadata),

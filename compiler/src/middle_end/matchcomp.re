@@ -600,7 +600,7 @@ let rec compile_matrix = mtx =>
   | _ when !col_is_wildcard(mtx, 0) =>
     /* If the first column contains a non-wildcard pattern */
 
-    let alias = Ident.create("match_explode_alias");
+    let alias = Ident.create_generated("match_explode_alias");
 
     let matrix_type = matrix_type(mtx);
     switch (matrix_type) {
@@ -983,7 +983,7 @@ module MatchTreeCompiler = {
           cur_value,
           const,
         );
-      let cond_id = Ident.create("match_conditional");
+      let cond_id = Ident.create_generated("match_conditional");
       let cond_setup = const_setup @ [BLet(cond_id, cond, Nonglobal)];
       let (true_comp, true_setup) =
         compile_tree_help(
@@ -1052,7 +1052,7 @@ module MatchTreeCompiler = {
           List.init(
             arity,
             idx => {
-              let id = Ident.create("match_explode");
+              let id = Ident.create_generated("match_explode");
               BLet(
                 id,
                 Comp.adt_get(
@@ -1071,7 +1071,7 @@ module MatchTreeCompiler = {
           List.init(
             arity,
             idx => {
-              let id = Ident.create("match_explode");
+              let id = Ident.create_generated("match_explode");
               BLet(
                 id,
                 Comp.tuple_get(
@@ -1088,7 +1088,7 @@ module MatchTreeCompiler = {
           List.init(
             arity,
             idx => {
-              let id = Ident.create("match_explode");
+              let id = Ident.create_generated("match_explode");
               BLet(
                 id,
                 Comp.array_get(
@@ -1109,7 +1109,7 @@ module MatchTreeCompiler = {
         | RecordMatrix(label_poses) =>
           List.map(
             label_pos => {
-              let id = Ident.create("match_explode");
+              let id = Ident.create_generated("match_explode");
               BLet(
                 id,
                 Comp.record_get(
@@ -1199,7 +1199,7 @@ module MatchTreeCompiler = {
           helpI,
           helpConst,
         );
-      let value_constr_name = Ident.create("match_constructor");
+      let value_constr_name = Ident.create_generated("match_constructor");
       let value_constr_id =
         Imm.id(~loc=Location.dummy_loc, value_constr_name);
       let value_constr =
@@ -1219,7 +1219,8 @@ module MatchTreeCompiler = {
       let (switch_body_ans, switch_body_setup) =
         List.fold_left(
           ((body_ans, body_setup), (tag, tree)) => {
-            let cmp_id_name = Ident.create("match_cmp_constructors");
+            let cmp_id_name =
+              Ident.create_generated("match_cmp_constructors");
             let cmp_id = Imm.id(~loc=Location.dummy_loc, cmp_id_name);
             /* If the constructor has the correct tag, execute this branch.
                Otherwise continue. */
@@ -1366,7 +1367,7 @@ module MatchTreeCompiler = {
         helpI,
         helpConst,
       );
-    let jmp_name = Ident.create("match_dest");
+    let jmp_name = Ident.create_generated("match_dest");
     let setup = bind_setup @ setup @ [BLet(jmp_name, ans, Nonglobal)];
     let switch_branches =
       List.map(

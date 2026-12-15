@@ -48,11 +48,22 @@ let error_wrapped = f =>
   };
 
 let compile_file = (~object_outfile=?, filename) =>
-  error_wrapped(() =>
-    ignore(Compile.compile_file(~object_outfile?, filename))
-  );
+  error_wrapped(() => Compile.compile_file(~object_outfile?, filename));
 
-let grainc = (single_file_mode, input_path, object_outfile) => {
+let compile_dependency = filename => ignore(compile_file(filename));
+
+let dwarf_conflict = () =>
+  if (! Grain_utils.Config.dwarf^) {
+    None;
+  } else if (Grain_utils.Config.profile^ == Grain_utils.Config.Release) {
+    Some("--profile=release");
+  } else if (! Grain_utils.Config.bulk_memory^) {
+    Some("--no-bulk-memory");
+  } else {
+    None;
+  };
+
+let compile_program = (single_file_mode, input_path, object_outfile) => {
   Grain_utils.Config.set_root_config();
 
   if (!Printexc.backtrace_status() && Grain_utils.Config.verbose^) {
@@ -62,7 +73,7 @@ let grainc = (single_file_mode, input_path, object_outfile) => {
   let name = Fp.toString(input_path);
 
   if (single_file_mode) {
-    compile_file(~object_outfile?, name);
+    ignore(compile_file(~object_outfile?, name));
   } else {
     switch (Grain_utils.Config.wasi_polyfill^) {
     | Some(polyfill) =>
@@ -71,16 +82,16 @@ let grainc = (single_file_mode, input_path, object_outfile) => {
         Grain_utils.Config.compilation_mode := Grain_utils.Config.Runtime;
         Module_resolution.load_dependency_graph(polyfill_path);
         let to_compile = Module_resolution.get_out_of_date_dependencies();
-        List.iter(compile_file, to_compile);
-        compile_file(polyfill_path);
+        List.iter(compile_dependency, to_compile);
+        compile_dependency(polyfill_path);
       });
     | None => ()
     };
 
     Module_resolution.load_dependency_graph(name);
     let to_compile = Module_resolution.get_out_of_date_dependencies();
-    List.iter(compile_file, to_compile);
-    compile_file(name);
+    List.iter(compile_dependency, to_compile);
+    let main_state = compile_file(name);
 
     if (Grain_utils.Config.statically_link^) {
       let main_object = Compile.default_object_filename(name);
@@ -91,10 +102,25 @@ let grainc = (single_file_mode, input_path, object_outfile) => {
         );
       let dependencies = Module_resolution.get_dependencies();
 
-      error_wrapped(() => Link.link(~main_object, ~outfile, dependencies));
+      error_wrapped(() =>
+        Link.link(
+          ~main_object,
+          ~main_program=Compile.emitted_program(main_state),
+          ~outfile,
+          dependencies,
+        )
+      );
     };
   };
 };
+
+let grainc = (single_file_mode, input_path, object_outfile) =>
+  switch (dwarf_conflict()) {
+  | Some(flag) =>
+    `Error((false, sprintf("--dwarf cannot be used with %s", flag)))
+  | None =>
+    `Ok(compile_program(single_file_mode, input_path, object_outfile))
+  };
 
 /** Converter which checks that the given output filename is valid */
 let output_file_conv = {
@@ -154,10 +180,12 @@ let cmd = {
   Cmd.v(
     Cmd.info(Sys.argv[0], ~version, ~doc),
     Term.(
-      Grain_utils.Config.with_cli_options(grainc)
-      $ single_file_mode
-      $ input_filename
-      $ output_filename
+      ret(
+        Grain_utils.Config.with_cli_options(grainc)
+        $ single_file_mode
+        $ input_filename
+        $ output_filename,
+      )
     ),
   );
 };

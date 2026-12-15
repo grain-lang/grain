@@ -82,6 +82,8 @@ jobs:
           path: cli/bin/*.exe
 
       - name: Run tests
+        env:
+          GRAIN_CROSS_VALIDATE: 1
         run: |
           npm run compiler test
 

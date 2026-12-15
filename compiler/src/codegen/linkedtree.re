@@ -34,9 +34,17 @@ let internal_name = (id, dep_id) => {
   Printf.sprintf("%s_%d", id, dep_id);
 };
 
-let link = (~main_object, dependencies) => {
+let link = (~main_object, ~main_program, dependencies) => {
+  let resolved_objects = Hashtbl.create(64);
   let resolve = (~base_dir=?, mod_name) =>
-    Module_resolution.locate_unit_object_file(~base_dir?, mod_name);
+    switch (Hashtbl.find_opt(resolved_objects, (base_dir, mod_name))) {
+    | Some(object_file) => object_file
+    | None =>
+      let object_file =
+        Module_resolution.locate_unit_object_file(~base_dir?, mod_name);
+      Hashtbl.add(resolved_objects, (base_dir, mod_name), object_file);
+      object_file;
+    };
 
   let wasi_polyfill =
     Option.map(
@@ -188,10 +196,12 @@ let link = (~main_object, dependencies) => {
       dependencies,
     );
 
-  let main_mashtree = Emitmod.load_object(main_object);
-  let main_program = process_mashtree(~main=true, main_object, main_mashtree);
-  let programs = List.rev([main_program, ...programs]);
-  let signature = main_mashtree.signature;
+  let programs =
+    List.rev([
+      process_mashtree(~main=true, main_object, main_program),
+      ...programs,
+    ]);
+  let signature = main_program.signature;
 
   {
     programs,

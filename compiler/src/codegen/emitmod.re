@@ -87,7 +87,17 @@ let load_object = object_file => {
   program;
 };
 
-let emit_binary = (asm, signature, outfile) => {
+let wat_of_bytes = bytes =>
+  switch (Wain_decoder.Decode.decode(bytes)) {
+  | Ok(wasm_mod) => Wain_syntax.Print.to_string(~color=false, wasm_mod)
+  | Error(error) =>
+    failwith(
+      "Unable to decode the compiled module: "
+      ++ Wain_syntax.Error.to_string(error),
+    )
+  };
+
+let emit_binary = (bytes, signature, outfile) => {
   Fs_access.ensure_parent_directory_exists(outfile);
   if (Config.debug^) {
     let sig_string =
@@ -98,32 +108,12 @@ let emit_binary = (asm, signature, outfile) => {
     close_out(oc);
   };
   if (Config.wat^) {
-    Binaryen.Settings.set_colors_enabled(Grain_utils.Config.color_enabled^);
-    let asm_string = Binaryen.Module.write_text(asm);
     let wat_file = Filepath.String.replace_extension(outfile, "wat");
     let oc = open_out(wat_file);
-    output_string(oc, asm_string);
+    output_string(oc, wat_of_bytes(bytes));
     close_out(oc);
   };
-  switch (Config.profile^) {
-  | Debug => Binaryen.Settings.set_debug_info(true)
-  | Release => Binaryen.Settings.set_debug_info(false)
-  };
-  let source_map_name =
-    if (Config.source_map^) {
-      Some(Filepath.String.basename(outfile) ++ ".map");
-    } else {
-      None;
-    };
-  let (encoded, map) = Binaryen.Module.write(asm, source_map_name);
   let oc = Fs_access.open_file_for_writing(outfile);
-  output_bytes(oc, encoded);
+  output_bytes(oc, bytes);
   close_out(oc);
-  switch (map) {
-  | Some(map) =>
-    let oc = Fs_access.open_file_for_writing(outfile ++ ".map");
-    output_string(oc, map);
-    close_out(oc);
-  | None => ()
-  };
 };

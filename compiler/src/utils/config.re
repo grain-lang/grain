@@ -510,6 +510,14 @@ let bulk_memory =
     true,
   );
 
+let dwarf =
+  toggle_flag(
+    ~names=["dwarf"],
+    ~doc="Include DWARF debugging information",
+    ~digestible=NotDigestible,
+    false,
+  );
+
 let wasi_polyfill =
   opt(
     ~names=["wasi-polyfill"],
@@ -532,14 +540,6 @@ let elide_type_info =
     ~names=["elide-type-info"],
     ~doc="Don't include runtime type information used by toString/print",
     ~digestible=Digestible,
-    false,
-  );
-
-let source_map =
-  toggle_flag(
-    ~names=["source-map"],
-    ~doc="Generate source maps",
-    ~digestible=NotDigestible,
     false,
   );
 

@@ -338,3 +338,99 @@ let optimize =
 
   Module.run_passes(wasm_mod, default_optimizations_passes);
 };
+
+let default_features = [
+  Module.Feature.mvp,
+  Module.Feature.multivalue,
+  Module.Feature.tail_call,
+  Module.Feature.sign_ext,
+  Module.Feature.mutable_globals,
+  Module.Feature.reference_types,
+  Module.Feature.gc,
+  Module.Feature.bulk_memory,
+  Module.Feature.bulk_memory_opt,
+];
+
+let enabled_features = () =>
+  if (Config.bulk_memory^) {
+    default_features;
+  } else {
+    List.filter(
+      feature =>
+        feature != Module.Feature.bulk_memory
+        && feature != Module.Feature.bulk_memory_opt,
+      default_features,
+    );
+  };
+
+let preamble_length = 8;
+let target_features_name = "target_features";
+
+let short_name = name =>
+  String.make(1, Char.chr(String.length(name))) ++ name;
+
+// binaryen.ml doesn't enable any features on read, so we enable gc with a target_features section
+let gc_target_features =
+  "\x00"
+  ++ short_name(
+       short_name(target_features_name) ++ "\x01+" ++ short_name("gc"),
+     );
+
+let with_gc_target_features = bytes =>
+  Bytes.concat(
+    Bytes.empty,
+    [
+      Bytes.sub(bytes, 0, preamble_length),
+      Bytes.of_string(gc_target_features),
+      Bytes.sub(
+        bytes,
+        preamble_length,
+        Bytes.length(bytes) - preamble_length,
+      ),
+    ],
+  );
+
+let read_bytes = (~features, bytes) => {
+  let wasm_mod = Module.read(with_gc_target_features(bytes));
+  Module.set_features(wasm_mod, features);
+  wasm_mod;
+};
+
+let write_bytes = wasm_mod => {
+  Module.run_passes(wasm_mod, [Passes.strip_target_features]);
+  Settings.set_debug_info(Config.profile^ != Config.Release);
+  let (bytes, _) = Module.write(wasm_mod, None);
+  Module.dispose(wasm_mod);
+  bytes;
+};
+
+let validate_bytes = bytes => {
+  let wasm_mod = read_bytes(~features=default_features, bytes);
+  let valid = Module.validate(wasm_mod) == 1;
+  Module.dispose(wasm_mod);
+  valid;
+};
+
+let lower_bulk_memory_bytes = bytes => {
+  let wasm_mod = read_bytes(~features=default_features, bytes);
+  Module.run_passes(wasm_mod, [Passes.llvm_memory_copy_fill_lowering]);
+  Module.set_features(wasm_mod, enabled_features());
+  write_bytes(wasm_mod);
+};
+
+let optimize_bytes = bytes => {
+  // Our compiler generates code that should never trap, so enabling this allows
+  // Binaryen to perform more aggressive optimizations
+  Settings.set_traps_never_happen(true);
+  // Grain does not permit external edits to GC objects or function references
+  // not directly exposed via imports or exports
+  Settings.set_closed_world(true);
+  // we set low_memory_unused := true if and only if the user has not specified a memory base.
+  // This is because in many use cases in which this is specified (e.g. wasm4), users
+  // will expect the static region of memory below the heap base to all be available.
+  Settings.set_low_memory_unused(Option.is_none(Config.memory_base^));
+  let wasm_mod = read_bytes(~features=enabled_features(), bytes);
+  optimize(wasm_mod);
+  Module.run_passes(wasm_mod, [Passes.strip_producers]);
+  write_bytes(wasm_mod);
+};

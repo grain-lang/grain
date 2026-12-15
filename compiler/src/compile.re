@@ -18,7 +18,7 @@ type compilation_state_desc =
   | Linearized(Anftree.anf_program)
   | Optimized(Anftree.anf_program)
   | Mashed(Mashtree.mash_program)
-  | ObjectEmitted;
+  | ObjectEmitted(Mashtree.mash_program);
 
 type compilation_state = {
   cstate_desc: compilation_state_desc,
@@ -84,7 +84,7 @@ let log_state = state =>
     | Mashed(mashed) =>
       prerr_string("\nMashed program:\n");
       prerr_sexp(Mashtree.sexp_of_mash_program, mashed);
-    | ObjectEmitted => prerr_string("\nObject emitted successfully")
+    | ObjectEmitted(_) => prerr_string("\nObject emitted successfully")
     };
     prerr_string("\n\n");
   };
@@ -158,8 +158,8 @@ let next_state = ({cstate_desc, cstate_filename} as cs) => {
       | Some(outfile) => Emitmod.emit_object(mashed, outfile)
       | None => ()
       };
-      ObjectEmitted;
-    | ObjectEmitted => ObjectEmitted
+      ObjectEmitted(mashed);
+    | ObjectEmitted(mashed) => ObjectEmitted(mashed)
     };
 
   let ret = {
@@ -175,13 +175,13 @@ let rec compile_resume = (~hook=?, s: compilation_state) => {
   switch (hook) {
   | Some(func) =>
     switch (func(next_state)) {
-    | Continue({cstate_desc: ObjectEmitted} as s) => s
+    | Continue({cstate_desc: ObjectEmitted(_)} as s) => s
     | Continue(s) => compile_resume(~hook?, s)
     | Stop => next_state
     }
   | None =>
     switch (next_state.cstate_desc) {
-    | ObjectEmitted => next_state
+    | ObjectEmitted(_) => next_state
     | _ => compile_resume(~hook?, next_state)
     }
   };
@@ -224,8 +224,14 @@ let stop_after_mashed =
 
 let stop_after_object_emitted =
   fun
-  | {cstate_desc: ObjectEmitted} => Stop
+  | {cstate_desc: ObjectEmitted(_)} => Stop
   | s => Continue(s);
+
+let emitted_program = ({cstate_desc}) =>
+  switch (cstate_desc) {
+  | ObjectEmitted(program) => program
+  | _ => failwith("Impossible: the object was not emitted")
+  };
 
 let reset_compiler_state = () => {
   Driver.reset();

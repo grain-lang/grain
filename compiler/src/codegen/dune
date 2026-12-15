@@ -10,6 +10,10 @@
   grain_utils
   ppx_sexp_conv.runtime-lib
   sexplib
-  binaryen)
+  binaryen
+  wain.grist
+  wain.syntax
+  wain.decoder
+  wain.validator)
  (preprocess
   (pps ppx_sexp_conv)))

@@ -16,7 +16,7 @@ type compilation_state_desc =
   | Linearized(Anftree.anf_program)
   | Optimized(Anftree.anf_program)
   | Mashed(Mashtree.mash_program)
-  | ObjectEmitted;
+  | ObjectEmitted(Mashtree.mash_program);
 
 type compilation_state = {
   cstate_desc: compilation_state_desc,
@@ -46,6 +46,8 @@ let stop_after_optimization: compilation_state => compilation_action;
 let stop_after_mashed: compilation_state => compilation_action;
 
 let stop_after_object_emitted: compilation_state => compilation_action;
+
+let emitted_program: compilation_state => Mashtree.mash_program;
 
 let reset_compiler_state: unit => unit;
 

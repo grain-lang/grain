@@ -27,6 +27,10 @@ let no_pervasives: ref(bool);
 
 let bulk_memory: ref(bool);
 
+/** Whether to include DWARF debugging information */
+
+let dwarf: ref(bool);
+
 /** Custom WASI implementation */
 
 let wasi_polyfill: ref(option(Fp.t(Fp.absolute)));
@@ -112,10 +116,6 @@ let wat: ref(bool);
 /** Whether or not to include runtime type information used by toString/print */
 
 let elide_type_info: ref(bool);
-
-/** Whether or not to generate source maps. */
-
-let source_map: ref(bool);
 
 /*** Internal options (no command line flags) */
 

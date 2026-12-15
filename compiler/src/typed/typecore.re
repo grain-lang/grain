@@ -921,7 +921,7 @@ let proper_exp_loc = exp => {
 
 let rec name_pattern = default =>
   fun
-  | [] => Ident.create(default)
+  | [] => Ident.create_generated(default)
   | [{mb_pat: p, _}, ...rem] =>
     switch (p.pat_desc) {
     | TPatVar(id, _) => id

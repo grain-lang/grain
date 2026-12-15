@@ -18,7 +18,7 @@ let compile_constructor_tag =
       failwith("compile_constructor_tag: cannot compile CstrUnboxed")
   );
 
-let gensym = Ident.create;
+let gensym = Ident.create_generated;
 
 let value_imports = ref([]);
 let module_symbol_map = Path_tbl.create(256);

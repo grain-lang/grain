@@ -24,6 +24,7 @@ type worklist_elt_body =
 type worklist_elt = {
   body: worklist_elt_body,
   env: compilation_env,
+  param_names: list(local_name),
   args: list(Types.allocation_type),
   return_type: list(Types.allocation_type),
   closure: option(int),
@@ -103,7 +104,24 @@ let next_local = alloc => {
   slot;
 };
 
+let user_local_name = (id, binding) =>
+  Ident.generated(id)
+    ? None
+    : Some({
+        local_binding: binding,
+        local_ident: id,
+      });
+
+let local_names = ref([]);
+
+let record_local_name = (id, binding) =>
+  Option.iter(
+    name => local_names := [name, ...local_names^],
+    user_local_name(id, binding),
+  );
+
 let reset_locals = () => {
+  local_names := [];
   local_ref := 0;
   local_i32 := 0;
   local_i64 := 0;
@@ -250,7 +268,7 @@ let compile_lambda =
       env.ce_binds,
       free_vars,
     );
-  let closure_arg = (Ident.create("$self"), Types.GrainValue);
+  let closure_arg = (Ident.create_generated("$self"), Types.GrainValue);
   let new_args = [closure_arg, ...args];
   let arg_binds =
     List_utils.fold_lefti(
@@ -267,9 +285,24 @@ let compile_lambda =
     ce_binds: arg_binds,
     ce_arity: arity,
   };
+  let param_names =
+    List.filter_map(
+      Fun.id,
+      List.mapi(
+        (arg_idx, (arg, arg_type)) =>
+          user_local_name(arg, MArgBind(Int32.of_int(arg_idx), arg_type)),
+        new_args,
+      )
+      @ List.mapi(
+          (closure_idx, var) =>
+            user_local_name(var, MClosureBind(Int32.of_int(closure_idx))),
+          free_vars,
+        ),
+    );
   let worklist_item = {
     body: Anf(body),
     env: lam_env,
+    param_names,
     id,
     name,
     args,
@@ -354,6 +387,7 @@ let compile_wrapper =
         },
       ),
     env: lam_env,
+    param_names: [],
     id,
     name,
     args,
@@ -554,7 +588,7 @@ let rec compile_comp = (~id=?, env, c) => {
       let id =
         switch (id) {
         | Some(id) => id
-        | None => Ident.create("func")
+        | None => Ident.create_generated("func")
         };
       let cdata =
         compile_lambda(
@@ -632,10 +666,11 @@ and compile_anf_expr = (env, a) =>
         let (env, loc) =
           switch (global) {
           | Global => (env, MGlobalBind(get_global(id, alloc), alloc))
-          | Nonglobal => (
-              env,
-              MLocalBind(Int32.of_int(next_local(alloc)), alloc),
-            )
+          | Nonglobal =>
+            let binding =
+              MLocalBind(Int32.of_int(next_local(alloc)), alloc);
+            record_local_name(id, binding);
+            (env, binding);
           };
         let env = {
           ...env,
@@ -683,17 +718,35 @@ and compile_anf_expr = (env, a) =>
   | AEComp(c) => [compile_comp(env, c)]
   };
 
-let compile_function_body = (env, body) => {
-  reset_locals();
-  let body = compile_anf_expr(env, body);
-  let stack_size = get_stack_size();
-  (body, stack_size);
+type compiled_body = {
+  block,
+  stack_size,
+  local_names: list(local_name),
 };
 
-let compile_worklist_elt = ({body, env}: worklist_elt) =>
+let compile_function_body = (env, body) => {
+  reset_locals();
+  let block = compile_anf_expr(env, body);
+  {
+    block,
+    stack_size: get_stack_size(),
+    local_names: List.rev(local_names^),
+  };
+};
+
+let compile_worklist_elt = ({body, env, param_names}: worklist_elt) =>
   switch (body) {
-  | Anf(body) => compile_function_body(env, body)
-  | Precompiled(block, stack_size) => (block, stack_size)
+  | Anf(body) =>
+    let compiled = compile_function_body(env, body);
+    {
+      ...compiled,
+      local_names: param_names @ compiled.local_names,
+    };
+  | Precompiled(block, stack_size) => {
+      block,
+      stack_size,
+      local_names: param_names,
+    }
   };
 
 let fold_left_pop = (f, base) => {
@@ -712,15 +765,16 @@ let compile_remaining_worklist = () => {
         funcs,
         {id, name, args, return_type, closure, attrs, loc} as cur: worklist_elt,
       ) => {
-    let (body, stack_size) = compile_worklist_elt(cur);
+    let {block, stack_size, local_names} = compile_worklist_elt(cur);
     let func = {
       id,
       name,
       args,
       return_type,
       closure,
-      body,
+      body: block,
       stack_size,
+      local_names,
       attrs,
       func_loc: loc,
     };
@@ -1096,7 +1150,11 @@ let transl_anf_program =
 
   set_global_imports(env.ce_binds);
 
-  let (main_body, main_body_stack_size) =
+  let {
+    block: main_body,
+    stack_size: main_body_stack_size,
+    local_names: main_body_local_names,
+  } =
     compile_function_body(env, anf_prog.body);
   let main_body = setups @ main_body;
   let functions = compile_remaining_worklist();
@@ -1124,6 +1182,7 @@ let transl_anf_program =
       exports,
       main_body,
       main_body_stack_size,
+      main_body_local_names,
       globals,
       compilation_mode,
       type_metadata: anf_prog.type_metadata,

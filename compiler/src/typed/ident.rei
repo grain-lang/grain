@@ -42,6 +42,7 @@ let restore_state: saved_state => unit;
 let create: string => t;
 let create_persistent: string => t;
 let create_predef_exn: string => t;
+let create_generated: string => t;
 let rename: t => t;
 let name: t => string;
 let unique_name: t => string;
@@ -63,6 +64,7 @@ let hide: t => t;
 let make_global: t => unit;
 let global: t => bool;
 let is_predef_exn: t => bool;
+let generated: t => bool;
 
 let binding_time: t => int;
 let current_time: unit => int;

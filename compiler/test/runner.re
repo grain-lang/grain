@@ -126,7 +126,12 @@ let compile =
 
         if (link) {
           let dependencies = Module_resolution.get_dependencies();
-          Grain.Link.link(~main_object, ~outfile, dependencies);
+          Grain.Link.link(
+            ~main_object,
+            ~main_program=emitted_program(cstate),
+            ~outfile,
+            dependencies,
+          );
         };
 
         cstate;
@@ -186,7 +191,12 @@ let compile_file =
 
         if (link) {
           let dependencies = Module_resolution.get_dependencies();
-          Grain.Link.link(~main_object, ~outfile, dependencies);
+          Grain.Link.link(
+            ~main_object,
+            ~main_program=emitted_program(cstate),
+            ~outfile,
+            dependencies,
+          );
         };
 
         cstate;

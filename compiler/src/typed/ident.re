@@ -20,22 +20,30 @@ open Format;
 let disable_stamps = ref(false);
 let stamps_disabled = _ => disable_stamps^;
 
+let global_flag = 1;
+let predef_exn_flag = 2;
+let generated_flag = 4;
+
+// left out of sexps so snapshots don't change based on which identifiers are temporaries
+[@deriving yojson]
+type flags = int;
+let sexp_of_flags = flags => sexp_of_int(flags land lnot(generated_flag));
+let flags_of_sexp = int_of_sexp;
+let flags_hidden = flags => flags land lnot(generated_flag) == 0;
+
 [@deriving (sexp, yojson)]
 type t = {
   [@sexp_drop_if stamps_disabled]
   stamp: int,
   name: string,
-  [@default 0] [@sexp_drop_default (==)]
-  mutable flags: int,
+  [@default 0] [@sexp_drop_if flags_hidden]
+  mutable flags,
 };
 
 type saved_state = {
   currentstamp: int,
   reinit_level: int,
 };
-
-let global_flag = 1;
-let predef_exn_flag = 2;
 
 /* A stamp of 0 denotes a persistent identifier */
 
@@ -47,6 +55,15 @@ let create = s => {
     name: s,
     stamp: currentstamp^,
     flags: 0,
+  };
+};
+
+let create_generated = s => {
+  incr(currentstamp);
+  {
+    name: s,
+    stamp: currentstamp^,
+    flags: generated_flag,
   };
 };
 
@@ -131,6 +148,8 @@ let make_global = i => i.flags = i.flags lor global_flag;
 let global = i => i.flags land global_flag != 0;
 
 let is_predef_exn = i => i.flags land predef_exn_flag != 0;
+
+let generated = i => i.flags land generated_flag != 0;
 
 let print = (ppf, i) =>
   switch (i.stamp) {
