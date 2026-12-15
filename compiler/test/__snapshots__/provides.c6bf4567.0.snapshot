@@ -36,5 +36,5 @@ provides › let_rec_provide
    (globals
     (((id ((stamp 1113) (name foo))) (mutable_ true)
       (allocation_type GrainValue) (initial_value ()))))
-   (compilation_mode Normal) (type_metadata <opaque>)))
+   (tags ()) (compilation_mode Normal) (type_metadata <opaque>)))
  (signature <opaque>))

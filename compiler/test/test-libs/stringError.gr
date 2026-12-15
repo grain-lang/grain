@@ -1,0 +1,3 @@
+module Errors
+
+provide exception Error(String)

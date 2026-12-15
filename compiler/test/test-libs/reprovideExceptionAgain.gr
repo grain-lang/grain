@@ -1,0 +1,6 @@
+module ReprovideExceptionAgain
+
+from "./reprovideException.gr" include ReprovideException
+use ReprovideException.{ exception MyException }
+
+provide { exception MyException }

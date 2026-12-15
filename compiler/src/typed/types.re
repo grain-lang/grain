@@ -147,12 +147,25 @@ type extension_constructor_type =
   | CstrExtensionBlock;
 
 [@deriving (sexp, yojson)]
+type exception_module =
+  | ProvidingModule
+  | ReprovidedFrom(string)
+  | DefiningObjectFile(string);
+
+[@deriving (sexp, yojson)]
+type exception_origin = {
+  origin_module: exception_module,
+  origin_tag_name: string,
+};
+
+[@deriving (sexp, yojson)]
 type extension_constructor = {
   ext_type_path: Path.t,
   ext_type_params: list(type_expr),
   ext_args: constructor_arguments,
   ext_repr: val_repr,
   ext_name: Ident.t,
+  ext_origin: option(exception_origin),
   [@sexp_drop_if sexp_locs_disabled]
   ext_loc: Location.t,
 };
@@ -196,7 +209,7 @@ type adt_constructor_type =
 type type_metadata =
   | ADTMetadata(int, list((int, string, adt_constructor_type)))
   | RecordMetadata(int, list(string))
-  | ExceptionMetadata(int, int, string, adt_constructor_type);
+  | ExceptionMetadata(Ident.t, string, adt_constructor_type);
 
 [@deriving (sexp, yojson)]
 type value_kind =

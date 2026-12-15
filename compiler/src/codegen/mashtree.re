@@ -385,6 +385,7 @@ type allocation_type =
   | MArray(list(immediate))
   | MRecord(immediate, immediate, list((option(string), immediate)))
   | MADT(immediate, immediate, immediate, list(immediate)) /* Type hash, Type Tag, Variant Tag, Elements */
+  | MException(string, list(immediate))
   | MBytes(bytes)
   | MString(string)
   | MInt32(int32)
@@ -478,7 +479,7 @@ and instr_desc =
       func_type: (list(Types.allocation_type), list(Types.allocation_type)),
       args: list(immediate),
     })
-  | MError(grain_error, list(immediate))
+  | MError(grain_error)
   | MAllocate(allocation_type)
   | MIf(immediate, block, block)
   | MFor(option(block), option(block), block)
@@ -499,6 +500,23 @@ and instr_desc =
   | MStore(list((binding, instr))) /* Items in the same list have their backpatching delayed until the end of that list */
   | MSet(binding, instr)
   | MDrop(instr) /* Ignore the result of an expression. Used for sequences. */
+  | MTry({
+      saved_active_tries: binding,
+      body: block,
+      catches: list(catch_clause),
+    })
+  | MThrowTag(string, immediate)
+  | MExceptionId(string)
+
+and catch_kind =
+  | CatchTag(string)
+  | CatchAll
+
+and catch_clause = {
+  catch_kind,
+  exception_binding: binding,
+  handler: block,
+}
 
 [@deriving sexp]
 and block = list(instr);
@@ -506,7 +524,8 @@ and block = list(instr);
 [@deriving sexp]
 type import_type =
   | MFuncImport(list(Types.allocation_type), list(Types.allocation_type))
-  | MGlobalImport(Types.allocation_type, bool);
+  | MGlobalImport(Types.allocation_type, bool)
+  | MTagImport;
 
 [@deriving sexp]
 type import_kind =
@@ -539,6 +558,10 @@ type export =
   | WasmGlobalExport({
       ex_global_name: string,
       ex_global_internal_name: string,
+    })
+  | WasmTagExport({
+      ex_tag_name: string,
+      ex_tag_internal_name: string,
     });
 
 [@deriving sexp]
@@ -575,6 +598,7 @@ and mash_code = {
   main_body: block,
   main_body_stack_size: stack_size,
   globals: list(mash_global),
+  tags: list(Ident.t),
   compilation_mode: Grain_utils.Config.compilation_mode,
   type_metadata: [@sexp.opaque] list(Types.type_metadata),
   [@sexp_drop_if sexp_locs_disabled]

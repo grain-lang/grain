@@ -51,13 +51,14 @@ type decision_tree =
     )
   | /** Represents a failed match. */
     Fail
+  | Alias(Ident.t, decision_tree)
   | /** Multi-way test for an occurence. The list is a
       non-empty list of pairs of
-      (constructor_tag, nested_decision_tree) tuples,
+      (switch_case, nested_decision_tree) tuples,
       with an optional default branch. */
     Switch(
       switch_type,
-      list((int, decision_tree)),
+      list((switch_case, decision_tree)),
       option(decision_tree),
     )
   | /** This is a control structure which swaps the item in the
@@ -86,6 +87,10 @@ and matrix_type =
 and switch_type =
   | ConstructorSwitch
   | ArraySwitch
+
+and switch_case =
+  | NumberCase(int)
+  | ExceptionCase(Ident.t)
 
 and equality_type =
   | PhysicalEquality(wasm_repr)
@@ -144,6 +149,20 @@ let compile_constructor_tag: ref(constructor_tag => int) = (
   ):
     ref(constructor_tag => int)
 );
+
+let lookup_exception_tag:
+  ref((~env: Env.t, Path.t, Types.extension_constructor) => Ident.t) =
+  ref((~env as _, _, _) => failwith("forward decl"));
+
+let exception_tag: ref(Types.extension_constructor => Ident.t) =
+  ref(_ => failwith("forward decl"));
+
+let is_same_constructor = (cd1, cd2) =>
+  switch (cd1.cstr_tag, cd2.cstr_tag) {
+  | (CstrExtension(_, _, _, ext1), CstrExtension(_, _, _, ext2)) =>
+    Ident.same(exception_tag^(ext1), exception_tag^(ext2))
+  | _ => cd1 == cd2
+  };
 
 let rec pattern_always_matches = patt =>
   /* Precondition: Normalized */
@@ -241,6 +260,9 @@ module ConstructorSet =
 
 let rec pattern_head_constructors_aux = (p, acc) =>
   switch (p.pat_desc) {
+  | TPatConstruct(_, {cstr_tag: CstrExtension(_, path, _, ext)} as cd, _) =>
+    ignore @@ lookup_exception_tag^(~env=p.pat_env, path, ext);
+    ConstructorSet.add(cd, acc);
   | TPatConstruct(_, cd, _) => ConstructorSet.add(cd, acc)
   | TPatAlias(p, _, _) => pattern_head_constructors_aux(p, acc)
   | TPatOr(p1, p2) =>
@@ -259,7 +281,13 @@ let matrix_head_constructors = mtx => {
     | [([p, ..._], _, mb), ...tl] =>
       help(tl, pattern_head_constructors_aux(p, acc))
     };
-  ConstructorSet.elements @@ help(mtx, ConstructorSet.empty);
+  List.fold_left(
+    (heads, cd) =>
+      List.exists(is_same_constructor(cd), heads) ? heads : [cd, ...heads],
+    [],
+    ConstructorSet.elements(help(mtx, ConstructorSet.empty)),
+  )
+  |> List.rev;
 };
 
 module IntSet =
@@ -395,13 +423,16 @@ let rec specialize_matrix = (cd, cur, mtx) => {
       | TPatVar(id, _) =>
         let wildcards = Parmatch.omegas(arity);
         [(wildcards @ ptl, [(id, cur, allocation_type), ...binds])];
-      | TPatConstruct(_, pcd, TPatConstrRecord(arg)) when cd == pcd => [
+      | TPatConstruct(_, pcd, TPatConstrRecord(arg))
+          when is_same_constructor(cd, pcd) => [
           ([arg] @ ptl, binds),
         ]
-      | TPatConstruct(_, pcd, TPatConstrTuple(args)) when cd == pcd => [
+      | TPatConstruct(_, pcd, TPatConstrTuple(args))
+          when is_same_constructor(cd, pcd) => [
           (args @ ptl, binds),
         ]
-      | TPatConstruct(_, pcd, TPatConstrSingleton) when cd == pcd => [
+      | TPatConstruct(_, pcd, TPatConstrSingleton)
+          when is_same_constructor(cd, pcd) => [
           (ptl, binds),
         ]
       | TPatOr(p1, p2) =>
@@ -614,7 +645,10 @@ let rec compile_matrix = mtx =>
         let specialized = specialize_array_matrix(arity, alias, mtx);
         let result = compile_matrix(specialized);
         let final_tree = Explode(ArrayMatrix(Some(arity)), alias, result);
-        (final_tree, [(arity, final_tree), ...switch_branches]);
+        (
+          final_tree,
+          [(NumberCase(arity), final_tree), ...switch_branches],
+        );
       };
 
       switch (arities) {
@@ -663,13 +697,13 @@ let rec compile_matrix = mtx =>
         let result = compile_matrix(mtx);
         let final_tree =
           Explode(ConstructorMatrix(Some(arity)), alias, result);
-        (
-          final_tree,
-          [
-            (compile_constructor_tag^(cstr.cstr_tag), final_tree),
-            ...switch_branches,
-          ],
-        );
+        let switch_case =
+          switch (cstr.cstr_tag) {
+          | CstrExtension(_, _, _, ext) =>
+            ExceptionCase(exception_tag^(ext))
+          | tag => NumberCase(compile_constructor_tag^(tag))
+          };
+        (final_tree, [(switch_case, final_tree), ...switch_branches]);
       };
 
       switch (constructors) {
@@ -685,7 +719,7 @@ let rec compile_matrix = mtx =>
         let default_tree =
           if (List.length(default) != 0) {
             let tree = compile_matrix(default);
-            Some(tree);
+            Some(Alias(alias, tree));
           } else {
             None;
           };
@@ -755,35 +789,12 @@ module MatchTreeCompiler = {
     | _ => true
     };
 
-  let fold_tree = (setup, ans) => {
+  let fold_tree = (setup, ans) =>
     List.fold_right(
-      (bind, body) =>
-        switch (bind) {
-        | BLet(name, exp, global) =>
-          AExp.let_(
-            ~loc=exp.comp_loc,
-            ~global,
-            Nonrecursive,
-            [(name, exp)],
-            body,
-          )
-        | BLetMut(name, exp, global) =>
-          AExp.let_(
-            ~loc=exp.comp_loc,
-            ~global,
-            ~mut_flag=Mutable,
-            Nonrecursive,
-            [(name, exp)],
-            body,
-          )
-        | BSeq(exp) => AExp.seq(~loc=exp.comp_loc, exp, body)
-        | _ =>
-          failwith("match_comp: compile_tree_help: unsupported binding type")
-        },
+      (bind, body) => convert_bind(body, bind),
       setup,
       AExp.comp(~loc=ans.comp_loc, ans),
     );
-  };
 
   let set_alias_bindings = (~mut_boxing, env, binds) => {
     List.map(
@@ -857,11 +868,44 @@ module MatchTreeCompiler = {
     @ set_row_bindings(~mut_boxing, env, row, values);
   };
 
+  let trap = () => (
+    Comp.imm(
+      ~loc=Location.dummy_loc,
+      ~allocation_type=GrainValue,
+      Imm.trap(~loc=Location.dummy_loc, ()),
+    ),
+    [],
+  );
+
+  let throw_match_failure = () => {
+    let exn = Ident.create("match_failure");
+    (
+      Comp.exception_throw(
+        ~loc=Location.dummy_loc,
+        ~allocation_type=GrainValue,
+        Builtin_types.ident_match_failure,
+        Imm.id(~loc=Location.dummy_loc, exn),
+      ),
+      [
+        BLet(
+          exn,
+          Comp.exception_(
+            ~loc=Location.dummy_loc,
+            Builtin_types.ident_match_failure,
+            [],
+          ),
+          Nonglobal,
+        ),
+      ],
+    );
+  };
+
   let rec compile_tree_help =
           (
             ~loc=Location.dummy_loc,
             ~env=Env.empty,
             ~mut_boxing,
+            ~on_fail,
             tree,
             values,
             expr,
@@ -905,6 +949,7 @@ module MatchTreeCompiler = {
           ~loc,
           ~env,
           ~mut_boxing,
+          ~on_fail,
           true_tree,
           values,
           expr,
@@ -916,6 +961,7 @@ module MatchTreeCompiler = {
           ~loc,
           ~env,
           ~mut_boxing,
+          ~on_fail,
           false_tree,
           values,
           expr,
@@ -990,6 +1036,7 @@ module MatchTreeCompiler = {
           ~loc,
           ~env,
           ~mut_boxing,
+          ~on_fail,
           true_tree,
           values,
           expr,
@@ -1001,6 +1048,7 @@ module MatchTreeCompiler = {
           ~loc,
           ~env,
           ~mut_boxing,
+          ~on_fail,
           false_tree,
           values,
           expr,
@@ -1030,14 +1078,28 @@ module MatchTreeCompiler = {
         ),
         [alias_binding, ...cond_setup],
       );
-    | Fail => (
-        Comp.imm(
-          ~loc=Location.dummy_loc,
-          ~allocation_type=GrainValue,
-          Imm.trap(~loc=Location.dummy_loc, ()),
-        ),
-        [],
-      )
+    | Fail => on_fail()
+    | Alias(alias, rest) =>
+      let (cur_value, allocation_type) = List.hd(values);
+      let (rest_ans, rest_setup) =
+        compile_tree_help(
+          ~loc,
+          ~env,
+          ~mut_boxing,
+          ~on_fail,
+          rest,
+          values,
+          expr,
+          helpI,
+          helpConst,
+        );
+      let alias_binding =
+        BLet(
+          alias,
+          Comp.imm(~loc=Location.dummy_loc, ~allocation_type, cur_value),
+          Nonglobal,
+        );
+      (rest_ans, [alias_binding, ...rest_setup]);
     | Explode(matrix_type, alias, rest) =>
       /* Tack on the new bindings. We assume that the indices of 'rest'
          already account for the new indices. */
@@ -1161,6 +1223,7 @@ module MatchTreeCompiler = {
           ~loc,
           ~env,
           ~mut_boxing,
+          ~on_fail,
           rest,
           new_values,
           expr,
@@ -1173,6 +1236,7 @@ module MatchTreeCompiler = {
         ~loc,
         ~env,
         ~mut_boxing,
+        ~on_fail,
         rest_tree,
         swap_list(idx, values),
         expr,
@@ -1193,6 +1257,7 @@ module MatchTreeCompiler = {
           ~loc,
           ~env,
           ~mut_boxing,
+          ~on_fail,
           base_tree,
           values,
           expr,
@@ -1218,32 +1283,54 @@ module MatchTreeCompiler = {
          per constructor */
       let (switch_body_ans, switch_body_setup) =
         List.fold_left(
-          ((body_ans, body_setup), (tag, tree)) => {
+          ((body_ans, body_setup), (switch_case, tree)) => {
             let cmp_id_name = Ident.create("match_cmp_constructors");
             let cmp_id = Imm.id(~loc=Location.dummy_loc, cmp_id_name);
             /* If the constructor has the correct tag, execute this branch.
                Otherwise continue. */
-            let setup = [
-              BLet(
-                cmp_id_name,
-                Comp.prim2(
-                  ~loc=Location.dummy_loc,
-                  ~allocation_type=GrainValue,
-                  Is,
-                  value_constr_id,
+            let (case_value, case_setup) =
+              switch (switch_case) {
+              | NumberCase(number) => (
                   Imm.const(
                     ~loc=Location.dummy_loc,
-                    Const_number(Const_number_int(Int64.of_int(tag))),
+                    Const_number(Const_number_int(Int64.of_int(number))),
                   ),
+                  [],
+                )
+              | ExceptionCase(tag_id) =>
+                let id = Ident.create("match_exception_id");
+                (
+                  Imm.id(~loc=Location.dummy_loc, id),
+                  [
+                    BLet(
+                      id,
+                      Comp.exception_id(~loc=Location.dummy_loc, tag_id),
+                      Nonglobal,
+                    ),
+                  ],
+                );
+              };
+            let setup =
+              case_setup
+              @ [
+                BLet(
+                  cmp_id_name,
+                  Comp.prim2(
+                    ~loc=Location.dummy_loc,
+                    ~allocation_type=GrainValue,
+                    Is,
+                    value_constr_id,
+                    case_value,
+                  ),
+                  Nonglobal,
                 ),
-                Nonglobal,
-              ),
-            ];
+              ];
             let (tree_ans, tree_setup) =
               compile_tree_help(
                 ~loc,
                 ~env,
                 ~mut_boxing,
+                ~on_fail,
                 tree,
                 values,
                 expr,
@@ -1273,25 +1360,26 @@ module MatchTreeCompiler = {
     };
   };
 
+  // Dummy value to be filled in during matching
+  let dummy_value = (allocation_type: Types.allocation_type) =>
+    switch (allocation_type) {
+    | GrainValue
+    | WasmValue(WasmRef) => Imm.const(~loc=Location.dummy_loc, Const_void)
+    | WasmValue(WasmI32) =>
+      Imm.const(~loc=Location.dummy_loc, Const_wasmi32(0l))
+    | WasmValue(WasmI64) =>
+      Imm.const(~loc=Location.dummy_loc, Const_wasmi64(0L))
+    | WasmValue(WasmF32) =>
+      Imm.const(~loc=Location.dummy_loc, Const_wasmf32(0.))
+    | WasmValue(WasmF64) =>
+      Imm.const(~loc=Location.dummy_loc, Const_wasmf64(0.))
+    };
+
   let collect_bindings = (~mut_boxing=false, ~global=Nonglobal, branches) => {
     let rec collect_bindings = pat => {
       let bind = id => {
         let allocation_type = get_allocation_type(pat.pat_env, pat.pat_type);
-        // Dummy value to be filled in during matching
-        let dummy_value =
-          switch (allocation_type) {
-          | GrainValue
-          | WasmValue(WasmRef) =>
-            Imm.const(~loc=Location.dummy_loc, Const_void)
-          | WasmValue(WasmI32) =>
-            Imm.const(~loc=Location.dummy_loc, Const_wasmi32(0l))
-          | WasmValue(WasmI64) =>
-            Imm.const(~loc=Location.dummy_loc, Const_wasmi64(0L))
-          | WasmValue(WasmF32) =>
-            Imm.const(~loc=Location.dummy_loc, Const_wasmf32(0.))
-          | WasmValue(WasmF64) =>
-            Imm.const(~loc=Location.dummy_loc, Const_wasmf64(0.))
-          };
+        let dummy_value = dummy_value(allocation_type);
         if (mut_boxing) {
           BLetMut(
             id,
@@ -1360,6 +1448,7 @@ module MatchTreeCompiler = {
         ~loc,
         ~env,
         ~mut_boxing=false,
+        ~on_fail=partial == Partial ? throw_match_failure : trap,
         tree,
         [(expr, GrainValue)],
         expr,
@@ -1380,6 +1469,202 @@ module MatchTreeCompiler = {
         Imm.id(~loc=Location.dummy_loc, jmp_name),
         switch_branches,
         partial,
+      ),
+      setup,
+    );
+  };
+
+  let rec handled_exceptions = tree =>
+    switch (tree) {
+    | Switch(_, cases, _) =>
+      List.filter_map(
+        ((switch_case, _)) =>
+          switch (switch_case) {
+          | ExceptionCase(tag_id) => Some(tag_id)
+          | NumberCase(_) => None
+          },
+        cases,
+      )
+    | Guard(_, _, _, _, failed) => handled_exceptions(failed)
+    | _ => []
+    };
+
+  let rec tree_for_exception = (tag_id, tree) =>
+    switch (tree) {
+    | Switch(_, cases, _) =>
+      Option.value(
+        ~default=tree,
+        List.assoc_opt(ExceptionCase(tag_id), cases),
+      )
+    | Guard(mb, patterns, aliases, passed, failed) =>
+      Guard(
+        mb,
+        patterns,
+        aliases,
+        passed,
+        tree_for_exception(tag_id, failed),
+      )
+    | _ => tree
+    };
+
+  let rec tree_for_other_exceptions = tree =>
+    switch (tree) {
+    | Switch(_, _, default) => Option.value(~default=Fail, default)
+    | Guard(mb, patterns, aliases, passed, failed) =>
+      Guard(mb, patterns, aliases, passed, tree_for_other_exceptions(failed))
+    | _ => tree
+    };
+
+  let compile_catch = (~loc, ~env, catch_kind, tree) => {
+    let exception_binding = Ident.create("exn");
+    let exn = Imm.id(~loc, ~env, exception_binding);
+    let rethrow = () => {
+      let allocation_type = Types.GrainValue;
+      (
+        switch (catch_kind) {
+        | CatchTag(tag_id) =>
+          Comp.exception_throw(~loc, ~env, ~allocation_type, tag_id, exn)
+        | CatchAll => Comp.prim1(~loc, ~env, ~allocation_type, Throw, exn)
+        },
+        [],
+      );
+    };
+    let (ans, setup) =
+      compile_tree_help(
+        ~loc,
+        ~env,
+        ~mut_boxing=false,
+        ~on_fail=rethrow,
+        tree,
+        [(exn, GrainValue)],
+        exn,
+        transl_imm_expression^,
+        transl_const^,
+      );
+    {
+      catch_kind,
+      exception_binding,
+      handler: fold_tree(setup, ans),
+    };
+  };
+
+  let compile_catches = (~loc, ~env, tree) => {
+    let tag_catches =
+      List.map(
+        tag_id =>
+          compile_catch(
+            ~loc,
+            ~env,
+            CatchTag(tag_id),
+            tree_for_exception(tag_id, tree),
+          ),
+        List.sort_uniq(Ident.compare, handled_exceptions(tree)),
+      );
+    switch (tree_for_other_exceptions(tree)) {
+    | Fail => tag_catches
+    | tree => tag_catches @ [compile_catch(~loc, ~env, CatchAll, tree)]
+    };
+  };
+
+  let compile_try_body =
+      (
+        ~loc,
+        ~env,
+        ~allocation_type,
+        ~result,
+        ~branch,
+        (body_ans, body_setup),
+      ) => {
+    let value = Ident.create("try_value");
+    fold_tree(
+      body_setup
+      @ [
+        BLet(value, body_ans, Nonglobal),
+        BSeq(
+          Comp.local_assign(
+            ~loc,
+            ~env,
+            ~allocation_type,
+            result,
+            Imm.id(~loc, ~env, value),
+          ),
+        ),
+      ],
+      Comp.imm(
+        ~loc,
+        ~env,
+        ~allocation_type=GrainValue,
+        Imm.const(
+          ~loc,
+          ~env,
+          Const_number(Const_number_int(Int64.of_int(branch))),
+        ),
+      ),
+    );
+  };
+
+  let compile_try =
+      (~loc, ~env, ~allocation_type, branches, body)
+      : (Anftree.comp_expression, list(Anftree.anf_bind)) => {
+    let {tree, branches} = convert_match_branches(branches);
+
+    let no_exception_branch = List.length(branches);
+    let result = Ident.create("try_result");
+    let body =
+      compile_try_body(
+        ~loc,
+        ~env,
+        ~allocation_type,
+        ~result,
+        ~branch=no_exception_branch,
+        body,
+      );
+    let catches = compile_catches(~loc, ~env, tree);
+
+    let jmp_name = Ident.create("try_dest");
+    let setup =
+      [
+        BLetMut(
+          result,
+          Comp.imm(
+            ~loc,
+            ~env,
+            ~allocation_type,
+            dummy_value(allocation_type),
+          ),
+          Nonglobal,
+        ),
+        ...collect_bindings(branches),
+      ]
+      @ [
+        BLet(
+          jmp_name,
+          Comp.try_(~loc, ~env, ~allocation_type=GrainValue, body, catches),
+          Nonglobal,
+        ),
+      ];
+    let switch_branches = [
+      (
+        no_exception_branch,
+        AExp.comp(
+          ~loc,
+          ~env,
+          Comp.imm(~loc, ~env, ~allocation_type, Imm.id(~loc, ~env, result)),
+        ),
+      ),
+      ...List.map(
+           ((tag, branch, _)) => (tag, transl_anf_expression^(branch)),
+           branches,
+         ),
+    ];
+    (
+      Comp.switch_(
+        ~loc,
+        ~env,
+        ~allocation_type,
+        Imm.id(~loc, ~env, jmp_name),
+        switch_branches,
+        Total,
       ),
       setup,
     );
@@ -1422,6 +1707,7 @@ module MatchTreeCompiler = {
         ~loc,
         ~env,
         ~mut_boxing,
+        ~on_fail=throw_match_failure,
         tree,
         [(expr, GrainValue)],
         expr,

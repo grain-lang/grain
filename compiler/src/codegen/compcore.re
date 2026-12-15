@@ -87,12 +87,39 @@ let metadata_ptr_name =
 /* Exceptions */
 let panic_with_exception_name =
   Ident.unique_name(Ident.create_persistent("panicWithException"));
+let current_exn_name =
+  Ident.unique_name(Ident.create_persistent("currentExn"));
+let throw_exception_name =
+  Ident.unique_name(Ident.create_persistent("throwException"));
+let panic_uncaught_name =
+  Ident.unique_name(Ident.create_persistent("panicUncaught"));
+let active_tries_name =
+  Ident.unique_name(Ident.create_persistent("activeTries"));
+
+let predef_exn_names =
+  List.map(
+    Ident.name,
+    Builtin_types.[
+      ident_assertion_error,
+      ident_index_out_of_bounds,
+      ident_index_non_integer,
+      ident_match_failure,
+    ],
+  );
+let predef_exn_tag_names = List.map(predef_exn_tag_name, predef_exn_names);
 
 /* Equality checking */
 let equal_name = Ident.unique_name(Ident.create_persistent("equal"));
 
 let init_codegen_env =
-    (~global_import_resolutions, ~func_import_resolutions, wasm_mod, name) => {
+    (
+      ~global_import_resolutions,
+      ~func_import_resolutions,
+      ~tag_import_resolutions,
+      ~exceptions,
+      wasm_mod,
+      name,
+    ) => {
   {
     name,
     dep_id: 0,
@@ -110,6 +137,8 @@ let init_codegen_env =
     foreign_import_resolutions: ref(StringSet.empty),
     global_import_resolutions,
     func_import_resolutions,
+    tag_import_resolutions,
+    exceptions,
     compilation_mode: Normal,
     types: Data_representations.build_core_data_representations(wasm_mod),
   };
@@ -132,6 +161,31 @@ let rec resolve_func = (~env, name) => {
   switch (Hashtbl.find_opt(env.func_import_resolutions, name)) {
   | Some(resolution) => resolve_func(~env, resolution)
   | _ => name
+  };
+};
+
+let rec resolve_tag = (~env, name) => {
+  switch (Hashtbl.find_opt(env.tag_import_resolutions, name)) {
+  | Some(resolution) => resolve_tag(~env, resolution)
+  | _ => name
+  };
+};
+
+let linked_tag = (~env, name) =>
+  if (List.mem(name, predef_exn_tag_names)) {
+    name;
+  } else {
+    resolve_tag(~env, linked_name(~env, name));
+  };
+
+let exception_id = (~env, tag_name) => {
+  let tag = linked_tag(~env, tag_name);
+  switch (Hashtbl.find_opt(env.exceptions.ids, tag)) {
+  | Some(id) => id
+  | None =>
+    let id = Hashtbl.length(env.exceptions.ids);
+    Hashtbl.add(env.exceptions.ids, tag, id);
+    id;
   };
 };
 
@@ -446,47 +500,267 @@ let allocate_adt = (wasm_mod, env, type_hash, ttag, vtag, elts) => {
   );
 };
 
-let call_error_handler = (wasm_mod, env, err, args) => {
-  // Use a special hash value for exceptions
+let exception_id_imm = (~env, tag_name) =>
+  imm(
+    MImmConst(
+      MConstSimpleNumber(Int32.of_int(exception_id(~env, tag_name))),
+    ),
+  );
 
-  let type_hash = imm(MImmConst(MConstSimpleNumber(0l)));
-  let ty_id =
-    imm(
-      MImmConst(
-        MConstSimpleNumber(
-          Int32.of_int(Path.stamp(Builtin_types.path_exception)),
+let allocate_exception = (wasm_mod, env, tag_name, elts) => {
+  let number = n => imm(MImmConst(MConstSimpleNumber(Int32.of_int(n))));
+  allocate_adt(
+    wasm_mod,
+    env,
+    number(Type_utils.exception_type_hash),
+    number(Path.stamp(Builtin_types.path_exception)),
+    exception_id_imm(~env, tag_name),
+    elts,
+  );
+};
+
+let get_current_exn = wasm_mod =>
+  Expression.Ref.as_(
+    wasm_mod,
+    Op.ref_as_non_null,
+    Expression.Global_get.make(wasm_mod, current_exn_name, ref_null_any()),
+  );
+
+let set_current_exn = (wasm_mod, exn) =>
+  Expression.Global_set.make(wasm_mod, current_exn_name, exn);
+
+let clear_current_exn = wasm_mod =>
+  set_current_exn(wasm_mod, Expression.Ref.null(wasm_mod, Heap_type.any()));
+
+let panic_with_exception = (wasm_mod, env, exn) =>
+  Expression.Block.make(
+    wasm_mod,
+    None,
+    [
+      Expression.Drop.make(
+        wasm_mod,
+        call_panic_handler(wasm_mod, env, [exn]),
+      ),
+      Expression.Unreachable.make(wasm_mod),
+    ],
+  );
+
+let get_active_tries = wasm_mod =>
+  Expression.Global_get.make(wasm_mod, active_tries_name, Type.int32);
+
+let set_active_tries = (wasm_mod, count) =>
+  Expression.Global_set.make(wasm_mod, active_tries_name, count);
+
+let restore_active_tries = (wasm_mod, env, saved_active_tries) =>
+  switch (saved_active_tries) {
+  | Some(saved) when env.exceptions.tracks_active_tries => [
+      set_active_tries(
+        wasm_mod,
+        compile_bind(~action=BindGet, wasm_mod, env, saved),
+      ),
+    ]
+  | _ => []
+  };
+
+// Just panic on throw if nothing can catch it, since unwinding loses the stack trace
+let panic_if_unhandled = (wasm_mod, env, exn) =>
+  if (env.exceptions.tracks_active_tries) {
+    [
+      Expression.If.make(
+        wasm_mod,
+        Expression.Unary.make(
+          wasm_mod,
+          Op.eq_z_int32,
+          get_active_tries(wasm_mod),
         ),
+        panic_with_exception(wasm_mod, env, exn()),
+        Expression.Null.make(),
+      ),
+    ];
+  } else {
+    [];
+  };
+
+let throw_tag = (wasm_mod, env, tag_name, exn) =>
+  if (env.exceptions.has_catch) {
+    Expression.Block.make(
+      wasm_mod,
+      None,
+      List.append(
+        panic_if_unhandled(wasm_mod, env, exn),
+        [
+          set_current_exn(wasm_mod, exn()),
+          Expression.Throw.make(wasm_mod, tag_name, []),
+        ],
       ),
     );
-  let cstr_id =
-    imm(
-      MImmConst(
-        MConstSimpleNumber(
-          Int32.of_int(
-            switch (err) {
-            | Runtime_errors.MatchFailure =>
-              Builtin_types.ident_match_failure.stamp
-            | Runtime_errors.IndexOutOfBounds =>
-              Builtin_types.ident_index_out_of_bounds.stamp
-            | Runtime_errors.IndexNonInteger =>
-              Builtin_types.ident_index_non_integer.stamp
-            },
+  } else {
+    panic_with_exception(wasm_mod, env, exn());
+  };
+
+let throw_exception = (wasm_mod, env, exn) =>
+  if (env.exceptions.has_catch) {
+    Expression.Block.make(
+      wasm_mod,
+      None,
+      [
+        Expression.Call.make(
+          wasm_mod,
+          throw_exception_name,
+          [exn],
+          Type.none,
+        ),
+        Expression.Unreachable.make(wasm_mod),
+      ],
+    );
+  } else {
+    panic_with_exception(wasm_mod, env, exn);
+  };
+
+let compile_throw_exception = (wasm_mod, env) => {
+  let tags =
+    Hashtbl.to_seq(env.exceptions.ids)
+    |> Seq.map(((tag_name, id)) => (id, tag_name))
+    |> List.of_seq
+    |> List.sort(compare);
+  let label = id => Printf.sprintf("throw_%d", id);
+  let exn = () => Expression.Local_get.make(wasm_mod, 0, ref_any());
+  let id =
+    untag_number(
+      wasm_mod,
+      Expression.Struct.get(
+        wasm_mod,
+        5,
+        Expression.Ref.cast(wasm_mod, exn(), env.types.grain_variant),
+        env.types.grain_variant,
+        false,
+      ),
+    );
+  let labels = List.map(((id, _)) => label(id), tags);
+  let unknown_label = "throw_unknown";
+  let dispatch =
+    Expression.Switch.make(
+      wasm_mod,
+      labels,
+      unknown_label,
+      id,
+      Expression.Null.make(),
+    );
+  let throws =
+    List.fold_left(
+      (body, (id, tag_name)) =>
+        [
+          Expression.Block.make(wasm_mod, Some(label(id)), body),
+          Expression.Throw.make(wasm_mod, tag_name, []),
+        ],
+      [dispatch],
+      tags,
+    );
+  ignore @@
+  Function.add_function(
+    wasm_mod,
+    throw_exception_name,
+    ref_any(),
+    Type.none,
+    [||],
+    Expression.Block.make(
+      wasm_mod,
+      None,
+      List.append(
+        panic_if_unhandled(wasm_mod, env, exn),
+        [
+          set_current_exn(wasm_mod, exn()),
+          Expression.Block.make(wasm_mod, Some(unknown_label), throws),
+          Expression.Unreachable.make(wasm_mod),
+        ],
+      ),
+    ),
+  );
+};
+
+let rethrow_host_exception = (wasm_mod, caught_exnref, handler) => {
+  let host_label = gensym_label("host_exception");
+  let has_current_exn =
+    Expression.Ref.test(
+      wasm_mod,
+      Expression.Global_get.make(wasm_mod, current_exn_name, ref_null_any()),
+      ref_any(),
+    );
+  Expression.Throw_ref.make(
+    wasm_mod,
+    Expression.Block.make(
+      ~return_type=Type.exnref,
+      wasm_mod,
+      Some(host_label),
+      [
+        Expression.Drop.make(
+          wasm_mod,
+          Expression.Break.make(
+            wasm_mod,
+            host_label,
+            Expression.Unary.make(wasm_mod, Op.eq_z_int32, has_current_exn),
+            caught_exnref,
           ),
         ),
-      ),
-    );
-  let err = allocate_adt(wasm_mod, env, type_hash, ty_id, cstr_id, args);
-  call_panic_handler(wasm_mod, env, [err]);
+        ...handler,
+      ],
+    ),
+  );
 };
+
+let runtime_error_exception =
+  fun
+  | Runtime_errors.MatchFailure => Builtin_types.ident_match_failure
+  | Runtime_errors.IndexOutOfBounds => Builtin_types.ident_index_out_of_bounds
+  | Runtime_errors.IndexNonInteger => Builtin_types.ident_index_non_integer;
+
+let throw_runtime_error_name = err =>
+  Ident.unique_name(
+    Ident.create_persistent(
+      "throw" ++ Ident.name(runtime_error_exception(err)),
+    ),
+  );
+
+let compile_throw_runtime_error = (wasm_mod, env, err) => {
+  let tag_name =
+    predef_exn_tag_name(Ident.name(runtime_error_exception(err)));
+  ignore @@
+  Function.add_function(
+    wasm_mod,
+    throw_runtime_error_name(err),
+    Type.none,
+    Type.none,
+    [||],
+    throw_tag(wasm_mod, env, tag_name, () =>
+      allocate_exception(wasm_mod, env, tag_name, [])
+    ),
+  );
+};
+
+let call_error_handler = (wasm_mod, env, err) =>
+  switch (env.compilation_mode) {
+  | Runtime => Expression.Unreachable.make(wasm_mod)
+  | _ =>
+    Expression.Block.make(
+      wasm_mod,
+      None,
+      [
+        Expression.Call.make(
+          wasm_mod,
+          throw_runtime_error_name(err),
+          [],
+          Type.none,
+        ),
+        Expression.Unreachable.make(wasm_mod),
+      ],
+    )
+  };
 
 let error_if_true = (wasm_mod, env, cond, err) =>
   Expression.If.make(
     wasm_mod,
     cond,
-    Expression.Drop.make(
-      wasm_mod,
-      call_error_handler(wasm_mod, env, err, []),
-    ),
+    Expression.Drop.make(wasm_mod, call_error_handler(wasm_mod, env, err)),
     Expression.Null.make(),
   );
 
@@ -582,8 +856,8 @@ let compile_array_op = (wasm_mod, env, arr_imm, op) => {
                       env.types.grain_big_int,
                     ),
                   ),
-                  call_error_handler(wasm_mod, env, IndexOutOfBounds, []),
-                  call_error_handler(wasm_mod, env, IndexNonInteger, []),
+                  call_error_handler(wasm_mod, env, IndexOutOfBounds),
+                  call_error_handler(wasm_mod, env, IndexNonInteger),
                 ),
               ),
             ],
@@ -1656,18 +1930,7 @@ let compile_prim1 = (wasm_mod, env, p1, arg, loc): Expression.t => {
       [Expression.Drop.make(wasm_mod, compiled_arg), const_void(wasm_mod)],
     )
   | ArrayLength => compile_array_op(wasm_mod, env, arg, MArrayLength)
-  | Throw =>
-    Expression.Block.make(
-      wasm_mod,
-      Some(gensym_label("throw")),
-      [
-        Expression.Drop.make(
-          wasm_mod,
-          call_panic_handler(wasm_mod, env, [compiled_arg]),
-        ),
-        Expression.Unreachable.make(wasm_mod),
-      ],
-    )
+  | Throw => throw_exception(wasm_mod, env, compiled_arg)
   | Magic => failwith("Unreachable case; should never get here: Magic")
   | Assert => failwith("Unreachable case; should never get here: Assert")
   | BuiltinId =>
@@ -2125,6 +2388,8 @@ let compile_allocation = (wasm_mod, env, alloc_type) =>
   | MString(str) => allocate_string(wasm_mod, env, str)
   | MADT(type_hash, ttag, vtag, elts) =>
     allocate_adt(wasm_mod, env, type_hash, ttag, vtag, elts)
+  | MException(tag_name, elts) =>
+    allocate_exception(wasm_mod, env, tag_name, elts)
   | MInt32(i) =>
     allocate_int32(
       wasm_mod,
@@ -2571,7 +2836,18 @@ and compile_instr = (wasm_mod, env, instr) => {
       | None => []
       };
     loop_stack := [(continue_label, block_label), ...loop_stack^];
-    let compiled_body = compile_block(wasm_mod, env, body);
+    let compiled_body =
+      compile_block(
+        wasm_mod,
+        {
+          ...env,
+          exceptions: {
+            ...env.exceptions,
+            active_tries_on_loop_exit: None,
+          },
+        },
+        body,
+      );
     loop_stack := List.tl(loop_stack^);
     [
       Expression.Block.make(
@@ -2612,25 +2888,39 @@ and compile_instr = (wasm_mod, env, instr) => {
     ];
   | MContinue =>
     let (continue_label, _) = List.hd(loop_stack^);
-    [
-      Expression.Break.make(
+    List.append(
+      restore_active_tries(
         wasm_mod,
-        continue_label,
-        Expression.Null.make(),
-        Expression.Null.make(),
+        env,
+        env.exceptions.active_tries_on_loop_exit,
       ),
-    ];
+      [
+        Expression.Break.make(
+          wasm_mod,
+          continue_label,
+          Expression.Null.make(),
+          Expression.Null.make(),
+        ),
+      ],
+    );
   | MBreak =>
     let (_, block_label) = List.hd(loop_stack^);
-    [
-      Expression.Break.make(
+    List.append(
+      restore_active_tries(
         wasm_mod,
-        block_label,
-        Expression.Null.make(),
-        const_void(wasm_mod),
+        env,
+        env.exceptions.active_tries_on_loop_exit,
       ),
-    ];
-  | MError(err, args) => [call_error_handler(wasm_mod, env, err, args)]
+      [
+        Expression.Break.make(
+          wasm_mod,
+          block_label,
+          Expression.Null.make(),
+          const_void(wasm_mod),
+        ),
+      ],
+    );
+  | MError(err) => [call_error_handler(wasm_mod, env, err)]
   | MReturn(value) =>
     let value =
       Option.fold(
@@ -2638,9 +2928,142 @@ and compile_instr = (wasm_mod, env, instr) => {
         ~some=compile_imm(wasm_mod, env),
         value,
       );
-    [Expression.Return.make(wasm_mod, value)];
+    List.append(
+      restore_active_tries(
+        wasm_mod,
+        env,
+        env.exceptions.active_tries_on_return,
+      ),
+      [Expression.Return.make(wasm_mod, value)],
+    );
+  | MTry({saved_active_tries, body, catches}) => [
+      compile_try(wasm_mod, env, saved_active_tries, body, catches),
+    ]
+  | MExceptionId(tag_name) => [
+      compile_imm(wasm_mod, env, exception_id_imm(~env, tag_name)),
+    ]
+  | MThrowTag(tag_name, payload) => [
+      throw_tag(wasm_mod, env, linked_tag(~env, tag_name), () =>
+        compile_imm(wasm_mod, env, payload)
+      ),
+    ]
   };
-};
+}
+
+and compile_try = (wasm_mod, env, saved_active_tries, body, catches) => {
+  let end_label = gensym_label("try_end");
+  let break_with = value =>
+    Expression.Break.make(wasm_mod, end_label, Expression.Null.make(), value);
+  let labeled_catches =
+    List.map(catch => (gensym_label("caught"), catch), catches);
+  let clauses =
+    List.map(
+      ((label, {catch_kind})) =>
+        switch (catch_kind) {
+        | CatchTag(tag_name) => (
+            Some(linked_tag(~env, tag_name)),
+            label,
+            false,
+          )
+        | CatchAll => (None, label, true)
+        },
+      labeled_catches,
+    );
+  let try_body =
+    Expression.Try_table.make(
+      wasm_mod,
+      break_with(compile_try_body(wasm_mod, env, saved_active_tries, body)),
+      clauses,
+    );
+  let handled =
+    List.fold_left(
+      (children, (label, {catch_kind, exception_binding, handler})) => {
+        let handler = [
+          compile_bind(
+            ~action=BindSet({value: get_current_exn(wasm_mod)}),
+            wasm_mod,
+            env,
+            exception_binding,
+          ),
+          clear_current_exn(wasm_mod),
+          ...List.append(
+               restore_active_tries(wasm_mod, env, Some(saved_active_tries)),
+               [break_with(compile_block(wasm_mod, env, handler))],
+             ),
+        ];
+        switch (catch_kind) {
+        | CatchTag(_) => [
+            Expression.Block.make(wasm_mod, Some(label), children),
+            ...handler,
+          ]
+        | CatchAll => [
+            rethrow_host_exception(
+              wasm_mod,
+              Expression.Block.make(
+                ~return_type=Type.exnref,
+                wasm_mod,
+                Some(label),
+                children,
+              ),
+              handler,
+            ),
+          ]
+        };
+      },
+      [try_body],
+      labeled_catches,
+    );
+  Expression.Block.make(wasm_mod, Some(end_label), handled);
+}
+
+and compile_try_body = (wasm_mod, env, saved_active_tries, body) =>
+  if (env.exceptions.tracks_active_tries) {
+    let outermost = enclosing =>
+      Some(Option.value(~default=saved_active_tries, enclosing));
+    let body_env = {
+      ...env,
+      exceptions: {
+        ...env.exceptions,
+        active_tries_on_return:
+          outermost(env.exceptions.active_tries_on_return),
+        active_tries_on_loop_exit:
+          outermost(env.exceptions.active_tries_on_loop_exit),
+      },
+    };
+    Expression.Block.make(
+      wasm_mod,
+      None,
+      List.concat([
+        [
+          compile_bind(
+            ~action=BindSet({value: get_active_tries(wasm_mod)}),
+            wasm_mod,
+            env,
+            saved_active_tries,
+          ),
+          set_active_tries(
+            wasm_mod,
+            Expression.Binary.make(
+              wasm_mod,
+              Op.add_int32,
+              get_active_tries(wasm_mod),
+              Expression.Const.make(wasm_mod, const_int32(1)),
+            ),
+          ),
+          set_swap(
+            wasm_mod,
+            env,
+            0,
+            compile_block(wasm_mod, body_env, body),
+          ),
+        ],
+        restore_active_tries(wasm_mod, env, Some(saved_active_tries)),
+        [get_swap(wasm_mod, env, 0)],
+      ]),
+    );
+  } else {
+    compile_block(wasm_mod, env, body);
+  };
 
 let compile_function =
     (
@@ -2779,6 +3202,7 @@ let compile_imports = (wasm_mod, env, {imports}, import_map) => {
   let compile_import_name = (name, kind, ty) =>
     switch (kind, ty) {
     | (MImportGrain, MGlobalImport(_)) => "GRAIN$EXPORT$" ++ name
+    | (MImportGrain, MTagImport) => "GRAIN$TAG$" ++ name
     | _ => name
     };
   let compile_import = ({mimp_id, mimp_mod, mimp_name, mimp_type, mimp_kind}) => {
@@ -2799,6 +3223,8 @@ let compile_imports = (wasm_mod, env, {imports}, import_map) => {
         Hashtbl.add(env.func_import_resolutions, linked_name, name)
       | MGlobalImport(_, _) =>
         Hashtbl.add(env.global_import_resolutions, linked_name, name)
+      | MTagImport =>
+        Hashtbl.add(env.tag_import_resolutions, linked_name, name)
       };
       env.foreign_import_resolutions :=
         StringSet.add(linked_name, env.foreign_import_resolutions^);
@@ -2835,6 +3261,15 @@ let compile_imports = (wasm_mod, env, {imports}, import_map) => {
           typ,
           mut,
         );
+      | (_, MTagImport) =>
+        Import.add_tag_import(
+          wasm_mod,
+          internal_name,
+          module_name,
+          item_name,
+          Type.none,
+          Type.none,
+        )
       };
     };
   };
@@ -2861,6 +3296,96 @@ let compile_globals = (wasm_mod, env, {globals}) => {
     globals,
   );
 };
+
+let compile_tags = (wasm_mod, env, {tags}) => {
+  List.iter(
+    id =>
+      ignore @@
+      Tag.add_tag(
+        wasm_mod,
+        linked_name(~env, Ident.unique_name(id)),
+        Type.none,
+        Type.none,
+      ),
+    tags,
+  );
+};
+
+let panic_on_uncaught_exception = (wasm_mod, env, ~return_type, body) =>
+  switch (env.compilation_mode) {
+  | Runtime => body
+  | _ when !env.exceptions.has_catch => body
+  | _ =>
+    let caught_label = gensym_label("uncaught");
+    let completed_label = gensym_label("completed");
+    let break_with = value =>
+      Expression.Break.make(
+        wasm_mod,
+        completed_label,
+        Expression.Null.make(),
+        value,
+      );
+    let completed =
+      switch (return_type) {
+      | [] =>
+        Expression.Block.make(
+          wasm_mod,
+          None,
+          [body, break_with(Expression.Null.make())],
+        )
+      | _ => break_with(body)
+      };
+    let caught_exnref =
+      Expression.Block.make(
+        ~return_type=Type.exnref,
+        wasm_mod,
+        Some(caught_label),
+        [
+          Expression.Try_table.make(
+            wasm_mod,
+            completed,
+            [(None, caught_label, true)],
+          ),
+        ],
+      );
+    Expression.Block.make(
+      ~return_type=Type.create(Array.of_list(return_type)),
+      wasm_mod,
+      Some(completed_label),
+      [
+        Expression.Call.make(
+          wasm_mod,
+          panic_uncaught_name,
+          [caught_exnref],
+          Type.none,
+        ),
+        Expression.Unreachable.make(wasm_mod),
+      ],
+    );
+  };
+
+let compile_panic_uncaught = (wasm_mod, env) =>
+  ignore @@
+  Function.add_function(
+    wasm_mod,
+    panic_uncaught_name,
+    Type.exnref,
+    Type.none,
+    [|ref_any()|],
+    rethrow_host_exception(
+      wasm_mod,
+      Expression.Local_get.make(wasm_mod, 0, Type.exnref),
+      [
+        Expression.Local_set.make(wasm_mod, 1, get_current_exn(wasm_mod)),
+        clear_current_exn(wasm_mod),
+        panic_with_exception(
+          wasm_mod,
+          env,
+          Expression.Local_get.make(wasm_mod, 1, ref_any()),
+        ),
+      ],
+    ),
+  );
 
 let compile_main = (wasm_mod, env, prog) => {
   let num_mains = List.length(prog.programs);
@@ -2911,7 +3436,12 @@ let compile_main = (wasm_mod, env, prog) => {
       Type.none,
       Type.none,
       [||],
-      Expression.Block.make(wasm_mod, Some(grain_start), starts),
+      panic_on_uncaught_exception(
+        wasm_mod,
+        env,
+        ~return_type=[],
+        Expression.Block.make(wasm_mod, Some(grain_start), starts),
+      ),
     );
   if (Grain_utils.Config.use_start_section^) {
     Function.set_start(wasm_mod, start);
@@ -2933,6 +3463,43 @@ let compile_functions = (wasm_mod, env, {functions, prog_loc}) => {
   ignore @@ List.map(handle_attrs, functions);
 };
 
+let exception_metadata = (env, metadata) => {
+  let exceptions_with_ids = (env, {Cmi_format.ctm_exceptions}) =>
+    List.map(
+      ({Cmi_format.ctm_exception_tag, ctm_exception_metadata}) =>
+        (exception_id(~env, ctm_exception_tag), ctm_exception_metadata),
+      ctm_exceptions,
+    );
+  let predef_metadata =
+    Linearize.construct_type_metadata_buffer(
+      List.map(
+        name =>
+          (
+            Types.ExceptionMetadata(
+              Ident.create_persistent(name),
+              name,
+              TupleConstructor,
+            ),
+            0,
+          ),
+        predef_exn_names,
+      ),
+    );
+  List.mapi(
+    (dep_id, metadata) =>
+      exceptions_with_ids(
+        {
+          ...env,
+          dep_id,
+        },
+        metadata,
+      ),
+    metadata,
+  )
+  |> List.concat
+  |> List.append(exceptions_with_ids(env, predef_metadata));
+};
+
 let compile_type_metadata = (wasm_mod, env, prog) => {
   let metadata_tbl_data =
     if (Config.elide_type_info^) {
@@ -2943,7 +3510,10 @@ let compile_type_metadata = (wasm_mod, env, prog) => {
           prog => prog.Mashtree.signature.cmi_type_metadata,
           prog.programs,
         );
-      Some(Type_metadata.construct_type_metadata_table(metadata));
+      let exceptions = exception_metadata(env, metadata);
+      Some(
+        Type_metadata.construct_type_metadata_table(~exceptions, metadata),
+      );
     };
   let runtime_heap_ptr =
     switch (Grain_utils.Config.memory_base^) {
@@ -3020,6 +3590,7 @@ let default_features = [
   Module.Feature.gc,
   Module.Feature.bulk_memory,
   Module.Feature.bulk_memory_opt,
+  Module.Feature.exception_handling,
 ];
 
 exception WasmRunnerError(Module.t, option(string), string);
@@ -3036,17 +3607,40 @@ let validate_module = (~name=?, wasm_mod: Module.t) =>
 let compile_wasm_module =
     (
       ~name=?,
-      {global_import_resolutions, func_import_resolutions} as prog: Linkedtree.linked_program,
+      {
+        global_import_resolutions,
+        func_import_resolutions,
+        tag_import_resolutions,
+        programs,
+        main_program,
+      } as prog: Linkedtree.linked_program,
     ) => {
   reset();
   let wasm_mod = Module.create();
+  let has_catch = List.exists(Linkedtree.has_catch, programs);
+  let main_compilation_mode = main_program.mash_code.compilation_mode;
   let env =
     init_codegen_env(
       ~global_import_resolutions,
       ~func_import_resolutions,
+      ~tag_import_resolutions,
+      ~exceptions={
+        ids: Hashtbl.create(128),
+        has_catch,
+        tracks_active_tries:
+          has_catch
+          && Config.profile^ == Debug
+          && main_compilation_mode != Runtime,
+        active_tries_on_return: None,
+        active_tries_on_loop_exit: None,
+      },
       wasm_mod,
       name,
     );
+  let main_env = {
+    ...env,
+    compilation_mode: main_compilation_mode,
+  };
 
   let _ = Module.set_features(wasm_mod, default_features);
   // we set low_memory_unused := true if and only if the user has not specified a memory base.
@@ -3059,6 +3653,33 @@ let compile_wasm_module =
 
   compile_type_metadata(wasm_mod, env, prog);
 
+  if (env.exceptions.has_catch) {
+    ignore @@
+    Global.add_global(
+      wasm_mod,
+      current_exn_name,
+      ref_null_any(),
+      true,
+      Expression.Ref.null(wasm_mod, Heap_type.any()),
+    );
+
+    if (env.exceptions.tracks_active_tries) {
+      ignore @@
+      Global.add_global(
+        wasm_mod,
+        active_tries_name,
+        Type.int32,
+        true,
+        Expression.Const.make(wasm_mod, const_int32(0)),
+      );
+    };
+
+    List.iter(
+      name => ignore @@ Tag.add_tag(wasm_mod, name, Type.none, Type.none),
+      predef_exn_tag_names,
+    );
+  };
+
   let import_map = Hashtbl.create(10);
 
   let compile_one = (dep_id, prog: mash_code) => {
@@ -3069,6 +3690,9 @@ let compile_wasm_module =
     };
     ignore @@ compile_imports(wasm_mod, env, prog, import_map);
     ignore @@ compile_globals(wasm_mod, env, prog);
+    if (env.exceptions.has_catch) {
+      compile_tags(wasm_mod, env, prog);
+    };
     ignore @@ compile_functions(wasm_mod, env, prog);
   };
 
@@ -3077,7 +3701,18 @@ let compile_wasm_module =
     prog.programs,
   );
 
-  ignore @@ compile_main(wasm_mod, env, prog);
+  ignore @@ compile_main(wasm_mod, main_env, prog);
+
+  if (Hashtbl.mem(func_import_resolutions, panic_with_exception_name)) {
+    List.iter(
+      compile_throw_runtime_error(wasm_mod, env),
+      Runtime_errors.[MatchFailure, IndexOutOfBounds, IndexNonInteger],
+    );
+  };
+  if (env.exceptions.has_catch) {
+    compile_throw_exception(wasm_mod, env);
+    compile_panic_uncaught(wasm_mod, main_env);
+  };
 
   let (initial_memory, maximum_memory) =
     switch (Config.initial_memory_pages^, Config.maximum_memory_pages^) {
@@ -3118,6 +3753,8 @@ let compile_wasm_module =
 
   write_universal_exports(
     ~env,
+    ~panic_on_uncaught_exception=
+      panic_on_uncaught_exception(wasm_mod, main_env),
     wasm_mod,
     prog.signature,
     all_exports,

@@ -1,0 +1,8 @@
+module ProvideExceptionSubmodule
+
+provide module Errors {
+  provide exception Invalid(Number)
+  provide module Nested {
+    provide exception Missing
+  }
+}

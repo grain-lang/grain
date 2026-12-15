@@ -68,6 +68,17 @@ module FreeVarsArg: Anf_iterator.IterArgument = {
           imm_free_vars(arg),
           branches,
         )
+      | CTry(body, catches) =>
+        List.fold_left(
+          (acc, {exception_binding, handler}) =>
+            Ident.Set.union(
+              Ident.Set.remove(exception_binding, anf_free_vars(handler)),
+              acc,
+            ),
+          anf_free_vars(body),
+          catches,
+        )
+      | CExceptionThrow(_, payload) => imm_free_vars(payload)
       | CPrim0(_) => Ident.Set.empty
       | CPrim1(_, arg) => imm_free_vars(arg)
       | CPrim2(_, arg1, arg2) =>
@@ -89,9 +100,11 @@ module FreeVarsArg: Anf_iterator.IterArgument = {
           imm_free_vars(fn),
           args,
         )
+      | CExceptionId(_) => Ident.Set.empty
       | CTuple(args)
       | CArray(args)
-      | CAdt(_, _, _, args) =>
+      | CAdt(_, _, _, args)
+      | CException(_, args) =>
         List.fold_left(
           (acc, a) => Ident.Set.union(imm_free_vars(a), acc),
           Ident.Set.empty,

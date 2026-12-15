@@ -9,6 +9,7 @@
 module Pervasives
 
 from "@runtime/exception" include Exception
+use Exception.{ exception InvalidArgument }
 from "@runtime/equal" include Equal
 use Equal.{ equal as (==) }
 from "@runtime/compare" include Compare
@@ -175,13 +176,13 @@ provide primitive assert = "@assert"
 
 // Exceptions
 provide exception Failure(String)
-provide exception InvalidArgument(String)
+provide { exception InvalidArgument }
 
 /**
- * Throw an exception. Currently, exceptions cannot be caught and will crash your program.
+ * Throw an exception. Uncaught exceptions crash the program.
  *
  * @param exn: The exception to be thrown
- * @returns Anything and nothing—your program won't continue past a throw
+ * @returns Anything and nothing; `throw` never returns
  *
  * @since v0.3.0
  */
@@ -189,10 +190,9 @@ provide primitive throw = "@throw"
 
 /**
  * Unconditionally throw a `Failure` exception with a message.
- * Currently, Exceptions cannot be caught and will crash your program.
  *
  * @param message: The reason for the failure
- * @returns Anything and nothing—your program won't continue past a fail expression
+ * @returns Anything and nothing; `fail` never returns
  */
 provide let fail = message => throw Failure(message)
 

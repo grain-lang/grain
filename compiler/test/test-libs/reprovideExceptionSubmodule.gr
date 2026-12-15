@@ -1,0 +1,6 @@
+module ReprovideExceptionSubmodule
+
+from "./provideExceptionSubmodule.gr" include ProvideExceptionSubmodule
+use ProvideExceptionSubmodule.{ module Errors }
+
+provide { module Errors }

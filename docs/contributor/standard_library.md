@@ -63,5 +63,4 @@ Fallible functions (functions that may fail), should almost always return either
   - Example: `Number.parseInt` which returns `Ok(value)` containing the parsed number on a successful parse or `Err(err)` containing a variant of `ParseIntError`
 - `throw`/`fail` is reserved for rare edge cases
   - The failure is very rare and recovery is unlikely
-    - Grain doesn't yet have exception handling, meaning users cannot recover when these occur
   - Example: `Number.(/)` which may throw `DivisionByZero` if you divide by zero

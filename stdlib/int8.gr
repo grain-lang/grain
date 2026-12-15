@@ -157,6 +157,8 @@ provide let (*) = (x: Int8, y: Int8) => {
  * @param y: The second operand
  * @returns The quotient of its operands
  *
+ * @throws DivisionByZero: When `y` is zero
+ *
  * @example
  * use Int8.{ (/) }
  * assert 8s / 2s == 4s
@@ -167,6 +169,11 @@ provide let (*) = (x: Int8, y: Int8) => {
 provide let (/) = (x: Int8, y: Int8) => {
   let x = untagInt8(x)
   let y = untagInt8(y)
+
+  if (WasmI32.eqz(y)) {
+    throw Exception.DivisionByZero
+  }
+
   tagInt8(WasmI32.extendS8(x / y))
 }
 
@@ -177,6 +184,8 @@ provide let (/) = (x: Int8, y: Int8) => {
  * @param y: The second operand
  * @returns The remainder of its operands
  *
+ * @throws ModuloByZero: When `y` is zero
+ *
  * @example Int8.rem(8s, 3s) == 2s
  *
  * @since v0.6.0
@@ -185,6 +194,11 @@ provide let (/) = (x: Int8, y: Int8) => {
 provide let rem = (x: Int8, y: Int8) => {
   let x = untagInt8(x)
   let y = untagInt8(y)
+
+  if (WasmI32.eqz(y)) {
+    throw Exception.ModuloByZero
+  }
+
   // No need to re-sign-extend
   let val = WasmI32.remS(x, y)
   tagInt8(val)

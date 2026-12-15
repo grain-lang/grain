@@ -288,6 +288,8 @@ module MakeMap =
         TExpAssign(map_expression(e1), map_expression(e2))
       | TExpMatch(value, branches, p) =>
         TExpMatch(map_expression(value), map_match_branches(branches), p)
+      | TExpTry(body, branches, p) =>
+        TExpTry(map_expression(body), map_match_branches(branches), p)
       | TExpTuple(args) => TExpTuple(List.map(map_expression, args))
       | TExpList({items, spread}) =>
         TExpList({

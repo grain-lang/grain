@@ -36,6 +36,7 @@ and comp_marker =
       comp_expression,
     )
   | Switch(list((int, anf_expression)) => comp_expression)
+  | Try(int, (anf_expression, list(anf_expression)) => comp_expression)
   | Lambda(anf_expression => comp_expression);
 
 let inputs = ref([]);
@@ -182,6 +183,9 @@ module MakeMap = (Iter: MapArgument) => {
           List.map(process_imm_expression, elts),
         ),
       )
+    | CExceptionId(tag_id) => leave_with(CExceptionId(tag_id))
+    | CException(tag_id, elts) =>
+      leave_with(CException(tag_id, List.map(process_imm_expression, elts)))
     | CGetTupleItem(idx, tup) =>
       leave_with(CGetTupleItem(idx, process_imm_expression(tup)))
     | CSetTupleItem(idx, tup, value) =>
@@ -249,6 +253,38 @@ module MakeMap = (Iter: MapArgument) => {
         ),
       );
       push_input(BranchesNode(branches));
+    | CTry(body, catches) =>
+      push_input(
+        CompMarker(
+          Try(
+            List.length(catches),
+            (body, handlers) =>
+              {
+                ...c,
+                comp_desc:
+                  CTry(
+                    body,
+                    List.map2(
+                      (catch, handler) =>
+                        {
+                          ...catch,
+                          handler,
+                        },
+                      catches,
+                      handlers,
+                    ),
+                  ),
+              },
+          ),
+        ),
+      );
+      List.iter(
+        ({handler}) => push_input(AnfNode(handler)),
+        List.rev(catches),
+      );
+      push_input(AnfNode(body));
+    | CExceptionThrow(tag_id, payload) =>
+      leave_with(CExceptionThrow(tag_id, process_imm_expression(payload)))
     | CApp((f, fty), args, tail) =>
       let f = process_imm_expression(f);
       let args = List.map(process_imm_expression, args);
@@ -423,6 +459,21 @@ module MakeMap = (Iter: MapArgument) => {
           outputs := [CompNode(node), ...rest];
         | _ => failwith("Impossible: invalid output stack")
         }
+      | CompMarker(Try(catch_count, f)) =>
+        let anf_output = (
+          fun
+          | AnfNode(anf) => anf
+          | _ => failwith("Impossible: invalid output stack")
+        );
+        let handlers =
+          List.rev_map(anf_output, list_take(catch_count, outputs^));
+        switch (list_drop(catch_count, outputs^)) {
+        | [body, ...rest] =>
+          let node =
+            Iter.leave_comp_expression(f(anf_output(body), handlers));
+          outputs := [CompNode(node), ...rest];
+        | [] => failwith("Impossible: invalid output stack")
+        };
       | CompMarker(Lambda(f)) =>
         switch (outputs^) {
         | [AnfNode(body), ...rest] =>

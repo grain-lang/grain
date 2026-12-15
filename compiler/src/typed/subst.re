@@ -308,6 +308,7 @@ let extension_constructor = (s, ext) => {
   ext_args: constructor_arguments(s, ext.ext_args),
   ext_repr: ext.ext_repr,
   ext_name: ext.ext_name,
+  ext_origin: ext.ext_origin,
   ext_loc: loc(s, ext.ext_loc),
 };
 

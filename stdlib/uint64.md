@@ -281,6 +281,12 @@ Returns:
 | -------- | ---------------------------- |
 | `Uint64` | The quotient of its operands |
 
+Throws:
+
+`DivisionByZero`
+
+* When `y` is zero
+
 ### Uint64.**rem**
 
 <details disabled>
@@ -306,6 +312,12 @@ Returns:
 | type     | description                   |
 | -------- | ----------------------------- |
 | `Uint64` | The remainder of its operands |
+
+Throws:
+
+`ModuloByZero`
+
+* When `y` is zero
 
 ### Uint64.**rotl**
 

@@ -189,6 +189,18 @@ module Comp: {
       list(imm_expression)
     ) =>
     comp_expression;
+  let exception_:
+    (
+      ~loc: loc,
+      ~attributes: attributes=?,
+      ~env: env=?,
+      Ident.t,
+      list(imm_expression)
+    ) =>
+    comp_expression;
+  let exception_id:
+    (~loc: loc, ~attributes: attributes=?, ~env: env=?, Ident.t) =>
+    comp_expression;
   let tuple_get:
     (
       ~loc: loc,
@@ -290,6 +302,26 @@ module Comp: {
       partial
     ) =>
     comp_expression;
+  let try_:
+    (
+      ~loc: loc,
+      ~attributes: attributes=?,
+      ~allocation_type: allocation_type,
+      ~env: env=?,
+      anf_expression,
+      list(catch_clause)
+    ) =>
+    comp_expression;
+  let exception_throw:
+    (
+      ~loc: loc,
+      ~attributes: attributes=?,
+      ~allocation_type: allocation_type,
+      ~env: env=?,
+      ident,
+      imm_expression
+    ) =>
+    comp_expression;
   let app:
     (
       ~loc: loc,
@@ -344,11 +376,15 @@ module AExp: {
   let comp: (~loc: loc, ~env: env=?, comp_expression) => anf_expression;
 };
 
+let convert_bind: (anf_expression, anf_bind) => anf_expression;
+
 module IncludeDeclaration: {
   let mk: (ident, import_desc, import_shape, global_flag) => import_spec;
   let grain_value:
     (~global: global_flag=?, ident, string, string, import_shape) =>
     import_spec;
+  let grain_tag:
+    (~global: global_flag=?, ident, string, string) => import_spec;
   let wasm_func:
     (~global: global_flag=?, ident, string, string, import_shape) =>
     import_spec;

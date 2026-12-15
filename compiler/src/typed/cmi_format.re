@@ -62,9 +62,15 @@ let rec cmi_crc_of_yojson = [%of_yojson: cmi_digest]
 and cmi_crc_to_yojson = [%to_yojson: cmi_digest];
 
 [@deriving (sexp, yojson)]
+type cmi_exception_metadata = {
+  ctm_exception_tag: string,
+  ctm_exception_metadata: string,
+};
+
+[@deriving (sexp, yojson)]
 type cmi_type_metadata = {
   ctm_metadata: string,
-  ctm_exceptions: string,
+  ctm_exceptions: list(cmi_exception_metadata),
   ctm_offsets_tbl: list((int, int)),
 };
 

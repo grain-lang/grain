@@ -608,8 +608,12 @@ module Dependency_graph =
     };
   });
 
-let locate_object_file = (~loc, unit_name) => {
-  let base_dir = base_dir_of_current_file();
+let locate_object_file = (~loc, ~base_dir=?, unit_name) => {
+  let base_dir =
+    switch (base_dir) {
+    | None => base_dir_of_current_file()
+    | Some(base_dir) => to_absolute(base_dir)
+    };
   let located = try_locate_module(base_dir, unit_name, loc);
   located_to_object_file_name(located);
 };

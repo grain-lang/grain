@@ -209,6 +209,8 @@ provide let (/) = (x: Int64, y: Int64) => {
  * @param y: The second operand
  * @returns The remainder of its operands
  *
+ * @throws ModuloByZero: When `y` is zero
+ *
  * @example Int64.rem(8L, 3L) == 2L
  *
  * @since v0.2.0
@@ -217,6 +219,11 @@ provide let (/) = (x: Int64, y: Int64) => {
 provide let rem = (x: Int64, y: Int64) => {
   let xv = DS.Int64.fromInt64(x)
   let yv = DS.Int64.fromInt64(y)
+
+  if (WasmI64.eqz(yv)) {
+    throw Exception.ModuloByZero
+  }
+
   DS.Int64.toInt64(WasmI64.remS(xv, yv))
 }
 

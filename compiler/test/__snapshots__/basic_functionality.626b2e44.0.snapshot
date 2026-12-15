@@ -78,5 +78,5 @@ basic functionality › if_one_sided5
    (globals
     (((id ((stamp 1113) (name x))) (mutable_ true)
       (allocation_type GrainValue) (initial_value ()))))
-   (compilation_mode Normal) (type_metadata <opaque>)))
+   (tags ()) (compilation_mode Normal) (type_metadata <opaque>)))
  (signature <opaque>))

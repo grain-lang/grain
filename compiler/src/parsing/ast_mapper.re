@@ -164,6 +164,17 @@ module E = {
           loc: sub.location(sub, mbs.loc),
         },
       )
+    | PExpTry(e, mbs) =>
+      try_(
+        ~loc,
+        ~core_loc,
+        ~attributes,
+        sub.expr(sub, e),
+        {
+          txt: List.map(sub.match_branch(sub), mbs.txt),
+          loc: sub.location(sub, mbs.loc),
+        },
+      )
     | PExpPrim0(p0) => prim0(~loc, ~core_loc, ~attributes, p0)
     | PExpPrim1(p1, e) =>
       prim1(~loc, ~core_loc, ~attributes, p1, sub.expr(sub, e))

@@ -13,6 +13,21 @@
 module Exception
 
 from "@runtime/exception" include Exception
+use Exception.{
+  exception DivisionByZero,
+  exception ModuloByZero,
+  exception Overflow,
+  exception NumberNotIntlike,
+  exception NumberNotRational,
+}
+
+provide {
+  exception DivisionByZero,
+  exception ModuloByZero,
+  exception Overflow,
+  exception NumberNotIntlike,
+  exception NumberNotRational,
+}
 
 /**
  * Registers an exception printer. When an exception is thrown, all registered

@@ -67,5 +67,5 @@ records › record_destruct_deep
    (globals
     (((id ((stamp 1115) (name foo))) (mutable_ true)
       (allocation_type GrainValue) (initial_value ()))))
-   (compilation_mode Normal) (type_metadata <opaque>)))
+   (tags ()) (compilation_mode Normal) (type_metadata <opaque>)))
  (signature <opaque>))

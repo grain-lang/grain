@@ -76,7 +76,6 @@ provide exception ModuloByZero
 provide exception Overflow
 provide exception NumberNotIntlike
 provide exception NumberNotRational
-provide exception MatchFailure
 /*
  * `assert <condition>` is essentially syntactic sugar for:
  * `if (!<condition>) throw AssertionError(<message>)`

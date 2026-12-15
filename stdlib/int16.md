@@ -301,6 +301,12 @@ Returns:
 | ------- | ---------------------------- |
 | `Int16` | The quotient of its operands |
 
+Throws:
+
+`DivisionByZero`
+
+* When `y` is zero
+
 Examples:
 
 ```grain
@@ -333,6 +339,12 @@ Returns:
 | type    | description                   |
 | ------- | ----------------------------- |
 | `Int16` | The remainder of its operands |
+
+Throws:
+
+`ModuloByZero`
+
+* When `y` is zero
 
 Examples:
 

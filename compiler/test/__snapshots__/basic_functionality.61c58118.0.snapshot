@@ -33,5 +33,5 @@ basic functionality › block_no_expression
    (globals
     (((id ((stamp 1113) (name f))) (mutable_ true)
       (allocation_type GrainValue) (initial_value ()))))
-   (compilation_mode Normal) (type_metadata <opaque>)))
+   (tags ()) (compilation_mode Normal) (type_metadata <opaque>)))
  (signature <opaque>))

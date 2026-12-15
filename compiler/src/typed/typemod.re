@@ -686,12 +686,33 @@ let rec type_module = (~toplevel=false, anchor, env, statements) => {
             };
           ([TSigType(id, type_, TRecNot), ...sigs], stmts);
         | PProvideException({name: {txt: IdentName(name)}, alias, loc}) =>
-          let ext = Typetexp.find_exception(env, loc, IdentName(name));
+          let (ext_path, ext) =
+            Typetexp.find_exception(env, loc, IdentName(name));
           let id =
             switch (alias) {
             | Some({txt: IdentName(alias)}) => Ident.create(alias.txt)
             | Some(_) => failwith("Impossible: invalid alias")
             | None => Ident.create(name.txt)
+            };
+          let stmts =
+            switch (ext_path) {
+            | PIdent(_) => stmts
+            | PExternal(_) => [
+                {
+                  ttop_desc:
+                    TTopProvide([
+                      {
+                        tex_id: id,
+                        tex_path: ext_path,
+                        tex_loc: loc,
+                      },
+                    ]),
+                  ttop_loc: loc,
+                  ttop_env: env,
+                  ttop_attributes: Typetexp.type_attributes(attributes),
+                },
+                ...stmts,
+              ]
             };
           ([TSigTypeExt(id, ext, TExtException), ...sigs], stmts);
         | PProvideModule({name: {txt: IdentName(name)}, alias, loc}) =>
@@ -741,9 +762,19 @@ let rec type_module = (~toplevel=false, anchor, env, statements) => {
                     },
                     rs,
                   );
+                | TSigTypeExt(id, {ext_loc}, _) =>
+                  provided_values :=
+                    [
+                      {
+                        tex_id: id,
+                        tex_path: create_path(mod_path, id),
+                        tex_loc: ext_loc,
+                      },
+                      ...provided_values^,
+                    ];
+                  item;
                 | TSigModule(_)
                 | TSigType(_)
-                | TSigTypeExt(_)
                 | TSigModType(_) => item
                 }
               },
@@ -1086,7 +1117,7 @@ let type_implementation = (prog: Parsetree.parsed_program) => {
   let type_metadata =
     Cmi_format.{
       ctm_metadata: "",
-      ctm_exceptions: "",
+      ctm_exceptions: [],
       ctm_offsets_tbl: [],
     };
   let signature =

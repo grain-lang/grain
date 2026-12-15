@@ -1,7 +1,9 @@
 open Grain_typed;
 open Cmi_format;
 
-let construct_type_metadata_table = metas => {
+let exception_id_offset = 8;
+
+let construct_type_metadata_table = (~exceptions, metas) => {
   // Create a hash table mapping "type hashes" unique to each Grain type to
   // offsets in the metadata section
 
@@ -10,7 +12,15 @@ let construct_type_metadata_table = metas => {
   // | Mappings: arrays of (type_hash, offset into actual metadata table) for each hash table bucket
   // | Metadata: actual metadata content; appropriate offset for type metadata found through table data
   let exceptions_buf = Buffer.create(256);
-  let exception_metas = List.map(m => m.ctm_exceptions, metas);
+  let exception_metas =
+    List.map(
+      ((id, metadata)) => {
+        let metadata = Bytes.of_string(metadata);
+        Bytes.set_int32_le(metadata, exception_id_offset, Int32.of_int(id));
+        Bytes.to_string(metadata);
+      },
+      exceptions,
+    );
   let exceptions_section_len =
     List.fold_left((len, e) => String.length(e) + len, 0, exception_metas)
     + 4;

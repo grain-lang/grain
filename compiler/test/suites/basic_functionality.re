@@ -428,7 +428,7 @@ describe("basic functionality", ({test, testSkip}) => {
       @runtimeMode
       module Main
     |},
-    32,
+    160,
   );
 
   assertTypeMetaDataSize(
@@ -458,7 +458,7 @@ describe("basic functionality", ({test, testSkip}) => {
         Three
       }
     |},
-    168,
+    296,
   );
 
   assertTypeMetaDataSize(

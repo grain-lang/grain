@@ -73,6 +73,8 @@ module MakeIter = (Iter: IterArgument) => {
       iter_imm_expression(ttag);
       iter_imm_expression(vtag);
       List.iter(iter_imm_expression, elts);
+    | CException(_, elts) => List.iter(iter_imm_expression, elts)
+    | CExceptionId(_) => ()
     | CGetTupleItem(_, tup) => iter_imm_expression(tup)
     | CSetTupleItem(_, tup, value) =>
       iter_imm_expression(tup);
@@ -97,6 +99,10 @@ module MakeIter = (Iter: IterArgument) => {
     | CSwitch(c, branches, _) =>
       iter_imm_expression(c);
       List.iter(((_, body)) => iter_anf_expression(body), branches);
+    | CTry(body, catches) =>
+      iter_anf_expression(body);
+      List.iter(({handler}) => iter_anf_expression(handler), catches);
+    | CExceptionThrow(_, payload) => iter_imm_expression(payload)
     | CApp((f, _), args, _) =>
       iter_imm_expression(f);
       List.iter(iter_imm_expression, args);

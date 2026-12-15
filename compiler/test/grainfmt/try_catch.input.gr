@@ -1,0 +1,25 @@
+module TryCatch
+
+exception NotFound(String)
+exception Invalid { code: Number, message: String }
+
+let a = try { throw NotFound("a") } catch { NotFound(name) => name, _ => "other" }
+
+let b = try {
+  // before body
+  throw NotFound("b")
+}
+catch {
+    // before branch
+    NotFound(name) when name == "b" => name, // after branch
+    Invalid { code, message } => {
+      print(code)
+      message
+    },
+    _ => "other"
+    // end
+}
+
+let c = () => try { fail "c" } catch { Failure(message) => x => message, e => throw e }
+
+let d = try { try { fail "d" } catch { NotFound(_) => "inner" } } catch { _ => "outer" }

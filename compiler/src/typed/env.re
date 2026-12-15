@@ -848,9 +848,90 @@ module Persistent_signature = {
     );
 };
 
+let rec find_provided_exception = (~prefix="", tag_name, signature) =>
+  List.find_map(
+    fun
+    | TSigTypeExt(id, ext, _) when prefix ++ Ident.name(id) == tag_name =>
+      Some(ext)
+    | TSigModule(id, {md_type: TModSignature(signature)}, _) =>
+      find_provided_exception(
+        ~prefix=prefix ++ Ident.name(id) ++ ".",
+        tag_name,
+        signature,
+      )
+    | _ => None,
+    signature,
+  );
+
+let rec resolve_exception_origin = (~object_file, origin) =>
+  switch (origin.origin_module) {
+  | ProvidingModule => {
+      ...origin,
+      origin_module: DefiningObjectFile(object_file),
+    }
+  | DefiningObjectFile(_) => origin
+  | ReprovidedFrom(include_path) =>
+    let base_dir =
+      Fp.toString(Fp.dirName(Filepath.String.derelativize(object_file)));
+    let reprovided_object_file =
+      Module_resolution.locate_object_file(
+        ~loc=Location.in_file(object_file),
+        ~base_dir,
+        include_path,
+      );
+    let {Persistent_signature.cmi} =
+      Persistent_signature.load^(reprovided_object_file);
+    switch (find_provided_exception(origin.origin_tag_name, cmi.cmi_sign)) {
+    | Some({ext_origin: Some(origin)}) =>
+      resolve_exception_origin(~object_file=reprovided_object_file, origin)
+    | Some({ext_origin: None}) =>
+      failwith("Impossible: provided exception has no origin")
+    | None =>
+      error(
+        Inconsistent_import(
+          cmi.cmi_name,
+          object_file,
+          reprovided_object_file,
+        ),
+      )
+    };
+  };
+
+let resolve_exception_origins = (~object_file, signature) => {
+  let object_file = Fp.toString(Filepath.String.derelativize(object_file));
+  let rec resolve_items = signature =>
+    List.map(
+      fun
+      | TSigTypeExt(id, {ext_origin: Some(origin)} as ext, status) =>
+        TSigTypeExt(
+          id,
+          {
+            ...ext,
+            ext_origin: Some(resolve_exception_origin(~object_file, origin)),
+          },
+          status,
+        )
+      | TSigTypeExt(_, {ext_origin: None, ext_name}, _)
+          when !Ident.is_predef_exn(ext_name) =>
+        failwith("Impossible: provided exception has no origin")
+      | TSigModule(id, {md_type: TModSignature(signature)} as md, rs) =>
+        TSigModule(
+          id,
+          {
+            ...md,
+            md_type: TModSignature(resolve_items(signature)),
+          },
+          rs,
+        )
+      | item => item,
+      signature,
+    );
+  resolve_items(signature);
+};
+
 let acknowledge_pers_struct = (check, {Persistent_signature.filename, cmi}) => {
   let name = cmi.cmi_name;
-  let sign = cmi.cmi_sign;
+  let sign = resolve_exception_origins(~object_file=filename, cmi.cmi_sign);
   let crcs = cmi.cmi_crcs;
   let crc = cmi.cmi_crc;
   let comps =
@@ -2281,16 +2362,6 @@ let build_signature_with_imports =
 };
 
 let add_cmi_to_persistent_structures = (filename, cmi) => {
-  let comps =
-    components_of_module(
-      ~deprecated=None,
-      ~loc=Location.dummy_loc,
-      empty,
-      Subst.identity,
-      PIdent(Ident.create_persistent(cmi.cmi_name)),
-      TModSignature(cmi.cmi_sign),
-    );
-
   let ps_filename =
     Filepath.String.derelativize(
       Module_resolution.source_artifact_filename(
@@ -2300,9 +2371,21 @@ let add_cmi_to_persistent_structures = (filename, cmi) => {
     );
   let ps_base_dir = Fp.toString(Fp.dirName(ps_filename));
   let ps_filename = Fp.toString(ps_filename);
+  let sign =
+    resolve_exception_origins(~object_file=ps_filename, cmi.cmi_sign);
+  let comps =
+    components_of_module(
+      ~deprecated=None,
+      ~loc=Location.dummy_loc,
+      empty,
+      Subst.identity,
+      PIdent(Ident.create_persistent(cmi.cmi_name)),
+      TModSignature(sign),
+    );
+
   let ps = {
     ps_name: cmi.cmi_name,
-    ps_sig: lazy(Subst.signature(Subst.identity, cmi.cmi_sign)),
+    ps_sig: lazy(Subst.signature(Subst.identity, sign)),
     ps_comps: comps,
     ps_crcs: cmi.cmi_crcs,
     ps_crc: cmi.cmi_crc,

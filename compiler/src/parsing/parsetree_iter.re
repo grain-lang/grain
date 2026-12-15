@@ -296,6 +296,10 @@ and iter_expression =
     iter_expression(hooks, e);
     iter_loc(hooks, mbs);
     List.iter(iter_match_branch(hooks), mbs.txt);
+  | PExpTry(e, mbs) =>
+    iter_expression(hooks, e);
+    iter_loc(hooks, mbs);
+    List.iter(iter_match_branch(hooks), mbs.txt);
   | PExpPrim0(p0) => ()
   | PExpPrim1(p1, e) => iter_expression(hooks, e)
   | PExpPrim2(p2, e1, e2) =>

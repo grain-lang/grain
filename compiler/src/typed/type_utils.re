@@ -1,5 +1,8 @@
 open Types;
 
+// Use special value of 0 as type hash for exceptions
+let exception_type_hash = 0;
+
 let rec get_allocation_type = (env, ty) => {
   switch (ty.desc) {
   | TTyConstr(path, _, _) =>

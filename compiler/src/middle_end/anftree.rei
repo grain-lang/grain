@@ -371,6 +371,8 @@ and comp_expression_desc =
       imm_expression,
       list(imm_expression),
     )
+  | CException(Ident.t, list(imm_expression))
+  | CExceptionId(Ident.t)
   | CGetTupleItem(int32, imm_expression)
   | CSetTupleItem(int32, imm_expression, imm_expression)
   | CGetAdtItem(int32, imm_expression)
@@ -383,6 +385,8 @@ and comp_expression_desc =
   | CBreak
   | CReturn(option(imm_expression))
   | CSwitch(imm_expression, list((int, anf_expression)), partial)
+  | CTry(anf_expression, list(catch_clause))
+  | CExceptionThrow(Ident.t, imm_expression)
   | CApp(
       (imm_expression, (list(allocation_type), allocation_type)),
       list(imm_expression),
@@ -403,6 +407,16 @@ and comp_expression_desc =
   | CUint64(int64)
   | CFloat32(float)
   | CFloat64(float)
+
+and catch_kind =
+  | CatchTag(Ident.t)
+  | CatchAll
+
+and catch_clause = {
+  catch_kind,
+  exception_binding: Ident.t,
+  handler: anf_expression,
+}
 
 /** Compound expressions (possibly let-bound) */
 // TODO: better name
@@ -435,11 +449,13 @@ type import_shape =
       returns: list(allocation_type),
       has_closure: bool,
     })
-  | GlobalShape(allocation_type);
+  | GlobalShape(allocation_type)
+  | TagShape;
 
 [@deriving sexp]
 type import_desc =
   | GrainValue(string, string)
+  | GrainTag(string, string)
   | WasmFunction(string, string)
   | WasmValue(string, string);
 
@@ -456,6 +472,7 @@ type import_spec = {
 type imports = {
   specs: list(import_spec),
   path_map: Path_tbl.t(Ident.t),
+  exception_tags: list((Types.exception_origin, Ident.t)),
 };
 
 [@deriving sexp]
@@ -463,6 +480,7 @@ type anf_program = {
   body: anf_expression,
   env: Env.t,
   imports,
+  declared_tags: list(Ident.t),
   signature: Cmi_format.cmi_infos,
   type_metadata: list(type_metadata),
   analyses: ref(list(analysis)),

@@ -3340,6 +3340,7 @@ let nondep_extension_constructor = (env, id, ext) =>
       ext_args: args,
       ext_repr: repr,
       ext_name: id,
+      ext_origin: ext.ext_origin,
       ext_loc: ext.ext_loc,
     };
   }) {

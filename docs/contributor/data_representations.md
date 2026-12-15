@@ -140,6 +140,10 @@ ADTs also store a little more information to enable printing. All user-defined t
 
 The type hash is a unique value for the enum type, the type tag tells us which type in the module this ADT corresponds to, and the variant tag tells us which ADT variant is allocated here. These are all stored as simple numbers.
 
+### Exceptions
+
+Exceptions use the `$GrainVariant` layout. Each exception declaration gets its own Wasm `tag` with no params, which other modules import. To throw an exception, we put it in the `currentExn` global and throw its tag. Handlers read and clear `currentExn`. Wildcards catch host exceptions too, and since `currentExn` is null for those, we just rethrow them.
+
 ### Closures (Lambdas)
 
 Closures contain all of the values closed over by a function, i.e. in the code:

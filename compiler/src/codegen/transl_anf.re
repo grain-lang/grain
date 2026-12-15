@@ -184,6 +184,13 @@ let compile_imm = (env, i: imm_expression) =>
   | ImmTrap => imm(MImmTrap)
   };
 
+let exception_tag_name = tag_id =>
+  if (Ident.is_predef_exn(tag_id)) {
+    Comp_utils.predef_exn_tag_name(Ident.name(tag_id));
+  } else {
+    Ident.unique_name(tag_id);
+  };
+
 type known_function =
   | Internal(Ident.t)
   | Imported(Ident.t, string);
@@ -391,7 +398,7 @@ let rec compile_comp = (~id=?, env, c) => {
         switch (partial) {
         | Partial => [
             {
-              instr_desc: MError(Runtime_errors.MatchFailure, []),
+              instr_desc: MError(Runtime_errors.MatchFailure),
               instr_loc: c.comp_loc,
             },
           ]
@@ -418,6 +425,43 @@ let rec compile_comp = (~id=?, env, c) => {
         compile_anf_expr(env, thn),
         compile_anf_expr(env, els),
       )
+    | CTry(body, catches) =>
+      let allocation_type = Types.WasmValue(WasmI32);
+      MTry({
+        saved_active_tries:
+          MLocalBind(
+            Int32.of_int(next_local(allocation_type)),
+            allocation_type,
+          ),
+        body: compile_anf_expr(env, body),
+        catches:
+          List.map(
+            ({catch_kind, exception_binding, handler}: Anftree.catch_clause) => {
+              let allocation_type = Types.GrainValue;
+              let binding =
+                MLocalBind(
+                  Int32.of_int(next_local(allocation_type)),
+                  allocation_type,
+                );
+              let handler_env = {
+                ...env,
+                ce_binds: Ident.add(exception_binding, binding, env.ce_binds),
+              };
+              {
+                catch_kind:
+                  switch (catch_kind) {
+                  | CatchTag(tag_id) => CatchTag(exception_tag_name(tag_id))
+                  | CatchAll => CatchAll
+                  },
+                exception_binding: binding,
+                handler: compile_anf_expr(handler_env, handler),
+              };
+            },
+            catches,
+          ),
+      });
+    | CExceptionThrow(tag_id, payload) =>
+      MThrowTag(exception_tag_name(tag_id), compile_imm(env, payload))
     | CFor(cond, inc, body) =>
       MFor(
         Option.map(compile_anf_expr(env), cond),
@@ -478,6 +522,14 @@ let rec compile_comp = (~id=?, env, c) => {
           compile_imm(env, type_hash),
           compile_imm(env, ttag),
           compile_imm(env, vtag),
+          List.map(compile_imm(env), args),
+        ),
+      )
+    | CExceptionId(tag_id) => MExceptionId(exception_tag_name(tag_id))
+    | CException(tag_id, args) =>
+      MAllocate(
+        MException(
+          exception_tag_name(tag_id),
           List.map(compile_imm(env), args),
         ),
       )
@@ -734,6 +786,7 @@ let lift_imports = (env, imports) => {
     switch (shape) {
     | GlobalShape(alloc) => MGlobalImport(alloc, mut)
     | FunctionShape({args, returns}) => MFuncImport(args, returns)
+    | TagShape => MTagImport
     };
 
   let process_import =
@@ -742,6 +795,17 @@ let lift_imports = (env, imports) => {
         {imp_use_id, imp_desc, imp_shape, imp_exported},
       ) => {
     switch (imp_desc) {
+    | GrainTag(mimp_mod, mimp_name) =>
+      let new_mod = {
+        mimp_id: imp_use_id,
+        mimp_mod,
+        mimp_name,
+        mimp_type: MTagImport,
+        mimp_kind: MImportGrain,
+        mimp_setup: MSetupNone,
+        mimp_used: true,
+      };
+      ([new_mod, ...imports], setups, env);
     | GrainValue(mimp_mod, mimp_name) =>
       let (alloc, mods, closure_setups) =
         switch (imp_shape) {
@@ -839,6 +903,7 @@ let lift_imports = (env, imports) => {
             ],
             closure_setups,
           );
+        | TagShape => failwith("internal: GrainValue had TagShape")
         };
       (
         mods @ imports,
@@ -859,6 +924,7 @@ let lift_imports = (env, imports) => {
         | GlobalShape(alloc) => alloc
         | FunctionShape(_) =>
           failwith("internal: WasmValue had FunctionShape")
+        | TagShape => failwith("internal: WasmValue had TagShape")
         };
       let new_mod = {
         mimp_id: imp_use_id,
@@ -931,6 +997,7 @@ let lift_imports = (env, imports) => {
                 },
               ];
             }
+          | TagShape => failwith("internal: WasmFunction had TagShape")
           },
           ...setups,
         ],
@@ -958,6 +1025,36 @@ let transl_signature = (~functions, ~imports, signature) => {
   open Types;
 
   let exports = ref([]);
+  let local_exception_origins = Hashtbl.create(8);
+  let local_exception_origin = (ext_name, tag_name) =>
+    switch (Hashtbl.find_opt(local_exception_origins, ext_name)) {
+    | Some(origin) => origin
+    | None =>
+      let origin = {
+        origin_module: ProvidingModule,
+        origin_tag_name: tag_name,
+      };
+      Hashtbl.add(local_exception_origins, ext_name, origin);
+      origin;
+    };
+  let reprovided_exception = origin => {
+    let tag_id = List.assoc(origin, imports.exception_tags);
+    let {imp_desc} =
+      List.find(
+        ({imp_use_id}) => Ident.same(imp_use_id, tag_id),
+        imports.specs,
+      );
+    switch (imp_desc) {
+    | GrainTag(include_path, tag_name) => (
+        tag_id,
+        {
+          origin_module: ReprovidedFrom(include_path),
+          origin_tag_name: tag_name,
+        },
+      )
+    | _ => failwith("Impossible: exception import is not a tag")
+    };
+  };
 
   // At this point in compilation, we know which functions can be called
   // directly/indirectly at the wasm level. We add this information to the
@@ -1070,6 +1167,30 @@ let transl_signature = (~functions, ~imports, signature) => {
           }
         };
       TSigModule(tid, decl, rs);
+    | TSigTypeExt(id, {ext_name} as ext, status)
+        when !Ident.is_predef_exn(ext_name) =>
+      let tag_name = prefix ++ Ident.name(id);
+      let (tag_id, origin) =
+        switch (ext.ext_origin) {
+        | None => (ext_name, local_exception_origin(ext_name, tag_name))
+        | Some(origin) => reprovided_exception(origin)
+        };
+      exports :=
+        [
+          WasmTagExport({
+            ex_tag_name: tag_name,
+            ex_tag_internal_name: Ident.unique_name(tag_id),
+          }),
+          ...exports^,
+        ];
+      TSigTypeExt(
+        id,
+        {
+          ...ext,
+          ext_origin: Some(origin),
+        },
+        status,
+      );
     | _ as item => item
     };
   };
@@ -1125,6 +1246,7 @@ let transl_anf_program =
       main_body,
       main_body_stack_size,
       globals,
+      tags: anf_prog.declared_tags,
       compilation_mode,
       type_metadata: anf_prog.type_metadata,
       prog_loc: anf_prog.prog_loc,

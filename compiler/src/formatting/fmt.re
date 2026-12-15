@@ -1443,6 +1443,48 @@ let print_assignment = (fmt, ~collapsible, ~lhs_loc, new_value) => {
     ++ fmt.print_expression(fmt, new_value)
   };
 };
+
+let print_match_branches = (fmt, ~branches_loc, ~loc, branches) =>
+  braces(
+    ~wrap=doc => group(~print_width=2, doc),
+    indent(
+      concat_map(
+        ~lead=
+          next =>
+            fmt.print_comment_range(
+              fmt,
+              ~none=hardline,
+              ~lead=space,
+              ~trail=hardline,
+              enclosing_start_location(branches_loc),
+              next.pmb_loc,
+            ),
+        ~sep=
+          (prev, next) =>
+            fmt.print_comment_range(
+              fmt,
+              ~none=hardline,
+              ~lead=space,
+              ~trail=hardline,
+              prev.pmb_loc,
+              next.pmb_loc,
+            ),
+        ~trail=
+          last =>
+            fmt.print_comment_range(
+              fmt,
+              ~block_end=true,
+              ~lead=space,
+              last.pmb_loc,
+              enclosing_end_location(loc),
+            ),
+        ~f=(~final, b) => group(fmt.print_match_branch(fmt, b)),
+        branches,
+      ),
+    )
+    ++ hardline,
+  );
+
 let print_expression = (fmt, ~infix_wrap=d => group(indent(d)), expr) => {
   group(
     concat_map(
@@ -2478,44 +2520,45 @@ let print_expression = (fmt, ~infix_wrap=d => group(indent(d)), expr) => {
            ++ break,
          )
       ++ space
-      ++ braces(
-           ~wrap=doc => group(~print_width=2, doc),
-           indent(
-             concat_map(
-               ~lead=
-                 next =>
-                   fmt.print_comment_range(
-                     fmt,
-                     ~none=hardline,
-                     ~lead=space,
-                     ~trail=hardline,
-                     enclosing_start_location(branches_loc),
-                     next.pmb_loc,
-                   ),
-               ~sep=
-                 (prev, next) =>
-                   fmt.print_comment_range(
-                     fmt,
-                     ~none=hardline,
-                     ~lead=space,
-                     ~trail=hardline,
-                     prev.pmb_loc,
-                     next.pmb_loc,
-                   ),
-               ~trail=
-                 last =>
-                   fmt.print_comment_range(
-                     fmt,
-                     ~block_end=true,
-                     ~lead=space,
-                     last.pmb_loc,
-                     enclosing_end_location(expr.pexp_loc),
-                   ),
-               ~f=(~final, b) => group(fmt.print_match_branch(fmt, b)),
-               branches,
-             ),
-           )
-           ++ hardline,
+      ++ print_match_branches(
+           fmt,
+           ~branches_loc,
+           ~loc=expr.pexp_loc,
+           branches,
+         )
+    | PExpTry(body, {txt: branches, loc: branches_loc}) =>
+      string("try")
+      ++ fmt.print_comment_range(
+           fmt,
+           ~none=space,
+           ~lead=space,
+           ~trail=space,
+           enclosing_start_location(expr.pexp_loc),
+           body.pexp_loc,
+         )
+      ++ fmt.print_expression(fmt, body)
+      ++ fmt.print_comment_range(
+           fmt,
+           ~none=space,
+           ~lead=space,
+           ~trail=space,
+           body.pexp_loc,
+           enclosing_start_location(branches_loc),
+         )
+      ++ string("catch")
+      ++ fmt.print_comment_range(
+           fmt,
+           ~none=space,
+           ~lead=space,
+           ~trail=space,
+           enclosing_start_location(branches_loc),
+           branches_loc,
+         )
+      ++ print_match_branches(
+           fmt,
+           ~branches_loc,
+           ~loc=expr.pexp_loc,
+           branches,
          )
     | PExpConstraint(inner_expr, typ) =>
       (

@@ -14,9 +14,15 @@
 /**************************************************************************/
 
 [@deriving (sexp, yojson)]
+type cmi_exception_metadata = {
+  ctm_exception_tag: string,
+  ctm_exception_metadata: string,
+};
+
+[@deriving (sexp, yojson)]
 type cmi_type_metadata = {
   ctm_metadata: string,
-  ctm_exceptions: string,
+  ctm_exceptions: list(cmi_exception_metadata),
   ctm_offsets_tbl: list((int, int)),
 };
 

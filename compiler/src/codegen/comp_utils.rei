@@ -5,6 +5,8 @@ open Grain_typed;
 
 module StringSet: Set.S with type elt = string;
 
+let predef_exn_tag_name: string => string;
+
 /** Environment */
 
 type codegen_env = {
@@ -19,8 +21,18 @@ type codegen_env = {
   foreign_import_resolutions: ref(StringSet.t),
   global_import_resolutions: Hashtbl.t(string, string),
   func_import_resolutions: Hashtbl.t(string, string),
+  tag_import_resolutions: Hashtbl.t(string, string),
+  exceptions: exceptions_env,
   compilation_mode: Config.compilation_mode,
   types: core_reftypes,
+}
+
+and exceptions_env = {
+  ids: Hashtbl.t(string, int),
+  has_catch: bool,
+  tracks_active_tries: bool,
+  active_tries_on_return: option(binding),
+  active_tries_on_loop_exit: option(binding),
 }
 
 and core_reftypes = {
@@ -55,6 +67,7 @@ let grain_memory: string;
 let page_size: int;
 
 let ref_any: unit => Type.t;
+let ref_null_any: unit => Type.t;
 let ref_i31: unit => Type.t;
 
 let wasm_type: Types.allocation_type => Type.t;
@@ -106,6 +119,8 @@ let load:
 let write_universal_exports:
   (
     ~env: codegen_env,
+    ~panic_on_uncaught_exception:
+      (~return_type: list(Type.t), Expression.t) => Expression.t,
     Module.t,
     Cmi_format.cmi_infos,
     list((int, list(export))),

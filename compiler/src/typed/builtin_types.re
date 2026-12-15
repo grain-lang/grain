@@ -325,6 +325,7 @@ let exception_create = (name, ty_args, args) => {
     ext_args: args,
     ext_repr: ReprValue(WasmI32),
     ext_name: name,
+    ext_origin: None,
     Types.ext_loc: Location.dummy_loc,
   };
 };

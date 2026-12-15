@@ -93,6 +93,22 @@ module Comp = {
       ~env?,
       CAdt(type_hash, ttag, vtag, elts),
     );
+  let exception_ = (~loc, ~attributes=?, ~env=?, tag_id, elts) =>
+    mk(
+      ~loc,
+      ~attributes?,
+      ~allocation_type=GrainValue,
+      ~env?,
+      CException(tag_id, elts),
+    );
+  let exception_id = (~loc, ~attributes=?, ~env=?, tag_id) =>
+    mk(
+      ~loc,
+      ~attributes?,
+      ~allocation_type=GrainValue,
+      ~env?,
+      CExceptionId(tag_id),
+    );
   let tuple_get = (~loc, ~attributes=?, ~allocation_type, ~env=?, idx, tup) =>
     mk(~loc, ~attributes?, ~allocation_type, ~env?, CGetTupleItem(idx, tup));
   let tuple_set =
@@ -157,6 +173,17 @@ module Comp = {
       ~env?,
       CSwitch(arg, branches, partial),
     );
+  let try_ = (~loc, ~attributes=?, ~allocation_type, ~env=?, body, catches) =>
+    mk(~loc, ~attributes?, ~allocation_type, ~env?, CTry(body, catches));
+  let exception_throw =
+      (~loc, ~attributes=?, ~allocation_type, ~env=?, tag_id, payload) =>
+    mk(
+      ~loc,
+      ~attributes?,
+      ~allocation_type,
+      ~env?,
+      CExceptionThrow(tag_id, payload),
+    );
   let app =
       (~loc, ~attributes=?, ~allocation_type, ~env=?, ~tail=false, func, args) =>
     mk(~loc, ~attributes?, ~allocation_type, ~env?, CApp(func, args, tail));
@@ -212,6 +239,39 @@ module AExp = {
     mk(~loc, ~env?, ~alloc_type=e.comp_allocation_type, AEComp(e));
 };
 
+let convert_bind = (body, bind) =>
+  switch (bind) {
+  | BSeq(exp) => AExp.seq(~loc=exp.comp_loc, exp, body)
+  | BLet(name, exp, global) =>
+    AExp.let_(~loc=exp.comp_loc, ~global, Nonrecursive, [(name, exp)], body)
+  | BLetMut(name, exp, global) =>
+    AExp.let_(
+      ~loc=exp.comp_loc,
+      ~mut_flag=Mutable,
+      ~global,
+      Nonrecursive,
+      [(name, exp)],
+      body,
+    )
+  | BLetRec(names, global) =>
+    AExp.let_(
+      ~loc=snd(List.hd(names)).comp_loc,
+      ~global,
+      Recursive,
+      names,
+      body,
+    )
+  | BLetRecMut(names, global) =>
+    AExp.let_(
+      ~loc=snd(List.hd(names)).comp_loc,
+      ~mut_flag=Mutable,
+      ~global,
+      Recursive,
+      names,
+      body,
+    )
+  };
+
 module IncludeDeclaration = {
   let mk = (use_id, d, s, e) => {
     imp_use_id: use_id,
@@ -222,6 +282,8 @@ module IncludeDeclaration = {
   };
   let grain_value = (~global=Nonglobal, a, md, name, s) =>
     mk(a, GrainValue(md, name), s, global);
+  let grain_tag = (~global=Nonglobal, a, md, name) =>
+    mk(a, GrainTag(md, name), TagShape, global);
   let wasm_func = (~global=Nonglobal, a, md, name, s) =>
     mk(a, WasmFunction(md, name), s, global);
   let wasm_value = (~global=Nonglobal, a, md, name, s) =>
