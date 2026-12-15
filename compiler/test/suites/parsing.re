@@ -566,4 +566,12 @@ describe("parsing", ({test, testSkip}) => {
   // Regression for #2369
   assertCompileError("lexer_hack_match_1", "(match { })", "Syntax error.");
   assertCompileError("lexer_hack_match_2", "(match (true)", "Syntax error.");
+  assertCompileError("lexer_hack_try_1", "(try )", "Syntax error.");
+  assertCompileError("lexer_hack_try_2", "(try { 1 }", "Syntax error.");
+  assertCompileError("lexer_hack_try_3", "(try { 1 } catch", "Syntax error.");
+  assertCompileError(
+    "lexer_hack_try_4",
+    "(try { 1 } catch { _ => 1",
+    "Syntax error.",
+  );
 });

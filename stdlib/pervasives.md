@@ -946,7 +946,7 @@ No other changes yet.
 throw: (exn: Exception) => a
 ```
 
-Throw an exception. Currently, exceptions cannot be caught and will crash your program.
+Throw an exception. Uncaught exceptions crash the program.
 
 Parameters:
 
@@ -956,9 +956,9 @@ Parameters:
 
 Returns:
 
-| type | description                                                   |
-| ---- | ------------------------------------------------------------- |
-| `a`  | Anything and nothing—your program won't continue past a throw |
+| type | description                                 |
+| ---- | ------------------------------------------- |
+| `a`  | Anything and nothing; `throw` never returns |
 
 ### Pervasives.**fail**
 
@@ -967,7 +967,6 @@ fail: (message: String) => a
 ```
 
 Unconditionally throw a `Failure` exception with a message.
-Currently, Exceptions cannot be caught and will crash your program.
 
 Parameters:
 
@@ -977,9 +976,9 @@ Parameters:
 
 Returns:
 
-| type | description                                                             |
-| ---- | ----------------------------------------------------------------------- |
-| `a`  | Anything and nothing—your program won't continue past a fail expression |
+| type | description                                |
+| ---- | ------------------------------------------ |
+| `a`  | Anything and nothing; `fail` never returns |
 
 ### Pervasives.**identity**
 

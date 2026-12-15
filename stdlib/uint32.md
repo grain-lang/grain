@@ -281,6 +281,12 @@ Returns:
 | -------- | ---------------------------- |
 | `Uint32` | The quotient of its operands |
 
+Throws:
+
+`DivisionByZero`
+
+* When `y` is zero
+
 ### Uint32.**rem**
 
 <details disabled>
@@ -306,6 +312,12 @@ Returns:
 | type     | description                   |
 | -------- | ----------------------------- |
 | `Uint32` | The remainder of its operands |
+
+Throws:
+
+`ModuloByZero`
+
+* When `y` is zero
 
 ### Uint32.**rotl**
 

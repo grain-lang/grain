@@ -562,6 +562,9 @@ match_branches:
 match_expr:
   | MATCH lparen expr rparen lbrace match_branches rbrace { Expression.match_ ~loc:(to_loc $loc) ~core_loc:(to_loc $loc) $3 (mkloc $6 (to_loc (fst $loc($5), snd $loc($7)))) }
 
+try_expr:
+  | TRY lbrace block_body rbrace CATCH lbrace match_branches rbrace { Expression.try_ ~loc:(to_loc $loc) ~core_loc:(to_loc $loc) (Expression.block ~loc:(to_loc (fst $loc($2), snd $loc($4))) ~core_loc:(to_loc (fst $loc($2), snd $loc($4))) $3) (mkloc $7 (to_loc (fst $loc($6), snd $loc($8)))) }
+
 list_item:
   | ELLIPSIS expr { ListSpread ($2, to_loc $loc) }
   | expr { ListItem $1 }
@@ -601,6 +604,7 @@ non_assign_expr:
   | while_expr         { $1 }
   | for_expr           { $1 }
   | match_expr         { $1 }
+  | try_expr           { $1 }
 
 left_accessor_expr:
   | app_expr       { $1 }

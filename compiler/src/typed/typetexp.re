@@ -124,7 +124,7 @@ let find_exception = (env, loc, lid) => {
       lid,
     );
   switch (cstr.cstr_tag) {
-  | CstrExtension(_, _, _, ext) => ext
+  | CstrExtension(_, path, _, ext) => (path, ext)
   | _ => raise(Error(loc, env, Unbound_exception(lid)))
   };
 };

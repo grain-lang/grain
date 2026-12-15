@@ -251,6 +251,30 @@ and lex_balanced_step = (state, closing, acc, tok) => {
         ),
       ),
     )
+  | ((TRY, _, _), _) =>
+    lex_balanced(
+      state,
+      closing,
+      lex_balanced(
+        ~push=IgnoreFunctions,
+        state,
+        RBRACE,
+        lex_fast_forward(
+          state,
+          LBRACE,
+          lex_fast_forward(
+            state,
+            CATCH,
+            lex_balanced(
+              ~push=DiscoverFunctions,
+              state,
+              RBRACE,
+              lex_fast_forward(state, LBRACE, acc),
+            ),
+          ),
+        ),
+      ),
+    )
   | ((LIDENT(_) | UNDERSCORE, _, _), _) when !ignore_fns(state) =>
     check_id_fn(state, closing, acc)
   | ((UIDENT(_), p, _), _) when !ignore_fns(state) =>
@@ -337,6 +361,56 @@ and lookahead_fun_data_typ = (state, uident) => {
   };
 }
 
+and lookahead_try = state => {
+  switch (lex_fast_forward(state, LBRACE, [])) {
+  | exception (Lex_fast_forward_failed(tokens, exn)) =>
+    state.queued_tokens = List.rev(tokens);
+    state.queued_exn = exn;
+  | first_ff_tokens =>
+    switch (lex_balanced(~push=DiscoverFunctions, state, RBRACE, [])) {
+    | exception (Lex_balanced_failed(tokens, exn)) =>
+      state.queued_tokens = List.rev(tokens @ first_ff_tokens);
+      state.queued_exn = exn;
+    | body_tokens =>
+      switch (lex_fast_forward(state, CATCH, [])) {
+      | exception (Lex_fast_forward_failed(tokens, exn)) =>
+        state.queued_tokens =
+          List.rev(tokens @ body_tokens @ first_ff_tokens);
+        state.queued_exn = exn;
+      | catch_tokens =>
+        switch (lex_fast_forward(state, LBRACE, [])) {
+        | exception (Lex_fast_forward_failed(tokens, exn)) =>
+          state.queued_tokens =
+            List.rev(tokens @ catch_tokens @ body_tokens @ first_ff_tokens);
+          state.queued_exn = exn;
+        | second_ff_tokens =>
+          switch (lex_balanced(~push=IgnoreFunctions, state, RBRACE, [])) {
+          | exception (Lex_balanced_failed(more_tokens, exn)) =>
+            state.queued_tokens =
+              List.rev(
+                more_tokens
+                @ second_ff_tokens
+                @ catch_tokens
+                @ body_tokens
+                @ first_ff_tokens,
+              );
+            state.queued_exn = exn;
+          | more_tokens =>
+            state.queued_tokens =
+              List.rev(
+                more_tokens
+                @ second_ff_tokens
+                @ catch_tokens
+                @ body_tokens
+                @ first_ff_tokens,
+              )
+          }
+        }
+      }
+    }
+  };
+}
+
 and lookahead_match = state => {
   switch (lex_fast_forward(state, LPAREN, [])) {
   | exception (Lex_fast_forward_failed(tokens, exn)) =>
@@ -379,11 +453,17 @@ let token = state => {
   | ([(MATCH, _, _) as match], None) =>
     lookahead_match(state);
     match;
+  | ([(TRY, _, _) as try_], None) =>
+    lookahead_try(state);
+    try_;
   | ([(LPAREN, _, _) as lparen], None) => lookahead_fun(state, lparen)
   | ([], None) =>
     switch (token(state)) {
     | (MATCH, _, _) as tok =>
       lookahead_match(state);
+      tok;
+    | (TRY, _, _) as tok =>
+      lookahead_try(state);
       tok;
     | (LPAREN, _, _) as tok => lookahead_fun(state, tok)
     | (LIDENT(_) | UNDERSCORE, _, _) as tok =>
@@ -410,7 +490,7 @@ let token = state => {
 };
 
 let token = state => {
-  // if-else, or-patterns, and `and` hack
+  // if-else, or-patterns, try-catch, and `and` hack
   let (tok, _, _) as triple = token(state);
   if (tok == EOL) {
     let fst = ((a, _, _)) => a;
@@ -423,6 +503,7 @@ let token = state => {
 
     switch (fst(next_triple^)) {
     | AND
+    | CATCH
     | ELSE
     | PIPE => next_triple^
     | x when is_wrappable_infix_op(x) => next_triple^

@@ -987,6 +987,7 @@ let transl_extension_constructor =
     ext_args: args,
     ext_repr: repr,
     ext_name: id,
+    ext_origin: None,
     Types.ext_loc: sext.pext_loc,
   };
 

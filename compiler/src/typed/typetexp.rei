@@ -75,7 +75,8 @@ let find_type:
   (Env.t, Location.t, Identifier.t) => (Path.t, type_declaration);
 let find_constructor:
   (Env.t, Location.t, Identifier.t) => constructor_description;
-let find_exception: (Env.t, Location.t, Identifier.t) => extension_constructor;
+let find_exception:
+  (Env.t, Location.t, Identifier.t) => (Path.t, extension_constructor);
 let find_all_constructors:
   (Env.t, Location.t, Identifier.t) =>
   list((constructor_description, unit => unit));

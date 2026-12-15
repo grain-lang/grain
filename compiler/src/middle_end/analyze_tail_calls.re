@@ -39,6 +39,14 @@ let rec analyze_comp_expression =
     /* While this loop itself is not in tail position, we still want to analyze the body. */
     ignore @@ analyze_anf_expression(false, body);
     false;
+  | CTry(body, catches) =>
+    ignore @@ analyze_anf_expression(false, body);
+    List.fold_left(
+      (has_tail_call, {handler}) =>
+        analyze_anf_expression(is_tail, handler) || has_tail_call,
+      false,
+      catches,
+    );
   | CLambda(_, args, (body, _), _) =>
     /* While this lambda itself is not in tail position, we still want to analyze the body. */
     ignore @@ analyze_anf_expression(true, body);
@@ -63,6 +71,8 @@ let rec analyze_comp_expression =
   | CArraySet(_)
   | CRecord(_)
   | CAdt(_)
+  | CException(_)
+  | CExceptionId(_)
   | CSetTupleItem(_)
   | CGetTupleItem(_)
   | CGetAdtItem(_)
@@ -84,6 +94,7 @@ let rec analyze_comp_expression =
   | CPrim1(_)
   | CPrim2(_)
   | CPrimN(_)
+  | CExceptionThrow(_)
   | CImmExpr(_) => false
   }
 

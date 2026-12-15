@@ -740,6 +740,7 @@ let rec final_subexpression = sexp =>
   | PExpIf(_, e, _)
   | PExpWhile(_, e)
   | PExpMatch(_, {txt: [{pmb_body: e}, ..._]}) => final_subexpression(e)
+  | PExpTry(e, _) => final_subexpression(e)
   | PExpBlock(es) =>
     try(final_subexpression(last(es))) {
     | Not_found => sexp
@@ -756,6 +757,9 @@ let rec is_nonexpansive = exp =>
   | TExpLet(rec_flag, Immutable, binds) =>
     List.for_all(vb => is_nonexpansive(vb.vb_expr), binds)
   | TExpMatch(e, cases, _) =>
+    is_nonexpansive(e)
+    && List.for_all(({mb_pat, mb_body}) => is_nonexpansive(mb_body), cases)
+  | TExpTry(e, cases, _) =>
     is_nonexpansive(e)
     && List.for_all(({mb_pat, mb_body}) => is_nonexpansive(mb_body), cases)
   | TExpPrim1(_, e) => is_nonexpansive(e)
@@ -810,6 +814,7 @@ let rec type_approx = (env, sexp: Parsetree.expression) =>
   switch (sexp.pexp_desc) {
   | PExpLet(_, _, _) => Builtin_types.type_void
   | PExpMatch(_, {txt: [{pmb_body: e}, ..._]}) => type_approx(env, e)
+  | PExpTry(e, _) => type_approx(env, e)
   | PExpIf(_, e, _) => type_approx(env, e)
   | PExpWhile(_, e) => type_approx(env, e)
   | PExpLambda(args, e) =>
@@ -1634,6 +1639,26 @@ and type_expect_ =
       );
     re({
       exp_desc: TExpMatch(arg, val_cases, partial),
+      exp_loc: loc,
+      exp_extra: [],
+      exp_attributes: attributes,
+      exp_type: instance(env, ty_expected),
+      exp_env: env,
+    });
+  | PExpTry(body, branches) =>
+    let body = type_expect(env, body, ty_expected_explained);
+    let (val_cases, partial) =
+      type_cases(
+        ~in_function?,
+        env,
+        Builtin_types.type_exception,
+        ty_expected,
+        false,
+        loc,
+        branches.txt,
+      );
+    re({
+      exp_desc: TExpTry(body, val_cases, partial),
       exp_loc: loc,
       exp_extra: [],
       exp_attributes: attributes,

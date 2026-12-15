@@ -13,7 +13,8 @@ let compile_constructor_tag =
     fun
     | CstrConstant(i) => i
     | CstrBlock(i) => i
-    | CstrExtension(i, _, _, _) => i
+    | CstrExtension(_) =>
+      failwith("compile_constructor_tag: cannot compile CstrExtension")
     | CstrUnboxed =>
       failwith("compile_constructor_tag: cannot compile CstrUnboxed")
   );
@@ -21,11 +22,12 @@ let compile_constructor_tag =
 let gensym = Ident.create;
 
 let value_imports = ref([]);
+let declared_tags = ref([]);
 let module_symbol_map = Path_tbl.create(256);
 let type_map = Path_tbl.create(256);
 let include_map = Path_tbl.create(256);
-// Use special value of 0 as type hash for exceptions
-let exception_type_hash = 0;
+let imported_exceptions = Hashtbl.create(256);
+
 let get_type_hash = tydecl => {
   let hash =
     switch (tydecl.type_kind) {
@@ -67,6 +69,24 @@ let get_type_id = (typath, env) =>
     id;
   };
 
+let find_external_symbol = (~env, mod_, name) => {
+  let (path_hd, path_tl) = Path.flatten(mod_);
+  let mod_names = [Ident.name(path_hd), ...path_tl];
+  let module_chain = Env.find_module_chain(mod_, env);
+  let (file, prefix) =
+    List.fold_left(
+      ((file, prefix), (decl, name)) => {
+        switch (decl.md_filepath) {
+        | Some(filepath) => (Some(filepath), "")
+        | None => (file, prefix ++ name ++ ".")
+        }
+      },
+      (None, ""),
+      List.combine(List.rev(module_chain), mod_names),
+    );
+  Option.map(filepath => (filepath, prefix ++ name), file);
+};
+
 let lookup_symbol = (~env, ~allocation_type, ~repr, path) => {
   switch (path) {
   | Path.PIdent(id) => id
@@ -82,22 +102,8 @@ let lookup_symbol = (~env, ~allocation_type, ~repr, path) => {
     switch (Hashtbl.find_opt(mod_map, name)) {
     | Some(id) => id
     | None =>
-      let (path_hd, path_tl) = Path.flatten(mod_);
-      let mod_names = [Ident.name(path_hd), ...path_tl];
-      let module_chain = Env.find_module_chain(mod_, env);
-      let (file, prefix) =
-        List.fold_left(
-          ((file, prefix), (decl, name)) => {
-            switch (decl.md_filepath) {
-            | Some(filepath) => (Some(filepath), "")
-            | None => (file, prefix ++ name ++ ".")
-            }
-          },
-          (None, ""),
-          List.combine(List.rev(module_chain), mod_names),
-        );
-      switch (file) {
-      | Some(filepath) =>
+      switch (find_external_symbol(~env, mod_, name)) {
+      | Some((filepath, external_name)) =>
         let fresh = gensym(name);
         Path_tbl.add(include_map, path, fresh);
         let shape =
@@ -126,7 +132,7 @@ let lookup_symbol = (~env, ~allocation_type, ~repr, path) => {
             IncludeDeclaration.grain_value(
               fresh,
               filepath,
-              prefix ++ name,
+              external_name,
               shape,
             ),
             ...value_imports^,
@@ -135,7 +141,7 @@ let lookup_symbol = (~env, ~allocation_type, ~repr, path) => {
         fresh;
 
       | None =>
-        switch (module_chain) {
+        switch (Env.find_module_chain(mod_, env)) {
         | [{md_type: TModSignature(signature)}, ..._] =>
           List.iter(
             item =>
@@ -156,42 +162,52 @@ let lookup_symbol = (~env, ~allocation_type, ~repr, path) => {
           Hashtbl.find(mod_map, name);
         | _ => failwith("Impossible: internal module has no signature")
         }
-      };
+      }
     };
   };
 };
 
-let convert_bind = (body, bind) =>
-  switch (bind) {
-  | BSeq(exp) => AExp.seq(~loc=exp.comp_loc, exp, body)
-  | BLet(name, exp, global) =>
-    AExp.let_(~loc=exp.comp_loc, ~global, Nonrecursive, [(name, exp)], body)
-  | BLetMut(name, exp, global) =>
-    AExp.let_(
-      ~loc=exp.comp_loc,
-      ~mut_flag=Mutable,
-      ~global,
-      Nonrecursive,
-      [(name, exp)],
-      body,
-    )
-  | BLetRec(names, global) =>
-    AExp.let_(
-      ~loc=snd(List.hd(names)).comp_loc,
-      ~global,
-      Recursive,
-      names,
-      body,
-    )
-  | BLetRecMut(names, global) =>
-    AExp.let_(
-      ~loc=snd(List.hd(names)).comp_loc,
-      ~mut_flag=Mutable,
-      ~global,
-      Recursive,
-      names,
-      body,
-    )
+let in_try_body = ref(false);
+
+let with_try_body = (value, translate) => {
+  let previous = in_try_body^;
+  in_try_body := value;
+  let result = translate();
+  in_try_body := previous;
+  result;
+};
+
+let lookup_exception_tag =
+    (~env, path, extension: Types.extension_constructor) =>
+  switch (extension.ext_origin, path) {
+  | (None, _) => extension.ext_name
+  | (Some(origin), _) when Hashtbl.mem(imported_exceptions, origin) =>
+    Hashtbl.find(imported_exceptions, origin)
+  | (Some(origin), Path.PExternal(mod_, name)) =>
+    switch (find_external_symbol(~env, mod_, name)) {
+    | Some((filepath, external_name)) =>
+      let tag_id = gensym(Ident.name(extension.ext_name));
+      value_imports :=
+        [
+          IncludeDeclaration.grain_tag(tag_id, filepath, external_name),
+          ...value_imports^,
+        ];
+      Hashtbl.add(imported_exceptions, origin, tag_id);
+      tag_id;
+    | None => failwith("Impossible: imported exception has no module file")
+    }
+  | (Some(_), PIdent(_)) =>
+    failwith("Impossible: imported exception has a local path")
+  };
+
+let exception_tag = (extension: Types.extension_constructor) =>
+  switch (extension.ext_origin) {
+  | None => extension.ext_name
+  | Some(origin) =>
+    switch (Hashtbl.find_opt(imported_exceptions, origin)) {
+    | Some(tag_id) => tag_id
+    | None => failwith("Impossible: exception tag was not imported")
+    }
   };
 
 let convert_binds = anf_binds => {
@@ -283,11 +299,7 @@ let constructor_meta = (~loc, ~env, typ, cstr_tag) => {
   let (_, typath, tydecl) = Ctype.extract_concrete_typedecl(env, typ);
   let ty_id = get_type_id(typath, env);
   let compiled_tag = compile_constructor_tag(cstr_tag);
-  let type_hash =
-    switch (cstr_tag) {
-    | CstrExtension(_) => exception_type_hash
-    | _ => get_type_hash(tydecl)
-    };
+  let type_hash = get_type_hash(tydecl);
   let imm_type_hash =
     Imm.const(
       ~loc,
@@ -681,7 +693,7 @@ let rec transl_imm =
       Imm.const(~loc, Const_void),
       [BSeq(Comp.break(~loc, ~env, ()))],
     )
-  | TExpReturn(Some({exp_desc: TExpApp(_)} as return)) =>
+  | TExpReturn(Some({exp_desc: TExpApp(_)} as return)) when ! in_try_body^ =>
     transl_imm(~boxed, ~tail=true, return)
   | TExpReturn(value) =>
     let (value_imm, value_setup) =
@@ -1176,6 +1188,10 @@ let rec transl_imm =
       Imm.id(~loc, ~env, tmp),
       (exp_setup @ setup) @ [BLet(tmp, ans, Nonglobal)],
     );
+  | TExpTry(_, _, _) =>
+    let tmp = gensym("try");
+    let (ans, setup) = transl_comp_expression(e);
+    (Imm.id(~loc, ~env, tmp), setup @ [BLet(tmp, ans, Nonglobal)]);
   | TExpConstruct(_, {cstr_name, cstr_tag}, arg) =>
     let tmp = gensym("adt");
     let (new_args, new_setup) =
@@ -1194,10 +1210,20 @@ let rec transl_imm =
         )
       | TExpConstrTuple(args) => List.split(List.map(transl_imm, args))
       };
-    let {imm_type_hash, imm_tytag, imm_tag} =
-      constructor_meta(~loc, ~env, typ, cstr_tag);
     let adt =
-      Comp.adt(~loc, ~env, imm_type_hash, imm_tytag, imm_tag, new_args);
+      switch (cstr_tag) {
+      | CstrExtension(_, ext_path, _, ext) =>
+        Comp.exception_(
+          ~loc,
+          ~env,
+          lookup_exception_tag(~env, ext_path, ext),
+          new_args,
+        )
+      | _ =>
+        let {imm_type_hash, imm_tytag, imm_tag} =
+          constructor_meta(~loc, ~env, typ, cstr_tag);
+        Comp.adt(~loc, ~env, imm_type_hash, imm_tytag, imm_tag, new_args);
+      };
     (
       Imm.id(~loc, ~env, tmp),
       List.concat(new_setup) @ [BLet(tmp, adt, Nonglobal)],
@@ -1307,6 +1333,29 @@ and transl_comp_expression =
         throw_error,
       ),
       arg_setup,
+    );
+  | TExpPrim1(
+      Throw,
+      {
+        exp_desc:
+          TExpConstruct(
+            _,
+            {cstr_tag: CstrExtension(_, ext_path, _, ext)},
+            _,
+          ),
+      } as exn,
+    ) =>
+    let (exn_imm, exn_setup) = transl_imm(exn);
+    (
+      Comp.exception_throw(
+        ~loc,
+        ~attributes,
+        ~allocation_type,
+        ~env,
+        lookup_exception_tag(~env=exn.exp_env, ext_path, ext),
+        exn_imm,
+      ),
+      exn_setup,
     );
   | TExpPrim1(op, arg) =>
     let (arg_imm, arg_setup) = transl_imm(arg);
@@ -1514,7 +1563,7 @@ and transl_comp_expression =
       _,
     )
       when Identifier.equal(ident, Identifier.IdentName(mknoloc("()"))) =>
-    let anf_body = transl_anf_expression(body);
+    let anf_body = with_try_body(false, () => transl_anf_expression(body));
     (
       Comp.lambda(
         ~loc,
@@ -1529,7 +1578,7 @@ and transl_comp_expression =
   | TExpLambda([{mb_pat, mb_body: body}], _) =>
     switch (mb_pat.pat_desc) {
     | TPatTuple(args) =>
-      let anf_body = transl_anf_expression(body);
+      let anf_body = with_try_body(false, () => transl_anf_expression(body));
       let (anf_args, anf_body) =
         List.fold_right(
           (arg, (anf_args, body)) => {
@@ -1584,7 +1633,7 @@ and transl_comp_expression =
     failwith("transl_comp_expression: impossible: empty lambda")
   | TExpLambda(_, _) =>
     failwith("transl_comp_expression: NYI: multi-branch lambda")
-  | TExpReturn(Some({exp_desc: TExpApp(_)} as return)) =>
+  | TExpReturn(Some({exp_desc: TExpApp(_)} as return)) when ! in_try_body^ =>
     transl_comp_expression(~name?, ~tail=true, return)
   | TExpReturn(value) =>
     let (value_imm, value_setup) =
@@ -1596,44 +1645,18 @@ and transl_comp_expression =
       };
     (Comp.return(~loc, ~env, value_imm), value_setup);
   | TExpApp(
-      {exp_desc: TExpIdent(_, _, {val_kind: TValPrim("@throw")})} as func,
-      order,
-      args,
+      {exp_desc: TExpIdent(_, _, {val_kind: TValPrim("@throw")})},
+      _,
+      [{arg_expr}],
     ) =>
-    let (new_func, func_setup) = transl_imm(func);
-    let (new_args, new_setup) =
-      List.split(
-        List.map(
-          ({arg_label, arg_expr}) => {
-            let (arg, setup) = transl_imm(arg_expr);
-            ((arg_label, arg), setup);
-          },
-          args,
-        ),
-      );
-    let new_args = reorder_arguments(new_args, order);
-    let (ans, ans_setup) = (
-      Comp.app(
-        ~loc,
-        ~attributes,
-        ~allocation_type,
-        ~env,
-        ~tail,
-        (new_func, ([GrainValue], GrainValue)),
-        new_args,
-      ),
-      func_setup @ List.concat(new_setup),
-    );
-    (
-      Comp.imm(
-        ~loc,
-        ~attributes,
-        ~allocation_type,
-        ~env,
-        Imm.trap(~loc, ~env, ()),
-      ),
-      ans_setup @ [BSeq(ans)],
-    );
+    transl_comp_expression(
+      ~name?,
+      ~tail,
+      {
+        ...e,
+        exp_desc: TExpPrim1(Throw, arg_expr),
+      },
+    )
   | TExpApp(
       {exp_desc: TExpIdent(_, _, {val_kind: TValPrim(prim)})},
       _,
@@ -1746,6 +1769,14 @@ and transl_comp_expression =
         exp_ans,
       );
     (ans, exp_setup @ setup);
+  | TExpTry(body, branches, _) =>
+    MatchCompiler.compile_try(
+      ~loc,
+      ~env,
+      ~allocation_type,
+      branches,
+      with_try_body(true, () => transl_comp_expression(body)),
+    )
   | _ =>
     let (imm, setup) = transl_imm(e);
     (Comp.imm(~loc, ~attributes, ~allocation_type, ~env, imm), setup);
@@ -1914,7 +1945,9 @@ let rec transl_anf_statement =
     let (comp, setup) = transl_comp_expression(expr);
     (Some(setup @ [BSeq(comp)]), []);
   | TTopData(decls) => (None, [])
-  | TTopException(ext) => (None, [])
+  | TTopException(ext) =>
+    declared_tags := [ext.ext_id, ...declared_tags^];
+    (None, []);
   | TTopForeign(desc) =>
     let external_name =
       List.fold_left(
@@ -1969,14 +2002,19 @@ let rec transl_anf_statement =
     };
   | TTopProvide(exports) =>
     List.iter(
-      ({tex_path}) => {
-        let {val_fullpath, val_type, val_repr} =
-          Env.find_value(tex_path, env);
-        let allocation_type = get_allocation_type(env, val_type);
-        // Lookup external exports to import them into the module
-        ignore @@
-        lookup_symbol(~env, ~allocation_type, ~repr=val_repr, val_fullpath);
-      },
+      ({tex_path}) =>
+        switch (Env.find_value(tex_path, env)) {
+        | {
+            val_kind:
+              TValConstructor({cstr_tag: CstrExtension(_, _, _, ext)}),
+          } =>
+          ignore @@ lookup_exception_tag(~env, tex_path, ext)
+        | {val_fullpath, val_type, val_repr} =>
+          let allocation_type = get_allocation_type(env, val_type);
+          // Lookup external exports to import them into the module
+          ignore @@
+          lookup_symbol(~env, ~allocation_type, ~repr=val_repr, val_fullpath);
+        },
       exports,
     );
     (None, []);
@@ -2059,14 +2097,12 @@ let rec gather_type_metadata = (~elide_module_type_info, statements) => {
           );
         List.append(info, metadata);
       | TTopException(ext) =>
-        let ty_id = get_type_id(ext.ext_type.ext_type_path, ttop_env);
         let id = ext.ext_id;
         let cstr = Datarepr.extension_descr(Path.PIdent(id), ext.ext_type);
         [
           (
             ExceptionMetadata(
-              ty_id,
-              compile_constructor_tag(cstr.cstr_tag),
+              id,
               cstr.cstr_name,
               switch (cstr.cstr_inlined) {
               | None => TupleConstructor
@@ -2122,10 +2158,10 @@ let construct_type_metadata_buffer = type_metadata => {
   // For now, this only includes exceptions.
   let (exception_meta, non_exception_meta) =
     List.fold_left(
-      ((exception_meta, non_exception_meta), (meta, type_hash) as md_info) => {
+      ((exception_meta, non_exception_meta), (meta, type_hash)) => {
         switch (meta) {
-        | ExceptionMetadata(_) => (
-            [md_info, ...exception_meta],
+        | ExceptionMetadata(tag_id, name, cstr_type) => (
+            [(tag_id, name, cstr_type), ...exception_meta],
             non_exception_meta,
           )
         | ADTMetadata(id, variants) => (
@@ -2267,30 +2303,23 @@ let construct_type_metadata_buffer = type_metadata => {
       non_exception_meta,
     );
 
-  let exceptions_buf = Buffer.create(256);
-  switch (exception_meta) {
-  | [(ExceptionMetadata(id, _, _, _), _), ..._] =>
-    let cstrs =
-      List.map(
-        meta => {
-          switch (meta) {
-          | (ExceptionMetadata(_, variant, name, cstr_type), _) => (
-              variant,
-              name,
-              cstr_type,
-            )
-          | _ => failwith("impossible by partition")
-          }
-        },
-        exception_meta,
-      );
-    ignore(process_adt(exceptions_buf, true, id, cstrs));
-  | _ => ()
-  };
+  let exceptions =
+    List.map(
+      ((tag_id, name, cstr_type)) => {
+        let buf = Buffer.create(64);
+        // The exception's id is filled in during linking
+        ignore(process_adt(buf, true, 0, [(0, name, cstr_type)]));
+        Cmi_format.{
+          ctm_exception_tag: Ident.unique_name(tag_id),
+          ctm_exception_metadata: Buffer.contents(buf),
+        };
+      },
+      exception_meta,
+    );
 
   Cmi_format.{
     ctm_metadata: Buffer.contents(non_exception_buf),
-    ctm_exceptions: Buffer.contents(exceptions_buf),
+    ctm_exceptions: exceptions,
     ctm_offsets_tbl: hash_to_offset,
   };
 };
@@ -2302,6 +2331,8 @@ let transl_anf_module =
   Path_tbl.clear(include_map);
   Path_tbl.clear(module_symbol_map);
   value_imports := [];
+  declared_tags := [];
+  Hashtbl.clear(imported_exceptions);
   let (top_binds, imports) =
     List.fold_left(
       ((acc_bind, acc_imp), cur) =>
@@ -2320,6 +2351,7 @@ let transl_anf_module =
   let imports = {
     specs: imports @ value_imports^,
     path_map: Path_tbl.copy(include_map),
+    exception_tags: List.of_seq(Hashtbl.to_seq(imported_exceptions)),
   };
   let elideTypeInfo =
     List.exists(attr => attr.txt == Elide_type_info, attributes);
@@ -2332,6 +2364,7 @@ let transl_anf_module =
     body,
     env,
     imports,
+    declared_tags: List.rev(declared_tags^),
     signature: {
       ...signature,
       cmi_type_metadata: metadata,
@@ -2343,6 +2376,8 @@ let transl_anf_module =
 };
 
 let () = Matchcomp.compile_constructor_tag := compile_constructor_tag;
+let () = Matchcomp.lookup_exception_tag := lookup_exception_tag;
+let () = Matchcomp.exception_tag := exception_tag;
 let () = Matchcomp.transl_anf_expression := transl_anf_expression;
 let () = Matchcomp.transl_imm_expression := transl_imm;
 let () = Matchcomp.transl_const := transl_const;

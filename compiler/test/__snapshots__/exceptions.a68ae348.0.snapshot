@@ -1,19 +1,13 @@
 exceptions › exception_4
 ((mash_code
-  ((functions ()) (imports ()) (exports ())
-   (main_body
-    (((instr_desc
-       (MAllocate
-        (MADT
-         ((immediate_desc (MImmConst (MConstSimpleNumber 0)))
-          (immediate_analyses ((last_usage Unknown))))
-         ((immediate_desc (MImmConst (MConstSimpleNumber 2)))
-          (immediate_analyses ((last_usage Unknown))))
-         ((immediate_desc (MImmConst (MConstSimpleNumber 1114)))
-          (immediate_analyses ((last_usage Unknown))))
-         ()))))))
+  ((functions ()) (imports ())
+   (exports
+    ((WasmTagExport (ex_tag_name Bar) (ex_tag_internal_name Bar_1114))
+     (WasmTagExport (ex_tag_name Foo) (ex_tag_internal_name Foo_1113))))
+   (main_body (((instr_desc (MAllocate (MException Bar_1114 ()))))))
    (main_body_stack_size
     ((stack_size_ref 0) (stack_size_i32 0) (stack_size_i64 0)
      (stack_size_f32 0) (stack_size_f64 0)))
-   (globals ()) (compilation_mode Normal) (type_metadata <opaque>)))
+   (globals ()) (tags (((stamp 1113) (name Foo)) ((stamp 1114) (name Bar))))
+   (compilation_mode Normal) (type_metadata <opaque>)))
  (signature <opaque>))

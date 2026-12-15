@@ -175,12 +175,19 @@ provide let (*) = (x: Uint32, y: Uint32) => {
  * @param y: The second operand
  * @returns The quotient of its operands
  *
+ * @throws DivisionByZero: When `y` is zero
+ *
  * @since v0.6.0
  */
 @unsafe
 provide let (/) = (x: Uint32, y: Uint32) => {
   let xv = DS.Uint32.fromUint32(x)
   let yv = DS.Uint32.fromUint32(y)
+
+  if (WasmI32.eqz(yv)) {
+    throw Exception.DivisionByZero
+  }
+
   DS.Uint32.toUint32(xv / yv)
 }
 
@@ -191,12 +198,19 @@ provide let (/) = (x: Uint32, y: Uint32) => {
  * @param y: The second operand
  * @returns The remainder of its operands
  *
+ * @throws ModuloByZero: When `y` is zero
+ *
  * @since v0.6.0
  */
 @unsafe
 provide let rem = (x: Uint32, y: Uint32) => {
   let xv = DS.Uint32.fromUint32(x)
   let yv = DS.Uint32.fromUint32(y)
+
+  if (WasmI32.eqz(yv)) {
+    throw Exception.ModuloByZero
+  }
+
   DS.Uint32.toUint32(WasmI32.remU(xv, yv))
 }
 

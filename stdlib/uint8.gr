@@ -9,6 +9,7 @@
  */
 module Uint8
 
+from "@runtime/exception" include Exception
 from "@runtime/unsafe/wasmi32" include WasmI32
 use WasmI32.{
   (+),
@@ -157,6 +158,8 @@ provide let (*) = (x: Uint8, y: Uint8) => {
  * @param y: The second operand
  * @returns The quotient of its operands
  *
+ * @throws DivisionByZero: When `y` is zero
+ *
  * @example
  * use Uint8.{ (/) }
  * assert 5us / 2us == 2us
@@ -167,6 +170,11 @@ provide let (*) = (x: Uint8, y: Uint8) => {
 provide let (/) = (x: Uint8, y: Uint8) => {
   let x = untagUint8(x)
   let y = untagUint8(y)
+
+  if (WasmI32.eqz(y)) {
+    throw Exception.DivisionByZero
+  }
+
   tagUint8(x / y & _DATA_MASK)
 }
 
@@ -177,6 +185,8 @@ provide let (/) = (x: Uint8, y: Uint8) => {
  * @param y: The second operand
  * @returns The remainder of its operands
  *
+ * @throws ModuloByZero: When `y` is zero
+ *
  * @example Uint8.rem(5us, 2us) == 1us
  *
  * @since v0.6.0
@@ -185,6 +195,11 @@ provide let (/) = (x: Uint8, y: Uint8) => {
 provide let rem = (x: Uint8, y: Uint8) => {
   let x = untagUint8(x)
   let y = untagUint8(y)
+
+  if (WasmI32.eqz(y)) {
+    throw Exception.ModuloByZero
+  }
+
   tagUint8(WasmI32.remU(x, y))
 }
 

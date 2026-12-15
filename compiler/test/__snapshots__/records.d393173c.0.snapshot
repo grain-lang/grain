@@ -135,5 +135,5 @@ records › record_destruct_trailing
       (allocation_type GrainValue) (initial_value ()))
      ((id ((stamp 1116) (name baz))) (mutable_ true)
       (allocation_type GrainValue) (initial_value ()))))
-   (compilation_mode Normal) (type_metadata <opaque>)))
+   (tags ()) (compilation_mode Normal) (type_metadata <opaque>)))
  (signature <opaque>))

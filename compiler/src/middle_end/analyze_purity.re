@@ -141,11 +141,13 @@ module PurityArg: Anf_iterator.IterArgument = {
       | CArraySet(_)
       | CBoxAssign(_)
       | CAssign(_)
-      | CLocalAssign(_) => false
-      | CArrayGet(_)
+      | CLocalAssign(_)
+      | CArrayGet(_) => false
       | CArray(_)
       | CTuple(_)
       | CAdt(_)
+      | CException(_)
+      | CExceptionId(_)
       | CRecord(_)
       | CGetTupleItem(_) => true
       | CSetTupleItem(_) => false
@@ -170,6 +172,8 @@ module PurityArg: Anf_iterator.IterArgument = {
             branches,
           );
         List.for_all(x => x, branches_purities);
+      | CTry(_) => false
+      | CExceptionThrow(_) => false
       | CApp(_) => false
       | CLambda(_)
       | CNumber(_)

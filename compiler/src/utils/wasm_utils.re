@@ -22,7 +22,8 @@ type wasm_bin_section_type =
   | Element
   | Code
   | Data
-  | DataCount;
+  | DataCount
+  | Tag;
 
 [@deriving sexp]
 type wasm_bin_section = {
@@ -115,6 +116,7 @@ let section_type_of_int = (~pos=?, ~name=?) =>
   | 10 => Code
   | 11 => Data
   | 12 => DataCount
+  | 13 => Tag
   | n => raise(MalformedSectionType(n, pos));
 
 let get_wasm_sections = (~reset=false, inchan) => {

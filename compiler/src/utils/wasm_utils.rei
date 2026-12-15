@@ -21,7 +21,8 @@ type wasm_bin_section_type =
   | Element
   | Code
   | Data
-  | DataCount;
+  | DataCount
+  | Tag;
 
 [@deriving sexp]
 type wasm_bin_section = {

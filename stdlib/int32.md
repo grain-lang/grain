@@ -405,6 +405,12 @@ Returns:
 | ------- | ----------------------------- |
 | `Int32` | The remainder of its operands |
 
+Throws:
+
+`ModuloByZero`
+
+* When `y` is zero
+
 Examples:
 
 ```grain

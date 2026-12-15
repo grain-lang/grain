@@ -238,6 +238,9 @@ module MakeIterator =
     | TExpMatch(value, branches, _) =>
       iter_expression(value);
       iter_match_branches(branches);
+    | TExpTry(body, branches, _) =>
+      iter_expression(body);
+      iter_match_branches(branches);
     | TExpRecord(b, args) =>
       Option.iter(iter_expression, b);
       iter_record_fields(args);

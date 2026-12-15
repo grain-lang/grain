@@ -301,6 +301,12 @@ Returns:
 | ------- | ---------------------------- |
 | `Uint8` | The quotient of its operands |
 
+Throws:
+
+`DivisionByZero`
+
+* When `y` is zero
+
 Examples:
 
 ```grain
@@ -333,6 +339,12 @@ Returns:
 | type    | description                   |
 | ------- | ----------------------------- |
 | `Uint8` | The remainder of its operands |
+
+Throws:
+
+`ModuloByZero`
+
+* When `y` is zero
 
 Examples:
 

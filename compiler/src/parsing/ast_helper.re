@@ -322,6 +322,8 @@ module Expression = {
     mk(~loc, ~core_loc, ~attributes?, PExpLet(a, b, c));
   let match = (~loc, ~core_loc, ~attributes=?, a, b) =>
     mk(~loc, ~core_loc, ~attributes?, PExpMatch(a, b));
+  let try_ = (~loc, ~core_loc, ~attributes=?, a, b) =>
+    mk(~loc, ~core_loc, ~attributes?, PExpTry(a, b));
   let prim0 = (~loc, ~core_loc, ~attributes=?, a) =>
     mk(~loc, ~core_loc, ~attributes?, PExpPrim0(a));
   let prim1 = (~loc, ~core_loc, ~attributes=?, a, b) =>

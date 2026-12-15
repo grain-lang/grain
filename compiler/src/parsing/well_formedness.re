@@ -542,6 +542,12 @@ let malformed_return_statements = (errs, super) => {
       has_returning_branch(ifso) || has_returning_branch(ifnot)
     | PExpMatch(_, {txt: branches}) =>
       List.exists(branch => has_returning_branch(branch.pmb_body), branches)
+    | PExpTry(body, {txt: branches}) =>
+      has_returning_branch(body)
+      || List.exists(
+           branch => has_returning_branch(branch.pmb_body),
+           branches,
+         )
     | _ => false
     };
   };
@@ -572,6 +578,15 @@ let malformed_return_statements = (errs, super) => {
         acc,
         branches,
       )
+    | PExpTry(body, {txt: branches}) when has_returning_branch(exp) =>
+      let acc =
+        List.fold_left(
+          (acc, branch) =>
+            collect_non_returning_branches(branch.pmb_body, acc),
+          acc,
+          branches,
+        );
+      collect_non_returning_branches(body, acc);
     | _ => [exp, ...acc]
     };
   };

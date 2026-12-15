@@ -174,12 +174,19 @@ provide let (*) = (x: Uint64, y: Uint64) => {
  * @param y: The second operand
  * @returns The quotient of its operands
  *
+ * @throws DivisionByZero: When `y` is zero
+ *
  * @since v0.6.0
  */
 @unsafe
 provide let (/) = (x: Uint64, y: Uint64) => {
   let xv = DS.Uint64.fromUint64(x)
   let yv = DS.Uint64.fromUint64(y)
+
+  if (WasmI64.eqz(yv)) {
+    throw Exception.DivisionByZero
+  }
+
   DS.Uint64.toUint64(xv / yv)
 }
 
@@ -190,12 +197,19 @@ provide let (/) = (x: Uint64, y: Uint64) => {
  * @param y: The second operand
  * @returns The remainder of its operands
  *
+ * @throws ModuloByZero: When `y` is zero
+ *
  * @since v0.6.0
  */
 @unsafe
 provide let rem = (x: Uint64, y: Uint64) => {
   let xv = DS.Uint64.fromUint64(x)
   let yv = DS.Uint64.fromUint64(y)
+
+  if (WasmI64.eqz(yv)) {
+    throw Exception.ModuloByZero
+  }
+
   DS.Uint64.toUint64(WasmI64.remU(xv, yv))
 }
 

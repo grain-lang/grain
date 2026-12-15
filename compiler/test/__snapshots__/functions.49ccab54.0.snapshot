@@ -81,5 +81,5 @@ functions › curried_func
    (globals
     (((id ((stamp 1113) (name add))) (mutable_ true)
       (allocation_type GrainValue) (initial_value ()))))
-   (compilation_mode Normal) (type_metadata <opaque>)))
+   (tags ()) (compilation_mode Normal) (type_metadata <opaque>)))
  (signature <opaque>))

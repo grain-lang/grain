@@ -1,6 +1,11 @@
 const { readFile } = require("fs/promises");
 const { WASI } = require("wasi");
-const { argv, env } = require("process");
+const { argv, env, versions } = require("process");
+const v8 = require("v8");
+
+if (parseInt(versions.node) < 25) {
+  v8.setFlagsFromString("--experimental-wasm-exnref");
+}
 
 const preopens = JSON.parse(env.PREOPENS);
 const envVars = JSON.parse(env.ENV_VARS);
@@ -57,7 +62,7 @@ async function run(filename) {
   try {
     wasi.start(instance);
   } catch (err) {
-    console.error(err.stack);
+    console.error(err.stack ?? String(err));
     process.exitCode = 1;
     return;
   }

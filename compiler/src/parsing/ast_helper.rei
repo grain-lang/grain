@@ -254,6 +254,15 @@ module Expression: {
       location(list(match_branch))
     ) =>
     expression;
+  let try_:
+    (
+      ~loc: loc,
+      ~core_loc: loc,
+      ~attributes: attributes=?,
+      expression,
+      location(list(match_branch))
+    ) =>
+    expression;
   let prim0:
     (~loc: loc, ~core_loc: loc, ~attributes: attributes=?, prim0) => expression;
   let prim1:

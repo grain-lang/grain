@@ -569,6 +569,7 @@ and expression_desc =
   | PExpRecordSet(expression, loc(Identifier.t), expression)
   | PExpLet(rec_flag, mut_flag, list(value_binding))
   | PExpMatch(expression, loc(list(match_branch)))
+  | PExpTry(expression, loc(list(match_branch)))
   | PExpPrim0(prim0)
   | PExpPrim1(prim1, expression)
   | PExpPrim2(prim2, expression, expression)

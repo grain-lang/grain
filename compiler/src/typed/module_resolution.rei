@@ -6,7 +6,8 @@ let source_artifact_filename: (~ext: string, string) => string;
 
 let source_output_filename: (~ext: string, string) => string;
 
-let locate_object_file: (~loc: Grain_parsing.Location.t, string) => string;
+let locate_object_file:
+  (~loc: Grain_parsing.Location.t, ~base_dir: string=?, string) => string;
 
 let locate_unit_object_file: (~base_dir: string=?, string) => string;
 

@@ -6,6 +6,9 @@ open Grain_parsing;
 
 module StringSet = Set.Make(String);
 
+let predef_exn_tag_name = name =>
+  Ident.unique_name(Ident.create_persistent(name));
+
 /** Environment */
 
 type codegen_env = {
@@ -20,8 +23,18 @@ type codegen_env = {
   foreign_import_resolutions: ref(StringSet.t),
   global_import_resolutions: Hashtbl.t(string, string),
   func_import_resolutions: Hashtbl.t(string, string),
+  tag_import_resolutions: Hashtbl.t(string, string),
+  exceptions: exceptions_env,
   compilation_mode: Config.compilation_mode,
   types: core_reftypes,
+}
+
+and exceptions_env = {
+  ids: Hashtbl.t(string, int),
+  has_catch: bool,
+  tracks_active_tries: bool,
+  active_tries_on_return: option(binding),
+  active_tries_on_loop_exit: option(binding),
 }
 
 and core_reftypes = {
@@ -62,6 +75,7 @@ let grain_memory = "0";
 let page_size = 65536;
 
 let ref_any = () => Type.from_heap_type(Heap_type.any(), false);
+let ref_null_any = () => Type.from_heap_type(Heap_type.any(), true);
 let ref_i31 = () => Type.from_heap_type(Heap_type.i31(), false);
 
 let type_of_repr = repr => {
@@ -284,7 +298,14 @@ let load =
 };
 
 let write_universal_exports =
-    (~env, wasm_mod, {Cmi_format.cmi_sign}, all_exports, resolve) => {
+    (
+      ~env,
+      ~panic_on_uncaught_exception,
+      wasm_mod,
+      {Cmi_format.cmi_sign},
+      all_exports,
+      resolve,
+    ) => {
   open Types;
   open Type_utils;
   let export_map = Hashtbl.create(128);
@@ -301,6 +322,7 @@ let write_universal_exports =
             )
           // All functions have an associated global
           | WasmFunctionExport(_) => ()
+          | WasmTagExport(_) => ()
           }
         },
         exports,
@@ -391,7 +413,10 @@ let write_universal_exports =
           arg_types,
           result_types,
           [||],
-          function_body,
+          panic_on_uncaught_exception(
+            ~return_type=List.map(type_of_repr, rets),
+            function_body,
+          ),
         );
         if (! Config.use_start_section^ && name == grain_start) {
           raise(Error(val_loc, InvalidStartExport));
