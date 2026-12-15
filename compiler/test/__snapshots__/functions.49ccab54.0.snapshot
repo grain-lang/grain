@@ -14,7 +14,7 @@ functions › curried_func
                 (immediate_analyses ((last_usage Unknown)))))))))))))
       (stack_size
        ((stack_size_ref 0) (stack_size_i32 0) (stack_size_i64 0)
-        (stack_size_f32 0) (stack_size_f64 0)))
+        (stack_size_f32 0) (stack_size_f64 0) (stack_size_v128 0)))
       (attrs ()))
      ((id ((stamp 1123) (name func))) (name ())
       (args (GrainValue GrainValue)) (return_type (GrainValue)) (closure (1))
@@ -32,7 +32,7 @@ functions › curried_func
               (immediate_analyses ((last_usage Unknown)))))))))))
       (stack_size
        ((stack_size_ref 0) (stack_size_i32 0) (stack_size_i64 0)
-        (stack_size_f32 0) (stack_size_f64 0)))
+        (stack_size_f32 0) (stack_size_f64 0) (stack_size_v128 0)))
       (attrs ()))))
    (imports
     (((mimp_id ((stamp 1116) (name +))) (mimp_mod @std/pervasives.gr)
@@ -77,7 +77,7 @@ functions › curried_func
            (immediate_analyses ((last_usage Unknown)))))))))))
    (main_body_stack_size
     ((stack_size_ref 1) (stack_size_i32 0) (stack_size_i64 0)
-     (stack_size_f32 0) (stack_size_f64 0)))
+     (stack_size_f32 0) (stack_size_f64 0) (stack_size_v128 0)))
    (globals
     (((id ((stamp 1113) (name add))) (mutable_ true)
       (allocation_type GrainValue) (initial_value ()))))

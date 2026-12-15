@@ -24,6 +24,7 @@ describe("runtime", ({test, testSkip}) => {
   assertRuntime("unsafe/wasmf64.test");
   assertRuntime("unsafe/wasmi32.test");
   assertRuntime("unsafe/wasmi64.test");
+  assertRuntime("unsafe/wasmv128.test");
   assertRuntime("unsafe/wasmref.test");
   assertRuntime("unsafe/memory.test");
 

@@ -966,6 +966,8 @@ module MatchTreeCompiler = {
             ret_type: Grain_bool,
           })
         | PhysicalEquality(WasmRef) => Is
+        | PhysicalEquality(WasmV128) =>
+          failwith("Impossible: v128 values have no constant patterns")
         };
       let (const, const_setup) =
         switch (helpConst(const)) {
@@ -1281,7 +1283,7 @@ module MatchTreeCompiler = {
         let dummy_value =
           switch (allocation_type) {
           | GrainValue
-          | WasmValue(WasmRef) =>
+          | WasmValue(WasmRef | WasmV128) =>
             Imm.const(~loc=Location.dummy_loc, Const_void)
           | WasmValue(WasmI32) =>
             Imm.const(~loc=Location.dummy_loc, Const_wasmi32(0l))
@@ -1304,11 +1306,22 @@ module MatchTreeCompiler = {
             Nonglobal,
           );
         } else {
-          BLetMut(
-            id,
-            Comp.imm(~loc=Location.dummy_loc, ~allocation_type, dummy_value),
-            global,
-          );
+          let dummy_binding =
+            switch (allocation_type) {
+            | WasmValue(WasmV128) =>
+              let zero =
+                Imm.const(~loc=Location.dummy_loc, Const_wasmi64(0L));
+              Comp.prim2(
+                ~loc=Location.dummy_loc,
+                ~allocation_type,
+                WasmSimdConstI64x2,
+                zero,
+                zero,
+              );
+            | _ =>
+              Comp.imm(~loc=Location.dummy_loc, ~allocation_type, dummy_value)
+            };
+          BLetMut(id, dummy_binding, global);
         };
       };
       switch (pat.pat_desc) {

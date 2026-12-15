@@ -54,6 +54,7 @@ let grain_type_of_wasm_prim_type =
   | Wasm_int64 => Builtin_types.type_wasmi64
   | Wasm_float32 => Builtin_types.type_wasmf32
   | Wasm_float64 => Builtin_types.type_wasmf64
+  | Wasm_vec128 => Builtin_types.type_wasmv128
   | Grain_bool => Builtin_types.type_bool;
 
 let prim_type = (args, ret) =>
@@ -67,6 +68,9 @@ let prim_type = (args, ret) =>
       TComOk,
     ),
   );
+
+let lane_args = (count, ty) =>
+  List.init(count, index => (Printf.sprintf("lane%d", index), ty));
 
 let prim0_type =
   fun
@@ -353,6 +357,11 @@ let prim1_type =
       [("size", Builtin_types.type_wasmi32)],
       Builtin_types.type_wasmi32,
     )
+  | WasmUnaryV128({arg_type, ret_type}) =>
+    prim_type(
+      [("vec", grain_type_of_wasm_prim_type(arg_type))],
+      grain_type_of_wasm_prim_type(ret_type),
+    )
   | WasmRefArrayLen =>
     prim_type(
       [("array", Builtin_types.type_wasmref)],
@@ -418,13 +427,40 @@ let prim2_type =
   | WasmBinaryI32({arg_types: (arg1_type, arg2_type), ret_type})
   | WasmBinaryI64({arg_types: (arg1_type, arg2_type), ret_type})
   | WasmBinaryF32({arg_types: (arg1_type, arg2_type), ret_type})
-  | WasmBinaryF64({arg_types: (arg1_type, arg2_type), ret_type}) =>
+  | WasmBinaryF64({arg_types: (arg1_type, arg2_type), ret_type})
+  | WasmBinaryV128({arg_types: (arg1_type, arg2_type), ret_type}) =>
     prim_type(
       [
         ("left", grain_type_of_wasm_prim_type(arg1_type)),
         ("right", grain_type_of_wasm_prim_type(arg2_type)),
       ],
       grain_type_of_wasm_prim_type(ret_type),
+    )
+  | WasmSimdExtract({ret_type}) =>
+    prim_type(
+      [
+        ("vec", Builtin_types.type_wasmv128),
+        ("lane", Builtin_types.type_wasmi32),
+      ],
+      grain_type_of_wasm_prim_type(ret_type),
+    )
+  | WasmSimdShift(_) =>
+    prim_type(
+      [
+        ("vec", Builtin_types.type_wasmv128),
+        ("shift", Builtin_types.type_wasmi32),
+      ],
+      Builtin_types.type_wasmv128,
+    )
+  | WasmSimdConstI64x2 =>
+    prim_type(
+      lane_args(2, Builtin_types.type_wasmi64),
+      Builtin_types.type_wasmv128,
+    )
+  | WasmSimdConstF64x2 =>
+    prim_type(
+      lane_args(2, Builtin_types.type_wasmf64),
+      Builtin_types.type_wasmv128,
     )
   | WasmLoadI32(_) =>
     prim_type(
@@ -457,6 +493,15 @@ let prim2_type =
         ("offset", Builtin_types.type_wasmi32),
       ],
       Builtin_types.type_wasmf64,
+    )
+  | WasmLoadV128
+  | WasmSimdLoad(_) =>
+    prim_type(
+      [
+        ("ptr", Builtin_types.type_wasmi32),
+        ("offset", Builtin_types.type_wasmi32),
+      ],
+      Builtin_types.type_wasmv128,
     )
   | WasmRefArrayGet({array_type: Wasm_packed_i8}) =>
     prim_type(
@@ -517,6 +562,15 @@ let primn_type =
       [
         ("ptr", Builtin_types.type_wasmi32),
         ("value", Builtin_types.type_wasmf64),
+        ("offset", Builtin_types.type_wasmi32),
+      ],
+      Builtin_types.type_void,
+    )
+  | WasmStoreV128 =>
+    prim_type(
+      [
+        ("ptr", Builtin_types.type_wasmi32),
+        ("value", Builtin_types.type_wasmv128),
         ("offset", Builtin_types.type_wasmi32),
       ],
       Builtin_types.type_void,
@@ -593,6 +647,78 @@ let primn_type =
         ("length", Builtin_types.type_wasmi32),
       ],
       Builtin_types.type_void,
+    )
+  | WasmTernaryV128(_) =>
+    prim_type(
+      [
+        ("left", Builtin_types.type_wasmv128),
+        ("right", Builtin_types.type_wasmv128),
+        ("mask", Builtin_types.type_wasmv128),
+      ],
+      Builtin_types.type_wasmv128,
+    )
+  | WasmSimdReplace({arg_type}) =>
+    prim_type(
+      [
+        ("vec", Builtin_types.type_wasmv128),
+        ("lane", Builtin_types.type_wasmi32),
+        ("value", grain_type_of_wasm_prim_type(arg_type)),
+      ],
+      Builtin_types.type_wasmv128,
+    )
+  | WasmSimdShuffle =>
+    prim_type(
+      [
+        ("vec1", Builtin_types.type_wasmv128),
+        ("vec2", Builtin_types.type_wasmv128),
+        ...List.init(16, index =>
+             (
+               Printf.sprintf("laneIndex%d", index),
+               Builtin_types.type_wasmi32,
+             )
+           ),
+      ],
+      Builtin_types.type_wasmv128,
+    )
+  | WasmSimdLoadLane(_) =>
+    prim_type(
+      [
+        ("ptr", Builtin_types.type_wasmi32),
+        ("offset", Builtin_types.type_wasmi32),
+        ("lane", Builtin_types.type_wasmi32),
+        ("vec", Builtin_types.type_wasmv128),
+      ],
+      Builtin_types.type_wasmv128,
+    )
+  | WasmSimdStoreLane(_) =>
+    prim_type(
+      [
+        ("ptr", Builtin_types.type_wasmi32),
+        ("offset", Builtin_types.type_wasmi32),
+        ("lane", Builtin_types.type_wasmi32),
+        ("vec", Builtin_types.type_wasmv128),
+      ],
+      Builtin_types.type_void,
+    )
+  | WasmSimdConstI8x16 =>
+    prim_type(
+      lane_args(16, Builtin_types.type_wasmi32),
+      Builtin_types.type_wasmv128,
+    )
+  | WasmSimdConstI16x8 =>
+    prim_type(
+      lane_args(8, Builtin_types.type_wasmi32),
+      Builtin_types.type_wasmv128,
+    )
+  | WasmSimdConstI32x4 =>
+    prim_type(
+      lane_args(4, Builtin_types.type_wasmi32),
+      Builtin_types.type_wasmv128,
+    )
+  | WasmSimdConstF32x4 =>
+    prim_type(
+      lane_args(4, Builtin_types.type_wasmf32),
+      Builtin_types.type_wasmv128,
     )
   | AllocateAdt =>
     prim_type(

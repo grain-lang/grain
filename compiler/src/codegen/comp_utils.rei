@@ -63,6 +63,7 @@ let const_int32: int => Literal.t;
 let const_int64: int => Literal.t;
 let const_float32: float => Literal.t;
 let const_float64: float => Literal.t;
+let const_vec128: (int32, int32, int32, int32) => Literal.t;
 
 let compile_const: (Module.t, constant) => Expression.t;
 

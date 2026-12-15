@@ -105,6 +105,7 @@ let init_codegen_env =
       stack_size_i64: 0,
       stack_size_f32: 0,
       stack_size_f64: 0,
+      stack_size_v128: 0,
     },
     backpatches: ref([]),
     foreign_import_resolutions: ref(StringSet.empty),
@@ -310,6 +311,16 @@ let compile_bind =
         + env.stack_size.stack_size_i64
         + env.stack_size.stack_size_f32
         + Int32.to_int(i)
+      | Types.WasmValue(WasmV128) =>
+        env.num_args
+        + env.num_closure_args
+        + Array.length(swap_slots)
+        + env.stack_size.stack_size_ref
+        + env.stack_size.stack_size_i32
+        + env.stack_size.stack_size_i64
+        + env.stack_size.stack_size_f32
+        + env.stack_size.stack_size_f64
+        + Int32.to_int(i)
       };
     switch (action) {
     | BindGet => get_slot(slot, typ)
@@ -397,6 +408,7 @@ let swap_help = (~action, ~ty as typ=Types.GrainValue, wasm_mod, env, idx) =>
       env,
       MSwapBind(Int32.of_int(idx + swap_f64_offset), typ),
     );
+  | Types.WasmValue(WasmV128) => raise(Not_found)
   };
 
 let get_swap = (~ty as typ=Types.GrainValue, wasm_mod, env, idx) =>
@@ -1686,7 +1698,8 @@ let compile_prim1 = (wasm_mod, env, p1, arg, loc): Expression.t => {
   | WasmUnaryI32({wasm_op, ret_type})
   | WasmUnaryI64({wasm_op, ret_type})
   | WasmUnaryF32({wasm_op, ret_type})
-  | WasmUnaryF64({wasm_op, ret_type}) =>
+  | WasmUnaryF64({wasm_op, ret_type})
+  | WasmUnaryV128({wasm_op, ret_type}) =>
     compile_wasm_prim1(wasm_mod, env, wasm_op, ret_type, compiled_arg)
   | WasmRefArrayLen =>
     Expression.Array.len(
@@ -1700,74 +1713,71 @@ let compile_prim1 = (wasm_mod, env, p1, arg, loc): Expression.t => {
   };
 };
 
-let compile_wasm_load =
-    (~sz=?, ~ty=?, ~signed=?, wasm_mod, compiled_arg1, compiled_arg2, offset) => {
+let compile_memory_address = (wasm_mod, env, ptr, offset) =>
   switch (offset.immediate_desc) {
-  | MImmConst(MConstWasmI32(offset)) =>
-    load(
-      ~sz?,
-      ~ty?,
-      ~signed?,
-      ~offset=Int32.to_int(offset),
-      wasm_mod,
-      compiled_arg1(),
+  | MImmConst(MConstWasmI32(offset)) => (
+      compile_imm(wasm_mod, env, ptr),
+      Int32.to_int(offset),
     )
-  | _ =>
-    load(
-      ~sz?,
-      ~ty?,
-      ~signed?,
-      wasm_mod,
+  | _ => (
       Expression.Binary.make(
         wasm_mod,
         Op.add_int32,
-        compiled_arg1(),
-        compiled_arg2(),
+        compile_imm(wasm_mod, env, ptr),
+        compile_imm(wasm_mod, env, offset),
       ),
+      0,
     )
   };
+
+let compile_wasm_load = (~sz=?, ~ty=?, ~signed=?, wasm_mod, env, ptr, offset) => {
+  let (address, offset) = compile_memory_address(wasm_mod, env, ptr, offset);
+  load(~sz?, ~ty?, ~signed?, ~offset, wasm_mod, address);
 };
 
 let compile_wasm_store = (~sz=?, ~ty=?, wasm_mod, env, args) => {
-  switch (List.nth(args, 2).immediate_desc) {
-  | MImmConst(MConstWasmI32(offset)) =>
-    Expression.Block.make(
+  let (address, offset) =
+    compile_memory_address(
       wasm_mod,
-      Some(gensym_label("wasm_prim_store")),
-      [
-        store(
-          ~sz?,
-          ~ty?,
-          ~offset=Int32.to_int(offset),
-          wasm_mod,
-          compile_imm(wasm_mod, env, List.nth(args, 0)),
-          compile_imm(wasm_mod, env, List.nth(args, 1)),
-        ),
-        const_void(wasm_mod),
-      ],
-    )
+      env,
+      List.nth(args, 0),
+      List.nth(args, 2),
+    );
+  Expression.Block.make(
+    wasm_mod,
+    Some(gensym_label("wasm_prim_store")),
+    [
+      store(
+        ~sz?,
+        ~ty?,
+        ~offset,
+        wasm_mod,
+        address,
+        compile_imm(wasm_mod, env, List.nth(args, 1)),
+      ),
+      const_void(wasm_mod),
+    ],
+  );
+};
 
-  | _ =>
-    Expression.Block.make(
+let compile_wasm_simd_load_store_lane = (wasm_mod, env, wasm_op, args) => {
+  let (address, offset) =
+    compile_memory_address(
       wasm_mod,
-      Some(gensym_label("wasm_prim_store")),
-      [
-        store(
-          ~sz?,
-          ~ty?,
-          wasm_mod,
-          Expression.Binary.make(
-            wasm_mod,
-            Op.add_int32,
-            compile_imm(wasm_mod, env, List.nth(args, 0)),
-            compile_imm(wasm_mod, env, List.nth(args, 2)),
-          ),
-          compile_imm(wasm_mod, env, List.nth(args, 1)),
-        ),
-        const_void(wasm_mod),
-      ],
-    )
-  };
+      env,
+      List.nth(args, 0),
+      List.nth(args, 1),
+    );
+  Expression.SIMD_load_store_lane.make(
+    wasm_mod,
+    get_op(wasm_op),
+    offset,
+    natural_alignment(wasm_op),
+    immediate_int(List.nth(args, 2)),
+    address,
+    compile_imm(wasm_mod, env, List.nth(args, 3)),
+    grain_memory,
+  );
 };
 
 let compile_prim2 = (wasm_mod, env: codegen_env, p2, arg1, arg2): Expression.t => {
@@ -1887,45 +1897,31 @@ let compile_prim2 = (wasm_mod, env: codegen_env, p2, arg1, arg2): Expression.t =
       ],
     )
   | WasmLoadI32({sz, signed}) =>
-    compile_wasm_load(
-      ~sz,
-      ~ty=Type.int32,
-      ~signed,
-      wasm_mod,
-      compiled_arg1,
-      compiled_arg2,
-      arg2,
-    )
+    compile_wasm_load(~sz, ~ty=Type.int32, ~signed, wasm_mod, env, arg1, arg2)
   | WasmLoadI64({sz, signed}) =>
-    compile_wasm_load(
-      ~sz,
-      ~ty=Type.int64,
-      ~signed,
-      wasm_mod,
-      compiled_arg1,
-      compiled_arg2,
-      arg2,
-    )
+    compile_wasm_load(~sz, ~ty=Type.int64, ~signed, wasm_mod, env, arg1, arg2)
   | WasmLoadF32 =>
-    compile_wasm_load(
-      ~ty=Type.float32,
-      wasm_mod,
-      compiled_arg1,
-      compiled_arg2,
-      arg2,
-    )
+    compile_wasm_load(~ty=Type.float32, wasm_mod, env, arg1, arg2)
   | WasmLoadF64 =>
-    compile_wasm_load(
-      ~ty=Type.float64,
+    compile_wasm_load(~ty=Type.float64, wasm_mod, env, arg1, arg2)
+  | WasmLoadV128 =>
+    compile_wasm_load(~ty=Type.vec128, wasm_mod, env, arg1, arg2)
+  | WasmSimdLoad({wasm_op}) =>
+    let (address, offset) =
+      compile_memory_address(wasm_mod, env, arg1, arg2);
+    Expression.SIMD_load.make(
       wasm_mod,
-      compiled_arg1,
-      compiled_arg2,
-      arg2,
-    )
+      get_op(wasm_op),
+      offset,
+      natural_alignment(wasm_op),
+      address,
+      grain_memory,
+    );
   | WasmBinaryI32({wasm_op, ret_type})
   | WasmBinaryI64({wasm_op, ret_type})
   | WasmBinaryF32({wasm_op, ret_type})
-  | WasmBinaryF64({wasm_op, ret_type}) =>
+  | WasmBinaryF64({wasm_op, ret_type})
+  | WasmBinaryV128({wasm_op, ret_type}) =>
     compile_wasm_prim2(
       wasm_mod,
       env,
@@ -1943,6 +1939,19 @@ let compile_prim2 = (wasm_mod, env: codegen_env, p2, arg1, arg2): Expression.t =
       array_type,
       signed,
     );
+  | WasmSimdExtract({wasm_op}) =>
+    compile_wasm_simd_extract(wasm_mod, wasm_op, compiled_arg1(), arg2)
+  | WasmSimdShift({wasm_op}) =>
+    Expression.SIMD_shift.make(
+      wasm_mod,
+      get_op(wasm_op),
+      compiled_arg1(),
+      compiled_arg2(),
+    )
+  | WasmSimdConstI64x2 =>
+    compile_wasm_simd_const(wasm_mod, I64x2, [arg1, arg2])
+  | WasmSimdConstF64x2 =>
+    compile_wasm_simd_const(wasm_mod, F64x2, [arg1, arg2])
   };
 };
 
@@ -1954,6 +1963,7 @@ let compile_primn = (wasm_mod, env: codegen_env, p, args): Expression.t => {
     compile_wasm_store(~sz, ~ty=Type.int64, wasm_mod, env, args)
   | WasmStoreF32 => compile_wasm_store(~ty=Type.float32, wasm_mod, env, args)
   | WasmStoreF64 => compile_wasm_store(~ty=Type.float64, wasm_mod, env, args)
+  | WasmStoreV128 => compile_wasm_store(~ty=Type.vec128, wasm_mod, env, args)
   | WasmMemoryCopy =>
     Expression.Block.make(
       wasm_mod,
@@ -2110,6 +2120,44 @@ let compile_primn = (wasm_mod, env: codegen_env, p, args): Expression.t => {
       ]),
       Type.get_heap_type(env.types.grain_record),
     );
+  | WasmTernaryV128({wasm_op}) =>
+    compile_wasm_simd_ternary(
+      wasm_mod,
+      wasm_op,
+      compile_imm(wasm_mod, env, List.nth(args, 0)),
+      compile_imm(wasm_mod, env, List.nth(args, 1)),
+      compile_imm(wasm_mod, env, List.nth(args, 2)),
+    )
+  | WasmSimdShuffle =>
+    compile_wasm_simd_shuffle(
+      wasm_mod,
+      compile_imm(wasm_mod, env, List.nth(args, 0)),
+      compile_imm(wasm_mod, env, List.nth(args, 1)),
+      List.tl(List.tl(args)),
+    )
+  | WasmSimdReplace({wasm_op}) =>
+    compile_wasm_simd_replace(
+      wasm_mod,
+      wasm_op,
+      compile_imm(wasm_mod, env, List.nth(args, 0)),
+      List.nth(args, 1),
+      compile_imm(wasm_mod, env, List.nth(args, 2)),
+    )
+  | WasmSimdLoadLane({wasm_op}) =>
+    compile_wasm_simd_load_store_lane(wasm_mod, env, wasm_op, args)
+  | WasmSimdStoreLane({wasm_op}) =>
+    Expression.Block.make(
+      wasm_mod,
+      None,
+      [
+        compile_wasm_simd_load_store_lane(wasm_mod, env, wasm_op, args),
+        const_void(wasm_mod),
+      ],
+    )
+  | WasmSimdConstI8x16 => compile_wasm_simd_const(wasm_mod, I8x16, args)
+  | WasmSimdConstI16x8 => compile_wasm_simd_const(wasm_mod, I16x8, args)
+  | WasmSimdConstI32x4 => compile_wasm_simd_const(wasm_mod, I32x4, args)
+  | WasmSimdConstF32x4 => compile_wasm_simd_const(wasm_mod, F32x4, args)
   };
 };
 
@@ -2735,6 +2783,7 @@ let compile_function =
       Array.make(stack_size.stack_size_i64, Type.int64),
       Array.make(stack_size.stack_size_f32, Type.float32),
       Array.make(stack_size.stack_size_f64, Type.float64),
+      Array.make(stack_size.stack_size_v128, Type.vec128),
     ]
     |> Array.concat;
   let func_ref =
@@ -3020,6 +3069,7 @@ let default_features = [
   Module.Feature.gc,
   Module.Feature.bulk_memory,
   Module.Feature.bulk_memory_opt,
+  Module.Feature.simd128,
 ];
 
 exception WasmRunnerError(Module.t, option(string), string);

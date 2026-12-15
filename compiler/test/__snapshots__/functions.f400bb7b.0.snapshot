@@ -173,7 +173,7 @@ functions › lam_destructure_6
               (immediate_analyses ((last_usage Unknown)))))))))))
       (stack_size
        ((stack_size_ref 13) (stack_size_i32 0) (stack_size_i64 0)
-        (stack_size_f32 0) (stack_size_f64 0)))
+        (stack_size_f32 0) (stack_size_f64 0) (stack_size_v128 0)))
       (attrs ()))))
    (imports
     (((mimp_id ((stamp 1119) (name +))) (mimp_mod @std/pervasives.gr)
@@ -229,7 +229,7 @@ functions › lam_destructure_6
            (immediate_analyses ((last_usage Unknown)))))))))))
    (main_body_stack_size
     ((stack_size_ref 2) (stack_size_i32 0) (stack_size_i64 0)
-     (stack_size_f32 0) (stack_size_f64 0)))
+     (stack_size_f32 0) (stack_size_f64 0) (stack_size_v128 0)))
    (globals
     (((id ((stamp 1113) (name foo))) (mutable_ true)
       (allocation_type GrainValue) (initial_value ()))))
