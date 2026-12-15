@@ -78,6 +78,12 @@ describe("stdlib", ({test, testSkip}) => {
   assertStdlib("bytes.test");
   assertStdlib("buffer.test");
   assertStdlib("char.test");
+  assertStdlib(
+    ~stdin_input=
+      "line input\nprompt input\n12.5\n12\nnot a number\n42\nff\nnot a number\n3.14\ntrue\nTruE\nt\ny\n1\nfalse\nfALSe\nf\nn\n0\nmaybe\none, two,three\n",
+    ~snapshot=true,
+    "console.test",
+  );
   assertStdlib("exception.test");
   assertStdlib("float32.test");
   assertStdlib("float64.test");

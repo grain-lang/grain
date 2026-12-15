@@ -1,0 +1,661 @@
+/**
+ * Utilities for working with Console input and output.
+ *
+ * The Console module provides functions for reading input from the console and printing output to the
+ * console. It also includes a Styled submodule for printing stylized text using ANSI escape codes.
+ *
+ * @example from "@std/console" include Console
+ *
+ * @example Console.output("Hello, world!")
+ * @example Console.readLine(prompt=Some("Enter your name: "))
+ * @example Console.readBoolean(prompt=Some("Enter a y/n: "))
+ *
+ * @since v0.8.0
+ */
+module Console
+
+from "@runtime/wasi" include Wasi
+from "@runtime/string" include String as RuntimeString
+from "@std/wasi/event" include Event
+from "@std/wasi/file" include File
+from "@std/buffer" include Buffer
+from "@std/string" include String
+from "@std/number" include Number
+from "@std/array" include Array
+
+/**
+ * An error indicating that the input provided was not a valid number format.
+ * @since v0.8.0
+ */
+provide exception InvalidNumberInput(Number.ParseIntError)
+/**
+ * An error indicating that the input provided was not a valid boolean format.
+ * @since v0.8.0
+ */
+provide exception InvalidBooleanInput(String)
+
+/**
+ * Prints the given string to the console.
+ *
+ * @param str: The string to print
+ * @param suffix: An optional suffix to print after the string. Defaults to a newline.
+ *
+ * @since v0.8.0
+ */
+provide let output = RuntimeString.printString
+
+/**
+ * Styled output module for printing stylized text in the console using ANSI escape codes.
+ *
+ * @example
+ * use Console.{ module Styled }
+ * use Styled.{ (++), type Color, type StyledDocument, text, fg }
+ * let document = text("[")
+ *   ++ fg(Red, text("Error"))
+ *   ++ text("]: An error occurred.")
+ * Styled.output(document)
+ *
+ * @since v0.8.0
+ */
+provide module Styled {
+  /** A console foreground or background color. */
+  provide enum Color {
+    /** The terminal's default color. */
+    Default,
+    Black,
+    Red,
+    Green,
+    Yellow,
+    Blue,
+    Magenta,
+    Cyan,
+    White,
+    LightBlack,
+    LightRed,
+    LightGreen,
+    LightYellow,
+    LightBlue,
+    LightMagenta,
+    LightCyan,
+    LightWhite,
+    /** An indexed 256-color palette entry. */
+    Indexed(Uint8),
+    /** An RGB color. */
+    RGB(Uint8, Uint8, Uint8),
+  }
+
+  /**
+   * A document representing styled text for console output.
+   * @since v0.8.0
+   */
+  abstract enum rec StyledDocument {
+    Text(String),
+    Concat(List<StyledDocument>),
+    Fg(Color, StyledDocument),
+    Bg(Color, StyledDocument),
+    Bold(StyledDocument),
+    Faint(StyledDocument),
+    Italic(StyledDocument),
+    Underline(StyledDocument),
+    Blink(StyledDocument),
+    Invert(StyledDocument),
+    CrossedOut(StyledDocument),
+    Framed(StyledDocument),
+  }
+
+  /**
+   * The configuration for the styled output.
+   * @since v0.8.0
+   */
+  provide record Config {
+    colors: Bool,
+    advanced: Bool,
+  }
+  /**
+   * The default configuration for the styled output.
+   * @since v0.8.0
+   */
+  provide let defaultConfig = { colors: true, advanced: true }: Config
+
+  // Internal AScii escape sequence generation functions
+  let sequence = (code, buffer) => {
+    Buffer.addString("\x1B[", buffer)
+    Buffer.addString(code, buffer)
+    Buffer.addChar('m', buffer)
+  }
+  let fgSequence = (color, buffer) => {
+    match (color) {
+      Default => sequence("39", buffer),
+      Black => sequence("30", buffer),
+      Red => sequence("31", buffer),
+      Green => sequence("32", buffer),
+      Yellow => sequence("33", buffer),
+      Blue => sequence("34", buffer),
+      Magenta => sequence("35", buffer),
+      Cyan => sequence("36", buffer),
+      White => sequence("37", buffer),
+      LightBlack => sequence("90", buffer),
+      LightRed => sequence("91", buffer),
+      LightGreen => sequence("92", buffer),
+      LightYellow => sequence("93", buffer),
+      LightBlue => sequence("94", buffer),
+      LightMagenta => sequence("95", buffer),
+      LightCyan => sequence("96", buffer),
+      LightWhite => sequence("97", buffer),
+      Indexed(index) => {
+        Buffer.addString("\x1B[38;5;", buffer)
+        Buffer.addString(toString(index), buffer)
+        Buffer.addChar('m', buffer)
+      },
+      RGB(r, g, b) => {
+        Buffer.addString("\x1B[38;2;", buffer)
+        Buffer.addString(toString(r), buffer)
+        Buffer.addChar(';', buffer)
+        Buffer.addString(toString(g), buffer)
+        Buffer.addChar(';', buffer)
+        Buffer.addString(toString(b), buffer)
+        Buffer.addChar('m', buffer)
+      },
+    }
+  }
+  let bgSequence = (color, buffer) => {
+    match (color) {
+      Default => sequence("49", buffer),
+      Black => sequence("40", buffer),
+      Red => sequence("41", buffer),
+      Green => sequence("42", buffer),
+      Yellow => sequence("43", buffer),
+      Blue => sequence("44", buffer),
+      Magenta => sequence("45", buffer),
+      Cyan => sequence("46", buffer),
+      White => sequence("47", buffer),
+      LightBlack => sequence("100", buffer),
+      LightRed => sequence("101", buffer),
+      LightGreen => sequence("102", buffer),
+      LightYellow => sequence("103", buffer),
+      LightBlue => sequence("104", buffer),
+      LightMagenta => sequence("105", buffer),
+      LightCyan => sequence("106", buffer),
+      LightWhite => sequence("107", buffer),
+      Indexed(index) => {
+        Buffer.addString("\x1B[48;5;", buffer)
+        Buffer.addString(toString(index), buffer)
+        Buffer.addChar('m', buffer)
+      },
+      RGB(r, g, b) => {
+        Buffer.addString("\x1B[48;2;", buffer)
+        Buffer.addString(toString(r), buffer)
+        Buffer.addChar(';', buffer)
+        Buffer.addString(toString(g), buffer)
+        Buffer.addChar(';', buffer)
+        Buffer.addString(toString(b), buffer)
+        Buffer.addChar('m', buffer)
+      },
+    }
+  }
+
+  // Internal renderer
+
+  /** The state of attributes while rendering. */
+  record AttributeState {
+    bold: Bool,
+    faint: Bool,
+    italic: Bool,
+    underline: Bool,
+    blink: Bool,
+    invert: Bool,
+    crossedOut: Bool,
+    framed: Bool,
+  }
+
+  let rec render = (document, buffer, config, fg, bg, attrs) => {
+    match (document) {
+      Text(value) => Buffer.addString(value, buffer),
+      Concat(documents) => {
+        let mut documents = documents
+        while (true) {
+          match (documents) {
+            [] => break,
+            [document, ...rest] => {
+              render(document, buffer, config, fg, bg, attrs)
+              documents = rest
+            },
+          }
+        }
+      },
+      Fg(color, child) => {
+        if (config.colors && fg != Some(color)) fgSequence(color, buffer)
+        render(
+          child,
+          buffer,
+          config,
+          if (config.colors) Some(color) else fg,
+          bg,
+          attrs
+        )
+        if (config.colors && fg != Some(color)) {
+          match (fg) {
+            Some(parentColor) => fgSequence(parentColor, buffer),
+            None => fgSequence(Default, buffer),
+          }
+        }
+      },
+      Bg(color, child) => {
+        if (config.colors && bg != Some(color)) bgSequence(color, buffer)
+        render(
+          child,
+          buffer,
+          config,
+          fg,
+          if (config.colors) Some(color) else bg,
+          attrs
+        )
+        if (config.colors && bg != Some(color)) {
+          match (bg) {
+            Some(parentColor) => bgSequence(parentColor, buffer),
+            None => bgSequence(Default, buffer),
+          }
+        }
+      },
+      Bold(child) =>
+        renderAttribute(
+          child,
+          "1",
+          "22",
+          attrs.bold,
+          { ...attrs, bold: true },
+          buffer,
+          config,
+          fg,
+          bg,
+          attrs
+        ),
+      Faint(child) =>
+        renderAttribute(
+          child,
+          "2",
+          "22",
+          attrs.faint,
+          { ...attrs, faint: true },
+          buffer,
+          config,
+          fg,
+          bg,
+          attrs
+        ),
+      Italic(child) =>
+        renderAttribute(
+          child,
+          "3",
+          "23",
+          attrs.italic,
+          { ...attrs, italic: true },
+          buffer,
+          config,
+          fg,
+          bg,
+          attrs
+        ),
+      Underline(child) =>
+        renderAttribute(
+          child,
+          "4",
+          "24",
+          attrs.underline,
+          { ...attrs, underline: true },
+          buffer,
+          config,
+          fg,
+          bg,
+          attrs
+        ),
+      Blink(child) =>
+        renderAttribute(
+          child,
+          "5",
+          "25",
+          attrs.blink,
+          { ...attrs, blink: true },
+          buffer,
+          config,
+          fg,
+          bg,
+          attrs
+        ),
+      Invert(child) =>
+        renderAttribute(
+          child,
+          "7",
+          "27",
+          attrs.invert,
+          { ...attrs, invert: true },
+          buffer,
+          config,
+          fg,
+          bg,
+          attrs
+        ),
+      CrossedOut(child) =>
+        renderAttribute(
+          child,
+          "9",
+          "29",
+          attrs.crossedOut,
+          { ...attrs, crossedOut: true },
+          buffer,
+          config,
+          fg,
+          bg,
+          attrs
+        ),
+      Framed(child) =>
+        renderAttribute(
+          child,
+          "51",
+          "54",
+          attrs.framed,
+          { ...attrs, framed: true },
+          buffer,
+          config,
+          fg,
+          bg,
+          attrs
+        ),
+    }
+  }
+  and renderAttribute = (
+    child,
+    onCode,
+    offCode,
+    active,
+    nextAttrs,
+    buffer,
+    config,
+    fg,
+    bg,
+    attrs,
+  ) => {
+    let enabled = onCode == "1" || onCode == "2" || config.advanced
+    if (enabled && !active) sequence(onCode, buffer)
+    render(child, buffer, config, fg, bg, if (enabled) nextAttrs else attrs)
+    if (enabled && !active) {
+      sequence(offCode, buffer)
+      if (onCode == "1" && attrs.faint) sequence("2", buffer)
+      if (onCode == "2" && attrs.bold) sequence("1", buffer)
+    }
+  }
+
+  // Builder helpers
+  /**
+   * Creates a `StyledDocument` containing the given string.
+   *
+   * @param str: The string to include in the `StyledDocument`.
+   * @returns A `StyledDocument` containing the given string.
+   *
+   * @since v0.8.0
+   */
+  provide let text = str => Text(str)
+  /**
+   * Concatenates two `StyledDocument`s.
+   *
+   * @param left: The first `StyledDocument`.
+   * @param right: The second `StyledDocument`.
+   * @returns The concatenated result.
+   *
+   * @since v0.8.0
+   */
+  provide let (++) = (left, right) => Concat([left, right])
+  /**
+   * Sets the foreground color of a `StyledDocument`.
+   *
+   * @param color: The color to set.
+   * @param child: The `StyledDocument` to apply the color to.
+   * @returns A `StyledDocument` with the specified foreground color.
+   *
+   * @since v0.8.0
+   */
+  provide let fg = (color, child) => Fg(color, child)
+  /**
+   * Sets the background color of a `StyledDocument`.
+   *
+   * @param color: The color to set.
+   * @param child: The `StyledDocument` to apply the color to.
+   * @returns A `StyledDocument` with the specified background color.
+   *
+   * @since v0.8.0
+   */
+  provide let bg = (color, child) => Bg(color, child)
+  /**
+   * Applies bold styling to a `StyledDocument`.
+   * @param child: The `StyledDocument` to apply bold styling to.
+   * @returns A `StyledDocument` with bold styling.
+   * @since v0.8.0
+   */
+  provide let bold = child => Bold(child)
+  /**
+   * Applies faint styling to a `StyledDocument`.
+   * @param child: The `StyledDocument` to apply faint styling to.
+   * @returns A `StyledDocument` with faint styling.
+   * @since v0.8.0
+   */
+  provide let faint = child => Faint(child)
+  /**
+   * Applies italic styling to a `StyledDocument`.
+   * @param child: The `StyledDocument` to apply italic styling to.
+   * @returns A `StyledDocument` with italic styling.
+   * @since v0.8.0
+   */
+  provide let italic = child => Italic(child)
+  /**
+   * Applies underline styling to a `StyledDocument`.
+   * @param child: The `StyledDocument` to apply underline styling to.
+   * @returns A `StyledDocument` with underline styling.
+   * @since v0.8.0
+   */
+  provide let underline = child => Underline(child)
+  /**
+   * Applies blink styling to a `StyledDocument`.
+   * @param child: The `StyledDocument` to apply blink styling to.
+   * @returns A `StyledDocument` with blink styling.
+   * @since v0.8.0
+   */
+  provide let blink = child => Blink(child)
+  /**
+   * Applies invert styling to a `StyledDocument`.
+   * @param child: The `StyledDocument` to apply invert styling to.
+   * @returns A `StyledDocument` with invert styling.
+   * @since v0.8.0
+   */
+  provide let invert = child => Invert(child)
+  /**
+   * Applies crossed-out styling to a `StyledDocument`.
+   * @param child: The `StyledDocument` to apply crossed-out styling to.
+   * @returns A `StyledDocument` with crossed-out styling.
+   * @since v0.8.0
+   */
+  provide let crossedOut = child => CrossedOut(child)
+  /**
+   * Applies framed styling to a `StyledDocument`.
+   * @param child: The `StyledDocument` to apply framed styling to.
+   * @returns A `StyledDocument` with framed styling.
+   * @since v0.8.0
+   */
+  provide let framed = child => Framed(child)
+
+  // Emitter
+  /**
+   * Outputs a `StyledDocument` using the selected terminal feature configuration.
+   *
+   * @param document: The `StyledDocument` to output.
+   * @param suffix: An optional suffix to print after the document. Defaults to a newline.
+   * @param config: The terminal feature configuration. Defaults to `Styled.defaultConfig`.
+   *
+   * @since v0.8.0
+   */
+  provide let output = (document, suffix="\n", config=defaultConfig) => {
+    let buf = Buffer.make(0)
+    render(
+      document,
+      buf,
+      config,
+      None,
+      None,
+      {
+        bold: false,
+        faint: false,
+        italic: false,
+        underline: false,
+        blink: false,
+        invert: false,
+        crossedOut: false,
+        framed: false,
+      }: AttributeState
+    )
+    output(Buffer.toString(buf), suffix=suffix)
+  }
+}
+
+/**
+ * Reads a line of input from the console.
+ * @param prompt: An optional prompt to display when reading the line.
+ * @returns `Ok(input)` if the line was read successfully, or `Err(wasiError)` if an error occurred.
+ *
+ * @since v0.8.0
+ */
+provide let readLine = (prompt=None) => {
+  match (prompt) {
+    Some(prompt) => output(prompt, suffix=""),
+    None => void,
+  }
+
+  let readEvent = {
+    id: 0L,
+    contents: Event.SubscriptionFdRead{ fileDescriptor: File.stdin },
+  }: Event.Subscription
+  let output = Buffer.make(8)
+  while (true) {
+    match (Event.pollOneoff([readEvent])) {
+      Ok([{ error: 0, _ } as event, ..._]) => void,
+      Ok([event, ..._]) => return Err(Wasi.SystemError(event.error)),
+      Err(error) => return Err(error),
+      Ok([]) => fail "Impossible: pollOneoff returned empty array",
+    }
+    match (File.fdRead(File.stdin, 1)) {
+      Ok((b"\n", 1)) => break,
+      Ok((bytes, count)) => {
+        if (count == 0) break
+        Buffer.addBytes(bytes, output)
+      },
+      Err(error) => return Err(error),
+    }
+  }
+  // Strip possible \r from \r\n line endings on Windows
+  let str = Buffer.toString(output)
+  if (String.endsWith(str, "\r")) {
+    return Ok(String.slice(start=0, end=String.length(str) - 1, str))
+  } else {
+    return Ok(str)
+  }
+}
+
+/**
+ * Reads a number from the console.
+ *
+ * Numbers must be in a format accepted by `Number.parse`.
+ *
+ * @param prompt: An optional prompt to display when reading the number.
+ * @returns `Ok(number)` if the number was read successfully, or `Err(error)` if an error occurred.
+ *
+ * @since v0.8.0
+ */
+provide let readNumber = (prompt=None) => {
+  match (readLine(prompt=prompt)) {
+    Ok(line) => {
+      match (Number.parse(line)) {
+        Ok(number) => return Ok(number),
+        Err(error) => return Err(InvalidNumberInput(error)),
+      }
+    },
+    Err(error) => return Err(error),
+  }
+}
+
+/**
+ * Reads an integer from the console.
+ *
+ * Integer numbers must be in a format accepted by `Number.parseInt`.
+ *
+ * @param prompt: An optional prompt to display when reading the integer.
+ * @param radix: The radix (base) to use when parsing the integer. Defaults to 10.
+ * @returns `Ok(integer)` if the integer was read successfully, or `Err(error)` if an error occurred.
+ *
+ * @since v0.8.0
+ */
+provide let readInteger = (prompt=None, radix=10) => {
+  match (readLine(prompt=prompt)) {
+    Ok(line) => {
+      match (Number.parseInt(line, radix=radix)) {
+        Ok(number) => return Ok(number),
+        Err(error) => return Err(InvalidNumberInput(error)),
+      }
+    },
+    Err(error) => return Err(error),
+  }
+}
+
+/**
+ * Reads a boolean from the console.
+ *
+ * Boolean values map according to the following rules (non case sensitive):
+ * - true: true
+ * - y: true
+ * - t: true
+ * - 1: true
+ * - false: false
+ * - n: false
+ * - f: false
+ * - 0: false
+ *
+ * @param prompt: An optional prompt to display when reading the boolean.
+ * @returns `Ok(boolean)` if the boolean was read successfully, or `Err(error)` if an error occurred.
+ *
+ * @since v0.8.0
+ */
+provide let readBoolean = (prompt=None) => {
+  match (readLine(prompt=prompt)) {
+    Ok(line) => {
+      let line = String.toAsciiLowercase(line)
+      match (line) {
+        "true" => return Ok(true),
+        "y" => return Ok(true),
+        "t" => return Ok(true),
+        "1" => return Ok(true),
+        "false" => return Ok(false),
+        "n" => return Ok(false),
+        "f" => return Ok(false),
+        "0" => return Ok(false),
+        _ => return Err(InvalidBooleanInput(line)),
+      }
+    },
+    Err(error) => return Err(error),
+  }
+}
+
+/**
+ * Reads a list from the console.
+ *
+ * Similar to `readLine`, but splits the input line into a list of strings using a comma as the separator.
+ *
+ * @param prompt: An optional prompt to display when reading the list.
+ * @returns `Ok(list)` if the list was read successfully, or `Err(error)` if an error occurred.
+ *
+ * @since v0.8.0
+ */
+provide let readList = (prompt=None) => {
+  match (readLine(prompt=prompt)) {
+    Ok(line) => {
+      return Ok(Array.toList(String.split(",", line)))
+    },
+    Err(error) => return Err(error),
+  }
+}

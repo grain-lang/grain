@@ -55,29 +55,19 @@ provide let concat = (str1: String, str2: String) => {
 
 provide { toString }
 
-/**
- * Prints the given operand to the console. Works for any type. Internally, calls `toString`
- * on the operand, so a better representation of data type will be printed if those types
- * are provided from the module.
- *
- * @param value: The operand
- * @param suffix: The string to print after the argument
- *
- * @since v0.1.0
- * @history v0.6.0: Added support for custom suffixes
- */
+/** Prints a raw string to the console. */
 @unsafe
-provide let print = (value, suffix="\n") => {
+provide let printString = (str: String, suffix="\n") => {
   use WasmI32.{ (+) }
-  // First convert the value to string, if it isn't one already.
-  let valueRef = DS.String.getData(DS.String.fromGrain(toString(value)))
+  // Join the value and suffix into a single string to minimize the number of writes.
+  let strRef = DS.String.getData(DS.String.fromGrain(str))
   let suffixRef = DS.String.getData(DS.String.fromGrain(suffix))
-  let valueLength = WasmArrayRef.length(valueRef)
+  let strLength = WasmArrayRef.length(strRef)
   let suffixLength = WasmArrayRef.length(suffixRef)
-  let length = valueLength + suffixLength
+  let length = strLength + suffixLength
   let ptr = Malloc.malloc(length)
-  Memory.copyRefArrayToLinearMemory(ptr, valueRef, valueLength)
-  Memory.copyRefArrayToLinearMemory(ptr + valueLength, suffixRef, suffixLength)
+  Memory.copyRefArrayToLinearMemory(ptr, strRef, strLength)
+  Memory.copyRefArrayToLinearMemory(ptr + strLength, suffixRef, suffixLength)
 
   // iov: [<ptr to string> <nbytes of string>]
   // buf: <iov> <written>
@@ -94,4 +84,19 @@ provide let print = (value, suffix="\n") => {
   Malloc.free(ptr)
 
   void
+}
+
+/**
+ * Prints the given operand to the console. Works for any type. Internally, calls `toString`
+ * on the operand, so a better representation of data type will be printed if those types
+ * are provided from the module.
+ *
+ * @param value: The operand
+ * @param suffix: The string to print after the argument
+ *
+ * @since v0.1.0
+ * @history v0.6.0: Added support for custom suffixes
+ */
+provide let print = (value, suffix="\n") => {
+  printString(toString(value), suffix=suffix)
 }

@@ -1,0 +1,148 @@
+module ConsoleTest
+
+from "@std/console" include Console
+use Console.{ module Styled }
+use Styled.{ (++) }
+
+// Output and suffix behavior.
+Console.output("console output", suffix="!")
+Console.output("newline output")
+
+// Console.Styled
+module ConsoleStyledTest {
+  use Console.{ module Styled }
+  use Styled.{ (++) }
+
+  // Builder helpers, foreground and background colors, and suffix handling.
+  let text = Styled.text
+  let document = text("plain ")
+    ++ Styled.fg(Styled.Red, text("red"))
+    ++ text(" ")
+    ++ Styled.bg(Styled.Blue, text("blue background"))
+  Styled.output(document, suffix="\n")
+
+  // Indexed and RGB colors.
+  Styled.output(
+    Styled.fg(Styled.Indexed(196us), text("indexed foreground"))
+      ++ text(" ")
+      ++ Styled.bg(Styled.RGB(12us, 34us, 56us), text("RGB background")),
+    config={ colors: true, advanced: true }
+  )
+
+  // Every named color variant.
+  Styled.output(
+    Styled.fg(Styled.Default, text("default"))
+      ++ Styled.fg(Styled.Black, text(" black"))
+      ++ Styled.fg(Styled.Red, text(" red"))
+      ++ Styled.fg(Styled.Green, text(" green"))
+      ++ Styled.fg(Styled.Yellow, text(" yellow"))
+      ++ Styled.fg(Styled.Blue, text(" blue"))
+      ++ Styled.fg(Styled.Magenta, text(" magenta"))
+      ++ Styled.fg(Styled.Cyan, text(" cyan"))
+      ++ Styled.fg(Styled.White, text(" white"))
+      ++ Styled.fg(Styled.LightBlack, text(" light black"))
+      ++ Styled.fg(Styled.LightRed, text(" light red"))
+      ++ Styled.fg(Styled.LightGreen, text(" light green"))
+      ++ Styled.fg(Styled.LightYellow, text(" light yellow"))
+      ++ Styled.fg(Styled.LightBlue, text(" light blue"))
+      ++ Styled.fg(Styled.LightMagenta, text(" light magenta"))
+      ++ Styled.fg(Styled.LightCyan, text(" light cyan"))
+      ++ Styled.fg(Styled.LightWhite, text(" light white")),
+    suffix="",
+    config={ colors: true, advanced: true }
+  )
+
+  // Nested styles restore the parent foreground and then the terminal default.
+  Styled.output(
+    Styled.fg(
+      Styled.Green,
+      text("green ")
+        ++ Styled.fg(Styled.Red, text("red"))
+        ++ text(" green again")
+    )
+      ++ text(" default again"),
+    config={ colors: true, advanced: true }
+  )
+
+  // Repeated styles avoid redundant transitions; bold and faint share reset 22.
+  Styled.output(
+    Styled.bold(
+      text("bold ") ++ Styled.bold(text("still bold")) ++ text(" bold")
+    )
+      ++ Styled.faint(text("faint")),
+    config={ colors: true, advanced: true }
+  )
+  Styled.output(
+    Styled.bold(Styled.faint(text("bold and faint")) ++ text(" bold only"))
+      ++ Styled.faint(text("faint only")),
+    config={ colors: true, advanced: true }
+  )
+
+  // All advanced attributes and independent feature flags.
+  Styled.output(
+    Styled.italic(text("italic "))
+      ++ Styled.underline(text("underline "))
+      ++ Styled.blink(text("blink "))
+      ++ Styled.invert(text("invert "))
+      ++ Styled.crossedOut(text("crossed out "))
+      ++ Styled.framed(text("framed")),
+    config={ colors: true, advanced: true }
+  )
+  Styled.output(
+    Styled.fg(
+      Styled.Red,
+      Styled.bg(Styled.Blue, Styled.bold(text("bold without colors")))
+    )
+      ++ Styled.italic(text(" advanced style")),
+    config={ colors: false, advanced: true }
+  )
+  Styled.output(
+    Styled.bold(text("basic attribute"))
+      ++ Styled.italic(text(" advanced attribute suppressed"))
+      ++ Styled.fg(Styled.Red, text(" color suppressed")),
+    config={ colors: false, advanced: false }
+  )
+}
+
+// Console.readLine
+assert Console.readLine() == Ok("line input") // stdin: "line input"
+assert Console.readLine(prompt=Some("prompt: ")) == Ok("prompt input") // stdin: "prompt input"
+
+// Console.readNumber
+assert Console.readNumber() == Ok(12.5) // stdin: "12.5"
+assert Console.readNumber() == Ok(12) // stdin: "12"
+match (Console.readNumber()) { // stdin: "not a number"
+  Err(Console.InvalidNumberInput(_)) => assert true,
+  _ => assert false,
+}
+
+// Console.reaedInteger
+assert Console.readInteger() == Ok(42) // stdin: "42"
+assert Console.readInteger(radix=16) == Ok(255) // stdin: "ff"
+match (Console.readInteger()) { // stdin: "not a number"
+  Err(Console.InvalidNumberInput(_)) => assert true,
+  _ => assert false,
+}
+match (Console.readInteger()) { // stdin: "3.14"
+  Err(Console.InvalidNumberInput(_)) => assert true,
+  _ => assert false,
+}
+
+// Boolean parsing is case insensitive and accepts every documented spelling.
+assert Console.readBoolean() == Ok(true) // stdin: "true"
+assert Console.readBoolean() == Ok(true) // stdin: "TruE"
+assert Console.readBoolean() == Ok(true) // stdin: "t"
+assert Console.readBoolean() == Ok(true) // stdin: "y"
+assert Console.readBoolean() == Ok(true) // stdin: "1"
+assert Console.readBoolean() == Ok(false) // stdin: "false"
+assert Console.readBoolean() == Ok(false) // stdin: "fALSe"
+assert Console.readBoolean() == Ok(false) // stdin: "f"
+assert Console.readBoolean() == Ok(false) // stdin: "n"
+assert Console.readBoolean() == Ok(false) // stdin: "0"
+match (Console.readBoolean()) { // stdin: "maybe"
+  Err(Console.InvalidBooleanInput(_)) => assert true,
+  _ => assert false,
+}
+
+// Lists are split at commas without trimming fields.
+assert Console.readList() == Ok(["one", " two", "three"]) // stdin: "one, two,three"

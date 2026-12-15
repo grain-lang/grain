@@ -227,6 +227,7 @@ let open_process = (~stdin_input=?, args) => {
   | Some(input) =>
     output_string(stdin, input);
     flush(stdin);
+    close_out(stdin);
   };
 
   let current_time = Unix.time();
@@ -269,7 +270,7 @@ let open_process = (~stdin_input=?, args) => {
   (code, out, err);
 };
 
-let run = (~extra_args=[||], file) => {
+let run = (~extra_args=[||], ~stdin_input=?, file) => {
   let stdlib =
     Filepath.to_string(Option.get(Grain_utils.Config.stdlib_dir^));
 
@@ -297,9 +298,21 @@ let run = (~extra_args=[||], file) => {
       extra_args,
     ]);
 
-  let (code, out, err) = open_process(cmd);
+  let (code, out, err) = open_process(~stdin_input?, cmd);
 
-  (out ++ err, code);
+  let output = out ++ err;
+  let escaped_output = Buffer.create(String.length(output));
+  String.iter(
+    character =>
+      if (character == '\027') {
+        Buffer.add_string(escaped_output, "\\x1b");
+      } else {
+        Buffer.add_char(escaped_output, character);
+      },
+    output,
+  );
+
+  (Buffer.contents(escaped_output), code);
 };
 
 let call_exports = (file, export_names) => {
@@ -579,7 +592,7 @@ let makeFileErrorRunner = (test, name, filename, expected) => {
   );
 };
 
-let makeStdlibRunner = (test, ~code=0, name) => {
+let makeStdlibRunner = (test, ~code=0, ~stdin_input=?, ~snapshot=false, name) => {
   test(name, ({expect}) => {
     Config.preserve_all_configs(() => {
       // Run stdlib suites in release mode
@@ -587,8 +600,12 @@ let makeStdlibRunner = (test, ~code=0, name) => {
       let infile = stdlibfile(name);
       let outfile = wasmfile(name);
       ignore @@ compile_file(~link=true, infile, outfile);
-      let (result, exit_code) = run(outfile);
-      expect.string(result).toEqual("");
+      let (result, exit_code) = run(~stdin_input?, outfile);
+      if (snapshot) {
+        expect.string(result).toMatchSnapshot();
+      } else {
+        expect.string(result).toEqual("");
+      };
       expect.int(exit_code).toBe(code);
     })
   });
