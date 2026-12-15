@@ -303,7 +303,7 @@ provide let (>=) = (x: Char, y: Char) => {
 /**
  * Utilities for working with ASCII characters.
  *
- * @example Char.Ascii.isAscii('1')
+ * @example Char.Ascii.isValid('1')
  *
  * @since v0.7.0
  */
