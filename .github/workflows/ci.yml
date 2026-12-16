@@ -13,14 +13,20 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
+  # Only the Linux JS build packages binaries for all six targets.
+  # Keep it separate so package tests don't wait for macOS and Windows.
+  build-linux:
+    name: linux-x64
+    uses: ./.github/workflows/build.yml
+    with:
+      os: blacksmith-4vcpu-ubuntu-2604
+
   build:
     name: ${{ matrix.platform }}
     strategy:
       fail-fast: false
       matrix:
         include:
-          - platform: linux-x64
-            runner: blacksmith-4vcpu-ubuntu-2604
           - platform: mac-arm64
             runner: blacksmith-6vcpu-macos-26
           - platform: win-x64
@@ -55,7 +61,7 @@ jobs:
             runner: windows-11-arm
             ext: .exe
             archive: zip
-    needs: [build]
+    needs: [build-linux]
     uses: ./.github/workflows/test-pkg.yml
     with:
       target: ${{ matrix.target }}
