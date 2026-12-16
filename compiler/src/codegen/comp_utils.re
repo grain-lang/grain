@@ -337,14 +337,7 @@ let write_universal_exports =
           );
 
         let get_closure = () =>
-          Expression.Ref.cast(
-            wasm_mod,
-            Expression.Global_get.make(wasm_mod, internal_name, ref_any()),
-            Type.from_heap_type(
-              env.types.grain_closure_full(functype),
-              false,
-            ),
-          );
+          Expression.Global_get.make(wasm_mod, internal_name, ref_any());
         let arguments = [get_closure(), ...arguments];
         let function_call =
           switch (direct) {
@@ -356,15 +349,17 @@ let write_universal_exports =
               call_result_types,
             )
           | Indirect =>
+            let closure_type =
+              Type.from_heap_type(
+                env.types.grain_closure_full(functype),
+                false,
+              );
             let func_ptr =
               Expression.Struct.get(
                 wasm_mod,
                 3,
-                get_closure(),
-                Type.from_heap_type(
-                  env.types.grain_closure_full(functype),
-                  false,
-                ),
+                Expression.Ref.cast(wasm_mod, get_closure(), closure_type),
+                closure_type,
                 false,
               );
             Expression.Call_ref.make(
