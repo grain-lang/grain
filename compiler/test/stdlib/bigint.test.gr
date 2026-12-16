@@ -149,6 +149,8 @@ assert 5t + 10t == 15t
 assert 0xFFFFFFFFFFFFFFFFt + 0t == 0xFFFFFFFFFFFFFFFFt
 assert 0t + 0xFFFFFFFFFFFFFFFFt == 0xFFFFFFFFFFFFFFFFt
 assert 0xFFFFFFFFFFFFFFFFt + 0xFFFFFFFFFFFFFFFFt == 0x1fffffffffffffffet
+assert 0xfffffffffffffffffffffffffffffffft + 0xfffffffffffffffffffffffffffffffft
+  == 0x1fffffffffffffffffffffffffffffffet
 // mul
 assert 0xFFFFFFFFFFFFFFFFt * 0xFFFFFFFFFFFFFFFFt
   == 0xfffffffffffffffe0000000000000001t

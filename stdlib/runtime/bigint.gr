@@ -830,10 +830,11 @@ let unsignedAdd = (num1, num2) => {
     } else {
       getLimb(num2, i)
     }
-    let z = limb1 + limb2 + carry
-    setLimb(dest, i, z)
+    let limbSum = limb1 + limb2
+    let sum = limbSum + carry
+    setLimb(dest, i, sum)
     use WasmI64.{ ltU as (<) }
-    carry = if (z < limb1 || z < limb2 || z < carry) 1N else 0N
+    carry = if (limbSum < limb1 || sum < limbSum) 1N else 0N
   }
   // handle remaining carry (resize if needed)
   if (carry != 0N) {
