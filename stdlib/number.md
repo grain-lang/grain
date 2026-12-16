@@ -600,9 +600,17 @@ Number.exp(10) == 22026.465794806703
 
 ### Number.**sqrt**
 
-<details disabled>
-<summary tabindex="-1">Added in <code>0.4.0</code></summary>
-No other changes yet.
+<details>
+<summary>Added in <code>0.4.0</code></summary>
+<table>
+<thead>
+<tr><th>version</th><th>changes</th></tr>
+</thead>
+<tbody>
+<tr><td><code>next</code></td><td>Integer perfect squares of any size now return their exact root instead of trapping</td></tr>
+<tr><td><code>next</code></td><td>Rationals and integers that are not perfect squares now always return a float</td></tr>
+</tbody>
+</table>
 </details>
 
 ```grain
@@ -619,9 +627,9 @@ Parameters:
 
 Returns:
 
-| type     | description                    |
-| -------- | ------------------------------ |
-| `Number` | The square root of the operand |
+| type     | description                                                                                             |
+| -------- | ------------------------------------------------------------------------------------------------------- |
+| `Number` | The square root of the operand, exact if the operand is an integer perfect square and a float otherwise |
 
 Examples:
 

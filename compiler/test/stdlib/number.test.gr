@@ -243,6 +243,49 @@ assert Number.sqrt(2/4) == 0.7071067811865476
 assert Number.sqrt(9266609011276477657) == 3044110545.180066
 assert Number.sqrt(Infinity) == Infinity
 assert Number.isNaN(Number.sqrt(NaN))
+let isExactSqrt = (x, root) => {
+  let result = Number.sqrt(x)
+  Number.isInteger(result) && result == root
+}
+let isFloatSqrt = (x, root) => {
+  let result = Number.sqrt(x)
+  Number.isFloat(result) && result == root
+}
+assert isExactSqrt(0, 0)
+assert isExactSqrt(25, 5)
+assert isExactSqrt(2 ** 52, 2 ** 26)
+assert isExactSqrt(94906267 ** 2, 94906267)
+assert isExactSqrt(3037000499 ** 2, 3037000499)
+assert isExactSqrt((2 ** 32 - 1) ** 2, 2 ** 32 - 1)
+assert isExactSqrt((2 ** 40 + 1) ** 2, 2 ** 40 + 1)
+assert isExactSqrt(10 ** 40, 10 ** 20)
+assert isExactSqrt((2 ** 63 - 1) ** 2, 2 ** 63 - 1)
+assert isExactSqrt(2 ** 126, 2 ** 63)
+assert isExactSqrt((2 ** 128 - 1) ** 2, 2 ** 128 - 1)
+assert isExactSqrt(10 ** 400, 10 ** 200)
+assert isFloatSqrt(2 ** 52 - 1, 67108863.99999999)
+assert isFloatSqrt(2 ** 52 + 1, 67108864.0)
+assert isFloatSqrt(94906265 ** 2 + 1, 94906265.0)
+assert isFloatSqrt(94906267 ** 2 - 1, 94906267.0)
+assert isFloatSqrt(94906267 ** 2 + 1, 94906267.0)
+assert isFloatSqrt(3037000499 ** 2 - 1, 3037000499.0)
+assert isFloatSqrt(3037000499 ** 2 + 1, 3037000499.0)
+assert isFloatSqrt(9223372036854775807, 3037000499.97605)
+assert isFloatSqrt((2 ** 32 - 1) ** 2 + 1, 4294967295.0)
+assert isFloatSqrt(2 ** 64 - 1, 4294967296.0)
+assert Number.isFloat(Number.sqrt((2 ** 40 + 1) ** 2 + 1))
+assert Number.isFloat(Number.sqrt(10 ** 40 - 1))
+assert Number.isFloat(Number.sqrt(10 ** 40 + 1))
+assert Number.isFloat(Number.sqrt(2 ** 126 + 1))
+assert Number.isFloat(Number.sqrt(10 ** 400 + 1))
+assert Number.isNaN(Number.sqrt(-4))
+assert Number.isNaN(Number.sqrt(Number.neg(10 ** 40)))
+assert isFloatSqrt(1/4, 0.5)
+assert isFloatSqrt(9/4, 1.5)
+assert isFloatSqrt(4 + 1 / (10 ** 18), 2.0)
+assert isFloatSqrt(10 ** 18 / 9, 333333333.3333333)
+assert Number.isFloat(Number.sqrt(10 ** 80 / 9))
+assert Number.isFloat(Number.sqrt(10 ** 100 / 9))
 // min
 assert Number.min(5, 5) == 5
 assert Number.min(5, 6) == 5

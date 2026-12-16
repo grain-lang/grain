@@ -1787,3 +1787,36 @@ provide let mod = (num1, num2) => {
   let (_, r) = division(num1, num2, true)
   r
 }
+
+@unsafe
+let newtonSqrtStep = (num, estimate) => {
+  shrS(add(estimate, quot(num, estimate)), 1n)
+}
+
+@unsafe
+let rec descendToSqrt = (num, upperBound) => {
+  let next = newtonSqrtStep(num, upperBound)
+  if (lt(next, upperBound)) descendToSqrt(num, next) else upperBound
+}
+
+@unsafe
+provide let sqrt = num => {
+  // PRECONDITION: num is non-negative
+  use WasmI32.{ (*), (-), (<<), (>>>), gtU as (>) }
+  let num = trimNumber(num)
+  let numLimbs = getSize(num)
+  if (WasmI32.eqz(numLimbs)) {
+    num
+  } else {
+    let topLimb = getLimb(num, numLimbs - 1n)
+    let bitLength = numLimbs * 64n - WasmI32.wrapI64(WasmI64.clz(topLimb))
+    let halfShift = if (bitLength > 64n) (bitLength - 63n) >>> 1n else 0n
+    let leadingBits = getLimb(shrS(num, halfShift << 1n), 0n)
+    let leadingRoot = WasmI64.truncF64U(
+      WasmF64.sqrt(WasmF64.convertI64U(leadingBits))
+    )
+    let estimate = shl(makeWrappedUint64(leadingRoot), halfShift)
+    // By AM-GM no Newton step undershoots the root, so one step yields an upper bound
+    descendToSqrt(num, newtonSqrtStep(num, estimate))
+  }
+}

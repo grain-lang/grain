@@ -338,3 +338,9 @@ rem: (num1: WasmRef, num2: WasmRef) => WasmRef
 mod: (num1: WasmRef, num2: WasmRef) => WasmRef
 ```
 
+### Bigint.**sqrt**
+
+```grain
+sqrt: (num: WasmRef) => WasmRef
+```
+

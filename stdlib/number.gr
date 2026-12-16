@@ -37,13 +37,17 @@ from "@runtime/unsafe/dataStructures" include DataStructures as DS
 from "@runtime/numbers" include Numbers
 use Numbers.{
   coerceNumberToWasmF64,
+  coerceNumberToWasmI64,
+  coerceBigIntToNumber,
   reducedInteger,
   isFloat,
   isInteger,
+  isBigInt,
   isRational,
   isBoxedNumber,
   isNaN,
 }
+from "@runtime/bigint" include Bigint as BI
 from "@runtime/atoi/parse" include Parse as Atoi
 from "@runtime/atof/parse" include Parse as Atof
 from "@runtime/unsafe/tags" include Tags
@@ -288,23 +292,35 @@ provide let exp = power => {
  * Computes the square root of its operand.
  *
  * @param x: The number to square root
- * @returns The square root of the operand
+ * @returns The square root of the operand, exact if the operand is an integer perfect square and a float otherwise
  *
  * @example Number.sqrt(25) == 5
  *
  * @since v0.4.0
+ * @history v0.8.0: Integer perfect squares of any size now return their exact root instead of trapping
+ * @history v0.8.0: Rationals and integers that are not perfect squares now always return a float
  */
 @unsafe
 provide let sqrt = (x: Number) => {
   use WasmF64.{ (==) }
   let xval = coerceNumberToWasmF64(x)
-  let x = WasmRef.fromGrain(x)
   let sqrtd = WasmF64.sqrt(xval)
-  if (!isFloat(x) && sqrtd == WasmF64.trunc(sqrtd)) {
-    WasmRef.toGrain(reducedInteger(WasmI64.truncF64S(sqrtd))): Number
-  } else {
-    WasmRef.toGrain(DS.Float64.make(sqrtd)): Number
+  let xRef = WasmRef.fromGrain(x)
+  if (isBigInt(x)) {
+    if (!BI.isNegative(xRef)) {
+      let root = BI.sqrt(xRef)
+      if (BI.eq(BI.mul(root, root), xRef)) {
+        return coerceBigIntToNumber(WasmRef.toGrain(root): BigInt)
+      }
+    }
+  } else if (isInteger(xRef) && sqrtd == WasmF64.trunc(sqrtd)) {
+    use WasmI64.{ (*), (==) }
+    let root = WasmI64.truncF64S(sqrtd)
+    if (root * root == coerceNumberToWasmI64(x)) {
+      return WasmRef.toGrain(reducedInteger(root)): Number
+    }
   }
+  return WasmRef.toGrain(DS.Float64.make(sqrtd)): Number
 }
 
 /**
