@@ -21,32 +21,28 @@ type known_callee = {
 };
 
 type dependency = {
-  dep_id: int,
+  linked_name_suffix: string,
   compilation_mode: Config.compilation_mode,
-  linked_names: Hashtbl.t(string, string),
-  global_accesses: Hashtbl.t(string, global_access),
-  known_callees: Hashtbl.t(string, known_callee),
+  global_accesses: String_tbl.t(global_access),
+  known_callees: String_tbl.t(known_callee),
 };
 
 let create_dependency = (dep_id, compilation_mode) => {
-  dep_id,
+  linked_name_suffix: Linkedtree.internal_name_suffix(dep_id),
   compilation_mode,
-  linked_names: Hashtbl.create(64),
-  global_accesses: Hashtbl.create(64),
-  known_callees: Hashtbl.create(64),
+  global_accesses: String_tbl.create(64),
+  known_callees: String_tbl.create(64),
 };
 
 type data_segments = {
-  segment_names: Hashtbl.t(string, string),
+  segment_names: String_tbl.t(string),
   mutable reversed_pending: list(Grist.data),
 };
 
 type module_env = {
-  func_import_resolutions: Hashtbl.t(string, string),
-  global_import_resolutions: Hashtbl.t(string, string),
-  resolved_funcs: Hashtbl.t(string, string),
-  resolved_globals: Hashtbl.t(string, string),
-  deduplicated_imports: Hashtbl.t(string, unit),
+  func_import_resolutions: String_tbl.t(string),
+  global_import_resolutions: String_tbl.t(string),
+  deduplicated_imports: String_tbl.t(unit),
   types: Grist_types.t,
   data_segments,
 };
@@ -71,10 +67,9 @@ type swap_slots = {
 };
 
 type function_plan = {
-  symbol: Grist.symbol,
+  declaration: Grist.funcdecl,
   dependency,
   args: list(Types.allocation_type),
-  results: list(Types.allocation_type),
   closure_size: option(int),
   body: block,
   stack_size,
@@ -97,12 +92,10 @@ type function_env = {
 let create_module_env = (linked_program: Linkedtree.linked_program) => {
   func_import_resolutions: linked_program.func_import_resolutions,
   global_import_resolutions: linked_program.global_import_resolutions,
-  resolved_funcs: Hashtbl.create(1024),
-  resolved_globals: Hashtbl.create(1024),
-  deduplicated_imports: Hashtbl.create(64),
+  deduplicated_imports: String_tbl.create(64),
   types: Grist_types.create(),
   data_segments: {
-    segment_names: Hashtbl.create(64),
+    segment_names: String_tbl.create(64),
     reversed_pending: [],
   },
 };
@@ -113,43 +106,19 @@ let take_pending_datas = data_segments => {
   pending;
 };
 
-let linked_name = (dependency, id) =>
-  switch (Hashtbl.find_opt(dependency.linked_names, id)) {
-  | Some(name) => name
-  | None =>
-    let name = Linkedtree.internal_name(id, dependency.dep_id);
-    Hashtbl.add(dependency.linked_names, id, name);
-    name;
-  };
+let linked_name = (dependency, id) => id ++ dependency.linked_name_suffix;
 
 let rec follow_resolutions = (resolutions, name) =>
-  switch (Hashtbl.find_opt(resolutions, name)) {
+  switch (String_tbl.find_opt(resolutions, name)) {
   | Some(resolution) => follow_resolutions(resolutions, resolution)
   | None => name
   };
 
-let resolve = (resolved, resolutions, name) =>
-  switch (Hashtbl.find_opt(resolved, name)) {
-  | Some(resolution) => resolution
-  | None =>
-    let resolution = follow_resolutions(resolutions, name);
-    Hashtbl.add(resolved, name, resolution);
-    resolution;
-  };
-
 let resolve_func = (module_env, name) =>
-  resolve(
-    module_env.resolved_funcs,
-    module_env.func_import_resolutions,
-    name,
-  );
+  follow_resolutions(module_env.func_import_resolutions, name);
 
 let resolve_global = (module_env, name) =>
-  resolve(
-    module_env.resolved_globals,
-    module_env.global_import_resolutions,
-    name,
-  );
+  follow_resolutions(module_env.global_import_resolutions, name);
 
 let located = Builder.located;
 let local_get = Builder.local_get;
@@ -390,7 +359,7 @@ let binding_repr = binding =>
   };
 
 let global_access = (env, name) =>
-  switch (Hashtbl.find_opt(env.dependency.global_accesses, name)) {
+  switch (String_tbl.find_opt(env.dependency.global_accesses, name)) {
   | Some(access) => access
   | None =>
     let resolved =
@@ -399,7 +368,7 @@ let global_access = (env, name) =>
       get_global: located(GlobalGet(resolved)),
       set_global: located(GlobalSet(resolved)),
     };
-    Hashtbl.add(env.dependency.global_accesses, name, access);
+    String_tbl.add(env.dependency.global_accesses, name, access);
     access;
   };
 
@@ -584,12 +553,13 @@ let allocate_adt = (env, type_hash, type_id, variant, elements) => {
 };
 
 let data_segment = (data_segments, contents) =>
-  switch (Hashtbl.find_opt(data_segments.segment_names, contents)) {
+  switch (String_tbl.find_opt(data_segments.segment_names, contents)) {
   | Some(name) => name
   | None =>
     let name =
-      "data." ++ string_of_int(Hashtbl.length(data_segments.segment_names));
-    Hashtbl.add(data_segments.segment_names, contents, name);
+      "data."
+      ++ string_of_int(String_tbl.length(data_segments.segment_names));
+    String_tbl.add(data_segments.segment_names, contents, name);
     data_segments.reversed_pending = [
       {
         data_name: Grist.sym(name),
@@ -1525,7 +1495,7 @@ let finish_call = (env, ~tail, ~call, ~return_call, results) =>
   };
 
 let known_callee = (env, func) =>
-  switch (Hashtbl.find_opt(env.dependency.known_callees, func)) {
+  switch (String_tbl.find_opt(env.dependency.known_callees, func)) {
   | Some(callee) => callee
   | None =>
     let resolved =
@@ -1534,7 +1504,7 @@ let known_callee = (env, func) =>
       call: located(Call(resolved)),
       return_call: located(ReturnCall(resolved)),
     };
-    Hashtbl.add(env.dependency.known_callees, func, callee);
+    String_tbl.add(env.dependency.known_callees, func, callee);
     callee;
   };
 
@@ -1571,7 +1541,7 @@ let call_raw = (env, func, results, args) => {
   if (resolved_name == func_name) {
     compile_args(env, args);
     emit(env, Call(func));
-  } else if (Hashtbl.mem(env.module_env.deduplicated_imports, func_name)) {
+  } else if (String_tbl.mem(env.module_env.deduplicated_imports, func_name)) {
     compile_args(env, args);
     emit(env, Call(resolved_name));
   } else {
@@ -1948,19 +1918,17 @@ let unpack_closure = env =>
     emit_located(env, local_set(env.num_args + slot));
   };
 
-let function_type = (module_env, plan: function_plan) =>
-  Grist_types.function_type(
-    module_env.types,
-    Grist_types.signature_of_allocation_types(plan.args, plan.results),
-  );
-
-let declare_function = (module_env, plan: function_plan): Grist.funcdecl => {
-  declared_name: plan.symbol,
-  declared_type: Some(function_type(module_env, plan)),
-  declared_params:
-    List.map(Grist_types.valtype_of_allocation_type, plan.args),
-  declared_results:
-    List.map(Grist_types.valtype_of_allocation_type, plan.results),
+let declare_function = (module_env, symbol, args, results): Grist.funcdecl => {
+  declared_name: symbol,
+  declared_type:
+    Some(
+      Grist_types.function_type(
+        module_env.types,
+        Grist_types.signature_of_allocation_types(args, results),
+      ),
+    ),
+  declared_params: List.map(Grist_types.valtype_of_allocation_type, args),
+  declared_results: List.map(Grist_types.valtype_of_allocation_type, results),
 };
 
 let with_source_names = (env, plan: function_plan, func: Grist.func) => {
@@ -2029,12 +1997,11 @@ let compile_function = (module_env, plan: function_plan): Grist.func => {
   ignore(compile_block(env, plan.body));
   let func: Grist.func = {
     ...Grist.func0,
-    func_name: plan.symbol,
+    func_name: plan.declaration.declared_name,
     func_return_label: return_label,
-    func_type: Some(function_type(module_env, plan)),
+    func_type: plan.declaration.declared_type,
     func_params: function_params(plan.args),
-    func_results:
-      List.map(Grist_types.valtype_of_allocation_type, plan.results),
+    func_results: plan.declaration.declared_results,
     func_locals:
       function_locals(~num_args, ~num_closure_args, env, plan.stack_size),
     func_body: Builder.finish(env.builder),

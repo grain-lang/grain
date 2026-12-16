@@ -51,15 +51,19 @@ let compile_import =
     let linked_name = Grist_body.linked_name(dependency, internal_name);
     switch (mimp_type) {
     | MFuncImport(_) =>
-      Hashtbl.add(module_env.func_import_resolutions, linked_name, first_name)
+      String_tbl.add(
+        module_env.func_import_resolutions,
+        linked_name,
+        first_name,
+      )
     | MGlobalImport(_) =>
-      Hashtbl.add(
+      String_tbl.add(
         module_env.global_import_resolutions,
         linked_name,
         first_name,
       )
     };
-    Hashtbl.replace(module_env.deduplicated_imports, linked_name, ());
+    String_tbl.replace(module_env.deduplicated_imports, linked_name, ());
     reversed_imports;
   | _ =>
     Hashtbl.add(seen_imports, key, internal_name);
@@ -150,14 +154,18 @@ let main_name = dependency =>
   Grist_body.linked_name(dependency, Comp_utils.grain_main);
 
 let plan_function =
-    (dependency, func: mash_function): Grist_body.function_plan => {
-  symbol:
-    Grist.sym(
-      Grist_body.linked_name(dependency, Ident.unique_name(func.id)),
+    (module_env, dependency, func: mash_function): Grist_body.function_plan => {
+  declaration:
+    Grist_body.declare_function(
+      module_env,
+      Grist.sym(
+        Grist_body.linked_name(dependency, Ident.unique_name(func.id)),
+      ),
+      func.args,
+      func.return_type,
     ),
   dependency,
   args: func.args,
-  results: func.return_type,
   closure_size: func.closure,
   body: func.body,
   stack_size: func.stack_size,
@@ -166,11 +174,16 @@ let plan_function =
   loc: func.func_loc,
 };
 
-let plan_main = (dependency, mash_code): Grist_body.function_plan => {
-  symbol: Grist.sym(main_name(dependency)),
+let plan_main = (module_env, dependency, mash_code): Grist_body.function_plan => {
+  declaration:
+    Grist_body.declare_function(
+      module_env,
+      Grist.sym(main_name(dependency)),
+      [],
+      [Types.GrainValue],
+    ),
   dependency,
   args: [],
-  results: [Types.GrainValue],
   closure_size: None,
   body: mash_code.main_body,
   stack_size: mash_code.main_body_stack_size,
@@ -179,13 +192,21 @@ let plan_main = (dependency, mash_code): Grist_body.function_plan => {
   loc: mash_code.prog_loc,
 };
 
-let plan_functions = programs =>
-  List.concat_map(
-    ({dependency, code}) =>
-      List.map(plan_function(dependency), code.functions),
-    programs,
-  )
-  @ List.map(({dependency, code}) => plan_main(dependency, code), programs);
+let plan_functions = (module_env, programs) => {
+  // planning a function names its type, so mains have to be planned last
+  let functions =
+    List.concat_map(
+      ({dependency, code}) =>
+        List.map(plan_function(module_env, dependency), code.functions),
+      programs,
+    );
+  let mains =
+    List.map(
+      ({dependency, code}) => plan_main(module_env, dependency, code),
+      programs,
+    );
+  functions @ mains;
+};
 
 type type_metadata = {
   metadata_globals: list(Grist.global),
@@ -306,9 +327,9 @@ let compile_header =
     compile_type_metadata(linked_program);
   let imports = compile_imports(module_env, programs);
   let globals = metadata_globals @ compile_globals(programs);
-  let plans = plan_functions(programs);
+  let plans = plan_functions(module_env, programs);
   let declarations =
-    List.map(Grist_body.declare_function(module_env), plans)
+    List.map((plan: Grist_body.function_plan) => plan.declaration, plans)
     @ [start_declaration];
   let limits = memory_limits(heap_start);
   let (imports, memories) =

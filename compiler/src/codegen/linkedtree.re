@@ -4,8 +4,8 @@ open Mashtree;
 
 type linked_program = {
   programs: list(mash_program),
-  func_import_resolutions: Hashtbl.t(string, string),
-  global_import_resolutions: Hashtbl.t(string, string),
+  func_import_resolutions: String_tbl.t(string),
+  global_import_resolutions: String_tbl.t(string),
   signature: Cmi_format.cmi_infos,
 };
 
@@ -30,9 +30,9 @@ let wasi_module = "wasi_snapshot_preview1";
 
 // Generates the name for the internal symbol. Symbols are scoped using the
 // dependency ID for that module.
-let internal_name = (id, dep_id) => {
-  Printf.sprintf("%s_%d", id, dep_id);
-};
+let internal_name_suffix = dep_id => "_" ++ string_of_int(dep_id);
+
+let internal_name = (id, dep_id) => id ++ internal_name_suffix(dep_id);
 
 let link = (~main_object, ~main_program, dependencies) => {
   let resolved_objects = Hashtbl.create(64);
@@ -72,8 +72,8 @@ let link = (~main_object, ~main_program, dependencies) => {
   let implicit_modules =
     resolve_implicit_modules([], Config.all_implicit_opens);
 
-  let func_import_resolutions = Hashtbl.create(2048);
-  let global_import_resolutions = Hashtbl.create(2048);
+  let func_import_resolutions = String_tbl.create(2048);
+  let global_import_resolutions = String_tbl.create(2048);
   let func_export_resolutions = Hashtbl.create(2048);
   let global_export_resolutions = Hashtbl.create(2048);
 
@@ -102,11 +102,16 @@ let link = (~main_object, ~main_program, dependencies) => {
               internal_name(Ident.unique_name(import.mimp_id), dep_id^);
             Option.iter(
               global =>
-                Hashtbl.add(global_import_resolutions, import_name, global),
+                String_tbl.add(
+                  global_import_resolutions,
+                  import_name,
+                  global,
+                ),
               global,
             );
             Option.iter(
-              func => Hashtbl.add(func_import_resolutions, import_name, func),
+              func =>
+                String_tbl.add(func_import_resolutions, import_name, func),
               func,
             );
           };
@@ -144,7 +149,7 @@ let link = (~main_object, ~main_program, dependencies) => {
           );
 
           if (List.mem(dep, implicit_modules)) {
-            Hashtbl.add(
+            String_tbl.add(
               func_import_resolutions,
               Ident.unique_name(Ident.create_persistent(ex_function_name)),
               internal_name,
@@ -159,7 +164,7 @@ let link = (~main_object, ~main_program, dependencies) => {
           );
 
           if (List.mem(dep, implicit_modules)) {
-            Hashtbl.add(
+            String_tbl.add(
               global_import_resolutions,
               Ident.unique_name(Ident.create_persistent(ex_global_name)),
               internal_name,
