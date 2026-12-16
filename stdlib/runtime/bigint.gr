@@ -1273,7 +1273,7 @@ provide let shrS = (num, places) => {
       } else {
         use WasmI32.{ ltU as (<) }
         for (let mut i = 0n; i < a; i += 1n) {
-          if (0n < getHalfLimb(ret, i)) {
+          if (0n < getHalfLimb(num, i)) {
             underflow = true
             break
           }
