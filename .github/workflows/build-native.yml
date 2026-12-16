@@ -10,11 +10,11 @@ on:
         description: Operating system to run CI on
         type: choice
         required: true
-        default: "blacksmith-4vcpu-ubuntu-2604"
+        default: "blacksmith-8vcpu-ubuntu-2604"
         options:
-          - blacksmith-4vcpu-ubuntu-2604
-          - blacksmith-6vcpu-macos-26
-          - blacksmith-8vcpu-windows-2025
+          - blacksmith-8vcpu-ubuntu-2604
+          - blacksmith-12vcpu-macos-26
+          - blacksmith-16vcpu-windows-2025
       ref:
         description: Git reference to checkout
         type: string

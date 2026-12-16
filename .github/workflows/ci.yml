@@ -19,7 +19,7 @@ jobs:
     name: linux-x64
     uses: ./.github/workflows/build.yml
     with:
-      os: blacksmith-4vcpu-ubuntu-2604
+      os: blacksmith-8vcpu-ubuntu-2604
 
   build:
     name: ${{ matrix.platform }}
@@ -28,9 +28,9 @@ jobs:
       matrix:
         include:
           - platform: mac-arm64
-            runner: blacksmith-6vcpu-macos-26
+            runner: blacksmith-12vcpu-macos-26
           - platform: win-x64
-            runner: blacksmith-8vcpu-windows-2025
+            runner: blacksmith-16vcpu-windows-2025
     uses: ./.github/workflows/build.yml
     with:
       os: ${{ matrix.runner }}
