@@ -756,6 +756,8 @@ Number.max(5, 2) == 5
 </thead>
 <tbody>
 <tr><td><code>0.5.4</code></td><td>Handle NaN and Infinity properly</td></tr>
+<tr><td><code>next</code></td><td>Large numbers now round exactly instead of trapping or losing precision</td></tr>
+<tr><td><code>next</code></td><td>Negative infinity now rounds to itself instead of trapping</td></tr>
 </tbody>
 </table>
 </details>
@@ -798,6 +800,8 @@ Number.ceil(-5.5) == -5
 </thead>
 <tbody>
 <tr><td><code>0.5.4</code></td><td>Handle NaN and Infinity properly</td></tr>
+<tr><td><code>next</code></td><td>Large numbers now round exactly instead of trapping or losing precision</td></tr>
+<tr><td><code>next</code></td><td>Negative infinity now rounds to itself instead of trapping</td></tr>
 </tbody>
 </table>
 </details>
@@ -840,6 +844,8 @@ Number.floor(-5.5) == -6
 </thead>
 <tbody>
 <tr><td><code>0.5.4</code></td><td>Handle NaN and Infinity properly</td></tr>
+<tr><td><code>next</code></td><td>Large numbers now truncate exactly instead of trapping or losing precision</td></tr>
+<tr><td><code>next</code></td><td>Negative infinity now truncates to itself instead of trapping</td></tr>
 </tbody>
 </table>
 </details>
@@ -878,6 +884,8 @@ Number.trunc(5.5) == 5
 </thead>
 <tbody>
 <tr><td><code>0.5.4</code></td><td>Handle NaN and Infinity properly</td></tr>
+<tr><td><code>next</code></td><td>Large numbers now round exactly instead of trapping or losing precision</td></tr>
+<tr><td><code>next</code></td><td>Negative infinity now rounds to itself instead of trapping</td></tr>
 </tbody>
 </table>
 </details>

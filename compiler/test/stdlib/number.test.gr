@@ -267,6 +267,9 @@ assert Number.max(Infinity, 10) == Infinity
 assert Number.max(NaN, 10) == 10
 assert Number.max(NaN, Infinity) == Infinity
 
+let largeOdd = 100000000000000000000001
+let largeNegativeOdd = -100000000000000000000001
+
 // ceil
 assert Number.ceil(-25.5) == -25
 assert Number.ceil(25.5) == 26
@@ -275,6 +278,32 @@ assert Number.ceil(22/7) == 4
 assert Number.ceil(BI.toNumber(1234t)) == BI.toNumber(1234t)
 assert Number.isNaN(Number.ceil(NaN))
 assert Number.ceil(Infinity) == Infinity
+assert Number.ceil(-Infinity) == -Infinity
+assert Number.ceil(-0.0) == 0
+assert Number.isInteger(Number.ceil(-0.0))
+assert Number.ceil(-0.5) == 0
+assert Number.isInteger(Number.ceil(-0.5))
+assert Number.ceil(536870911) == 536870911
+assert Number.ceil(536870912) == 536870912
+assert Number.ceil(-536870912) == -536870912
+assert Number.ceil(-536870913) == -536870913
+assert Number.ceil(9007199254740993) == 9007199254740993
+assert Number.ceil(-9007199254740993) == -9007199254740993
+assert Number.ceil(9223372036854775807) == 9223372036854775807
+assert Number.ceil(-9223372036854775808) == -9223372036854775808
+assert Number.ceil(9223372036854775808) == 9223372036854775808
+assert Number.ceil(-9223372036854775809) == -9223372036854775809
+assert Number.ceil(100000000000000000000000) == 100000000000000000000000
+assert Number.ceil(-100000000000000000000000) == -100000000000000000000000
+assert Number.ceil(9007199254740993/2) == 4503599627370497
+assert Number.ceil(-9007199254740993/2) == -4503599627370496
+assert Number.ceil(largeOdd / 3) == 33333333333333333333334
+assert Number.ceil(largeNegativeOdd / 3) == -33333333333333333333333
+assert Number.ceil(9.3e18) == 9300000000000000000
+assert Number.ceil(1e30) == 1000000000000000019884624838656
+assert Number.isInteger(Number.ceil(1e30))
+assert Number.ceil(-1e30) == -1000000000000000019884624838656
+assert Number.isInteger(Number.ceil(-1e30))
 // floor
 assert Number.floor(-25.5) == -26
 assert Number.floor(25.5) == 25
@@ -283,6 +312,32 @@ assert Number.floor(22/7) == 3
 assert Number.floor(BI.toNumber(1234t)) == BI.toNumber(1234t)
 assert Number.isNaN(Number.floor(NaN))
 assert Number.floor(Infinity) == Infinity
+assert Number.floor(-Infinity) == -Infinity
+assert Number.floor(-0.0) == 0
+assert Number.isInteger(Number.floor(-0.0))
+assert Number.floor(-0.5) == -1
+assert Number.isInteger(Number.floor(-0.5))
+assert Number.floor(536870911) == 536870911
+assert Number.floor(536870912) == 536870912
+assert Number.floor(-536870912) == -536870912
+assert Number.floor(-536870913) == -536870913
+assert Number.floor(9007199254740993) == 9007199254740993
+assert Number.floor(-9007199254740993) == -9007199254740993
+assert Number.floor(9223372036854775807) == 9223372036854775807
+assert Number.floor(-9223372036854775808) == -9223372036854775808
+assert Number.floor(9223372036854775808) == 9223372036854775808
+assert Number.floor(-9223372036854775809) == -9223372036854775809
+assert Number.floor(100000000000000000000000) == 100000000000000000000000
+assert Number.floor(-100000000000000000000000) == -100000000000000000000000
+assert Number.floor(9007199254740993/2) == 4503599627370496
+assert Number.floor(-9007199254740993/2) == -4503599627370497
+assert Number.floor(largeOdd / 3) == 33333333333333333333333
+assert Number.floor(largeNegativeOdd / 3) == -33333333333333333333334
+assert Number.floor(9.3e18) == 9300000000000000000
+assert Number.floor(1e30) == 1000000000000000019884624838656
+assert Number.isInteger(Number.floor(1e30))
+assert Number.floor(-1e30) == -1000000000000000019884624838656
+assert Number.isInteger(Number.floor(-1e30))
 // trunc
 assert Number.trunc(-25.5) == -25
 assert Number.trunc(25.5) == 25
@@ -291,6 +346,32 @@ assert Number.trunc(22/7) == 3
 assert Number.trunc(BI.toNumber(1234t)) == BI.toNumber(1234t)
 assert Number.isNaN(Number.trunc(NaN))
 assert Number.trunc(Infinity) == Infinity
+assert Number.trunc(-Infinity) == -Infinity
+assert Number.trunc(-0.0) == 0
+assert Number.isInteger(Number.trunc(-0.0))
+assert Number.trunc(-0.5) == 0
+assert Number.isInteger(Number.trunc(-0.5))
+assert Number.trunc(536870911) == 536870911
+assert Number.trunc(536870912) == 536870912
+assert Number.trunc(-536870912) == -536870912
+assert Number.trunc(-536870913) == -536870913
+assert Number.trunc(9007199254740993) == 9007199254740993
+assert Number.trunc(-9007199254740993) == -9007199254740993
+assert Number.trunc(9223372036854775807) == 9223372036854775807
+assert Number.trunc(-9223372036854775808) == -9223372036854775808
+assert Number.trunc(9223372036854775808) == 9223372036854775808
+assert Number.trunc(-9223372036854775809) == -9223372036854775809
+assert Number.trunc(100000000000000000000000) == 100000000000000000000000
+assert Number.trunc(-100000000000000000000000) == -100000000000000000000000
+assert Number.trunc(9007199254740993/2) == 4503599627370496
+assert Number.trunc(-9007199254740993/2) == -4503599627370496
+assert Number.trunc(largeOdd / 3) == 33333333333333333333333
+assert Number.trunc(largeNegativeOdd / 3) == -33333333333333333333333
+assert Number.trunc(9.3e18) == 9300000000000000000
+assert Number.trunc(1e30) == 1000000000000000019884624838656
+assert Number.isInteger(Number.trunc(1e30))
+assert Number.trunc(-1e30) == -1000000000000000019884624838656
+assert Number.isInteger(Number.trunc(-1e30))
 // round
 assert Number.round(-25.5) == -26
 assert Number.round(-25.25) == -25
@@ -300,6 +381,49 @@ assert Number.round(22/7) == 3
 assert Number.round(BI.toNumber(1234t)) == BI.toNumber(1234t)
 assert Number.isNaN(Number.round(NaN))
 assert Number.round(Infinity) == Infinity
+assert Number.round(-Infinity) == -Infinity
+assert Number.round(-0.0) == 0
+assert Number.isInteger(Number.round(-0.0))
+assert Number.round(536870911) == 536870911
+assert Number.round(536870912) == 536870912
+assert Number.round(-536870912) == -536870912
+assert Number.round(-536870913) == -536870913
+assert Number.round(9007199254740993) == 9007199254740993
+assert Number.round(-9007199254740993) == -9007199254740993
+assert Number.round(9223372036854775807) == 9223372036854775807
+assert Number.round(-9223372036854775808) == -9223372036854775808
+assert Number.round(9223372036854775808) == 9223372036854775808
+assert Number.round(-9223372036854775809) == -9223372036854775809
+assert Number.round(100000000000000000000000) == 100000000000000000000000
+assert Number.round(-100000000000000000000000) == -100000000000000000000000
+assert Number.round(largeOdd / 3) == 33333333333333333333334
+assert Number.round(largeNegativeOdd / 3) == -33333333333333333333334
+assert Number.round(9.3e18) == 9300000000000000000
+assert Number.round(1e30) == 1000000000000000019884624838656
+assert Number.isInteger(Number.round(1e30))
+assert Number.round(-1e30) == -1000000000000000019884624838656
+assert Number.isInteger(Number.round(-1e30))
+// round ties to even
+assert Number.round(0.5) == 0
+assert Number.isInteger(Number.round(0.5))
+assert Number.round(-0.5) == 0
+assert Number.isInteger(Number.round(-0.5))
+assert Number.round(1.5) == 2
+assert Number.round(-1.5) == -2
+assert Number.round(2.5) == 2
+assert Number.round(-2.5) == -2
+assert Number.round(3/2) == 2
+assert Number.round(-3/2) == -2
+assert Number.round(5/2) == 2
+assert Number.round(-5/2) == -2
+assert Number.round(9007199254740993/2) == 4503599627370496
+assert Number.round(-9007199254740993/2) == -4503599627370496
+assert Number.round(9007199254740995/2) == 4503599627370498
+assert Number.round(-9007199254740995/2) == -4503599627370498
+assert Number.round(largeOdd / 2) == 50000000000000000000000
+assert Number.round(largeNegativeOdd / 2) == -50000000000000000000000
+assert Number.round((largeOdd + 2) / 2) == 50000000000000000000002
+assert Number.round((largeNegativeOdd - 2) / 2) == -50000000000000000000002
 // abs
 assert Number.abs(-25.5) == 25.5
 assert Number.abs(25.5) == 25.5

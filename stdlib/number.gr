@@ -38,12 +38,18 @@ from "@runtime/numbers" include Numbers
 use Numbers.{
   coerceNumberToWasmF64,
   reducedInteger,
+  reducedBigInteger,
+  reducedIntegerFromF64,
+  boxedFloat64Number,
+  boxedRationalNumerator,
+  boxedRationalDenominator,
   isFloat,
   isInteger,
   isRational,
   isBoxedNumber,
   isNaN,
 }
+from "@runtime/bigint" include Bigint as BI
 from "@runtime/atoi/parse" include Parse as Atoi
 from "@runtime/atof/parse" include Parse as Atof
 from "@runtime/unsafe/tags" include Tags
@@ -355,6 +361,66 @@ provide let min = (x: Number, y: Number) => if (compare(x, y) < 0) x else y
  */
 provide let max = (x: Number, y: Number) => if (compare(x, y) > 0) x else y
 
+enum RoundingDirection {
+  TowardNegative,
+  TowardPositive,
+  TowardZero,
+  TiesToEven,
+}
+
+@unsafe
+let roundF64 = (value: WasmF64, direction: RoundingDirection) => {
+  match (direction) {
+    TowardNegative => WasmF64.floor(value),
+    TowardPositive => WasmF64.ceil(value),
+    TowardZero => WasmF64.trunc(value),
+    TiesToEven => WasmF64.nearest(value),
+  }
+}
+
+@unsafe
+let isOddBigInt = value => {
+  use WasmI32.{ (!=) }
+  use WasmI64.{ (&) }
+  BI.getSize(value) != 0n && !WasmI64.eqz(BI.getLimb(value, 0n) & 1N)
+}
+
+@unsafe
+let roundRational = (rational: WasmRef, direction: RoundingDirection) => {
+  let numerator = boxedRationalNumerator(rational)
+  let denominator = boxedRationalDenominator(rational)
+  let (quotient, remainder) = BI.divMod(numerator, denominator)
+  let roundsUp = match (direction) {
+    TowardNegative => false,
+    TowardPositive => true,
+    TowardZero => BI.isNegative(numerator),
+    TiesToEven => {
+      use WasmI32.{ (>), (==) }
+      let comparison = BI.cmp(BI.shl(remainder, 1n), denominator)
+      comparison > 0n || comparison == 0n && isOddBigInt(quotient)
+    },
+  }
+  reducedBigInteger(if (roundsUp) BI.incr(quotient) else quotient)
+}
+
+@unsafe
+let roundToInteger = (x: Number, direction: RoundingDirection) => {
+  let asRef = WasmRef.fromGrain(x)
+  if (isFloat(asRef)) {
+    use WasmF64.{ (<) }
+    let value = boxedFloat64Number(asRef)
+    if (WasmF64.abs(value) < InfinityW) {
+      WasmRef.toGrain(reducedIntegerFromF64(roundF64(value, direction))): Number
+    } else {
+      x
+    }
+  } else if (isRational(asRef)) {
+    WasmRef.toGrain(roundRational(asRef, direction)): Number
+  } else {
+    x
+  }
+}
+
 /**
  * Rounds its operand up to the next largest integer.
  *
@@ -366,19 +432,10 @@ provide let max = (x: Number, y: Number) => if (compare(x, y) > 0) x else y
  *
  * @since v0.4.0
  * @history v0.5.4: Handle NaN and Infinity properly
+ * @history v0.8.0: Large numbers now round exactly instead of trapping or losing precision
+ * @history v0.8.0: Negative infinity now rounds to itself instead of trapping
  */
-@unsafe
-provide let ceil = (x: Number) => {
-  if (x != x) {
-    NaN
-  } else if (x == Infinity) {
-    Infinity
-  } else {
-    let xval = coerceNumberToWasmF64(x)
-    let ceiling = WasmI64.truncF64S(WasmF64.ceil(xval))
-    WasmRef.toGrain(reducedInteger(ceiling)): Number
-  }
-}
+provide let ceil = (x: Number) => roundToInteger(x, TowardPositive)
 
 /**
  * Rounds its operand down to the largest integer less than the operand.
@@ -391,19 +448,10 @@ provide let ceil = (x: Number) => {
  *
  * @since v0.4.0
  * @history v0.5.4: Handle NaN and Infinity properly
+ * @history v0.8.0: Large numbers now round exactly instead of trapping or losing precision
+ * @history v0.8.0: Negative infinity now rounds to itself instead of trapping
  */
-@unsafe
-provide let floor = (x: Number) => {
-  if (x != x) {
-    NaN
-  } else if (x == Infinity) {
-    Infinity
-  } else {
-    let xval = coerceNumberToWasmF64(x)
-    let floored = WasmI64.truncF64S(WasmF64.floor(xval))
-    WasmRef.toGrain(reducedInteger(floored)): Number
-  }
-}
+provide let floor = (x: Number) => roundToInteger(x, TowardNegative)
 
 /**
  * Returns the integer part of its operand, removing any fractional value.
@@ -415,19 +463,10 @@ provide let floor = (x: Number) => {
  *
  * @since v0.4.0
  * @history v0.5.4: Handle NaN and Infinity properly
+ * @history v0.8.0: Large numbers now truncate exactly instead of trapping or losing precision
+ * @history v0.8.0: Negative infinity now truncates to itself instead of trapping
  */
-@unsafe
-provide let trunc = (x: Number) => {
-  if (x != x) {
-    NaN
-  } else if (x == Infinity) {
-    Infinity
-  } else {
-    let xval = coerceNumberToWasmF64(x)
-    let trunced = WasmI64.truncF64S(xval)
-    WasmRef.toGrain(reducedInteger(trunced)): Number
-  }
-}
+provide let trunc = (x: Number) => roundToInteger(x, TowardZero)
 
 /**
  * Returns its operand rounded to its nearest integer.
@@ -442,19 +481,10 @@ provide let trunc = (x: Number) => {
  *
  * @since v0.4.0
  * @history v0.5.4: Handle NaN and Infinity properly
+ * @history v0.8.0: Large numbers now round exactly instead of trapping or losing precision
+ * @history v0.8.0: Negative infinity now rounds to itself instead of trapping
  */
-@unsafe
-provide let round = (x: Number) => {
-  if (x != x) {
-    NaN
-  } else if (x == Infinity) {
-    Infinity
-  } else {
-    let xval = coerceNumberToWasmF64(x)
-    let rounded = WasmI64.truncF64S(WasmF64.nearest(xval))
-    WasmRef.toGrain(reducedInteger(rounded)): Number
-  }
-}
+provide let round = (x: Number) => roundToInteger(x, TiesToEven)
 
 /**
  * Returns the absolute value of a number. That is, it returns `x` if `x` is positive or zero and the negation of `x` if `x` is negative.

@@ -54,6 +54,18 @@ reducedInteger: (x: WasmI64) => WasmRef
 reducedUnsignedInteger: (x: WasmI64) => WasmRef
 ```
 
+### Numbers.**reducedBigInteger**
+
+```grain
+reducedBigInteger: (x: WasmRef) => WasmRef
+```
+
+### Numbers.**reducedIntegerFromF64**
+
+```grain
+reducedIntegerFromF64: (x: WasmF64) => WasmRef
+```
+
 ### Numbers.**boxedNumberTag**
 
 ```grain

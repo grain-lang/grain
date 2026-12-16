@@ -93,3 +93,16 @@ assert 17 % -4 == -3
 assert -17 % 17 == 0
 assert 17 % -17 == 0
 assert 17 % 17 == 0
+
+// convertInexactToExact
+assert Numbers.convertInexactToExact(2.5) == 2
+assert Numbers.convertInexactToExact(-2.5) == -2
+assert Numbers.convertInexactToExact(-0.0) == 0
+assert Numbers.convertInexactToExact(9.3e18) == 9300000000000000000
+assert Numbers.convertInexactToExact(1e30) == 1000000000000000019884624838656
+assert Numbers.convertInexactToExact(-1e30) == -1000000000000000019884624838656
+assert Numbers.convertInexactToExact(Infinity) == Infinity
+assert Numbers.convertInexactToExact(-Infinity) == -Infinity
+assert isNaN(Numbers.convertInexactToExact(NaN))
+assert Numbers.convertInexactToExact(100000000000000000000000)
+  == 100000000000000000000000
