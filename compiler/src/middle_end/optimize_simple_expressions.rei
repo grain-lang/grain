@@ -1,3 +1,3 @@
-/** Optimization pass which folds constant values in a single binop into a single value. */
+/** Mapper hooks which fold constant values in a single binop into a single value. */
 
-let optimize: Optimization_pass.t;
+module ConstantFoldingArg: Anf_mapper.MapArgument;

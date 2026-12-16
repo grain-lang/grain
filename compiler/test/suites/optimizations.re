@@ -576,4 +576,18 @@ describe("optimizations", ({test, testSkip}) => {
     |},
     "1 plus 2\n",
   );
+  assertRun(
+    "dead_let_chain_in_last_round",
+    {|
+      let f = x => {
+        let a = (x, 1)
+        let b = (a, a)
+        let c = (b, b)
+        let d = (c, c)
+        x
+      }
+      print(f(5))
+    |},
+    "5\n",
+  );
 });

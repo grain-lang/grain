@@ -1,3 +1,3 @@
-/** Optimization pass which optimizes tail recursive functions into a loop. */
+/** Mapper hooks which optimize tail recursive functions into a loop. */
 
-let optimize: Optimization_pass.t;
+module TailCallsArg: Anf_mapper.MapArgument;

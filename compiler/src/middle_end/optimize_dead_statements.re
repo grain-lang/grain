@@ -15,9 +15,3 @@ module DSEArg: Anf_mapper.MapArgument = {
     | AEComp(_) => a
     };
 };
-
-module DSEMapper = Anf_mapper.MakeMap(DSEArg);
-
-let optimize = anfprog => {
-  DSEMapper.map_anf_program(anfprog);
-};

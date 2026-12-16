@@ -1,3 +1,3 @@
-/** Optimization pass which removes all dead assignments. */
+/** Mapper hooks which remove all dead assignments. */
 
-let optimize: Optimization_pass.t;
+module DAEArg: Anf_mapper.MapArgument;

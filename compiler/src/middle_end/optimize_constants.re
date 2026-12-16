@@ -3,16 +3,28 @@ open Grain_typed;
 open Grain_utils;
 open Types;
 
-let known_constants = ref(Ident.empty: Ident.tbl(imm_expression_desc));
+let known_constants: Ident_tbl.t(imm_expression_desc) =
+  Ident_tbl.create(256);
+
+let mutable_vars: Ident_tbl.t(unit) = Ident_tbl.create(256);
 
 let add_constant = (id, value) =>
-  known_constants := Ident.add(id, value, known_constants^);
+  Ident_tbl.replace(known_constants, id, value);
+
+let add_mutable_var = ((id, _)) => Ident_tbl.replace(mutable_vars, id, ());
 
 module ConstantPropagationArg: Anf_mapper.MapArgument = {
   include Anf_mapper.DefaultMapArgument;
 
+  let enter_anf_program = program => {
+    Ident_tbl.reset(known_constants);
+    Ident_tbl.reset(mutable_vars);
+    program;
+  };
+
   let enter_anf_expression = ({anf_desc: desc} as a) => {
     switch (desc) {
+    | AELet(_, _, Mutable, binds, _) => List.iter(add_mutable_var, binds)
     | AELet(g, r, Immutable, binds, body) =>
       List.iter(
         ((id, v)) =>
@@ -25,15 +37,15 @@ module ConstantPropagationArg: Anf_mapper.MapArgument = {
           | {comp_desc: CImmExpr({imm_desc})} =>
             switch (imm_desc) {
             // We don't substitute mutable variables, since we do pass-by-value, not pass-by-reference
-            | ImmId(rhs_id) when Analyze_mutable_vars.is_mutable(rhs_id) =>
-              ()
+            | ImmId(rhs_id) when Ident_tbl.mem(mutable_vars, rhs_id) => ()
             | _ => add_constant(id, imm_desc)
             }
           | _ => ()
           },
         binds,
       )
-    | _ => ()
+    | AESeq(_)
+    | AEComp(_) => ()
     };
     a;
   };
@@ -41,23 +53,13 @@ module ConstantPropagationArg: Anf_mapper.MapArgument = {
   let leave_imm_expression = ({imm_desc: desc} as i) =>
     switch (desc) {
     | ImmId(id) =>
-      try({
-        let value = Ident.find_same(id, known_constants^);
-        {
+      switch (Ident_tbl.find_opt(known_constants, id)) {
+      | Some(value) => {
           ...i,
           imm_desc: value,
-        };
-      }) {
-      | Not_found => i
+        }
+      | None => i
       }
     | _ => i
     };
-};
-
-module ConstantPropagationMapper = Anf_mapper.MakeMap(ConstantPropagationArg);
-
-let optimize = anfprog => {
-  /* Reset state */
-  known_constants := Ident.empty;
-  ConstantPropagationMapper.map_anf_program(anfprog);
 };

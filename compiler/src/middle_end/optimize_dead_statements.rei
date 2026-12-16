@@ -1,3 +1,3 @@
-/** Optimization pass which removes all dead statements. */
+/** Mapper hooks which remove all dead statements. */
 
-let optimize: Optimization_pass.t;
+module DSEArg: Anf_mapper.MapArgument;
