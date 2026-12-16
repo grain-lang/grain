@@ -17,7 +17,14 @@ Copyright 2019 Dennis Felsing
 */
 from "@runtime/unsafe/tags" include Tags
 from "@runtime/unsafe/constants" include Constants
-use Constants.{ _UMAX_I64, _SMAX32_I64, _SMIN_I64, _SMAX_I64, _SMAX_I32 }
+use Constants.{
+  _UMAX_I64,
+  _UMAX32_I64,
+  _SMAX32_I64,
+  _SMIN_I64,
+  _SMAX_I64,
+  _SMAX_I32,
+}
 from "@runtime/unsafe/wasmi32" include WasmI32
 from "@runtime/unsafe/wasmi64" include WasmI64
 from "@runtime/unsafe/wasmf32" include WasmF32
@@ -184,6 +191,12 @@ let getHalfLimb = (ref, i) => {
     use WasmI64.{ (>>>) }
     WasmI32.wrapI64(limb >>> 32N)
   }
+}
+
+@unsafe
+let getHalfLimbOrZero = (ref, i) => {
+  use WasmI32.{ (>>>), ltU as (<) }
+  if (i >>> 1n < getSize(ref)) getHalfLimb(ref, i) else 0n
 }
 
 @unsafe
@@ -1627,11 +1640,13 @@ let baseCaseDivRem = (a, b) => {
   }
   for (let mut j = m - 1n; j >= 0n; j -= 1n) {
     use WasmI64.{ divU as (/), (|), (<<) }
-    let anjBeta = WasmI64.extendI32U(getHalfLimb(a, n + j)) << 32N // a_{n+j}\beta
-    let anj1 = WasmI64.extendI32U(getHalfLimb(a, n + j - 1n)) // a_{n+j-1}
+    let anjBeta = WasmI64.extendI32U(getHalfLimbOrZero(a, n + j)) << 32N // a_{n+j}\beta
+    let anj1 = WasmI64.extendI32U(getHalfLimbOrZero(a, n + j - 1n)) // a_{n+j-1}
     let bn1 = WasmI64.extendI32U(getHalfLimb(b, n - 1n)) // b_{n-1}
     let qjstar = (anjBeta | anj1) / bn1 // q_j^\ast (quotient selection)
-    let mut qj = WasmI32.wrapI64(qjstar) // min(q_j^ast, \beta - 1) (equiv. to qjstar & _UMAX_I6432)
+    let mut qj = WasmI32.wrapI64(
+      if (WasmI64.gtU(qjstar, _UMAX32_I64)) _UMAX32_I64 else qjstar
+    ) // min(q_j^\ast, \beta - 1)
     let bTimesBetaJ = shl(b, j * 32n) // b * \beta^j == b * (2^32)^j == b*2^(32*j)
     let qjWrapped = makeWrappedUint32(qj)
     let qjTimesBTimesBetaJ = mul(bTimesBetaJ, qjWrapped)
