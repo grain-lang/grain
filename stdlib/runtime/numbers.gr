@@ -1853,7 +1853,7 @@ provide let (<<) = (value: Number, amount: Number) => {
  */
 @unsafe
 provide let (>>>) = (value: Number, amount: Number) => {
-  use WasmI64.{ (>>>) }
+  use WasmI64.{ (>>>), (>) }
   let xw32 = WasmRef.fromGrain(value)
   if (isBigInt(xw32)) {
     let yval = coerceNumberToWasmI32(amount)
@@ -1863,7 +1863,11 @@ provide let (>>>) = (value: Number, amount: Number) => {
   } else {
     let xval = coerceNumberToWasmI64(value)
     let yval = coerceNumberToWasmI64(amount)
-    WasmRef.toGrain(reducedInteger(xval >>> yval)): Number
+    if (yval > 63N) {
+      0
+    } else {
+      WasmRef.toGrain(reducedInteger(xval >>> yval)): Number
+    }
   }
 }
 
@@ -1962,7 +1966,7 @@ provide let (^) = (value1: Number, value2: Number) => {
  */
 @unsafe
 provide let (>>) = (value: Number, amount: Number) => {
-  use WasmI64.{ (>>) }
+  use WasmI64.{ (>>), (>) }
   let xw32 = WasmRef.fromGrain(value)
   if (isBigInt(xw32)) {
     let yval = coerceNumberToWasmI32(amount)
@@ -1972,6 +1976,7 @@ provide let (>>) = (value: Number, amount: Number) => {
   } else {
     let xval = coerceNumberToWasmI64(value)
     let yval = coerceNumberToWasmI64(amount)
+    let yval = if (yval > 63N) 63N else yval
     WasmRef.toGrain(reducedInteger(xval >> yval)): Number
   }
 }
