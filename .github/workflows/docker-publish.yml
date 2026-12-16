@@ -17,7 +17,7 @@ env:
 jobs:
   push_base_image:
     name: Push base Docker image to multiple registries
-    runs-on: blacksmith-4vcpu-ubuntu-2604
+    runs-on: blacksmith-8vcpu-ubuntu-2604
     steps:
       - name: Checkout project
         uses: useblacksmith/checkout@75c49b6ed30ce59336e9252425796cfcfac155f8 # v1.8.3
@@ -97,7 +97,7 @@ jobs:
 
   push_slim_image:
     name: Push slim Docker image to multiple registries
-    runs-on: blacksmith-4vcpu-ubuntu-2604
+    runs-on: blacksmith-8vcpu-ubuntu-2604
     steps:
       - name: Checkout project
         uses: useblacksmith/checkout@75c49b6ed30ce59336e9252425796cfcfac155f8 # v1.8.3
