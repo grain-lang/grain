@@ -1726,6 +1726,7 @@ let division = (num1, num2, divMod) => {
   // https://en.wikipedia.org/wiki/Modulo_operation
   if (
     divMod
+    && !eqz(r)
     && (
       flagIsSet(r, _IS_NEGATIVE) && !flagIsSet(num2, _IS_NEGATIVE)
       || !flagIsSet(r, _IS_NEGATIVE) && flagIsSet(num2, _IS_NEGATIVE)

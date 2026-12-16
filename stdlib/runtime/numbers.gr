@@ -1417,6 +1417,13 @@ let numberMod = (x, y) => {
     } else {
       DS.Float64.make(xval - WasmF64.trunc(xval / yval) * yval)
     }
+  } else if (isBigInt(x) || isBigInt(y)) {
+    let xval = coerceNumberToBigInt(WasmRef.toGrain(x): Number)
+    let yval = coerceNumberToBigInt(WasmRef.toGrain(y): Number)
+    if (BI.eqz(yval)) {
+      throw Exception.ModuloByZero
+    }
+    reducedBigInteger(BI.mod(xval, yval))
   } else {
     let xval = coerceNumberToWasmI64(WasmRef.toGrain(x): Number)
     let yval = coerceNumberToWasmI64(WasmRef.toGrain(y): Number)

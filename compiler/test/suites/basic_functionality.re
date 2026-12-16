@@ -130,6 +130,11 @@ describe("basic functionality", ({test, testSkip}) => {
     "Division by zero",
   );
   assertRunError("modulo_by_zero", "9 % 0", "Modulo by zero");
+  assertRunError(
+    "modulo_by_zero_bigint",
+    "100000000000000000000000 % 0",
+    "Modulo by zero",
+  );
   assertSnapshot("division1", "5 / 2");
   assertSnapshot("modulo1", "-17 % 4");
   assertSnapshot("modulo2", "17 % -4");
