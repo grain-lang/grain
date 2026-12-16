@@ -111,7 +111,7 @@ let read_cmi = (ic, filename): cmi_infos => {
   };
   let version_length = input_binary_int(ic);
   let read_version = really_input_string(ic, version_length);
-  if (read_version != Config.version) {
+  if (read_version != Config.object_version) {
     raise(Error(Wrong_version_interface(filename, read_version)));
   };
   let _ = input_binary_int(ic);

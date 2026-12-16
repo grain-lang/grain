@@ -150,7 +150,7 @@ let main_name = dependency =>
   Grist_body.linked_name(dependency, Comp_utils.grain_main);
 
 let plan_function =
-    (dependency, func: mash_function): Grist_body.function_plan => {
+    (dependency, locations, func: mash_function): Grist_body.function_plan => {
   symbol:
     Grist.sym(
       Grist_body.linked_name(dependency, Ident.unique_name(func.id)),
@@ -163,6 +163,7 @@ let plan_function =
   stack_size: func.stack_size,
   source_name: func.name,
   local_names: func.local_names,
+  locations,
   loc: func.func_loc,
 };
 
@@ -176,13 +177,14 @@ let plan_main = (dependency, mash_code): Grist_body.function_plan => {
   stack_size: mash_code.main_body_stack_size,
   source_name: None,
   local_names: mash_code.main_body_local_names,
+  locations: mash_code.locations,
   loc: mash_code.prog_loc,
 };
 
 let plan_functions = programs =>
   List.concat_map(
     ({dependency, code}) =>
-      List.map(plan_function(dependency), code.functions),
+      List.map(plan_function(dependency, code.locations), code.functions),
     programs,
   )
   @ List.map(({dependency, code}) => plan_main(dependency, code), programs);

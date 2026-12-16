@@ -13,3 +13,21 @@
   dune-build-info)
  (preprocess
   (pps ppx_sexp_conv sedlex.ppx)))
+
+(rule
+ (targets object_digest.ml)
+ (deps
+  (glob_files_rec ../parsing/*.{re,rei,mly})
+  (glob_files_rec ../typed/*.{re,rei})
+  (glob_files_rec ../middle_end/*.{re,rei})
+  (glob_files_rec ../codegen/*.{re,rei})
+  (glob_files *.{re,rei})
+  %{lib:wain.__private__.wain_utils:wain_utils.cma}
+  %{lib:wain.__private__.wain_syntax_internal:wain_syntax_internal.cma}
+  %{lib:wain.__private__.wain_encoder_internal:wain_encoder_internal.cma}
+  %{lib:wain.__private__.wain_validator_internal:wain_validator_internal.cma}
+  %{lib:wain.__private__.wain_grist_internal:wain_grist_internal.cma})
+ (action
+  (with-stdout-to
+   %{targets}
+   (run %{exe:digest_sources/digest_sources.exe} %{deps}))))

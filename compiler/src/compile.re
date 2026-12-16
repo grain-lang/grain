@@ -37,23 +37,6 @@ let default_object_filename = name =>
     ~ext=Module_resolution.object_extension,
     name,
   );
-let default_mashtree_filename = name =>
-  Module_resolution.source_artifact_filename(~ext="mashtree", name);
-
-let save_mashed = (mashed, filename) => {
-  switch (filename) {
-  | Some(filename) =>
-    let outfile = default_mashtree_filename(filename);
-    Grain_utils.Fs_access.ensure_parent_directory_exists(outfile);
-    let mash_string =
-      Sexplib.Sexp.to_string_hum @@ Mashtree.sexp_of_mash_program(mashed);
-    let oc = open_out(outfile);
-    output_string(oc, mash_string);
-    close_out(oc);
-  | None => ()
-  };
-};
-
 let log_state = state =>
   if (Grain_utils.Config.verbose^) {
     let prerr_sexp = (conv, x) =>
@@ -148,11 +131,7 @@ let next_state = ({cstate_desc, cstate_filename} as cs) => {
       Linearized(Linearize.transl_anf_module(typed_mod))
     | Linearized(anfed) => Optimized(Optimize.optimize_program(anfed))
     | Optimized(optimized) =>
-      let mashed = Transl_anf.transl_anf_program(optimized);
-      if (Config.debug^) {
-        save_mashed(mashed, cs.cstate_filename);
-      };
-      Mashed(mashed);
+      Mashed(Transl_anf.transl_anf_program(optimized))
     | Mashed(mashed) =>
       switch (cs.cstate_object_outfile) {
       | Some(outfile) => Emitmod.emit_object(mashed, outfile)

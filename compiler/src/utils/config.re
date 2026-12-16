@@ -22,6 +22,8 @@ let version =
   | Some(v) => Build_info.V1.Version.to_string(v)
   };
 
+let object_version = version ++ "+" ++ Object_digest.digest;
+
 let empty: config = [];
 
 /* Here we model the API provided by cmdliner without introducing

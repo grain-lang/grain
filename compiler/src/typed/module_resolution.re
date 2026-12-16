@@ -666,11 +666,7 @@ let get_dependencies = () => {
   Dependency_graph.get_dependencies();
 };
 
-let get_out_of_date_dependencies = () => {
-  let out_of_date = Dependency_graph.get_out_of_date_dependencies();
-  Hashtbl.clear(cmi_cache);
-  out_of_date;
-};
+let get_out_of_date_dependencies = Dependency_graph.get_out_of_date_dependencies;
 
 let () = {
   Fs_access.register_cache_flusher((

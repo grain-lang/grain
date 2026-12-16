@@ -80,7 +80,8 @@ type function_plan = {
   stack_size,
   source_name: option(string),
   local_names: list(local_name),
-  loc: Grain_parsing.Location.t,
+  locations: array(Grain_parsing.Location.t),
+  loc: location_index,
 };
 
 type function_env = {
@@ -91,6 +92,7 @@ type function_env = {
   slot_starts,
   swap_slots,
   loops: list(loop_labels),
+  locations: array(Grain_parsing.Location.t),
   builder: Builder.t,
 };
 
@@ -362,9 +364,9 @@ let swap_slot = (env, offset) =>
 
 let local_slot = (env, binding) =>
   switch (binding) {
-  | MArgBind(index, _) => Int32.to_int(index)
-  | MClosureBind(index) => env.num_args + Int32.to_int(index)
-  | MSwapBind(index, _) => swap_slot(env, Int32.to_int(index))
+  | MArgBind(index, _) => index
+  | MClosureBind(index) => env.num_args + index
+  | MSwapBind(index, _) => swap_slot(env, index)
   | MLocalBind(index, allocation_type) =>
     let start =
       switch (Grist_types.repr_of_allocation_type(allocation_type)) {
@@ -374,7 +376,7 @@ let local_slot = (env, binding) =>
       | WasmF32 => env.slot_starts.f32_start
       | WasmF64 => env.slot_starts.f64_start
       };
-    start + Int32.to_int(index);
+    start + index;
   | MGlobalBind(_) =>
     failwith("Impossible: global bindings do not have a local slot")
   };
@@ -1621,7 +1623,10 @@ and compile_instr = (env, instr) =>
   if (Config.dwarf^) {
     let enclosing_loc = env.builder.loc;
     env.builder.loc =
-      Option.value(~default=enclosing_loc, source_loc(instr.instr_loc));
+      Option.value(
+        ~default=enclosing_loc,
+        source_loc(env.locations[instr.instr_loc]),
+      );
     let outcome = compile_instr_desc(env, instr);
     env.builder.loc = enclosing_loc;
     outcome;
@@ -1993,7 +1998,11 @@ let with_source_names = (env, plan: function_plan, func: Grist.func) => {
       ...func.func_name,
       symbol_source: plan.source_name,
     },
-    func_loc: Option.value(~default=Grist.unknown_loc, source_loc(plan.loc)),
+    func_loc:
+      Option.value(
+        ~default=Grist.unknown_loc,
+        source_loc(plan.locations[plan.loc]),
+      ),
     func_params: List.mapi(with_source_name, func.func_params),
     func_locals:
       List.mapi(
@@ -2019,11 +2028,15 @@ let compile_function = (module_env, plan: function_plan): Grist.func => {
       next_slot: slot_starts.swap_start,
     },
     loops: [],
+    locations: plan.locations,
     builder: Builder.create(),
   };
   if (Config.dwarf^) {
     env.builder.loc =
-      Option.value(~default=Grist.unknown_loc, source_loc(plan.loc));
+      Option.value(
+        ~default=Grist.unknown_loc,
+        source_loc(plan.locations[plan.loc]),
+      );
   };
   unpack_closure(env);
   ignore(compile_block(env, plan.body));

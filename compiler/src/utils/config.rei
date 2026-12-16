@@ -10,6 +10,8 @@ type compilation_mode =
 /** The version of the Grain compiler */
 let version: string;
 
+let object_version: string;
+
 /** Whether verbose output should be written */
 
 let verbose: ref(bool);

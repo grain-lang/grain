@@ -188,11 +188,42 @@ let compile_const = (c: Asttypes.constant) =>
   | Const_void => MConstVoid
   };
 
-let imm = i => {
-  immediate_desc: i,
-  immediate_analyses: {
-    last_usage: Unknown,
-  },
+let share = (table, value) =>
+  switch (Hashtbl.find_opt(table, value)) {
+  | Some(shared) => shared
+  | None =>
+    Hashtbl.add(table, value, value);
+    value;
+  };
+
+let immediates = Hashtbl.create(1024);
+let local_bindings = Hashtbl.create(256);
+let function_types = Hashtbl.create(256);
+
+let imm = immediate_desc =>
+  share(
+    immediates,
+    {
+      immediate_desc,
+      immediate_analyses: {
+        last_usage: Unknown,
+      },
+    },
+  );
+
+let unknown_location = 0;
+let locations = Dynarray.make(1, Location.dummy_loc);
+
+let reset_locations = () => {
+  Dynarray.clear(locations);
+  Dynarray.add_last(locations, Location.dummy_loc);
+};
+
+let location_index = loc => {
+  if (Dynarray.get_last(locations) !== loc) {
+    Dynarray.add_last(locations, loc);
+  };
+  Dynarray.length(locations) - 1;
 };
 
 let compile_imm = (env, i: imm_expression) =>
@@ -264,7 +295,7 @@ let compile_lambda =
   let free_binds =
     List_utils.fold_lefti(
       (acc, closure_idx, var) =>
-        Ident.add(var, MClosureBind(Int32.of_int(closure_idx)), acc),
+        Ident.add(var, MClosureBind(closure_idx), acc),
       env.ce_binds,
       free_vars,
     );
@@ -273,12 +304,12 @@ let compile_lambda =
   let arg_binds =
     List_utils.fold_lefti(
       (acc, arg_idx, (arg, arg_type)) => {
-        Ident.add(arg, MArgBind(Int32.of_int(arg_idx), arg_type), acc)
+        Ident.add(arg, MArgBind(arg_idx, arg_type), acc)
       },
       free_binds,
       new_args,
     )
-    |> Ident.add(id, MArgBind(Int32.of_int(0), Types.GrainValue));
+    |> Ident.add(id, MArgBind(0, Types.GrainValue));
   let args = List.map(((_, ty)) => ty, new_args);
   let arity = List.length(args);
   let lam_env = {
@@ -290,12 +321,12 @@ let compile_lambda =
       Fun.id,
       List.mapi(
         (arg_idx, (arg, arg_type)) =>
-          user_local_name(arg, MArgBind(Int32.of_int(arg_idx), arg_type)),
+          user_local_name(arg, MArgBind(arg_idx, arg_type)),
         new_args,
       )
       @ List.mapi(
           (closure_idx, var) =>
-            user_local_name(var, MClosureBind(Int32.of_int(closure_idx))),
+            user_local_name(var, MClosureBind(closure_idx)),
           free_vars,
         ),
     );
@@ -338,12 +369,11 @@ let compile_wrapper =
           func_type: (args, rets),
           args:
             List.mapi(
-              (i, arg) =>
-                imm(MImmBinding(MArgBind(Int32.of_int(i + 1), arg))),
+              (i, arg) => imm(MImmBinding(MArgBind(i + 1, arg))),
               args,
             ),
         }),
-      instr_loc: Location.dummy_loc,
+      instr_loc: unknown_location,
     },
   ];
   let (body, return_type) =
@@ -354,7 +384,7 @@ let compile_wrapper =
           [
             {
               instr_desc: MImmediate(imm(MImmConst(MConstVoid))),
-              instr_loc: Location.dummy_loc,
+              instr_loc: unknown_location,
             },
           ],
         ),
@@ -426,13 +456,13 @@ let rec compile_comp = (~id=?, env, c) => {
         | Partial => [
             {
               instr_desc: MError(Runtime_errors.MatchFailure, []),
-              instr_loc: c.comp_loc,
+              instr_loc: location_index(c.comp_loc),
             },
           ]
         | Total => [
             {
               instr_desc: MImmediate(imm(MImmTrap)),
-              instr_loc: c.comp_loc,
+              instr_loc: location_index(c.comp_loc),
             },
           ]
         };
@@ -479,7 +509,7 @@ let rec compile_comp = (~id=?, env, c) => {
         find_id(arg1, env),
         {
           instr_desc: MImmediate(compile_imm(env, arg2)),
-          instr_loc: arg2.imm_loc,
+          instr_loc: location_index(arg2.imm_loc),
         },
       )
     | CTuple(args) => MAllocate(MTuple(List.map(compile_imm(env), args)))
@@ -606,7 +636,7 @@ let rec compile_comp = (~id=?, env, c) => {
       | None => MImmediate(imm(MImmConst(MConstVoid)))
       };
     | CApp((f, (argsty, retty)), args, true) =>
-      let func_type = (argsty, [retty]);
+      let func_type = share(function_types, (argsty, [retty]));
       let closure = compile_imm(env, f);
       let args = List.map(compile_imm(env), args);
       switch (known_function(f)) {
@@ -625,7 +655,7 @@ let rec compile_comp = (~id=?, env, c) => {
         })
       };
     | CApp((f, (argsty, retty)), args, _) =>
-      let func_type = (argsty, [retty]);
+      let func_type = share(function_types, (argsty, [retty]));
       let closure = compile_imm(env, f);
       let args = List.map(compile_imm(env), args);
       switch (known_function(f)) {
@@ -647,7 +677,7 @@ let rec compile_comp = (~id=?, env, c) => {
     };
   {
     instr_desc: desc,
-    instr_loc: c.comp_loc,
+    instr_loc: location_index(c.comp_loc),
   };
 }
 and compile_anf_expr = (env, a) =>
@@ -655,7 +685,7 @@ and compile_anf_expr = (env, a) =>
   | AESeq(hd, tl) => [
       {
         instr_desc: MDrop(compile_comp(env, hd)),
-        instr_loc: hd.comp_loc,
+        instr_loc: location_index(hd.comp_loc),
       },
       ...compile_anf_expr(env, tl),
     ]
@@ -668,7 +698,7 @@ and compile_anf_expr = (env, a) =>
           | Global => (env, MGlobalBind(get_global(id, alloc), alloc))
           | Nonglobal =>
             let binding =
-              MLocalBind(Int32.of_int(next_local(alloc)), alloc);
+              share(local_bindings, MLocalBind(next_local(alloc), alloc));
             record_local_name(id, binding);
             (env, binding);
           };
@@ -690,7 +720,7 @@ and compile_anf_expr = (env, a) =>
             [
               {
                 instr_desc: MStore([(loc, compile_comp(~id, env, rhs))]),
-                instr_loc: rhs.comp_loc,
+                instr_loc: location_index(rhs.comp_loc),
               },
               ...acc,
             ],
@@ -710,7 +740,7 @@ and compile_anf_expr = (env, a) =>
                   [],
                 ),
               ),
-            instr_loc: a.anf_loc,
+            instr_loc: location_index(a.anf_loc),
           },
         ]
       };
@@ -776,7 +806,7 @@ let compile_remaining_worklist = () => {
       stack_size,
       local_names,
       attrs,
-      func_loc: loc,
+      func_loc: location_index(loc),
     };
     [func, ...funcs];
   };
@@ -835,7 +865,7 @@ let lift_imports = (env, imports) => {
                           ),
                         ),
                       ),
-                    instr_loc: Location.dummy_loc,
+                    instr_loc: unknown_location,
                   },
                 ];
               } else {
@@ -858,11 +888,11 @@ let lift_imports = (env, imports) => {
                                   variables: [],
                                 }),
                               ),
-                            instr_loc: Location.dummy_loc,
+                            instr_loc: unknown_location,
                           },
                         ),
                       ]),
-                    instr_loc: Location.dummy_loc,
+                    instr_loc: unknown_location,
                   },
                 ];
               };
@@ -977,11 +1007,11 @@ let lift_imports = (env, imports) => {
                                 ),
                               ),
                             ),
-                          instr_loc: Location.dummy_loc,
+                          instr_loc: unknown_location,
                         },
                       ),
                     ]),
-                  instr_loc: Location.dummy_loc,
+                  instr_loc: unknown_location,
                 },
               ];
             }
@@ -1140,6 +1170,10 @@ let transl_signature = (~functions, ~imports, signature) => {
 let transl_anf_program =
     (anf_prog: Anftree.anf_program): Mashtree.mash_program => {
   reset_global();
+  Hashtbl.reset(immediates);
+  Hashtbl.reset(local_bindings);
+  Hashtbl.reset(function_types);
+  reset_locations();
   worklist_reset();
   clear_known_functions();
 
@@ -1173,6 +1207,7 @@ let transl_anf_program =
 
   let globals = get_globals();
   let compilation_mode = Config.compilation_mode^;
+  let prog_loc = location_index(anf_prog.prog_loc);
 
   {
     signature,
@@ -1186,7 +1221,8 @@ let transl_anf_program =
       globals,
       compilation_mode,
       type_metadata: anf_prog.type_metadata,
-      prog_loc: anf_prog.prog_loc,
+      prog_loc,
+      locations: Dynarray.to_array(locations),
     },
   };
 };

@@ -344,11 +344,11 @@ type constant =
 
 [@deriving sexp]
 type binding =
-  | MArgBind(int32, Types.allocation_type)
-  | MLocalBind(int32, Types.allocation_type)
+  | MArgBind(int, Types.allocation_type)
+  | MLocalBind(int, Types.allocation_type)
   | MGlobalBind(string, Types.allocation_type)
-  | MClosureBind(int32)
-  | MSwapBind(int32, Types.allocation_type); /* Used like a register would be */
+  | MClosureBind(int)
+  | MSwapBind(int, Types.allocation_type); /* Used like a register would be */
 
 [@deriving sexp]
 type immediate = {
@@ -361,7 +361,7 @@ and immediate_desc =
   | MImmBinding(binding)
   | MImmTrap
 
-and immediate_analyses = {mutable last_usage}
+and immediate_analyses = {last_usage}
 
 and last_usage =
   | Last
@@ -443,10 +443,13 @@ type closure_op =
     );
 
 [@deriving sexp]
+type location_index = int;
+
+[@deriving sexp]
 type instr = {
   instr_desc,
   [@sexp_drop_if sexp_locs_disabled]
-  instr_loc: Location.t,
+  instr_loc: location_index,
 } /* Optimized path for statically-known function names */ /* value, branches, default */ /* Items in the same list have their backpatching delayed until the end of that list */ /* Ignore the result of an expression. Used for sequences. */ /* Prints a message to the console; for compiler debugging */
 [@deriving sexp]
 and instr_desc =
@@ -560,7 +563,7 @@ type mash_function = {
   local_names: list(local_name),
   attrs: attributes,
   [@sexp_drop_if sexp_locs_disabled]
-  func_loc: Location.t,
+  func_loc: location_index,
 }
 and stack_size = {
   stack_size_ref: int,
@@ -588,7 +591,9 @@ and mash_code = {
   compilation_mode: Grain_utils.Config.compilation_mode,
   type_metadata: [@sexp.opaque] list(Types.type_metadata),
   [@sexp_drop_if sexp_locs_disabled]
-  prog_loc: Location.t,
+  prog_loc: location_index,
+  [@sexp_drop_if sexp_locs_disabled]
+  locations: array(Location.t),
 }
 
 and mash_global = {

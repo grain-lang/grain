@@ -9,6 +9,11 @@ type linked_program = {
   signature: Cmi_format.cmi_infos,
 };
 
+type module_exports = {
+  function_exports: Hashtbl.t(string, string),
+  global_exports: Hashtbl.t(string, string),
+};
+
 let stack_size_zero = {
   stack_size_ref: 0,
   stack_size_i32: 0,
@@ -74,8 +79,7 @@ let link = (~main_object, ~main_program, dependencies) => {
 
   let func_import_resolutions = Hashtbl.create(2048);
   let global_import_resolutions = Hashtbl.create(2048);
-  let func_export_resolutions = Hashtbl.create(2048);
-  let global_export_resolutions = Hashtbl.create(2048);
+  let exports_by_object = Hashtbl.create(128);
 
   let dep_id = ref(0);
 
@@ -84,46 +88,52 @@ let link = (~main_object, ~main_program, dependencies) => {
     let dep_base_dir =
       Fp.toString(Fp.dirName(Filepath.String.derelativize(dep)));
 
+    let imported_exports = Hashtbl.create(8);
+    let exports_of_module = mod_name =>
+      switch (Hashtbl.find_opt(imported_exports, mod_name)) {
+      | Some(exports) => exports
+      | None =>
+        let exports =
+          Hashtbl.find_opt(
+            exports_by_object,
+            resolve(~base_dir=dep_base_dir, mod_name),
+          );
+        Hashtbl.add(imported_exports, mod_name, exports);
+        exports;
+      };
+
     let imports =
       List.fold_left(
         (imports, import) => {
-          let process_import = resolved_module => {
-            let global =
-              Hashtbl.find_opt(
-                global_export_resolutions,
-                (resolved_module, import.mimp_name),
+          let process_import = exports =>
+            switch (exports) {
+            | Some({function_exports, global_exports}) =>
+              let import_name =
+                internal_name(Ident.unique_name(import.mimp_id), dep_id^);
+              Option.iter(
+                global =>
+                  Hashtbl.add(global_import_resolutions, import_name, global),
+                Hashtbl.find_opt(global_exports, import.mimp_name),
               );
-            let func =
-              Hashtbl.find_opt(
-                func_export_resolutions,
-                (resolved_module, import.mimp_name),
+              Option.iter(
+                func =>
+                  Hashtbl.add(func_import_resolutions, import_name, func),
+                Hashtbl.find_opt(function_exports, import.mimp_name),
               );
-            let import_name =
-              internal_name(Ident.unique_name(import.mimp_id), dep_id^);
-            Option.iter(
-              global =>
-                Hashtbl.add(global_import_resolutions, import_name, global),
-              global,
-            );
-            Option.iter(
-              func => Hashtbl.add(func_import_resolutions, import_name, func),
-              func,
-            );
-          };
+            | None => ()
+            };
 
           switch (import.mimp_kind) {
           | MImportWasm =>
             switch (wasi_polyfill) {
             | Some(polyfill)
                 when import.mimp_mod == wasi_module && dep != polyfill =>
-              process_import(polyfill);
+              process_import(Hashtbl.find_opt(exports_by_object, polyfill));
               imports;
             | _ => [import, ...imports]
             }
           | MImportGrain =>
-            let resolved_module =
-              resolve(~base_dir=dep_base_dir, import.mimp_mod);
-            process_import(resolved_module);
+            process_import(exports_of_module(import.mimp_mod));
             imports;
           };
         },
@@ -131,19 +141,21 @@ let link = (~main_object, ~main_program, dependencies) => {
         tree.mash_code.imports,
       );
 
+    let {function_exports, global_exports} as module_exports = {
+      function_exports: Hashtbl.create(64),
+      global_exports: Hashtbl.create(64),
+    };
+    Hashtbl.add(exports_by_object, dep, module_exports);
+    let implicit = List.mem(dep, implicit_modules);
     List.iter(
       export => {
         switch (export) {
         | WasmFunctionExport({ex_function_name, ex_function_internal_name}) =>
           let internal_name =
             internal_name(ex_function_internal_name, dep_id^);
-          Hashtbl.add(
-            func_export_resolutions,
-            (dep, ex_function_name),
-            internal_name,
-          );
+          Hashtbl.add(function_exports, ex_function_name, internal_name);
 
-          if (List.mem(dep, implicit_modules)) {
+          if (implicit) {
             Hashtbl.add(
               func_import_resolutions,
               Ident.unique_name(Ident.create_persistent(ex_function_name)),
@@ -152,13 +164,9 @@ let link = (~main_object, ~main_program, dependencies) => {
           };
         | WasmGlobalExport({ex_global_name, ex_global_internal_name}) =>
           let internal_name = internal_name(ex_global_internal_name, dep_id^);
-          Hashtbl.add(
-            global_export_resolutions,
-            (dep, ex_global_name),
-            internal_name,
-          );
+          Hashtbl.add(global_exports, ex_global_name, internal_name);
 
-          if (List.mem(dep, implicit_modules)) {
+          if (implicit) {
             Hashtbl.add(
               global_import_resolutions,
               Ident.unique_name(Ident.create_persistent(ex_global_name)),
@@ -192,7 +200,15 @@ let link = (~main_object, ~main_program, dependencies) => {
 
   let programs =
     List.rev_map(
-      dep => process_mashtree(~main=false, dep, Emitmod.load_object(dep)),
+      dep =>
+        process_mashtree(
+          ~main=false,
+          dep,
+          {
+            signature: Module_resolution.read_file_cmi(dep),
+            mash_code: Emitmod.load_code(dep),
+          },
+        ),
       dependencies,
     );
 
