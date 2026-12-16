@@ -1,0 +1,28 @@
+name: Warm Esy dependencies
+
+# PR and merge queue caches are private to their refs. Seed the same keys
+# from main without running the compiler builds and tests again.
+on:
+  push:
+    branches: [main]
+    paths:
+      - compiler/esy.lock/index.json
+      - .github/workflows/dependencies.yml
+      - .github/workflows/warm-dependencies.yml
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  dependencies:
+    strategy:
+      fail-fast: false
+      matrix:
+        runner:
+          - blacksmith-4vcpu-ubuntu-2604
+          - blacksmith-6vcpu-macos-26
+          - blacksmith-8vcpu-windows-2025
+    uses: ./.github/workflows/dependencies.yml
+    with:
+      os: ${{ matrix.runner }}
