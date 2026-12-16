@@ -184,6 +184,10 @@ let enumerate_runs = opts =>
 let graindoc = (opts, runs) => {
   Config.set_root_config();
 
+  if (Config.debug^) {
+    Printexc.record_backtrace(true);
+  };
+
   List.iter(
     ({input_path, output_path}) => {
       let program = compile(input_path);
@@ -276,8 +280,10 @@ let cmd = {
   );
 };
 
-let () =
+let () = {
+  Gc_settings.(configure(Short_lived));
   switch (Cmd.eval_value(cmd)) {
   | Error(_) => exit(1)
   | _ => ()
   };
+};

@@ -66,7 +66,8 @@ let dwarf_conflict = () =>
 let compile_program = (single_file_mode, input_path, object_outfile) => {
   Grain_utils.Config.set_root_config();
 
-  if (!Printexc.backtrace_status() && Grain_utils.Config.verbose^) {
+  if (!Printexc.backtrace_status()
+      && (Grain_utils.Config.verbose^ || Grain_utils.Config.debug^)) {
     Printexc.record_backtrace(true);
   };
 
@@ -190,8 +191,10 @@ let cmd = {
   );
 };
 
-let () =
+let () = {
+  Grain_utils.Gc_settings.(configure(Short_lived));
   switch (Cmd.eval_value(cmd)) {
   | Error(_) => exit(1)
   | _ => ()
   };
+};

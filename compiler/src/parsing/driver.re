@@ -110,13 +110,14 @@ let parse_program_for_syntax_error = (~name=?, lexbuf, source) => {
 let cached_parsetrees = Hashtbl.create(64);
 let reset = () => Hashtbl.clear(cached_parsetrees);
 
-let get_cached_parsetree = (name, source) => {
+let take_cached_parsetree = (name, source) => {
   switch (
     Option.fold(~none=None, ~some=Hashtbl.find_opt(cached_parsetrees), name)
   ) {
   | Some((cached_source, cached_program))
       when cached_source == Hashtbl.hash(source) =>
-    Some(cached_program)
+    Option.iter(Hashtbl.remove(cached_parsetrees), name);
+    Some(cached_program);
   | _ => None
   };
 };
@@ -127,7 +128,7 @@ let add_cached_parsetree = (name, source, program) => {
 
 let parse = (~name=?, lexbuf, source): Parsetree.parsed_program => {
   let source = source();
-  switch (get_cached_parsetree(name, source)) {
+  switch (take_cached_parsetree(name, source)) {
   | Some(cached) => cached
   | None =>
     Sedlexing.set_position(lexbuf, Location.start_pos);

@@ -154,6 +154,10 @@ let enumerate_runs = opts =>
   };
 
 let grainformat = runs => {
+  if (Config.debug^) {
+    Printexc.record_backtrace(true);
+  };
+
   List.iter(
     ({input_path, output_path}) => {
       let (program, source, eol) = compile_parsed(input_path);
@@ -221,8 +225,10 @@ let cmd = {
   );
 };
 
-let () =
+let () = {
+  Gc_settings.(configure(Short_lived));
   switch (Cmd.eval_value(cmd)) {
   | Error(_) => exit(1)
   | _ => ()
   };
+};

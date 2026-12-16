@@ -100,13 +100,8 @@ let persistent = i => i.stamp == 0;
 
 let equal = (i1, i2) => i1.name == i2.name;
 
-let same = (i1, i2) => i1 == i2;
-/* Possibly more efficient version (with a real compiler, at least):
-   if i1.stamp <> 0
-   then i1.stamp = i2.stamp
-   else i2.stamp = 0 && i1.name = i2.name */
-
-let compare = (i1, i2) => Stdlib.compare(i1, i2);
+let same = (i1, i2) =>
+  i1.stamp == i2.stamp && i1.name == i2.name && i1.flags == i2.flags;
 
 let binding_time = i => i.stamp;
 
@@ -283,7 +278,7 @@ let rec add = (id, data) =>
       1,
     )
   | Node(l, k, r, h) => {
-      let c = compare(id.name, k.ident.name);
+      let c = String.compare(id.name, k.ident.name);
       if (c == 0) {
         Node(
           l,
@@ -321,7 +316,7 @@ let rec find_same = id =>
   fun
   | Empty => raise(Not_found)
   | Node(l, k, r, _) => {
-      let c = compare(id.name, k.ident.name);
+      let c = String.compare(id.name, k.ident.name);
       if (c == 0) {
         if (id.stamp == k.ident.stamp) {
           k.data;
@@ -349,7 +344,7 @@ let rec find_name = name =>
   fun
   | Empty => raise(Not_found)
   | Node(l, k, r, _) => {
-      let c = compare(name, k.ident.name);
+      let c = String.compare(name, k.ident.name);
       if (c == 0) {
         (k.ident, k.data);
       } else {
@@ -378,7 +373,7 @@ let rec find_all = name =>
   fun
   | Empty => []
   | Node(l, k, r, _) => {
-      let c = compare(name, k.ident.name);
+      let c = String.compare(name, k.ident.name);
       if (c == 0) {
         [(k.ident, k.data), ...get_all(k.previous)];
       } else {
@@ -448,11 +443,11 @@ let compare = (x, y) => {
   if (c != 0) {
     c;
   } else {
-    let c = compare(x.name, y.name);
+    let c = String.compare(x.name, y.name);
     if (c != 0) {
       c;
     } else {
-      compare(x.flags, y.flags);
+      Int.compare(x.flags, y.flags);
     };
   };
 };

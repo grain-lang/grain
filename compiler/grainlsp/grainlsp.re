@@ -43,8 +43,10 @@ let cmd = {
   );
 };
 
-let () =
+let () = {
+  Gc_settings.(configure(Long_running));
   switch (Cmd.eval_value(cmd)) {
   | Error(_) => exit(1)
   | _ => ()
   };
+};
