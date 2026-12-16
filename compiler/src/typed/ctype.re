@@ -1185,6 +1185,9 @@ let expand_abbrev_gen = (kind, find_type_expansion, env, ty) => {
       let ty' = repr(ty') /* assert (ty != ty'); */; /* PR#7324 */
       ty';
     | None =>
+      if (Env.is_builtin_type_without_expansion(path, env)) {
+        raise(Cannot_expand);
+      };
       switch (find_type_expansion(path, env)) {
       | exception Not_found =>
         /* another way to expand is to normalize the path itself */
@@ -1200,7 +1203,7 @@ let expand_abbrev_gen = (kind, find_type_expansion, env, ty) => {
         let ty' =
           subst(env, level, kind, abbrev, Some(ty), params, args, body);
         ty';
-      }
+      };
     };
   | _ => assert(false)
   };
@@ -1414,6 +1417,9 @@ let rec occur_rec = (env, allow_recursive, visited, ty0) =>
         raise(Occur);
       };
       switch (ty.desc) {
+      | TTyConstr(_, [], _)
+      | TTyVar(_)
+      | TTyUniVar(_) => ()
       | TTyConstr(p, _tl, _abbrev) =>
         if (allow_recursive && is_contractive(env, p)) {
           ();

@@ -35,7 +35,8 @@ let wasm_unsafe_types = [
 let rec exp_is_wasm_unsafe = ({exp_type}) => {
   let rec type_is_wasm_unsafe = t => {
     switch (t.desc) {
-    | TTyConstr(path, _, _) => List.mem(path, wasm_unsafe_types)
+    | TTyConstr(path, _, _) =>
+      List.exists(Path.same(path), wasm_unsafe_types)
     | TTyLink(t) => type_is_wasm_unsafe(t)
     | _ => false
     };
@@ -410,8 +411,8 @@ module WellFormednessArg: TypedtreeIter.IteratorArgument = {
       | _ => ()
       };
       // For now, we only raise the error inside of functions.
-      if (exp_is_wasm_unsafe(exp)
-          && !Grain_utils.Config.(compilation_mode^ == Runtime || is_unsafe())) {
+      if (!Grain_utils.Config.(compilation_mode^ == Runtime || is_unsafe())
+          && exp_is_wasm_unsafe(exp)) {
         raise(Error(exp_loc, WasmOutsideUnsafe));
       };
     };

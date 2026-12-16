@@ -575,13 +575,17 @@ and type_pat_aux =
       k'(TPatAny);
     };
   | PPatVar(name) =>
-    let (_, exp_constrs) = Parmatch.ppat_of_type(env^, expected_ty);
+    let expected_constructor =
+      switch (constrs) {
+      | Some(_) =>
+        let (_, exp_constrs) = Parmatch.ppat_of_type(env^, expected_ty);
+        Hashtbl.find_opt(exp_constrs, name.txt);
+      | None => None
+      };
     let constructor_candidates =
-      switch (name.txt, constrs) {
-      | (s, Some(constrs)) when Hashtbl.mem(exp_constrs, s) => [
-          (Hashtbl.find(exp_constrs, s), (() => ())),
-        ]
-      | _ =>
+      switch (expected_constructor) {
+      | Some(constr) => [(constr, (() => ()))]
+      | None =>
         Typetexp.find_all_constructors(
           env^,
           name.loc,

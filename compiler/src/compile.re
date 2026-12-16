@@ -111,7 +111,7 @@ let next_state = ({cstate_desc, cstate_filename} as cs) => {
           };
           (
             Some(name),
-            Sedlexing.Utf8.from_channel(ic),
+            Utf8_lexbuf.from_channel(ic),
             source,
             (() => close_in(ic)),
           );

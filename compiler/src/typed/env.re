@@ -181,6 +181,13 @@ type summary =
   | Env_open(summary, Path.t)
   | Env_constraints(summary, PathMap.t(type_declaration));
 
+module Tbl = {
+  include Tbl;
+  let find = Tbl.find_str;
+  let add = Tbl.add_str;
+  let mem = Tbl.mem_str;
+};
+
 module TycompTbl = {
   /** This module is used to store components of types (i.e. labels
       and constructors).  We keep a representation of each nested
@@ -234,13 +241,20 @@ module TycompTbl = {
     };
   };
 
-  let rec find_same = (id, tbl) =>
-    try(Ident.find_same(id, tbl.current)) {
-    | Not_found as exn =>
+  let rec find_same_opt = (id, tbl) =>
+    switch (Ident.find_same_opt(id, tbl.current)) {
+    | Some(_) as data => data
+    | None =>
       switch (tbl.opened) {
-      | Some({next, _}) => find_same(id, next)
-      | None => raise(exn)
+      | Some({next, _}) => find_same_opt(id, next)
+      | None => None
       }
+    };
+
+  let find_same = (id, tbl) =>
+    switch (find_same_opt(id, tbl)) {
+    | Some(data) => data
+    | None => raise(Not_found)
     };
 
   let nothing = () => ();
@@ -378,13 +392,26 @@ module IdTbl = {
     };
   };
 
-  let rec find_same = (id, tbl) =>
-    try(Ident.find_same(id, tbl.current)) {
-    | Not_found as exn =>
+  let rec find_same_opt = (id, tbl) =>
+    switch (Ident.find_same_opt(id, tbl.current)) {
+    | Some(_) as data => data
+    | None =>
       switch (tbl.opened) {
-      | Some({next, _}) => find_same(id, next)
-      | None => raise(exn)
+      | Some({next, _}) => find_same_opt(id, next)
+      | None => None
       }
+    };
+
+  let find_same = (id, tbl) =>
+    switch (find_same_opt(id, tbl)) {
+    | Some(data) => data
+    | None => raise(Not_found)
+    };
+
+  let rec bottom_layer = tbl =>
+    switch (tbl.opened) {
+    | Some({next, _}) => bottom_layer(next)
+    | None => tbl
     };
 
   let rec find_name = (~mark, name, tbl) =>
@@ -549,7 +576,7 @@ module IdTbl = {
 type comp_tbl('a) = Tbl.t(string, ('a, int));
 
 type t = {
-  values: IdTbl.t(value_description),
+  values: IdTbl.t(Lazy.t(value_description)),
   types: IdTbl.t((type_declaration, type_descriptions)),
   constructors: TycompTbl.t(constructor_description),
   labels: TycompTbl.t(label_description),
@@ -562,7 +589,7 @@ type t = {
 }
 
 and module_component_components = {
-  mutable comp_values: comp_tbl(value_description),
+  mutable comp_values: comp_tbl(Lazy.t(value_description)),
   mutable comp_constrs: Tbl.t(string, list(constructor_description)),
   mutable comp_labels: Tbl.t(string, list(label_description)),
   mutable comp_types: comp_tbl((type_declaration, type_descriptions)),
@@ -719,7 +746,13 @@ let get_components = c =>
 
 let current_unit = ref(("", ""));
 
-let set_unit = unit => current_unit := unit;
+let located_object_files: Hashtbl.t(string, string) = Hashtbl.create(64);
+
+let set_unit = unit => {
+  Hashtbl.clear(prefixed_sg);
+  Hashtbl.clear(located_object_files);
+  current_unit := unit;
+};
 
 let get_unit = () => current_unit^;
 
@@ -728,6 +761,7 @@ let get_unit = () => current_unit^;
 type pers_struct = {
   ps_name: string,
   ps_sig: Lazy.t(signature),
+  ps_included_sig: Lazy.t(signature),
   ps_comps: module_components,
   ps_crcs: list((string, Digest.t)),
   ps_crc: Digest.t,
@@ -865,9 +899,11 @@ let acknowledge_pers_struct = (check, {Persistent_signature.filename, cmi}) => {
 
   let ps_base_dir =
     Fp.toString(Fp.dirName(Filepath.String.derelativize(filename)));
+  let ps_sig = lazy(Subst.signature(Subst.identity, sign));
   let ps = {
     ps_name: name,
-    ps_sig: lazy(Subst.signature(Subst.identity, sign)),
+    ps_sig,
+    ps_included_sig: lazy(Translsig.translate_signature(Lazy.force(ps_sig))),
     ps_comps: comps,
     ps_crcs: crcs,
     ps_crc: crc,
@@ -882,8 +918,27 @@ let acknowledge_pers_struct = (check, {Persistent_signature.filename, cmi}) => {
   ps;
 };
 
+let locate_object_file = (~loc, src_filepath) =>
+  switch (Hashtbl.find_opt(located_object_files, src_filepath)) {
+  | Some(obj_filepath) => obj_filepath
+  | None =>
+    let obj_filepath =
+      Module_resolution.locate_object_file(~loc, src_filepath);
+    Hashtbl.add(located_object_files, src_filepath, obj_filepath);
+    obj_filepath;
+  };
+
+let resolve_unit = src_filepath =>
+  switch (Hashtbl.find_opt(located_object_files, src_filepath)) {
+  | Some(obj_filepath) => obj_filepath
+  | None =>
+    let obj_filepath = Module_resolution.resolve_unit(src_filepath);
+    Hashtbl.add(located_object_files, src_filepath, obj_filepath);
+    obj_filepath;
+  };
+
 let find_pers_struct = (~loc, check, src_filepath) => {
-  let obj_filepath = Module_resolution.locate_object_file(~loc, src_filepath);
+  let obj_filepath = locate_object_file(~loc, src_filepath);
 
   switch (Hashtbl.find(persistent_structures, obj_filepath)) {
   | Some(ps) =>
@@ -948,14 +1003,49 @@ let find_tycomp = (proj1, proj2, path, env) =>
     };
   };
 
-let find_value = find(env => env.values, sc => sc.comp_values);
+let find_value = (path, env) =>
+  Lazy.force(find(env => env.values, sc => sc.comp_values, path, env));
 
 let find_constructor =
   find_tycomp(env => env.constructors, sc => sc.comp_constrs);
 
-let find_type_data = find(env => env.types, sc => sc.comp_types)
+type initial_types = {
+  layer: Ident.tbl((type_declaration, type_descriptions)),
+  by_stamp:
+    array(option((Ident.t, (type_declaration, type_descriptions)))),
+};
 
-and find_modtype = find(env => env.modtypes, sc => sc.comp_modtypes);
+let initial_types =
+  ref({
+    layer: Ident.empty,
+    by_stamp: [||],
+  });
+
+let initial_type = id => {
+  let {by_stamp} = initial_types^;
+  if (id.Ident.stamp >= 0 && id.stamp < Array.length(by_stamp)) {
+    switch (by_stamp[id.stamp]) {
+    | Some((initial_id, data)) when Ident.same(initial_id, id) => Some(data)
+    | _ => None
+    };
+  } else {
+    None;
+  };
+};
+
+let find_type_data = (path, env) =>
+  switch (path) {
+  | PIdent(id) =>
+    switch (initial_type(id)) {
+    // no layer above the initial environment binds its identifiers
+    | Some(data)
+        when IdTbl.bottom_layer(env.types).current === initial_types^.layer => data
+    | _ => IdTbl.find_same(id, env.types)
+    }
+  | PExternal(_) => find(env => env.types, sc => sc.comp_types, path, env)
+  };
+
+let find_modtype = find(env => env.modtypes, sc => sc.comp_modtypes);
 
 let type_of_cstr = path =>
   fun
@@ -1253,8 +1343,11 @@ let lookup_tycomptbl = (~mark, proj1, proj2, id, env) =>
     }
   );
 
-let lookup_value = (~mark, id, e) =>
-  lookup_idtbl(~mark, x => x.values, x => x.comp_values, id, e);
+let lookup_value = (~mark, id, e) => {
+  let (path, desc) =
+    lookup_idtbl(~mark, x => x.values, x => x.comp_values, id, e);
+  (path, Lazy.force(desc));
+};
 
 let lookup_type = (~mark, id, e) =>
   lookup_idtbl(~mark, x => x.types, x => x.comp_types, id, e);
@@ -1606,12 +1699,16 @@ and components_of_module_maker = ((env, sub, path, mty)) =>
       (item, path) =>
         switch (item) {
         | TSigValue(id, decl) =>
-          let decl' = Subst.value_description(sub, decl);
-          let decl' = {
-            ...decl',
-            val_fullpath: path,
-            val_internalpath: path,
-          };
+          let decl' =
+            Lazy.map(
+              decl =>
+                {
+                  ...decl,
+                  val_fullpath: path,
+                  val_internalpath: path,
+                },
+              Subst.lazy_value_description(sub, decl),
+            );
           c.comp_values =
             Tbl.add(Ident.name(id), (decl', pos^), c.comp_values);
           switch (decl.val_kind) {
@@ -1674,7 +1771,11 @@ and components_of_module_maker = ((env, sub, path, mty)) =>
                 val_global: true,
               };
               c.comp_values =
-                Tbl.add(Ident.name(id), (val_desc, nopos), c.comp_values);
+                Tbl.add(
+                  Ident.name(id),
+                  (Lazy.from_val(val_desc), nopos),
+                  c.comp_values,
+                );
             },
             constructors,
           );
@@ -1747,7 +1848,11 @@ and components_of_module_maker = ((env, sub, path, mty)) =>
             val_global: true,
           };
           c.comp_values =
-            Tbl.add(Ident.name(id), (val_desc, nopos), c.comp_values);
+            Tbl.add(
+              Ident.name(id),
+              (Lazy.from_val(val_desc), nopos),
+              c.comp_values,
+            );
           c.comp_constrs = add_to_tbl(Ident.name(id), desc, c.comp_constrs);
         | TSigModule(id, md, _) =>
           let md' = EnvLazy.create((sub, md));
@@ -1883,7 +1988,7 @@ and store_modtype = (id, info, env) => {
 
 let store_value = (id, decl, env) => {
   ...env,
-  values: IdTbl.add(id, decl, env.values),
+  values: IdTbl.add(id, Lazy.from_val(decl), env.values),
   summary: Env_value(env.summary, id, decl),
 };
 
@@ -2019,16 +2124,17 @@ let add_components = (slot, root, env0, ~aliases=Tbl.empty, comps) => {
   };
 };
 
-let same_filepath = (unit1, unit2) =>
-  Module_resolution.resolve_unit(unit1)
-  == Module_resolution.resolve_unit(unit2);
-
 let check_opened = (mod_: Parsetree.include_declaration, env) => {
+  let included_unit = lazy(resolve_unit(mod_.pinc_path.txt));
+  let is_included_unit = filepath => {
+    let included_unit = Lazy.force(included_unit);
+    resolve_unit(filepath) == included_unit;
+  };
   let rec find_open = summary =>
     switch (summary) {
     | Env_empty => None
     | Env_module(summary, {name} as id, {md_filepath: Some(filepath)})
-        when same_filepath(filepath, mod_.pinc_path.txt) =>
+        when is_included_unit(filepath) =>
       Some(PIdent(id))
     | Env_module(summary, _, _)
     | Env_value(summary, _, _)
@@ -2071,9 +2177,9 @@ let include_module = (mod_name, mod_: Parsetree.include_declaration, env0) => {
       env0 |> add_module(mod_ident, mod_type, filename, mod_.pinc_loc);
     }
   | _ =>
-    let {ps_sig} = find_pers_struct(~loc=mod_.pinc_loc, mod_.pinc_path.txt);
-    let sign = Lazy.force(ps_sig);
-    let sign = Translsig.translate_signature(sign);
+    let {ps_included_sig} =
+      find_pers_struct(~loc=mod_.pinc_loc, mod_.pinc_path.txt);
+    let sign = Lazy.force(ps_included_sig);
     let mod_type = TModSignature(sign);
     add_modtype(
       mod_ident,
@@ -2118,7 +2224,7 @@ let use_partial_signature = (root, items, env0) => {
               Tbl.add(new_name, d, new_comps.comp_values);
             TUseValue({
               name: new_name,
-              value: descr,
+              value: Lazy.force(descr),
               loc,
             });
           };
@@ -2300,9 +2406,11 @@ let add_cmi_to_persistent_structures = (filename, cmi) => {
     );
   let ps_base_dir = Fp.toString(Fp.dirName(ps_filename));
   let ps_filename = Fp.toString(ps_filename);
+  let ps_sig = lazy(Subst.signature(Subst.identity, cmi.cmi_sign));
   let ps = {
     ps_name: cmi.cmi_name,
-    ps_sig: lazy(Subst.signature(Subst.identity, cmi.cmi_sign)),
+    ps_sig,
+    ps_included_sig: lazy(Translsig.translate_signature(Lazy.force(ps_sig))),
     ps_comps: comps,
     ps_crcs: cmi.cmi_crcs,
     ps_crc: cmi.cmi_crc,
@@ -2398,7 +2506,12 @@ let fold_modules = (f, lid, env, acc) =>
     );
   };
 
-let fold_values = f => find_all(env => env.values, sc => sc.comp_values, f)
+let fold_values = f =>
+  find_all(
+    env => env.values,
+    sc => sc.comp_values,
+    (name, path, desc, acc) => f(name, path, Lazy.force(desc), acc),
+  )
 and fold_constructors = f =>
   find_all_simple_list(env => env.constructors, sc => sc.comp_constrs, f)
 and fold_labels = f =>
@@ -2414,6 +2527,43 @@ let initial_env =
     add_module_declaration(~check=false),
     empty,
   );
+
+let () = {
+  let types =
+    Ident.fold_all(
+      (id, data, types) => [(id, data), ...types],
+      initial_env.types.current,
+      [],
+    );
+  let largest_stamp =
+    List.fold_left(
+      (largest, (id, _)) => max(largest, id.Ident.stamp),
+      0,
+      types,
+    );
+  let by_stamp = Array.make(largest_stamp + 1, None);
+  List.iter(
+    ((id, data)) => by_stamp[id.Ident.stamp] = Some((id, data)),
+    types,
+  );
+  initial_types :=
+    {
+      layer: initial_env.types.current,
+      by_stamp,
+    };
+};
+
+let is_builtin_type_without_expansion = (path, env) =>
+  switch (path) {
+  | PIdent(id) =>
+    switch (initial_type(id)) {
+    | Some((decl, _)) =>
+      Option.is_none(decl.type_manifest)
+      && !PathMap.mem(path, env.local_constraints)
+    | None => false
+    }
+  | PExternal(_) => false
+  };
 
 /* Return the environment summary */
 

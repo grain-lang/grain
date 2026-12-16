@@ -91,16 +91,13 @@ type changes =
   | Unchanged
   | Invalid;
 
-let trail = Weak.create(1);
+let trail = ref(ref(Unchanged));
 
-let log_change = ch =>
-  switch (Weak.get(trail, 0)) {
-  | None => ()
-  | Some(r) =>
-    let r' = ref(Unchanged);
-    r := Change(ch, r');
-    Weak.set(trail, 0, Some(r'));
-  };
+let log_change = ch => {
+  let next = ref(Unchanged);
+  trail^ := Change(ch, next);
+  trail := next;
+};
 
 /**** Representative of a type ****/
 
@@ -550,13 +547,7 @@ let set_typeset = (rs, s) => {
 let snapshot = () => {
   let old = last_snapshot^;
   last_snapshot := new_id^;
-  switch (Weak.get(trail, 0)) {
-  | Some(r) => (r, old)
-  | None =>
-    let r = ref(Unchanged);
-    Weak.set(trail, 0, Some(r));
-    (r, old);
-  };
+  (trail^, old);
 };
 
 let rec rev_log = accu =>
@@ -579,7 +570,7 @@ let backtrack = ((changes, old)) =>
     List.iter(undo_change, backlog);
     changes := Unchanged;
     last_snapshot := old;
-    Weak.set(trail, 0, Some(changes));
+    trail := changes;
   };
 
 let rec rev_compress_log = (log, r) =>

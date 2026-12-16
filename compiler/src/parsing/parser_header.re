@@ -25,8 +25,7 @@ let make_shebang_comment = (source, loc) => {
 let make_block_comment = (source, loc) => {
   let content =
     String_utils.slice(~first=2, ~last=-2, source)
-    |> String_utils.deasterisk_each_line
-    |> String_utils.trim_each_line;
+    |> String_utils.trim_comment_lines;
   Block({
     cmt_content: content,
     cmt_source: source,
@@ -37,8 +36,7 @@ let make_block_comment = (source, loc) => {
 let make_doc_comment = (source, loc) => {
   let content =
     String_utils.slice(~first=3, ~last=-2, source)
-    |> String_utils.deasterisk_each_line
-    |> String_utils.trim_each_line(~style=String_utils.KeepIndent);
+    |> String_utils.trim_comment_lines(~style=String_utils.KeepIndent);
   Doc({
     cmt_content: content,
     cmt_source: source,

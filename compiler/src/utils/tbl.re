@@ -79,6 +79,36 @@ let rec add = (x, data) =>
       };
     };
 
+let rec add_str = (x: string, data) =>
+  fun
+  | Empty => Node(Empty, x, data, Empty, 1)
+  | Node(l, v, d, r, h) => {
+      let c = compare(x, v);
+      if (c == 0) {
+        Node(l, x, data, r, h);
+      } else if (c < 0) {
+        bal(add_str(x, data, l), v, d, r);
+      } else {
+        bal(l, v, d, add_str(x, data, r));
+      };
+    };
+
+let rec mem_str = (x: string) =>
+  fun
+  | Empty => false
+  | Node(l, v, _d, r, _) => {
+      let c = compare(x, v);
+      c == 0
+      || mem_str(
+           x,
+           if (c < 0) {
+             l;
+           } else {
+             r;
+           },
+         );
+    };
+
 let rec find = x =>
   fun
   | Empty => raise(Not_found)

@@ -179,7 +179,7 @@ module PathTbl = {
   let create: int => t('a) = Hashtbl.create;
 
   let key = (dir: Fp.t(Fp.absolute), unit_name) =>
-    Format.sprintf("%s::%s", Fp.toString(dir), unit_name);
+    Fp.toString(dir) ++ "::" ++ unit_name;
 
   let add = (tbl, dir, unit_name, v) =>
     Hashtbl.add(tbl, key(dir, unit_name), v);
