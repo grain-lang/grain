@@ -6,6 +6,8 @@ from "@std/result" include Result
 from "@std/int32" include Int32
 from "@std/int64" include Int64
 from "@std/bigint" include BigInt as BI
+from "@std/float32" include Float32
+from "@std/float64" include Float64
 
 // Constants Test
 
@@ -241,6 +243,7 @@ assert Number.sqrt(25.0) == 5.0
 assert Number.sqrt(35) == 5.916079783099616
 assert Number.sqrt(2/4) == 0.7071067811865476
 assert Number.sqrt(9266609011276477657) == 3044110545.180066
+assert Number.sqrt(10 ** 36) == 10 ** 18
 assert Number.sqrt(Infinity) == Infinity
 assert Number.isNaN(Number.sqrt(NaN))
 // min
@@ -1102,3 +1105,85 @@ assert Number.isClose(Number.factorial(1/2), (1/2) * Number.sqrt(Number.pi))
 assert Number.isClose(Number.factorial(5/2), (15/8) * Number.sqrt(Number.pi))
 assert Number.isNaN(Number.factorial(Infinity))
 assert Number.isNaN(Number.factorial(NaN))
+
+// BigInt to float conversion
+assert Float64.fromNumber(2 ** 64 + 2 ** 11 - 1) == 18446744073709551616.0d
+assert Float64.fromNumber(2 ** 64 + 2 ** 11) == 18446744073709551616.0d
+assert Float64.fromNumber(2 ** 64 + 2 ** 11 + 1) == 18446744073709555712.0d
+assert Float64.fromNumber(2 ** 64 + 2 ** 12 + 2 ** 11)
+  == 18446744073709559808.0d
+assert Float64.fromNumber(Number.neg(2 ** 64 + 2 ** 11))
+  == -18446744073709551616.0d
+assert Float64.fromNumber(Number.neg(2 ** 64 + 2 ** 11 + 1))
+  == -18446744073709555712.0d
+assert Float64.fromNumber(2 ** 128)
+  == 340282366920938463463374607431768211456.0d
+assert Float64.fromNumber(2 ** 128 + 2 ** 75)
+  == 340282366920938463463374607431768211456.0d
+assert Float64.fromNumber(2 ** 128 + 2 ** 75 + 1)
+  == 340282366920938539021238333346091630592.0d
+assert Float64.fromNumber(Number.neg(2 ** 128))
+  == -340282366920938463463374607431768211456.0d
+assert Float64.fromNumber(2 ** 200 + 2 ** 147) == 1.6069380442589903e+60d
+assert Float64.fromNumber(2 ** 200 + 2 ** 147 + 1) == 1.6069380442589906e+60d
+assert Float64.fromNumber(Number.neg(2 ** 200 + 2 ** 147 + 1))
+  == -1.6069380442589906e+60d
+assert Float64.fromNumber(10 ** 300) == 1e+300d
+assert Float64.fromNumber(2 ** 1024 - 2 ** 971) == 1.7976931348623157e+308d
+assert Float64.fromNumber(2 ** 1024 - 2 ** 970 - 1) == 1.7976931348623157e+308d
+assert Float64.fromNumber(2 ** 1024 - 2 ** 970) == Infinityd
+assert Float64.fromNumber(2 ** 1024 - 1) == Infinityd
+assert Float64.fromNumber(2 ** 1024) == Infinityd
+assert Float64.fromNumber(Number.neg(2 ** 1024 - 2 ** 971))
+  == -1.7976931348623157e+308d
+assert Float64.fromNumber(Number.neg(2 ** 1024 - 2 ** 970)) == -Infinityd
+assert Float64.fromNumber(1 / (2 ** 128)) == 2.938735877055719e-39d
+assert Float64.fromNumber((3 * (2 ** 128) + 1) / 3)
+  == 340282366920938463463374607431768211456.0d
+
+assert Float32.fromNumber(2 ** 63 + 2 ** 39 + 1) == 9223373136366403584.0f
+assert Float32.fromNumber(2 ** 64 + 2 ** 40) == 18446744073709551616.0f
+assert Float32.fromNumber(2 ** 64 + 2 ** 40 + 1) == 18446746272732807168.0f
+assert Float32.fromNumber(Number.neg(2 ** 64 + 2 ** 40 + 1))
+  == -18446746272732807168.0f
+assert Float32.fromNumber(2 ** 100 + 2 ** 76 + 1)
+  == 1267650751343956853325350043648.0f
+assert Float32.fromNumber(2 ** 128 - 2 ** 104)
+  == 340282346638528859811704183484516925440.0f
+assert Float32.fromNumber(2 ** 128 - 2 ** 103 - 1)
+  == 340282346638528859811704183484516925440.0f
+assert Float32.fromNumber(2 ** 128 - 2 ** 103) == Infinityf
+assert Float32.fromNumber(2 ** 128) == Infinityf
+assert Float32.fromNumber(Number.neg(2 ** 128 - 2 ** 103 - 1))
+  == -340282346638528859811704183484516925440.0f
+
+assert 100000000000000000000000 + 0.0 == 1.0e23
+assert 2 ** 128 + 0.0 == 340282366920938463463374607431768211456.0
+assert 0.0 + 2 ** 128 == 340282366920938463463374607431768211456.0
+assert 2 ** 128 - 0.0 == 340282366920938463463374607431768211456.0
+assert 2 ** 128 * 1.0 == 340282366920938463463374607431768211456.0
+assert 2 ** 128 / 2.0 == 170141183460469231731687303715884105728.0
+assert 1.0 / (2 ** 128) == 2.938735877055719e-39
+assert (3 * (2 ** 128) + 1) / 3 + 0.0
+  == 340282366920938463463374607431768211456.0
+assert pow(2 ** 128, 0.5) == 18446744073709551616.0
+
+assert 100000000000000000000000 < 1.0e24
+assert !(100000000000000000000000 > 1.0e24)
+assert 1.0e24 > 100000000000000000000000
+assert 2 ** 128 > 3.0e38
+assert 2 ** 128 < 3.5e38
+assert 3.0e38 < 2 ** 128
+assert 3.5e38 > 2 ** 128
+assert Number.neg(2 ** 128) < -3.0e38
+assert -3.0e38 > Number.neg(2 ** 128)
+assert (3 * (2 ** 128) + 1) / 3 > 3.0e38
+assert compare(2 ** 128, 3.0e38) > 0
+assert compare(3.0e38, 2 ** 128) < 0
+
+assert 2 ** 128 == 340282366920938463463374607431768211456.0
+assert 340282366920938463463374607431768211456.0 == 2 ** 128
+assert Number.neg(2 ** 128) == -340282366920938463463374607431768211456.0
+assert -340282366920938463463374607431768211456.0 == Number.neg(2 ** 128)
+assert 2 ** 64 + 2 ** 12 == 18446744073709555712.0
+assert 18446744073709555712.0 == 2 ** 64 + 2 ** 12

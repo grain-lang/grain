@@ -444,47 +444,99 @@ provide let toUnsignedInt64 = num => {
 }
 
 @unsafe
-provide let toFloat64 = num => {
-  // approximate!
-  // semi-port of https://github.com/JuliaLang/julia/issues/31293#issuecomment-477220553
-  use WasmI64.{ leU as (<=) }
-  use WasmI32.{ (==) }
-  use WasmF64.{ (+), (*) }
-  let numLimbs = getSize(num)
-  let res = if (eqz(num)) {
-    0.0W
-  } else if (WasmI32.gtU(numLimbs, 16n)) {
-    // Float64 infinity (bigger than FLOAT_MAX)
-    WasmF64.reinterpretI64(
-      0b0111111111110000000000000000000000000000000000000000000000000000N
-    )
-  } else if (numLimbs == 1n) {
-    WasmF64.convertI64U(getLimb(num, 0n))
-  } else {
-    // We have to convert manually. if anyone has a better way
-    // to do this (performance or accuracy-wise), please submit a PR
-    // factor == 2^64
-    let factor = WasmF64.reinterpretI64(
-      0b0100001111110000000000000000000000000000000000000000000000000000N
-    )
-    let mut result = 0.0W
-    use WasmI32.{ (+) }
-    for (let mut i = 0n; WasmI32.ltU(i, numLimbs); i += 1n) {
-      use WasmF64.{ (+) }
-      result += WasmF64.convertI64U(getLimb(num, i)) * factor
+let mostSignificantLimbIndex = num => {
+  use WasmI32.{ (-), (>=) }
+  let mut index = getSize(num) - 1n
+  while (index >= 0n && WasmI64.eqz(getLimb(num, index))) {
+    index -= 1n
+  }
+  index
+}
+
+@unsafe
+let anyNonzeroLimbBelow = (num, index) => {
+  use WasmI32.{ (-), (>=) }
+  for (let mut i = index - 1n; i >= 0n; i -= 1n) {
+    if (!WasmI64.eqz(getLimb(num, i))) {
+      return true
     }
-    result
+  }
+  return false
+}
+
+@unsafe
+let significandWithStickyBit = (num, topLimbIndex) => {
+  use WasmI32.{ (-), (==) }
+  use WasmI64.{ (<<), (>>>), (|) }
+  let shift = WasmI64.clz(getLimb(num, topLimbIndex))
+  let topBits = getLimb(num, topLimbIndex) << shift
+  if (topLimbIndex == 0n) {
+    topBits
+  } else {
+    let nextLimb = getLimb(num, topLimbIndex - 1n)
+    let significand = if (WasmI64.eqz(shift)) {
+      topBits
+    } else {
+      use WasmI64.{ (-) }
+      topBits | nextLimb >>> (64N - shift)
+    }
+    let inexact = !WasmI64.eqz(nextLimb << shift)
+      || anyNonzeroLimbBelow(num, topLimbIndex - 1n)
+    if (inexact) significand | 1N else significand
+  }
+}
+
+@unsafe
+let significandExponent = (num, topLimbIndex) => {
+  use WasmI64.{ (*), (-) }
+  let shift = WasmI64.clz(getLimb(num, topLimbIndex))
+  WasmI64.extendI32U(topLimbIndex) * 64N - shift
+}
+
+@unsafe
+provide let toFloat64 = num => {
+  use WasmI32.{ (<), (>=) }
+  let topLimbIndex = mostSignificantLimbIndex(num)
+  let magnitude = if (topLimbIndex < 0n) {
+    0.0W
+  } else if (topLimbIndex >= 16n) {
+    InfinityW
+  } else {
+    use WasmI64.{ (+), (<<) }
+    use WasmF64.{ (*) }
+    let significand = significandWithStickyBit(num, topLimbIndex)
+    let exponent = significandExponent(num, topLimbIndex)
+    let scale = WasmF64.reinterpretI64((exponent + 1023N) << 52N)
+    WasmF64.convertI64U(significand) * scale
   }
   if (flagIsSet(num, _IS_NEGATIVE)) {
-    WasmF64.neg(res)
+    WasmF64.neg(magnitude)
   } else {
-    res
+    magnitude
   }
 }
 
 @unsafe
 provide let toFloat32 = num => {
-  WasmF32.demoteF64(toFloat64(num))
+  use WasmI32.{ (<), (>=) }
+  let topLimbIndex = mostSignificantLimbIndex(num)
+  let magnitude = if (topLimbIndex < 0n) {
+    0.0w
+  } else if (topLimbIndex >= 2n) {
+    Infinityw
+  } else {
+    use WasmI32.{ (+), (<<) }
+    use WasmF32.{ (*) }
+    let significand = significandWithStickyBit(num, topLimbIndex)
+    let exponent = WasmI32.wrapI64(significandExponent(num, topLimbIndex))
+    let scale = WasmF32.reinterpretI32((exponent + 127n) << 23n)
+    WasmF32.convertI64U(significand) * scale
+  }
+  if (flagIsSet(num, _IS_NEGATIVE)) {
+    WasmF32.neg(magnitude)
+  } else {
+    magnitude
+  }
 }
 
 /*
