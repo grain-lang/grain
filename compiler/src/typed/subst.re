@@ -35,6 +35,7 @@ type t = {
   types: PathMap.t(type_replacement),
   modules: PathMap.t(Path.t),
   modtypes: Tbl.t(Ident.t, module_type),
+  units: option(Ident.t => Ident.t),
   for_cmi: bool,
   for_crc: bool,
 };
@@ -43,6 +44,7 @@ let identity = {
   types: PathMap.empty,
   modules: PathMap.empty,
   modtypes: Tbl.empty,
+  units: None,
   for_cmi: false,
   for_crc: false,
 };
@@ -77,6 +79,11 @@ let add_modtype = (id, ty, s) => {
   modtypes: Tbl.add(id, ty, s.modtypes),
 };
 
+let map_units = (f, s) => {
+  ...s,
+  units: Some(f),
+};
+
 let for_cmi = s => {
   ...s,
   for_cmi: true,
@@ -97,9 +104,11 @@ let loc = (s, x) =>
 let rec module_path = (s, path) =>
   try(PathMap.find(path, s.modules)) {
   | Not_found =>
-    switch (path) {
-    | PIdent(_) => path
-    | PExternal(p, n) => PExternal(module_path(s, p), n)
+    switch (path, s.units) {
+    | (PIdent(id), Some(map_unit)) when Ident.persistent(id) =>
+      PIdent(map_unit(id))
+    | (PIdent(_), _) => path
+    | (PExternal(p, n), _) => PExternal(module_path(s, p), n)
     }
   };
 
@@ -427,6 +436,13 @@ let compose = (s1, s2) => {
   types: merge_path_maps(type_replacement(s2), s1.types, s2.types),
   modules: merge_path_maps(module_path(s2), s1.modules, s2.modules),
   modtypes: merge_tbls(modtype(s2), s1.modtypes, s2.modtypes),
+  units:
+    switch (s1.units, s2.units) {
+    | (Some(f1), Some(f2)) => Some(id => f2(f1(id)))
+    | (Some(f), None)
+    | (None, Some(f)) => Some(f)
+    | (None, None) => None
+    },
   for_cmi: s1.for_cmi || s2.for_cmi,
   for_crc: s1.for_crc || s2.for_crc,
 };
