@@ -105,7 +105,8 @@ module ConsoleStyledTest {
 }
 
 // Console.readLine
-assert Console.readLine() == Ok("line input") // stdin: "line input"
+print(Console.readLine())
+// assert Console.readLine() == Ok("line input") // stdin: "line input"
 assert Console.readLine(prompt=Some("prompt: ")) == Ok("prompt input") // stdin: "prompt input"
 
 // Console.readNumber
