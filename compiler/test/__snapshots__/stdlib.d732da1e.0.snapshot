@@ -1,11 +1,3 @@
 stdlib › console.test
 console output!newline output
-plain \\x1b[31mred\\x1b[39m \\x1b[44mblue background\\x1b[49m
-\\x1b[38;5;196mindexed foreground\\x1b[39m \\x1b[48;2;12;34;56mRGB background\\x1b[49m
-\\x1b[39mdefault\\x1b[39m\\x1b[30m black\\x1b[39m\\x1b[31m red\\x1b[39m\\x1b[32m green\\x1b[39m\\x1b[33m yellow\\x1b[39m\\x1b[34m blue\\x1b[39m\\x1b[35m magenta\\x1b[39m\\x1b[36m cyan\\x1b[39m\\x1b[37m white\\x1b[39m\\x1b[90m light black\\x1b[39m\\x1b[91m light red\\x1b[39m\\x1b[92m light green\\x1b[39m\\x1b[93m light yellow\\x1b[39m\\x1b[94m light blue\\x1b[39m\\x1b[95m light magenta\\x1b[39m\\x1b[96m light cyan\\x1b[39m\\x1b[97m light white\\x1b[39m\\x1b[32mgreen \\x1b[31mred\\x1b[32m green again\\x1b[39m default again
-\\x1b[1mbold still bold bold\\x1b[22m\\x1b[2mfaint\\x1b[22m
-\\x1b[1m\\x1b[2mbold and faint\\x1b[22m\\x1b[1m bold only\\x1b[22m\\x1b[2mfaint only\\x1b[22m
-\\x1b[3mitalic \\x1b[23m\\x1b[4munderline \\x1b[24m\\x1b[5mblink \\x1b[25m\\x1b[7minvert \\x1b[27m\\x1b[9mcrossed out \\x1b[29m\\x1b[51mframed\\x1b[54m
-\\x1b[1mbold without colors\\x1b[22m\\x1b[3m advanced style\\x1b[23m
-\\x1b[1mbasic attribute\\x1b[22m advanced attribute suppressed color suppressed
 prompt: 

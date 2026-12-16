@@ -80,7 +80,7 @@ describe("stdlib", ({test, testSkip}) => {
   assertStdlib("char.test");
   assertStdlib(
     ~stdin_input=
-      "line input\nprompt input\n12.5\n12\nnot a number\n42\nff\nnot a number\n3.14\ntrue\nTruE\nt\ny\n1\nfalse\nfALSe\nf\nn\n0\nmaybe\none, two,three\n",
+      "line input\nprompt input\n12.5\n12\nnot a number\n42\nff\nnot a number\n3.14\ntrue\nTruE\nyes\nt\ny\n1\nfalse\nfALSe\nno\nf\nn\n0\nmaybe\n",
     ~snapshot=true,
     "console.test",
   );

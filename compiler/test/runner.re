@@ -300,19 +300,7 @@ let run = (~extra_args=[||], ~stdin_input=?, file) => {
 
   let (code, out, err) = open_process(~stdin_input?, cmd);
 
-  let output = out ++ err;
-  let escaped_output = Buffer.create(String.length(output));
-  String.iter(
-    character =>
-      if (character == '\027') {
-        Buffer.add_string(escaped_output, "\\x1b");
-      } else {
-        Buffer.add_char(escaped_output, character);
-      },
-    output,
-  );
-
-  (Buffer.contents(escaped_output), code);
+  (out ++ err, code);
 };
 
 let call_exports = (file, export_names) => {
