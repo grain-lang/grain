@@ -81,6 +81,11 @@ describe("numbers", ({test, testSkip}) => {
     "print(5 << 64)",
     "92233720368547758080\n",
   );
+  assertRunError(
+    "number_shift_left_huge",
+    "print(5 << 100000000000000000000000)",
+    "Overflow: Number overflow",
+  );
   assertRun(
     "number_syntax11",
     "print(987654321987654321987654321)",

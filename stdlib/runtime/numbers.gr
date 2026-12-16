@@ -1806,6 +1806,28 @@ provide let lnot = (value: Number) => {
   }
 }
 
+@unsafe
+let coerceShiftAmountToWasmI64 = (amount: Number) => {
+  let amountRef = WasmRef.fromGrain(amount)
+  if (isBigInt(amountRef) && !BI.isNegative(amountRef)) {
+    _I64_MAX
+  } else {
+    coerceNumberToWasmI64(amount)
+  }
+}
+
+@unsafe
+let shiftBigIntRight = (value, amount: Number) => {
+  use WasmI64.{ (>) }
+  let count = coerceShiftAmountToWasmI64(amount)
+  if (count > _I32_MAX) {
+    if (BI.isNegative(value)) -1 else 0
+  } else {
+    WasmRef.toGrain(reducedBigInteger(BI.shrS(value, safeI64toI32(count)))):
+      Number
+  }
+}
+
 /**
  * Shifts the bits of the value left by the given number of bits.
  *
@@ -1819,18 +1841,20 @@ provide let lnot = (value: Number) => {
  */
 @unsafe
 provide let (<<) = (value: Number, amount: Number) => {
-  use WasmI64.{ (-), (<<), (<) }
+  use WasmI64.{ (-), (<<), (<), (==), (>=) }
   let xw32 = WasmRef.fromGrain(value)
   if (isBigInt(xw32)) {
     let yval = coerceNumberToWasmI32(amount)
     WasmRef.toGrain(reducedBigInteger(BI.shl(xw32, yval))): Number
   } else {
     let xval = coerceNumberToWasmI64(value)
-    let yval = coerceNumberToWasmI64(amount)
+    let yval = coerceShiftAmountToWasmI64(amount)
     // if the number will be shifted beyond the end of the i64 range, promote to BigInt
     // (note that we subtract one leading zero, since the leading bit is the sign bit)
     let leadingZeros = WasmI64.clz(if (xval < 0N) i64not(xval) else xval)
-    if (WasmI64.leU(leadingZeros - 1N, yval)) {
+    if (xval == 0N && yval >= 0N) {
+      0
+    } else if (WasmI64.leU(leadingZeros - 1N, yval)) {
       let xbi = coerceNumberToBigInt(value)
       let yval = coerceNumberToWasmI32(amount)
       WasmRef.toGrain(reducedBigInteger(BI.shl(xbi, yval))): Number
@@ -1856,13 +1880,12 @@ provide let (>>>) = (value: Number, amount: Number) => {
   use WasmI64.{ (>>>), (>) }
   let xw32 = WasmRef.fromGrain(value)
   if (isBigInt(xw32)) {
-    let yval = coerceNumberToWasmI32(amount)
     // [NOTE]: For BigInts, shrU is the same as shrS because there
     //         are an *infinite* number of leading ones
-    WasmRef.toGrain(reducedBigInteger(BI.shrS(xw32, yval))): Number
+    shiftBigIntRight(xw32, amount)
   } else {
     let xval = coerceNumberToWasmI64(value)
-    let yval = coerceNumberToWasmI64(amount)
+    let yval = coerceShiftAmountToWasmI64(amount)
     if (yval > 63N) {
       0
     } else {
@@ -1969,13 +1992,10 @@ provide let (>>) = (value: Number, amount: Number) => {
   use WasmI64.{ (>>), (>) }
   let xw32 = WasmRef.fromGrain(value)
   if (isBigInt(xw32)) {
-    let yval = coerceNumberToWasmI32(amount)
-    // [NOTE]: For BigInts, shrU is the same as shrS because there
-    //         are an *infinite* number of leading ones
-    WasmRef.toGrain(reducedBigInteger(BI.shrS(xw32, yval))): Number
+    shiftBigIntRight(xw32, amount)
   } else {
     let xval = coerceNumberToWasmI64(value)
-    let yval = coerceNumberToWasmI64(amount)
+    let yval = coerceShiftAmountToWasmI64(amount)
     let yval = if (yval > 63N) 63N else yval
     WasmRef.toGrain(reducedInteger(xval >> yval)): Number
   }
