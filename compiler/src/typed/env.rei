@@ -82,6 +82,7 @@ let normalize_path: (option(Location.t), t, Path.t) => Path.t;
 let normalize_path_prefix: (option(Location.t), t, Path.t) => Path.t;
 
 let has_local_constraints: t => bool;
+let is_builtin_type_without_expansion: (Path.t, t) => bool;
 
 let load_pers_struct: (~loc: Location.t, string) => string;
 

@@ -163,9 +163,20 @@ let parse = (~name=?, lexbuf, source): Parsetree.parsed_program => {
   };
 };
 
-let read_imports = (program: Parsetree.parsed_program) => {
-  open Parsetree_iter;
+let rec collect_includes = (includes, statements) =>
+  List.fold_left(
+    (includes, statement: Parsetree.toplevel_stmt) =>
+      switch (statement.ptop_desc) {
+      | PTopInclude({pinc_path}) => [pinc_path, ...includes]
+      | PTopModule(_, {pmod_stmts}) =>
+        collect_includes(includes, pmod_stmts)
+      | _ => includes
+      },
+    includes,
+    statements,
+  );
 
+let read_imports = (program: Parsetree.parsed_program) => {
   let module_has_attr = name =>
     List.exists(
       attr => attr.Asttypes.attr_name.txt == name,
@@ -181,23 +192,9 @@ let read_imports = (program: Parsetree.parsed_program) => {
         Grain_utils.Config.get_implicit_opens,
       ),
     );
-  let found_includes = ref([]);
-
-  let enter_include = inc => {
-    found_includes := [inc.Parsetree.pinc_path, ...found_includes^];
-  };
-
-  iter_parsed_program(
-    {
-      ...default_hooks,
-      enter_include,
-    },
-    program,
-  );
-
   List.sort_uniq(
     (a, b) => String.compare(a.txt, b.txt),
-    List.append(implicit_opens, found_includes^),
+    List.append(implicit_opens, collect_includes([], program.statements)),
   );
 };
 

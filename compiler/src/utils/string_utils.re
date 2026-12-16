@@ -13,10 +13,6 @@ let starts_with = (~offset=0, string, prefix) => {
   };
 };
 
-let deasterisk_each_line = str => {
-  Str.global_replace(Str.regexp("^[ \t]*\\*"), "", str);
-};
-
 let split_lines = source => {
   Array.of_list(
     List.map(
@@ -62,50 +58,120 @@ type trim =
   | KeepIndent
   | FullTrim;
 
-let get_common_indentation = lines => {
-  let min_whitespace_length =
+type line = {
+  start: int,
+  stop: int,
+};
+
+let is_blank = char => char == ' ' || char == '\t';
+
+let is_whitespace = char =>
+  is_blank(char) || char == '\n' || char == '\r' || char == '\012';
+
+let rec skip_forward = (is_skipped, text, index, stop) =>
+  if (index < stop && is_skipped(text.[index])) {
+    skip_forward(is_skipped, text, index + 1, stop);
+  } else {
+    index;
+  };
+
+let rec skip_backward = (is_skipped, text, start, index) =>
+  if (index > start && is_skipped(text.[index - 1])) {
+    skip_backward(is_skipped, text, start, index - 1);
+  } else {
+    index;
+  };
+
+let comment_lines = text => {
+  let length = String.length(text);
+  let rec collect = (line_start, lines) => {
+    let (line_end, has_line_break) =
+      switch (String.index_from_opt(text, line_start, '\n')) {
+      | Some(newline) => (newline, true)
+      | None => (length, false)
+      };
+    let asterisk = skip_forward(is_blank, text, line_start, line_end);
+    let start =
+      if (asterisk < line_end && text.[asterisk] == '*') {
+        asterisk + 1;
+      } else {
+        line_start;
+      };
+    let stop =
+      if (has_line_break && line_end > start && text.[line_end - 1] == '\r') {
+        line_end - 1;
+      } else {
+        line_end;
+      };
+    let line = {
+      start,
+      stop,
+    };
+    switch (has_line_break, lines) {
+    | (true, []) when line_start == 0 && start == stop =>
+      collect(line_end + 1, [])
+    | (true, _) => collect(line_end + 1, [line, ...lines])
+    | (false, _) when start == stop => List.rev(lines)
+    | (false, _) => List.rev([line, ...lines])
+    };
+  };
+  collect(0, []);
+};
+
+let common_indentation = (text, lines) => {
+  let indentation =
     List.fold_left(
-      (min_whitespace_length, line) => {
-        let non_empty_line =
-          Str.string_match(Str.regexp("^\\([ \t]*\\)[^ \t]"), line, 0);
-        if (non_empty_line) {
-          let whitespace = Str.matched_group(1, line);
-          let whitespace_length = String.length(whitespace);
-          switch (min_whitespace_length) {
-          | None => Some(whitespace_length)
-          | Some(min_whitespace_length) =>
-            Some(min(min_whitespace_length, whitespace_length))
-          };
-        } else {
-          min_whitespace_length;
+      (indentation, {start, stop}) => {
+        let content_start = skip_forward(is_blank, text, start, stop);
+        switch (indentation) {
+        | _ when content_start == stop => indentation
+        | None => Some(content_start - start)
+        | Some(indentation) => Some(min(indentation, content_start - start))
         };
       },
       None,
       lines,
     );
-
-  Option.value(~default=0, min_whitespace_length);
+  Option.value(~default=0, indentation);
 };
 
-let trim_each_line = (~style=FullTrim, str) => {
-  let lines = str |> Str.split(Str.regexp("\\(\r\n\\|\n\\)"));
-
-  let min_whitespace_length =
-    switch (style) {
-    | KeepIndent => get_common_indentation(lines)
-    | FullTrim => 0
-    };
-
-  let trim_style = line => {
+let trim_comment_lines = (~style=FullTrim, text) => {
+  let lines = comment_lines(text);
+  let trim =
     switch (style) {
     | KeepIndent =>
-      let line = slice(~first=min_whitespace_length, line);
-      Str.global_replace(Str.regexp("[ \t]+$"), "", line);
-    | FullTrim => String.trim(line)
+      let indentation = common_indentation(text, lines);
+      (
+        ({start, stop}) => {
+          let start = min(stop, start + indentation);
+          {
+            start,
+            stop: skip_backward(is_blank, text, start, stop),
+          };
+        }
+      );
+    | FullTrim => (
+        ({start, stop}) => {
+          let start = skip_forward(is_whitespace, text, start, stop);
+          {
+            start,
+            stop: skip_backward(is_whitespace, text, start, stop),
+          };
+        }
+      )
     };
-  };
-
-  lines |> List.map(trim_style) |> String.concat("\n");
+  let buffer = Buffer.create(String.length(text));
+  List.iteri(
+    (index, line) => {
+      if (index > 0) {
+        Buffer.add_char(buffer, '\n');
+      };
+      let {start, stop} = trim(line);
+      Buffer.add_substring(buffer, text, start, stop - start);
+    },
+    lines,
+  );
+  Buffer.contents(buffer);
 };
 
 let utf_length_of_char = c => {

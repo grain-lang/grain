@@ -370,28 +370,33 @@ let hex_esc = [%sedlex.regexp? ("\\x", Rep(hex_digit, 1 .. 2))];
 let oct_esc = [%sedlex.regexp? ("\\", Rep(oct_digit, 1 .. 3))];
 let num_esc = [%sedlex.regexp? unicode_esc | unicode4_esc | hex_esc | oct_esc];
 
-let add_code_point = (buf, str, unicode) => {
-  let (esc, numstr) = (
-    String.sub(str, 1, 1),
-    String.sub(str, 2, String.length(str) - 2),
-  );
+let parse_digits = (~base, text, start, stop) => {
+  let rec parse = (index, value) =>
+    if (index == stop) {
+      value;
+    } else {
+      parse(index + 1, value * base + digit_value(text.[index]));
+    };
+  parse(start, 0);
+};
+
+let add_code_point = (buf, escape, unicode) => {
+  let length = String.length(escape);
   let code_point =
-    switch (esc) {
-    | "u" when !unicode => raise(IllegalByteStringUnicodeEscape(str))
-    | "u" when numstr.[0] == '{' =>
-      Scanf.sscanf(String.sub(numstr, 1, String.length(numstr) - 1), "%x", x =>
-        x
-      )
-    | "u"
-    | "x" => Scanf.sscanf(numstr, "%x", x => x)
-    | _ => Scanf.sscanf(esc ++ numstr, "%o", x => x)
+    switch (escape.[1]) {
+    | 'u' when !unicode => raise(IllegalByteStringUnicodeEscape(escape))
+    | 'u' when escape.[2] == '{' =>
+      parse_digits(~base=16, escape, 3, length - 1)
+    | 'u'
+    | 'x' => parse_digits(~base=16, escape, 2, length)
+    | _ => parse_digits(~base=8, escape, 1, length)
     };
   if (unicode && Uchar.is_valid(code_point)) {
     Buffer.add_utf_8_uchar(buf, Uchar.of_int(code_point));
   } else if (!unicode) {
     Buffer.add_uint8(buf, code_point);
   } else {
-    raise(IllegalUnicodeCodePoint(str));
+    raise(IllegalUnicodeCodePoint(escape));
   };
 };
 

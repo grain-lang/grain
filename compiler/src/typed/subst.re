@@ -286,7 +286,7 @@ let type_declaration = (s, decl) => {
   decl;
 };
 
-let value_description = (s, descr) => {
+let value_description_at = (s, descr, val_fullpath) => {
   val_type: type_expr(s, descr.val_type),
   val_repr: descr.val_repr,
   val_kind: descr.val_kind,
@@ -296,10 +296,19 @@ let value_description = (s, descr) => {
     } else {
       descr.val_internalpath;
     },
-  val_fullpath: Path.PIdent(Ident.create("<unknown>")),
+  val_fullpath,
   val_mutable: descr.val_mutable,
   val_global: descr.val_global,
   val_loc: loc(s, descr.val_loc),
+};
+
+let value_description = (s, descr) =>
+  value_description_at(s, descr, Path.PIdent(Ident.create("<unknown>")));
+
+let lazy_value_description = (s, descr) => {
+  // identifier stamps name generated code, so the stamp is taken before the copy is deferred
+  let val_fullpath = Path.PIdent(Ident.create("<unknown>"));
+  lazy(value_description_at(s, descr, val_fullpath));
 };
 
 let extension_constructor = (s, ext) => {

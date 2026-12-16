@@ -29,7 +29,7 @@ module type G = {
 
 module Make = (DV: Dependency_value) => {
   module G =
-    Imperative.Digraph.Concrete({
+    Imperative.Digraph.ConcreteBidirectional({
       type t = (DV.t, ref(dependency_state));
       let compare = ((a, _), (b, _)) => DV.compare(a, b);
       let equal = ((a, _), (b, _)) => DV.equal(a, b);

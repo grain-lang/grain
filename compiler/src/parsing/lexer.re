@@ -185,6 +185,38 @@ let newlines = [%sedlex.regexp? (Star(newline_char | blank), newline_char)];
 let line_comment = [%sedlex.regexp? ("//", Star(Compl(newline_char)))];
 let shebang_comment = [%sedlex.regexp? ("#!", Star(Compl(newline_char)))];
 
+type comment_piece =
+  | Text
+  | Close
+  | Unclosed;
+
+let match_comment_piece = lexbuf =>
+  switch%sedlex (lexbuf) {
+  | Plus(Sub(any, '*'))
+  | '*' => Text
+  | "*/" => Close
+  | _ => Unclosed
+  };
+
+let is_partial_text = lexbuf =>
+  Sedlexing.lexeme_length(lexbuf) > 0
+  && !Uchar.equal(Sedlexing.lexeme_char(lexbuf, 0), Uchar.of_char('*'));
+
+let read_comment_piece = lexbuf =>
+  switch (match_comment_piece(lexbuf)) {
+  | piece => piece
+  // malformed UTF-8 is reported at its own position, not where the text before it began
+  | exception Sedlexing.MalFormed when is_partial_text(lexbuf) =>
+    let position = Sedlexing.lexing_position_curr(lexbuf);
+    raise(
+      Ast_helper.BadEncoding({
+        loc_start: position,
+        loc_end: position,
+        loc_ghost: false,
+      }),
+    );
+  };
+
 let with_position = (lexbuf, token) => {
   let (start_p, end_p) = Sedlexing.lexing_positions(lexbuf);
   (token, start_p, end_p);
@@ -459,18 +491,18 @@ and read_char = (start_p, buf, lexbuf) => {
   };
 }
 and read_block_comment = (start_p, buf, lexbuf) => {
-  switch%sedlex (lexbuf) {
-  | any =>
+  switch (read_comment_piece(lexbuf)) {
+  | Text =>
     Buffer.add_string(buf, Sedlexing.Utf8.lexeme(lexbuf));
     read_block_comment(start_p, buf, lexbuf);
-  | "*/" =>
+  | Close =>
     let (_, end_p) = Sedlexing.lexing_positions(lexbuf);
     Buffer.add_string(buf, Sedlexing.Utf8.lexeme(lexbuf));
     let source = Buffer.contents(buf);
     let loc = Location.of_positions(start_p, end_p);
     collect_comment(make_block_comment, source, loc, lexbuf);
     token(lexbuf);
-  | _ =>
+  | Unclosed =>
     let (_, end_p) = Sedlexing.lexing_positions(lexbuf);
     raise(
       Error(
@@ -481,18 +513,18 @@ and read_block_comment = (start_p, buf, lexbuf) => {
   };
 }
 and read_doc_comment = (start_p, buf, lexbuf) => {
-  switch%sedlex (lexbuf) {
-  | any =>
+  switch (read_comment_piece(lexbuf)) {
+  | Text =>
     Buffer.add_string(buf, Sedlexing.Utf8.lexeme(lexbuf));
     read_doc_comment(start_p, buf, lexbuf);
-  | "*/" =>
+  | Close =>
     let (_, end_p) = Sedlexing.lexing_positions(lexbuf);
     Buffer.add_string(buf, Sedlexing.Utf8.lexeme(lexbuf));
     let source = Buffer.contents(buf);
     let loc = Location.of_positions(start_p, end_p);
     collect_comment(make_doc_comment, source, loc, lexbuf);
     token(lexbuf);
-  | _ =>
+  | Unclosed =>
     let (_, end_p) = Sedlexing.lexing_positions(lexbuf);
     raise(
       Error(
