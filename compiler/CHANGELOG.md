@@ -1,5 +1,62 @@
 # Changelog
 
+## [0.8.0](https://github.com/grain-lang/grain/compare/compiler-v0.7.3...compiler-v0.8.0) (2026-12-17)
+
+
+### ⚠ BREAKING CHANGES
+
+* **stdlib:** Allow ranges to work on more than just numbers ([#2429](https://github.com/grain-lang/grain/issues/2429))
+* **compiler:** Convert `box` from a tuple to a record ([#2402](https://github.com/grain-lang/grain/issues/2402))
+* **compiler:** Correct constructors incorrectly being brought in scope ([#2350](https://github.com/grain-lang/grain/issues/2350))
+* **stdlib:** Rename `Set.intersect` to `Set.intersection` ([#2433](https://github.com/grain-lang/grain/issues/2433))
+* **compiler:** Out of source builds ([#2384](https://github.com/grain-lang/grain/issues/2384))
+* Switch to Wasm GC ([#2378](https://github.com/grain-lang/grain/issues/2378))
+
+### Features
+
+* Cleanup to shrink smallest program size ([#2389](https://github.com/grain-lang/grain/issues/2389)) ([a775d52](https://github.com/grain-lang/grain/commit/a775d52b75e395d198b5b46608e78cb97a479e61))
+* **compiler:** Convert `box` from a tuple to a record ([#2402](https://github.com/grain-lang/grain/issues/2402)) ([4677412](https://github.com/grain-lang/grain/commit/467741282058135df61a6c8abbe6a7e3831ecaf7))
+* **compiler:** Correct purity analysis of memory primitives ([#2387](https://github.com/grain-lang/grain/issues/2387)) ([4b8c40e](https://github.com/grain-lang/grain/commit/4b8c40efdc6a89b090a777c81356a0bd28bd27be))
+* **compiler:** Improve error for unbound labels on record set and get ([#2442](https://github.com/grain-lang/grain/issues/2442)) ([3b6ec96](https://github.com/grain-lang/grain/commit/3b6ec96c5a3ede5c9e16e916916a160b2d770da2))
+* **compiler:** Namespace stdlib `[@std](https://github.com/std)`  and runtime `[@runtime](https://github.com/runtime)` ([#2428](https://github.com/grain-lang/grain/issues/2428)) ([2794872](https://github.com/grain-lang/grain/commit/2794872e666dd8e906c6029cf049f61872802268))
+* **compiler:** Out of source builds ([#2384](https://github.com/grain-lang/grain/issues/2384)) ([adbbb94](https://github.com/grain-lang/grain/commit/adbbb94d6769bb3b43b0454fa9a63625f732b251))
+* **compiler:** Remove except keyword ([#2405](https://github.com/grain-lang/grain/issues/2405)) ([20a6184](https://github.com/grain-lang/grain/commit/20a6184a88959df21fdb5a92fc0faf9f1a09c756))
+* **compiler:** SIMD ([#2294](https://github.com/grain-lang/grain/issues/2294)) ([5e07fa6](https://github.com/grain-lang/grain/commit/5e07fa691fba7413d2dc99814c65cb990d089d1c))
+* **compiler:** Stub panic with unreachable to prevent bad codegen ([#2382](https://github.com/grain-lang/grain/issues/2382)) ([20a43c2](https://github.com/grain-lang/grain/commit/20a43c271ab21c40b1a3e990467be0d5cdf17d53))
+* **compiler:** Upgrade to binaryen `v134` ([#2439](https://github.com/grain-lang/grain/issues/2439)) ([f2e2b11](https://github.com/grain-lang/grain/commit/f2e2b11392a046195ebf13770d46fe9554804c58))
+* **compiler:** Use a content_hash to invalidate object files ([#2453](https://github.com/grain-lang/grain/issues/2453)) ([092d660](https://github.com/grain-lang/grain/commit/092d660384dc67e543c1ad7744e3f892a6a812cc))
+* **graindoc:** Complete refactor ([#2404](https://github.com/grain-lang/grain/issues/2404)) ([45e7d5e](https://github.com/grain-lang/grain/commit/45e7d5ef3471646da8750b5349d8215ad214eab9))
+* Migrate workflows to Blacksmith runners ([#2445](https://github.com/grain-lang/grain/issues/2445)) ([96968bc](https://github.com/grain-lang/grain/commit/96968bc4e2b71a7667f3a7bcaa3f4933a898911d))
+* **runtime:** Move `Memory.compare` from compiler to runtime ([#2376](https://github.com/grain-lang/grain/issues/2376)) ([493a271](https://github.com/grain-lang/grain/commit/493a2713e1bdeda61b05778c30fd3612e3f38935))
+* **runtime:** Refactor/Re-organize `runtime/dataStructures` ([#2391](https://github.com/grain-lang/grain/issues/2391)) ([703768e](https://github.com/grain-lang/grain/commit/703768ec03c8359fb6eb7a2ab7222fda58019c34))
+* **stdlib:** Add `Console` library ([#2464](https://github.com/grain-lang/grain/issues/2464)) ([8d32554](https://github.com/grain-lang/grain/commit/8d325540809c6d421865f0b4ed78b886a1de43fd))
+* **stdlib:** Add `Range.intersection` ([#2430](https://github.com/grain-lang/grain/issues/2430)) ([c8225ae](https://github.com/grain-lang/grain/commit/c8225ae8abddcebd2cb817d4e3517858754c97a5))
+* **stdlib:** Allow ranges to work on more than just numbers ([#2429](https://github.com/grain-lang/grain/issues/2429)) ([0b5a01a](https://github.com/grain-lang/grain/commit/0b5a01a15e488a81266cb53a19b39f375b0462ea))
+* **stdlib:** Rename `Set.intersect` to `Set.intersection` ([#2433](https://github.com/grain-lang/grain/issues/2433)) ([f584a87](https://github.com/grain-lang/grain/commit/f584a870077de4b30ea4098fde7faaf04111c2ba))
+* **stdlib:** Rewrite `toString` to use a layout tree ([#2385](https://github.com/grain-lang/grain/issues/2385)) ([eb997ec](https://github.com/grain-lang/grain/commit/eb997ecb93d9ceb7ea626f17a18582cd7430433a))
+* **stdlib:** Sys/Event ([#1583](https://github.com/grain-lang/grain/issues/1583)) ([39f4dbe](https://github.com/grain-lang/grain/commit/39f4dbebeb78f813c84c8e92f75776e3774b5938))
+* Switch to Wasm GC ([#2378](https://github.com/grain-lang/grain/issues/2378)) ([8607be3](https://github.com/grain-lang/grain/commit/8607be3e9d5c45d431ad56c7a9a35097ba5f9ffa))
+
+
+### Bug Fixes
+
+* **compiler:** Allow calling exported functions with elided closures ([#2466](https://github.com/grain-lang/grain/issues/2466)) ([d49e299](https://github.com/grain-lang/grain/commit/d49e299177aeaab407181a216d9d52c8c4148421))
+* **compiler:** Correct constructor selection with module aliases ([#2467](https://github.com/grain-lang/grain/issues/2467)) ([bff564d](https://github.com/grain-lang/grain/commit/bff564ddceb9e44043450a5e750b83e7efe50551))
+* **compiler:** Correct constructors incorrectly being brought in scope ([#2350](https://github.com/grain-lang/grain/issues/2350)) ([9fe561f](https://github.com/grain-lang/grain/commit/9fe561ff83791609db4106121b410bd29b6a8235))
+* **compiler:** Correct resolution of record type ids ([#2436](https://github.com/grain-lang/grain/issues/2436)) ([c5f033b](https://github.com/grain-lang/grain/commit/c5f033b812f716439d5d4f13c362c9abb59f2eb1))
+* **stdlib:** Allow 64-bit BigInt to Int64 conversion ([#2459](https://github.com/grain-lang/grain/issues/2459)) ([265c9d6](https://github.com/grain-lang/grain/commit/265c9d60574915c6020a6ce8e937d3c83c272ce5))
+* **stdlib:** Allow min Int8 and Int16 values ([#2458](https://github.com/grain-lang/grain/issues/2458)) ([ddf761e](https://github.com/grain-lang/grain/commit/ddf761e5e60f667783d08a7c1ae96e944eecc024))
+* **stdlib:** Correct BigInt long division ([#2469](https://github.com/grain-lang/grain/issues/2469)) ([4780070](https://github.com/grain-lang/grain/commit/47800708792244b95ec877dfdcf0ebf8a82f6c30))
+* **stdlib:** Correct carry in BigInt addition ([#2468](https://github.com/grain-lang/grain/issues/2468)) ([0d2298d](https://github.com/grain-lang/grain/commit/0d2298d2e8c1c36760a16d725ad53539135cc3f0))
+* **stdlib:** Correct modulo of smallest integers ([#2455](https://github.com/grain-lang/grain/issues/2455)) ([2bd82a2](https://github.com/grain-lang/grain/commit/2bd82a2338b8aa8a107d742b558cbccc2175dab8))
+* **stdlib:** Handle Int64 overflow in `Number` operators ([#2460](https://github.com/grain-lang/grain/issues/2460)) ([0ca5c10](https://github.com/grain-lang/grain/commit/0ca5c10e165c66d85f0cdcf7d69bd908e14315e1))
+* **stdlib:** Out of bounds reads in WASI path lookup ([#2447](https://github.com/grain-lang/grain/issues/2447)) ([30fd98c](https://github.com/grain-lang/grain/commit/30fd98c0349dc3460b01effdabd741c5465a51f3))
+* **stdlib:** Reject negative numbers in Uint64.fromNumber ([#2457](https://github.com/grain-lang/grain/issues/2457)) ([d347543](https://github.com/grain-lang/grain/commit/d3475439a9eed7d171f092e67bc0a162c870c071))
+* **stdlib:** Support BigInt operands in modulo ([#2465](https://github.com/grain-lang/grain/issues/2465)) ([71271f4](https://github.com/grain-lang/grain/commit/71271f47aad6b6db75db6f5fa962675beba214e3))
+* **stdlib:** Support large integers in Rational.fromNumber ([#2456](https://github.com/grain-lang/grain/issues/2456)) ([9a6d3d3](https://github.com/grain-lang/grain/commit/9a6d3d3d8bf75a3de1d1c95e02a3034cd74a720d))
+* **stdlib:** Throw errors instead of trapping in fixed-width integer division ([#2461](https://github.com/grain-lang/grain/issues/2461)) ([8ea00e4](https://github.com/grain-lang/grain/commit/8ea00e44560d0cf96394ca497805dbf5a00f7050))
+* **stdlib:** Wrap overflowing short integer division ([#2454](https://github.com/grain-lang/grain/issues/2454)) ([6bdbbc0](https://github.com/grain-lang/grain/commit/6bdbbc03d04fc7640f40ab6e394176e605e795c2))
+
 ## [0.7.3](https://github.com/grain-lang/grain/compare/compiler-v0.7.2...compiler-v0.7.3) (2026-11-16)
 
 
