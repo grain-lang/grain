@@ -419,6 +419,6 @@ pattern matching › adt_match_1
         GrainValue)))))
    (main_body_stack_size
     ((stack_size_ref 26) (stack_size_i32 0) (stack_size_i64 0)
-     (stack_size_f32 0) (stack_size_f64 0)))
+     (stack_size_f32 0) (stack_size_f64 0) (stack_size_v128 0)))
    (globals ()) (compilation_mode Normal) (type_metadata <opaque>)))
  (signature <opaque>))

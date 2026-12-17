@@ -74,9 +74,9 @@ basic functionality › assert2
                  (MADT
                   ((immediate_desc (MImmConst (MConstSimpleNumber 0)))
                    (immediate_analyses ((last_usage Unknown))))
-                  ((immediate_desc (MImmConst (MConstSimpleNumber 30)))
+                  ((immediate_desc (MImmConst (MConstSimpleNumber 31)))
                    (immediate_analyses ((last_usage Unknown))))
-                  ((immediate_desc (MImmConst (MConstSimpleNumber 34)))
+                  ((immediate_desc (MImmConst (MConstSimpleNumber 35)))
                    (immediate_analyses ((last_usage Unknown))))
                   (((immediate_desc (MImmBinding (MLocalBind 2 GrainValue)))
                     (immediate_analyses ((last_usage Unknown))))))))))))))
@@ -86,6 +86,6 @@ basic functionality › assert2
              (immediate_analyses ((last_usage Unknown)))))))))))))
    (main_body_stack_size
     ((stack_size_ref 4) (stack_size_i32 0) (stack_size_i64 0)
-     (stack_size_f32 0) (stack_size_f64 0)))
+     (stack_size_f32 0) (stack_size_f64 0) (stack_size_v128 0)))
    (globals ()) (compilation_mode Normal) (type_metadata <opaque>)))
  (signature <opaque>))

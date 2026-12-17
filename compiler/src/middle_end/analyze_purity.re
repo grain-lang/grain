@@ -105,6 +105,7 @@ module PurityArg: Anf_iterator.IterArgument = {
           WasmUnaryI64(_) |
           WasmUnaryF32(_) |
           WasmUnaryF64(_) |
+          WasmUnaryV128(_) |
           WasmRefArrayLen,
           _,
         ) =>
@@ -117,10 +118,17 @@ module PurityArg: Anf_iterator.IterArgument = {
           WasmLoadI64(_) |
           WasmLoadF32 |
           WasmLoadF64 |
+          WasmLoadV128 |
+          WasmSimdLoad(_) |
           WasmBinaryI32(_) |
           WasmBinaryI64(_) |
           WasmBinaryF32(_) |
           WasmBinaryF64(_) |
+          WasmBinaryV128(_) |
+          WasmSimdExtract(_) |
+          WasmSimdShift(_) |
+          WasmSimdConstI64x2 |
+          WasmSimdConstF64x2 |
           WasmRefArrayGet(_),
           _,
           _,
@@ -129,15 +137,28 @@ module PurityArg: Anf_iterator.IterArgument = {
       | CPrim2(BigIntSetFlags | StoreCycleMarker, _, _) => false
       | CPrimN(
           WasmStoreI32(_) | WasmStoreI64(_) | WasmStoreF32 | WasmStoreF64 |
+          WasmStoreV128 |
           WasmMemoryCopy |
           WasmMemoryFill |
+          WasmSimdStoreLane(_) |
           WasmRefArraySet(_) |
           WasmRefArrayCopy(_) |
           WasmRefArrayFill(_),
           _,
         ) =>
         false
-      | CPrimN(AllocateAdt | AllocateRecord, _) => true
+      | CPrimN(
+          AllocateAdt | AllocateRecord | WasmTernaryV128(_) |
+          WasmSimdReplace(_) |
+          WasmSimdShuffle |
+          WasmSimdLoadLane(_) |
+          WasmSimdConstI8x16 |
+          WasmSimdConstI16x8 |
+          WasmSimdConstI32x4 |
+          WasmSimdConstF32x4,
+          _,
+        ) =>
+        true
       | CArraySet(_)
       | CBoxAssign(_)
       | CAssign(_)
