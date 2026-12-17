@@ -47,6 +47,20 @@ provide exception InvalidBooleanInput(String)
  */
 provide let output = RuntimeString.printString
 
+let stdinBuffer = Buffer.make(8)
+
+let bufferFindByteIndex = (byte: Uint8, startIndex, length, buffer) => {
+  let mut index = startIndex
+  while (index < length) {
+    if (Buffer.getUint8(index, buffer) == byte) return Some(index)
+    index += 1
+  }
+  return None
+}
+
+let _NEWLINE = 10us
+let _CARRIAGE_RETURN = 13us
+
 /**
  * Reads a line of input from the console.
  * @param prompt: An optional prompt to display when reading the line.
@@ -60,25 +74,52 @@ provide let readLine = (prompt="") => {
     _ => output(prompt, suffix=""),
   }
 
-  let output = Buffer.make(8)
+  let mut scanIndex = 0
   while (true) {
-    match (File.fdRead(File.stdin, 1)) {
-      Ok((b"\n", 1)) => break,
+    // Consume data from the buffer
+    let bufferLength = Buffer.length(stdinBuffer)
+    if (bufferLength > 0) {
+      match (
+        bufferFindByteIndex(_NEWLINE, scanIndex, bufferLength, stdinBuffer)
+      ) {
+        Some(index) => {
+          let lineEnd = if (
+            index > 0
+            && Buffer.getUint8(index - 1, stdinBuffer) == _CARRIAGE_RETURN
+          ) {
+            index - 1
+          } else {
+            index
+          }
+          let line = Buffer.toStringSlice(0, lineEnd, stdinBuffer)
+          let remainingLength = bufferLength - index - 1
+          let remaining = if (remainingLength > 0) {
+            Buffer.toBytesSlice(index + 1, remainingLength, stdinBuffer)
+          } else {
+            b""
+          }
+          Buffer.clear(stdinBuffer)
+          Buffer.addBytes(remaining, stdinBuffer)
+          return Ok(Some(line))
+        },
+        None => scanIndex = bufferLength,
+      }
+    }
+    // Read more data from stdin
+    match (File.fdRead(File.stdin, 256)) {
       Ok((bytes, count)) => {
-        if (count == 0 && Buffer.length(output) == 0) return Ok(None)
-        if (count == 0) break
-        Buffer.addBytes(bytes, output)
+        if (count == 0 && Buffer.length(stdinBuffer) == 0) return Ok(None)
+        if (count == 0) {
+          let line = Buffer.toString(stdinBuffer)
+          Buffer.clear(stdinBuffer)
+          return Ok(Some(line))
+        }
+        Buffer.addBytes(bytes, stdinBuffer)
       },
       Err(error) => return Err(error),
     }
   }
-  // Strip possible \r from \r\n line endings on Windows
-  let str = Buffer.toString(output)
-  if (String.endsWith(str, "\r")) {
-    return Ok(Some(String.slice(start=0, end=String.length(str) - 1, str)))
-  } else {
-    return Ok(Some(str))
-  }
+  return Ok(None)
 }
 
 /**
