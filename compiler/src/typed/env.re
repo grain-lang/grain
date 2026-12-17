@@ -926,16 +926,17 @@ let find_pers_struct = filename => find_pers_struct(true, filename);
 
 let find_unit = id => {
   let filename = Ident.name(id);
-  switch (Hashtbl.find(persistent_structures, filename)) {
-  | Some(ps) => ps
-  | None => raise(Not_found)
-  | exception Not_found =>
-    switch (can_load_modules^) {
-    | Cannot_load_modules(_) => raise(Not_found)
-    | Can_load_modules when is_unit(id) && Fs_access.file_exists(filename) =>
-      acknowledge_pers_struct(true, Persistent_signature.load^(filename))
-    | Can_load_modules => raise(Not_found)
-    }
+  switch (
+    Hashtbl.find_opt(persistent_structures, filename),
+    can_load_modules^,
+  ) {
+  | (Some(loaded), _) => loaded
+  | (None, Can_load_modules)
+      when is_unit(id) && Fs_access.file_exists(filename) =>
+    Some(
+      acknowledge_pers_struct(true, Persistent_signature.load^(filename)),
+    )
+  | (None, _) => None
   };
 };
 
@@ -946,7 +947,11 @@ let rec find_module_descr = (path, filename, env) => {
     | Not_found =>
       let (_, unit_source) = get_unit();
       switch (filename) {
-      | _ when is_unit(id) => find_unit(id).ps_comps
+      | _ when is_unit(id) =>
+        switch (find_unit(id)) {
+        | Some(ps) => ps.ps_comps
+        | None => raise(Not_found)
+        }
       | Some(filename)
           when Ident.persistent(id) && !(filename == unit_source) =>
         find_pers_struct(~loc=Location.dummy_loc, filename).ps_comps
@@ -1053,12 +1058,10 @@ let find_type_descrs = (p, env) => snd(find_type_full(p, env));
 
 let rec find_unit_include = (unit, summary) =>
   switch (summary) {
-  | Env_empty => raise(Not_found)
+  | Env_empty => None
   | Env_module(_, id, {md_type: TModAlias(PIdent(target))} as md)
-      when Ident.same(target, unit) => (
-      id,
-      md,
-    )
+      when Ident.same(target, unit) =>
+    Some((id, md))
   | Env_module(summary, _, _)
   | Env_value(summary, _, _)
   | Env_type(summary, _, _)
@@ -1070,12 +1073,12 @@ let rec find_unit_include = (unit, summary) =>
 
 let unit_name = (env, unit) =>
   switch (find_unit_include(unit, env.summary)) {
-  | (include_ident, _) => Ident.name(include_ident)
-  | exception Not_found =>
-    switch (Hashtbl.find(persistent_structures, Ident.name(unit))) {
-    | Some(ps) => ps.ps_name
-    | None
-    | exception Not_found => Ident.name(unit)
+  | Some((include_ident, _)) => Ident.name(include_ident)
+  | None =>
+    switch (Hashtbl.find_opt(persistent_structures, Ident.name(unit))) {
+    | Some(Some(ps)) => ps.ps_name
+    | Some(None)
+    | None => Ident.name(unit)
     }
   };
 
@@ -1086,23 +1089,28 @@ let rec display_path = (env, path) =>
   | PExternal(p, s) => display_path(env, p) ++ "." ++ s
   };
 
-let find_unit_module = (unit, env) => {
-  let ps = find_unit(unit);
-  let md_type =
-    switch (find_modtype(PIdent(unit), env).mtd_type) {
-    | Some(mty) => mty
-    | None
-    | exception Not_found => TModSignature(Lazy.force(ps.ps_sig))
-    };
-  switch (find_unit_include(unit, env.summary)) {
-  | (_, include_md) => {
-      ...include_md,
-      md_type,
-    }
-  | exception Not_found =>
-    md(md_type, Some(ps.ps_filename), Location.dummy_loc)
-  };
-};
+let find_unit_module = (unit, env) =>
+  Option.map(
+    ps => {
+      let (md_type, md_loc) =
+        switch (find_modtype(PIdent(unit), env)) {
+        | {mtd_type: Some(mty), mtd_loc} => (mty, mtd_loc)
+        | {mtd_type: None, _}
+        | exception Not_found => (
+            TModSignature(Lazy.force(ps.ps_sig)),
+            Location.dummy_loc,
+          )
+        };
+      switch (find_unit_include(unit, env.summary)) {
+      | Some((_, include_md)) => {
+          ...include_md,
+          md_type,
+        }
+      | None => md(md_type, Some(ps.ps_filename), md_loc)
+      };
+    },
+    find_unit(unit),
+  );
 
 let find_module = (path, filename, env) =>
   switch (path) {
@@ -1114,7 +1122,11 @@ let find_module = (path, filename, env) =>
     | Not_found =>
       let (_, unit_source) = get_unit();
       switch (filename) {
-      | _ when is_unit(id) => find_unit_module(id, env)
+      | _ when is_unit(id) =>
+        switch (find_unit_module(id, env)) {
+        | Some(md) => md
+        | None => raise(Not_found)
+        }
       | Some(filename)
           when Ident.persistent(id) && !(filename == unit_source) =>
         let ps = find_pers_struct(~loc=Location.dummy_loc, filename);
@@ -1135,10 +1147,11 @@ let find_module = (path, filename, env) =>
 let find_module_chain = (path, env) => {
   let rec find = (path, env) => {
     switch (path) {
-    | PIdent(id) when is_unit(id) => (
-        [find_unit_module(id, env)],
-        find_unit(id).ps_comps,
-      )
+    | PIdent(id) when is_unit(id) =>
+      switch (find_unit_module(id, env), find_unit(id)) {
+      | (Some(md), Some(ps)) => ([md], ps.ps_comps)
+      | _ => raise(Not_found)
+      }
     | PIdent(id) =>
       let data = IdTbl.find_same(id, env.modules);
       (
