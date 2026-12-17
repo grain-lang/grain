@@ -109,6 +109,8 @@ let make_include_alias = ident => {
   };
 };
 
+let dummy_content_hash = Digest.from_hex("00000000000000000000000000000000");
+
 let make_program = (~loc, ~core_loc, ~attributes, module_name, statements) => {
   // Ensure the program loc starts at the beginning of the file even if
   // there's whitespace or comments
@@ -124,6 +126,7 @@ let make_program = (~loc, ~core_loc, ~attributes, module_name, statements) => {
   };
 
   {
+    content_hash: dummy_content_hash,
     attributes,
     module_name,
     statements,

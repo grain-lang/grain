@@ -27,9 +27,9 @@ describe("strings", ({test, testSkip}) => {
     );
   };
   assertParseWithLocs(
-    "string_parse_dqs1",
-    "module Test; \"foo\"",
+    "string_parse_dqs1", "module Test; \"foo\"", (~content_hash) =>
     {
+      content_hash,
       attributes: [],
       module_name:
         Location.mkloc(
@@ -45,12 +45,12 @@ describe("strings", ({test, testSkip}) => {
       comments: [],
       prog_loc: mk_loc("string_parse_dqs1", (1, 0, 0), (1, 18, 0)),
       prog_core_loc: mk_loc("string_parse_dqs1", (1, 0, 0), (1, 18, 0)),
-    },
+    }
   );
   assertParseWithLocs(
-    "string_parse_dqs2",
-    "module Test; \"bar\\nbaz\"",
+    "string_parse_dqs2", "module Test; \"bar\\nbaz\"", (~content_hash) =>
     {
+      content_hash,
       attributes: [],
       module_name:
         Location.mkloc(
@@ -66,12 +66,12 @@ describe("strings", ({test, testSkip}) => {
       comments: [],
       prog_loc: mk_loc("string_parse_dqs2", (1, 0, 0), (1, 23, 0)),
       prog_core_loc: mk_loc("string_parse_dqs2", (1, 0, 0), (1, 23, 0)),
-    },
+    }
   );
   assertParseWithLocs(
-    "string_parse_sqs1",
-    "module Test; \"foobar\"",
+    "string_parse_sqs1", "module Test; \"foobar\"", (~content_hash) =>
     {
+      content_hash,
       attributes: [],
       module_name:
         Location.mkloc(
@@ -87,12 +87,12 @@ describe("strings", ({test, testSkip}) => {
       comments: [],
       prog_loc: mk_loc("string_parse_sqs1", (1, 0, 0), (1, 21, 0)),
       prog_core_loc: mk_loc("string_parse_sqs1", (1, 0, 0), (1, 21, 0)),
-    },
+    }
   );
   assertParseWithLocs(
-    "string_parse_sqs2",
-    "module Test; \"bar\\u{41}\"",
+    "string_parse_sqs2", "module Test; \"bar\\u{41}\"", (~content_hash) =>
     {
+      content_hash,
       attributes: [],
       module_name:
         Location.mkloc(
@@ -108,12 +108,12 @@ describe("strings", ({test, testSkip}) => {
       comments: [],
       prog_loc: mk_loc("string_parse_sqs2", (1, 0, 0), (1, 24, 0)),
       prog_core_loc: mk_loc("string_parse_sqs2", (1, 0, 0), (1, 24, 0)),
-    },
+    }
   );
   assertParseWithLocs(
-    "string_parse_sqs3",
-    "module Test; \"bar\\x41\"",
+    "string_parse_sqs3", "module Test; \"bar\\x41\"", (~content_hash) =>
     {
+      content_hash,
       attributes: [],
       module_name:
         Location.mkloc(
@@ -129,12 +129,12 @@ describe("strings", ({test, testSkip}) => {
       comments: [],
       prog_loc: mk_loc("string_parse_sqs3", (1, 0, 0), (1, 22, 0)),
       prog_core_loc: mk_loc("string_parse_sqs3", (1, 0, 0), (1, 22, 0)),
-    },
+    }
   );
   assertParseWithLocs(
-    "string_parse_sqs4",
-    "module Test; \"bar\\101\"",
+    "string_parse_sqs4", "module Test; \"bar\\101\"", (~content_hash) =>
     {
+      content_hash,
       attributes: [],
       module_name:
         Location.mkloc(
@@ -150,12 +150,12 @@ describe("strings", ({test, testSkip}) => {
       comments: [],
       prog_loc: mk_loc("string_parse_sqs4", (1, 0, 0), (1, 22, 0)),
       prog_core_loc: mk_loc("string_parse_sqs4", (1, 0, 0), (1, 22, 0)),
-    },
+    }
   );
   assertParseWithLocs(
-    "string_parse_sqs5",
-    "module Test; \"bar\\u0041\"",
+    "string_parse_sqs5", "module Test; \"bar\\u0041\"", (~content_hash) =>
     {
+      content_hash,
       attributes: [],
       module_name:
         Location.mkloc(
@@ -171,12 +171,12 @@ describe("strings", ({test, testSkip}) => {
       comments: [],
       prog_loc: mk_loc("string_parse_sqs5", (1, 0, 0), (1, 24, 0)),
       prog_core_loc: mk_loc("string_parse_sqs5", (1, 0, 0), (1, 24, 0)),
-    },
+    }
   );
   assertParseWithLocs(
-    "string_parse_emoji_escape",
-    "module Test; \"😂\"",
+    "string_parse_emoji_escape", "module Test; \"😂\"", (~content_hash) =>
     {
+      content_hash,
       attributes: [],
       module_name:
         Location.mkloc(
@@ -193,12 +193,12 @@ describe("strings", ({test, testSkip}) => {
       prog_loc: mk_loc("string_parse_emoji_escape", (1, 0, 0), (1, 16, 0)),
       prog_core_loc:
         mk_loc("string_parse_emoji_escape", (1, 0, 0), (1, 16, 0)),
-    },
+    }
   );
   assertParseWithLocs(
-    "string_parse_emoji_literal",
-    "module Test; \"💯\"",
+    "string_parse_emoji_literal", "module Test; \"💯\"", (~content_hash) =>
     {
+      content_hash,
       attributes: [],
       module_name:
         Location.mkloc(
@@ -215,13 +215,13 @@ describe("strings", ({test, testSkip}) => {
       prog_loc: mk_loc("string_parse_emoji_literal", (1, 0, 0), (1, 16, 0)),
       prog_core_loc:
         mk_loc("string_parse_emoji_literal", (1, 0, 0), (1, 16, 0)),
-    },
+    }
   );
   /* String parse locations */
   assertParseWithLocs(
-    "string_loc_single_line",
-    "module Test\n\"foo\"",
+    "string_loc_single_line", "module Test\n\"foo\"", (~content_hash) =>
     {
+      content_hash,
       attributes: [],
       module_name:
         Location.mkloc(
@@ -238,12 +238,14 @@ describe("strings", ({test, testSkip}) => {
       prog_loc: mk_loc("string_loc_single_line", (1, 0, 0), (2, 17, 12)),
       prog_core_loc:
         mk_loc("string_loc_single_line", (1, 0, 0), (2, 17, 12)),
-    },
+    }
   );
   assertParseWithLocs(
     "string_loc_multi_line",
     "module Test\n\"foo\nbar\nbaz\nqux\nquux\"",
+    (~content_hash) =>
     {
+      content_hash,
       attributes: [],
       module_name:
         Location.mkloc(
@@ -260,12 +262,12 @@ describe("strings", ({test, testSkip}) => {
       prog_loc: mk_loc("string_loc_multi_line", (1, 0, 0), (6, 34, 29)),
       prog_core_loc:
         mk_loc("string_loc_multi_line", (1, 0, 0), (6, 34, 29)),
-    },
+    }
   );
   assertParseWithLocs(
-    "string_loc_single_line_emoji",
-    "module Test\n\"💯\"",
+    "string_loc_single_line_emoji", "module Test\n\"💯\"", (~content_hash) =>
     {
+      content_hash,
       attributes: [],
       module_name:
         Location.mkloc(
@@ -288,7 +290,7 @@ describe("strings", ({test, testSkip}) => {
         mk_loc("string_loc_single_line_emoji", (1, 0, 0), (2, 15, 12)),
       prog_core_loc:
         mk_loc("string_loc_single_line_emoji", (1, 0, 0), (2, 15, 12)),
-    },
+    }
   );
   assertSnapshot("string1", "\"foo\"");
   assertSnapshot("string2", "\"💯\"");

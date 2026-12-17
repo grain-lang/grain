@@ -630,7 +630,8 @@ let makeParseRunner =
       test,
       name,
       input,
-      expected: Grain_parsing.Parsetree.parsed_program,
+      expected:
+        (~content_hash: Digest.t) => Grain_parsing.Parsetree.parsed_program,
     ) => {
   test(
     name,
@@ -667,9 +668,10 @@ let makeParseRunner =
         };
       let strip_locs =
           (
-            {attributes, module_name, statements, comments}: Parsetree.parsed_program,
+            {content_hash, attributes, module_name, statements, comments}: Parsetree.parsed_program,
           ) =>
         Parsetree.{
+          content_hash,
           attributes,
           module_name: {
             ...module_name,
@@ -693,7 +695,9 @@ let makeParseRunner =
       let conv = p =>
         Sexplib.Sexp.to_string_hum @@
         Grain_parsing.Parsetree.sexp_of_parsed_program(p);
-      expect.string(conv(parsed)).toEqual(conv(expected));
+      expect.string(conv(parsed)).toEqual(
+        conv(expected(~content_hash=Digest.string(input))),
+      );
     },
   );
 };

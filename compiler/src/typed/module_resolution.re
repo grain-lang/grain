@@ -72,12 +72,7 @@ type module_location_result =
 let current_filename: ref(unit => string) =
   ref(() => failwith("current_filename should be filled in by env.re"));
 
-let last_modified = Fs_access.last_modified;
 let file_exists = Fs_access.file_exists;
-
-let file_older = (a, b) => {
-  last_modified(a) < last_modified(b);
-};
 
 let cmi_cache = Hashtbl.create(16);
 let read_file_cmi = f => {
@@ -89,6 +84,19 @@ let read_file_cmi = f => {
     cmi;
   };
 };
+
+let source_digest_cache = Hashtbl.create(16);
+let source_digest = f =>
+  switch (Hashtbl.find_opt(source_digest_cache, f)) {
+  | Some(digest) => Some(digest)
+  | None =>
+    switch (Digest.file(f)) {
+    | digest =>
+      Hashtbl.add(source_digest_cache, f, digest);
+      Some(digest);
+    | exception (Sys_error(_)) => None
+    }
+  };
 
 let profile_dir_name = () =>
   switch (Config.profile^) {
@@ -466,6 +474,12 @@ module Dependency_graph =
     };
     let get_filename = dn => dn.dn_file_name;
 
+    let has_matching_content_hash = (srcpath, cmi) =>
+      switch (source_digest(srcpath)) {
+      | Some(digest) => digest == cmi.cmi_content_hash
+      | None => false
+      };
+
     let rec get_dependencies: (t, string => option(t)) => list(t) =
       (dn, lookup) => {
         let located = dn.dn_latest_resolution^;
@@ -499,21 +513,32 @@ module Dependency_graph =
               ),
             Grain_parsing.Driver.scan_for_imports(srcpath_str),
           );
-        let from_cmi = (~locate, objpath_str) =>
+        let from_cmi = (~locate, ~srcpath=?, objpath_str) =>
           switch (read_file_cmi(objpath_str)) {
           | exception (Cmi_format.Error(_)) => None
           | cmi =>
-            Some(
-              List.map(
-                ((name, _)) =>
-                  make_dep_node(
-                    ~locate,
-                    name,
-                    Location.in_file(dn.dn_file_name),
-                  ),
-                cmi.cmi_crcs,
-              ),
-            )
+            let valid =
+              switch (srcpath) {
+              | Some(srcpath_str) =>
+                Cmi_format.config_sum() == cmi.cmi_config_sum
+                && has_matching_content_hash(srcpath_str, cmi)
+              | None => true
+              };
+            if (valid) {
+              Some(
+                List.map(
+                  ((name, _)) =>
+                    make_dep_node(
+                      ~locate,
+                      name,
+                      Location.in_file(dn.dn_file_name),
+                    ),
+                  cmi.cmi_crcs,
+                ),
+              );
+            } else {
+              None;
+            };
           };
 
         switch (located) {
@@ -540,14 +565,16 @@ module Dependency_graph =
             }),
           ) =>
           let base_dir = Fp.dirName(srcpath);
+          let srcpath_str = Fp.toString(srcpath);
           switch (
             from_cmi(
               ~locate=try_locate_module(base_dir),
+              ~srcpath=srcpath_str,
               Fp.toString(objpath),
             )
           ) {
           | Some(deps) => deps
-          | None => from_srcpath(~base_dir, Fp.toString(srcpath))
+          | None => from_srcpath(~base_dir, srcpath_str)
           };
         };
       };
@@ -580,7 +607,7 @@ module Dependency_graph =
             | exception (Cmi_format.Error(_)) => false
             | cmi =>
               config_sum == cmi.cmi_config_sum
-              && file_older(srcpath, objpath)
+              && has_matching_content_hash(srcpath, cmi)
               && List.for_all(
                    ((name, crc)) => {
                      switch (locate_module(base_dir, name)) {
@@ -669,6 +696,7 @@ let get_dependencies = () => {
 let get_out_of_date_dependencies = () => {
   let out_of_date = Dependency_graph.get_out_of_date_dependencies();
   Hashtbl.clear(cmi_cache);
+  Hashtbl.clear(source_digest_cache);
   out_of_date;
 };
 
@@ -676,6 +704,10 @@ let () = {
   Fs_access.register_cache_flusher((
     Hashtbl.remove(cmi_cache),
     () => Hashtbl.clear(cmi_cache),
+  ));
+  Fs_access.register_cache_flusher((
+    Hashtbl.remove(source_digest_cache),
+    () => Hashtbl.clear(source_digest_cache),
   ));
   Fs_access.register_cache_flusher((
     Hashtbl.remove(located_module_cache),

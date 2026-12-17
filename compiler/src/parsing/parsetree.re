@@ -4,6 +4,7 @@
     the OCaml team. */
 open Sexplib.Conv;
 open Asttypes;
+open Grain_utils;
 
 let sexp_locs_disabled = _ => ! Grain_utils.Config.sexp_locs_enabled^;
 
@@ -735,6 +736,7 @@ type comment =
 
 [@deriving (sexp, yojson)]
 type parsed_program = {
+  content_hash: Grain_digest.digest,
   attributes,
   module_name: loc(string),
   statements: list(toplevel_stmt),
