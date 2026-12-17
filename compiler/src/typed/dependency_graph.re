@@ -23,8 +23,6 @@ type dependency_state =
 module type G = {
   type t;
   module V: Sig.COMPARABLE;
-  let iter_vertex: (V.t => unit, t) => unit;
-  let iter_succ: (V.t => unit, t, V.t) => unit;
 };
 
 module Make = (DV: Dependency_value) => {
@@ -43,11 +41,6 @@ module Make = (DV: Dependency_value) => {
       let in_degree = G.in_degree;
       let iter_succ = G.iter_succ;
       let iter_vertex = G.iter_vertex;
-      let to_string = ((a, _): G.V.t) => DV.get_filename(a);
-
-      let contains = (g, v) => G.mem_vertex(g, v);
-
-      let all_vertices = g => G.fold_vertex((v, acc) => [v, ...acc], g, []);
     });
 
   let graph = G.create();

@@ -293,11 +293,6 @@ let rec find_stamp = s =>
       find_stamp(s, k.previous);
     };
 
-let find_stamp_opt = (s, o) =>
-  try(Some(find_stamp(s, o))) {
-  | Not_found => None
-  };
-
 let rec find_same = id =>
   fun
   | Empty => raise(Not_found)

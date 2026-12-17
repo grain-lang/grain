@@ -288,34 +288,6 @@ module TycompTbl = {
     | None => acc
     };
   };
-
-  let rec local_keys = (tbl, acc) => {
-    let acc =
-      Ident.fold_all((k, _, accu) => [k, ...accu], tbl.current, acc);
-    switch (tbl.opened) {
-    | Some(o) => local_keys(o.next, acc)
-    | None => acc
-    };
-  };
-
-  let diff_keys = (is_local, tbl1, tbl2) => {
-    let keys2 = local_keys(tbl2, []);
-    List.filter(
-      id =>
-        is_local(find_same(id, tbl2))
-        && (
-          try(
-            {
-              ignore(find_same(id, tbl1));
-              false;
-            }
-          ) {
-          | Not_found => true
-          }
-        ),
-      keys2,
-    );
-  };
 };
 
 module IdTbl = {
@@ -420,52 +392,6 @@ module IdTbl = {
       }
     };
 
-  let rec update = (name, f, tbl) =>
-    try({
-      let (id, desc) = Ident.find_name(name, tbl.current);
-      let new_desc = f(desc);
-      {
-        ...tbl,
-        current: Ident.add(id, new_desc, tbl.current),
-      };
-    }) {
-    | Not_found =>
-      switch (tbl.opened) {
-      | Some({root, using, next, components, aliases}) =>
-        try({
-          let (desc, pos) = Tbl.find(name, components);
-          let new_desc = f(desc);
-          let components = Tbl.add(name, (new_desc, pos), components);
-          {
-            ...tbl,
-            opened:
-              Some({
-                root,
-                using,
-                next,
-                components,
-                aliases,
-              }),
-          };
-        }) {
-        | Not_found =>
-          let next = update(name, f, next);
-          {
-            ...tbl,
-            opened:
-              Some({
-                root,
-                using,
-                next,
-                components,
-                aliases,
-              }),
-          };
-        }
-      | None => tbl
-      }
-    };
-
   let rec find_all = (name, tbl) =>
     List.map(
       ((id, desc)) => (PIdent(id), desc),
@@ -503,15 +429,6 @@ module IdTbl = {
     };
   };
 
-  let rec local_keys = (tbl, acc) => {
-    let acc =
-      Ident.fold_all((k, _, accu) => [k, ...accu], tbl.current, acc);
-    switch (tbl.opened) {
-    | Some(o) => local_keys(o.next, acc)
-    | None => acc
-    };
-  };
-
   let rec iter = (f, tbl) => {
     Ident.iter((id, desc) => f(id, (PIdent(id), desc)), tbl.current);
     switch (tbl.opened) {
@@ -527,22 +444,6 @@ module IdTbl = {
       iter(f, next);
     | None => ()
     };
-  };
-
-  let diff_keys = (tbl1, tbl2) => {
-    let keys2 = local_keys(tbl2, []);
-    List.filter(
-      id =>
-        try(
-          {
-            ignore(find_same(id, tbl1));
-            false;
-          }
-        ) {
-        | Not_found => true
-        },
-      keys2,
-    );
   };
 };
 
@@ -591,11 +492,6 @@ let empty = {
   labels: TycompTbl.empty,
   local_constraints: PathMap.empty,
   summary: Env_empty,
-};
-
-let copy_local = (~from, env) => {
-  ...env,
-  local_constraints: from.local_constraints,
 };
 
 let same_constr = ref((_, _, _) => assert(false));
@@ -738,11 +634,6 @@ type pers_struct = {
 let persistent_structures: Hashtbl.t(string, option(pers_struct)) =
   Hashtbl.create(17);
 
-let unit_to_file: Hashtbl.t(string, string) = Hashtbl.create(17);
-
-let compilation_in_progress: Hashtbl.t(string, Location.loc(string)) =
-  Hashtbl.create(17); /* (module, dependent) */
-
 /* Consistency between persistent structures */
 
 module Consistbl = Consistbl.Make(Misc.Stdlib.String);
@@ -793,44 +684,6 @@ let check_consistency = ps =>
 
 let save_pers_struct = ps => {
   Hashtbl.add(persistent_structures, ps.ps_filename, Some(ps));
-};
-
-let get_dependency_chain = (~loc, unit_name) => {
-  let rec help = filename =>
-    switch (Hashtbl.find_opt(compilation_in_progress, filename)) {
-    | None => []
-    | Some(dep) when Hashtbl.mem(unit_to_file, dep.txt) => [
-        dep,
-        ...help(Hashtbl.find(unit_to_file, dep.txt)),
-      ]
-    | Some(dep) => [dep]
-    };
-
-  let nameloc = Location.mkloc(unit_name, loc);
-  switch (Hashtbl.find_opt(unit_to_file, unit_name)) {
-  | None => [nameloc]
-  | Some(fname) => [nameloc, ...help(fname)]
-  };
-};
-
-let mark_in_progress = (~loc, unit_name, sourcefile) => {
-  if (Hashtbl.mem(compilation_in_progress, sourcefile)) {
-    error(
-      Cyclic_dependencies(unit_name, get_dependency_chain(~loc, unit_name)),
-    );
-  };
-  let (stored_name, _) = get_unit();
-  Hashtbl.add(
-    compilation_in_progress,
-    sourcefile,
-    Location.mkloc(stored_name, loc),
-  );
-  Hashtbl.add(unit_to_file, unit_name, sourcefile);
-};
-
-let mark_completed = (unit_name, sourcefile) => {
-  Hashtbl.remove(compilation_in_progress, sourcefile);
-  Hashtbl.remove(unit_to_file, unit_name);
 };
 
 module Persistent_signature = {
@@ -1164,7 +1017,6 @@ let has_local_constraints = env => !PathMap.is_empty(env.local_constraints);
 let mark_value_used = (env, name, loc) => (); /*Printf.eprintf "Marking value %s used\n" name*/
 let mark_type_used = (env, name, loc) => ();
 let mark_module_used = (env, name, loc) => ();
-let mark_extension_used = (env, ext, loc) => ();
 
 let rec lookup_module_descr_aux = (~mark, id, env) =>
   Identifier.(
@@ -1278,14 +1130,6 @@ let lookup_constructor = (~mark=true, id, env) =>
 let lookup_all_labels = (~mark, lid, env) =>
   lookup_tycomptbl(~mark, x => x.labels, x => x.comp_labels, lid, env);
 
-let lookup_label = (~mark, lid, env) =>
-  switch (lookup_all_labels(~mark, lid, env)) {
-  | [] => assert(false)
-  | [(desc, use), ..._] =>
-    use();
-    desc;
-  };
-
 let mark_type_path = (env, path) =>
   try({
     let decl = find_type(path, env);
@@ -1335,8 +1179,6 @@ let lookup_all_constructors = (~mark=true, lid, env) =>
         } =>
     []
   };
-
-let lookup_label = (~mark=true, lid, env) => lookup_label(~mark, lid, env);
 
 let lookup_all_labels = (~mark=true, lid, env) =>
   try({
@@ -1950,17 +1792,7 @@ let enter_value = {
 
   enter(store_fun);
 }
-and enter_type = enter(store_type(~check=true))
-and enter_module_declaration = (~arg=?, id, md, env) =>
-  add_module_declaration(~arg?, ~check=true, id, md, env)
-/* let (id, env) = enter store_module name md env in
-   (id, add_functor_arg ?arg id env) */
-and enter_modtype = enter(store_modtype);
-
-let enter_module = (~arg=?, s, mty, mloc, env) => {
-  let id = Ident.create(s);
-  (id, enter_module_declaration(~arg?, id, md(mty, None, mloc), env));
-};
+and enter_type = enter(store_type(~check=true));
 
 /* Insertion of all components of a signature */
 
@@ -2423,9 +2255,6 @@ let summary = env =>
   } else {
     Env_constraints(env.summary, env.local_constraints);
   };
-
-let last_env = ref(empty);
-let last_reduced_env = ref(empty);
 
 /* Error report */
 

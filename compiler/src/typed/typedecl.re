@@ -31,16 +31,11 @@ type error =
   | Recursive_abbrev(string)
   | Cycle_in_def(string, type_expr)
   | Constraint_failed(type_expr, type_expr)
-  | Inconsistent_constraint(Env.t, list((type_expr, type_expr)))
   | Type_clash(Env.t, list((type_expr, type_expr)))
   | Parameters_differ(Path.t, type_expr, type_expr)
   | Unbound_type_var(type_expr, type_declaration)
   | Rebind_wrong_type(Identifier.t, Env.t, list((type_expr, type_expr)))
-  | Rebind_mismatch(Identifier.t, Path.t, Path.t)
-  /*| Unbound_type_var_ext of type_expr * extension_constructor*/
-  | Bad_unboxed_attribute(string)
-  | Wrong_unboxed_type_float
-  | Nonrec_gadt;
+  | Rebind_mismatch(Identifier.t, Path.t, Path.t);
 
 open Typedtree;
 
@@ -52,14 +47,6 @@ let enter_type = (rec_flag, env, sdecl, id) => {
   let needed =
     switch (rec_flag) {
     | Asttypes.Nonrecursive => false
-    /*begin match sdecl.pdata_kind with
-      | PDataVariant scds ->
-          List.iter (fun cd ->
-            if cd.pcd_res <> None then raise (Error(cd.pcd_loc, Nonrec_gadt)))
-            scds
-      | _ -> ()
-      end;
-      Btype.is_row_name (Ident.name id)*/
     | Asttypes.Recursive => true
     };
 
@@ -181,45 +168,12 @@ let make_constructor = (env, type_path, type_params, sargs) => {
   (targs, None, args, None, type_params);
 };
 
-/* Check that the variable [id] is present in the [univ] list. */
-let check_type_var = (loc, univ, id) => {
-  let f = t => Btype.repr(t).id == id;
-  if (!List.exists(f, univ)) {
-    raise(Error(loc, Wrong_unboxed_type_float));
-  };
-};
-
 let transl_declaration = (env, provide_flag, sdecl, id) => {
   /* Bind type parameters */
   reset_type_variables();
   Ctype.begin_def();
   let tparams = make_params(env, sdecl.pdata_params);
   let params = List.map(cty => cty.ctyp_type, tparams);
-  /* [constraints]
-        let cstrs = List.map
-       (fun (sty, sty', loc) ->
-         transl_simple_type env false sty,
-         transl_simple_type env false sty', loc)
-       sdecl.ptype_cstrs
-     in*/
-  /*let raw_status = get_unboxed_from_attributes sdecl in
-    if raw_status.unboxed && not raw_status.default then begin
-      match sdecl.pdata_kind with
-      | PDataVariant [{pcd_args = PConstrTuple []; _}] ->
-        raise(Error(sdecl.pdata_loc, Bad_unboxed_attribute
-                      "its constructor has no argument"))
-      | PDataVariant [{pcd_args = PConstrTuple [_]; _}] -> ()
-      | PDataVariant _ ->
-        raise(Error(sdecl.pdata_loc, Bad_unboxed_attribute
-                      "it has more than one constructor"))
-    end;
-    let unboxed_status =
-      match sdecl.ptype_kind with
-      | PDataVariant [{pcd_args = PConstrTuple [_]; _}]
-      | _ -> (* The type is not unboxable, mark it as boxed *)
-        unboxed_false_default_false
-    in
-    let unbox = unboxed_status.unboxed in*/
   let (tkind, kind) =
     switch (sdecl.pdata_kind) {
     | PDataAbstract => (Typedtree.TDataAbstract, Types.TDataAbstract)
@@ -345,13 +299,6 @@ let transl_declaration = (env, provide_flag, sdecl, id) => {
   };
 
   /* Check constraints */
-  /*List.iter
-    (fun (cty, cty', loc) ->
-      let ty = cty.ctyp_type in
-      let ty' = cty'.ctyp_type in
-      try Ctype.unify env ty ty' with Ctype.Unify tr ->
-        raise(Error(loc, Inconsistent_constraint (env, tr))))
-    cstrs;*/
   Ctype.end_def();
   /* Add abstract row */
   /*if is_fixed_type sdecl then begin
@@ -1080,12 +1027,6 @@ let explain_unbound_single = (ppf, tv, ty) => {
   };
 };
 
-let tys_of_constr_args =
-  fun
-  | Types.TConstrTuple(tl) => tl
-  | Types.TConstrSingleton => []
-  | Types.TConstrRecord(rfs) => List.map(rf => rf.Types.rf_type, rfs);
-
 let report_error = ppf =>
   fun
   | Repeated_parameter =>
@@ -1136,16 +1077,6 @@ let report_error = ppf =>
         ty,
         Printtyp.type_expr,
         ty',
-      );
-    }
-  | Inconsistent_constraint(env, trace) => {
-      fprintf(ppf, "The type constraints are not consistent.@.");
-      Printtyp.report_unification_error(
-        ppf,
-        env,
-        trace,
-        ppf => fprintf(ppf, "Type"),
-        ppf => fprintf(ppf, "is not compatible with type"),
       );
     }
   | Type_clash(env, trace) =>
@@ -1210,16 +1141,7 @@ let report_error = ppf =>
       "whose declaration does not match",
       "the declaration of type",
       Path.name(p'),
-    )
-  | Bad_unboxed_attribute(msg) =>
-    fprintf(ppf, "@[This type cannot be unboxed because@ %s.@]", msg)
-  | Wrong_unboxed_type_float =>
-    fprintf(
-      ppf,
-      "@[This type cannot be unboxed because@ it might contain both float and non-float values.@ You should annotate it with [%@%@ocaml.boxed].@]",
-    )
-  | Nonrec_gadt =>
-    fprintf(ppf, "@[GADT case syntax cannot be used in a 'nonrec' block.@]");
+    );
 
 let () =
   Location.register_error_of_exn(

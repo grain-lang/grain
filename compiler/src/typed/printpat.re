@@ -20,11 +20,6 @@ open Typedtree;
 open Types;
 open Format;
 
-let is_cons =
-  fun
-  | {cstr_name: "::"} => true
-  | _ => false;
-
 let pretty_const = c =>
   switch (c) {
   | Const_number(Const_number_int(i)) => Printf.sprintf("%Ld", i)
@@ -144,21 +139,6 @@ let rec pretty_val = (ppf, v) =>
     | TPatOr(v, w) =>
       fprintf(ppf, "@[(%a|@,%a)@]", pretty_or, v, pretty_or, w)
     }
-  }
-
-and pretty_car = (ppf, v) =>
-  switch (v.pat_desc) {
-  | _ => pretty_val(ppf, v)
-  }
-
-and pretty_cdr = (ppf, v) =>
-  switch (v.pat_desc) {
-  | _ => pretty_val(ppf, v)
-  }
-
-and pretty_arg = (ppf, v) =>
-  switch (v.pat_desc) {
-  | _ => pretty_val(ppf, v)
   }
 
 and pretty_or = (ppf, v) =>

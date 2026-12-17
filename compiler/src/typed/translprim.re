@@ -1622,13 +1622,6 @@ let prim_map =
     ]),
   );
 
-let active_memory_base = () => {
-  switch (Grain_utils.Config.memory_base^) {
-  | Some(x) => x
-  | None => Grain_utils.Config.default_memory_base
-  };
-};
-
 let transl_prim = (env, desc) => {
   let loc = desc.pprim_loc;
   let core_loc = desc.pprim_loc;

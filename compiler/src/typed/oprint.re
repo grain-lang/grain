@@ -601,17 +601,9 @@ let type_parameter = (ppf, (ty, (co, cn))) =>
 let out_module_type = ref(_ => failwith("Oprint.out_module_type"));
 let out_sig_item = ref(_ => failwith("Oprint.out_sig_item"));
 let out_signature = ref(_ => failwith("Oprint.out_signature"));
-let out_type_extension = ref(_ => failwith("Oprint.out_type_extension"));
 let out_constr = ref(_ => failwith("Oprint.out_constr"));
 
-let rec print_out_functor = (funct, ppf, m) =>
-  if (funct) {
-    fprintf(ppf, "->@ %a", print_out_module_type, m);
-  } else {
-    print_out_module_type(ppf, m);
-  }
-
-and print_out_module_type = ppf =>
+let rec print_out_module_type = ppf =>
   fun
   | Omty_abstract => ()
   | Omty_ident(id) => fprintf(ppf, "%a", print_ident, id)

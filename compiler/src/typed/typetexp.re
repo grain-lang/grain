@@ -185,7 +185,6 @@ let unbound_constructor_error = (env, lid) =>
 /* Support for first-class modules. */
 
 let transl_modtype_identifier = ref(_ => assert(false));
-let transl_modtype = ref(_ => assert(false));
 
 /* Translation of type expressions */
 
@@ -608,7 +607,6 @@ let fold_values = fold_simple(Env.fold_values);
 let fold_types = fold_simple(Env.fold_types);
 let fold_modules = fold_persistent(Env.fold_modules);
 let fold_constructors = fold_descr(Env.fold_constructors, d => d.cstr_name);
-let fold_labels = fold_descr(Env.fold_labels, l => l.lbl_name);
 let fold_modtypes = fold_simple(Env.fold_modtypes);
 
 let type_attributes = attrs => {

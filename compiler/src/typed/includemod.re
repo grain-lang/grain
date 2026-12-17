@@ -85,14 +85,6 @@ let mark_positive =
    i.e. that x1 is the type of an implementation that fulfills the
    specification x2. If not, Error is raised with a backtrace of the error. */
 
-/* Inclusion between value descriptions */
-
-let value_descriptions = (~loc, env, ~mark, cxt, subst, id, vd1, vd2) => {
-  Cmt_format.record_value_dependency(vd1, vd2);
-  /*if mark_positive mark then
-    Env.mark_value_used (Ident.name id) vd1;*/
-  None;
-};
 /*let vd2 = Subst.value_description subst vd2 in
   try
     Includecore.value_descriptions ~loc env (Ident.name id) vd1 vd2
@@ -193,9 +185,7 @@ type field_desc =
   | Field_type(string)
   | Field_typext(string)
   | Field_module(string)
-  | Field_modtype(string)
-  | Field_class(string)
-  | Field_classtype(string);
+  | Field_modtype(string);
 
 let kind_of_field_desc =
   fun
@@ -203,9 +193,7 @@ let kind_of_field_desc =
   | Field_type(_) => "type"
   | Field_typext(_) => "extension constructor"
   | Field_module(_) => "module"
-  | Field_modtype(_) => "module type"
-  | Field_class(_) => "class"
-  | Field_classtype(_) => "class type";
+  | Field_modtype(_) => "module type";
 
 let item_ident_name =
   fun
@@ -214,8 +202,6 @@ let item_ident_name =
   | TSigTypeExt(id, d, _) => (id, d.ext_loc, Field_typext(Ident.name(id)))
   | TSigModule(id, d, _) => (id, d.md_loc, Field_module(Ident.name(id)))
   | TSigModType(id, d) => (id, d.mtd_loc, Field_modtype(Ident.name(id)));
-/*  | Sig_class(id, d, _) -> (id, d.cty_loc, Field_class(Ident.name id))*/
-/*  | Sig_class_type(id, d, _) -> (id, d.clty_loc, Field_classtype(Ident.name id))*/
 
 let is_runtime_component =
   fun
@@ -231,18 +217,6 @@ let is_runtime_component =
     true;
 
 /* Print a coercion */
-
-let rec print_list = (pr, ppf) =>
-  fun
-  | [] => ()
-  | [a] => pr(ppf, a)
-  | [a, ...l] => {
-      pr(ppf, a);
-      Format.fprintf(ppf, ";@ ");
-      print_list(pr, ppf, l);
-    };
-let print_list = (pr, ppf, l) =>
-  Format.fprintf(ppf, "[@[%a@]]", print_list(pr), l);
 
 /*let rec print_coercion ppf c =
     let pr fmt = Format.fprintf ppf fmt in

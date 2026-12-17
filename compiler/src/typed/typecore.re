@@ -45,7 +45,6 @@ exception Error(Location.t, Env.t, error);
 
 type recarg =
   | Allowed
-  | Required
   | Rejected;
 
 let grain_type_of_wasm_prim_type =
@@ -706,26 +705,12 @@ let extract_option_type = (env, ty) => {
 
 /* Typing of patterns */
 
-/* unification inside type_pat*/
-let unify_pat_types = (loc, env, ty, ty') =>
-  try(unify(env, ty, ty')) {
-  | Unify(trace) => raise(Error(loc, env, Pattern_type_clash(trace)))
-  };
-
 /* unification inside type_exp and type_expect */
 let unify_exp_types = (loc, env, ty, expected_ty) =>
   /*Format.eprintf ("Unifying: @[%a@ %a@]@.", Printtyp.raw_type_expr, ty,
     Printtyp.raw_type_expr, expected_ty);*/
   try(unify(env, ty, expected_ty)) {
   | Unify(trace) => raise(Error(loc, env, Expr_type_clash(trace, None)))
-  };
-
-/* level at which to create the local type declarations */
-let newtype_level = ref(None);
-let get_newtype_level = () =>
-  switch (newtype_level^) {
-  | Some(y) => y
-  | None => assert(false)
   };
 
 let rec last = lst =>
@@ -771,40 +756,6 @@ let rec is_nonexpansive = exp =>
 let maybe_expansive = e => !is_nonexpansive(e);
 
 /* Approximate the type of an expression, for better recursion */
-
-let rec approx_type = (env, sty) =>
-  switch (sty.ptyp_desc) {
-  | PTyArrow(args, ret) =>
-    newty(
-      TTyArrow(
-        List.map(
-          x => {
-            switch (x.ptyp_arg_label) {
-            | Default(_) => (x.ptyp_arg_label, type_option(newvar()))
-            | _ => (x.ptyp_arg_label, newvar())
-            }
-          },
-          args,
-        ),
-        approx_type(env, ret),
-        TComOk,
-      ),
-    )
-  | PTyTuple(args) => newty(TTyTuple(List.map(approx_type(env), args)))
-  | PTyConstr(id, args) =>
-    try({
-      let path = Env.lookup_type(id.txt, env);
-      let decl = Env.find_type(path, env);
-      if (List.length(args) != decl.type_arity) {
-        raise(Not_found);
-      };
-      let tyl = List.map(approx_type(env), args);
-      newconstr(path, tyl);
-    }) {
-    | Not_found => newvar()
-    }
-  | _ => newvar()
-  };
 
 let rec type_approx = (env, sexp: Parsetree.expression) =>
   switch (sexp.pexp_desc) {
@@ -3066,8 +3017,6 @@ let type_expression = (env, sexp) => {
 /* Error report */
 let spellcheck = (ppf, unbound_name, valid_names) =>
   Misc.did_you_mean(ppf, () => Misc.spellcheck(valid_names, unbound_name));
-let spellcheck_idents = (ppf, unbound, valid_idents) =>
-  spellcheck(ppf, Ident.name(unbound), List.map(Ident.name, valid_idents));
 open Format;
 open Printtyp;
 let report_type_expected_explanation = (expl, ppf) =>
