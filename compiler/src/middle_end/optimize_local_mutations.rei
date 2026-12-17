@@ -1,3 +1,3 @@
-/** Optimization pass which optimizes boxes used locally into local mutations. */
+/** Mapper hooks which optimize boxes used locally into local mutations. */
 
-let optimize: Optimization_pass.t;
+module LocalMutationsArg: Anf_mapper.MapArgument;
