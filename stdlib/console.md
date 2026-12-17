@@ -5,7 +5,7 @@ title: Console
 Utilities for working with Console input and output.
 
 The Console module provides functions for reading input from the console and printing output to the
-console. It also includes a Styled submodule for printing stylized text using ANSI escape codes.
+console.
 
 <details disabled>
 <summary tabindex="-1">Added in <code>next</code></summary>
@@ -21,11 +21,11 @@ Console.output("Hello, world!")
 ```
 
 ```grain
-Console.readLine(prompt=Some("Enter your name: "))
+Console.readLine(prompt="Enter your name: ")
 ```
 
 ```grain
-Console.readBoolean(prompt=Some("Enter a y/n: "))
+Console.readBoolean(prompt="Enter a y/n: ")
 ```
 
 ## Values
@@ -73,9 +73,9 @@ Parameters:
 
 Returns:
 
-| type                                | description                                                                              |
-| ----------------------------------- | ---------------------------------------------------------------------------------------- |
-| `Result<Option<String>, Exception>` | `Ok(input)` if the line was read successfully, or `Err(wasiError)` if an error occurred. |
+| type                                | description                                                                                                                |
+| ----------------------------------- | -------------------------------------------------------------------------------------------------------------------------- |
+| `Result<Option<String>, Exception>` | `Ok(Some(line))` if a line was read, `Ok(None)` if the end of input was reached, or `Err(wasiError)` if an error occurred. |
 
 ### Console.**readNumber**
 

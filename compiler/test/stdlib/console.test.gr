@@ -47,3 +47,7 @@ match (Console.readBoolean()) { // stdin: "maybe"
   Err(Console.InvalidBooleanInput(_)) => assert true,
   _ => assert false,
 }
+
+// EOF returns any remaining input once, then reports that the stream is empty.
+assert Console.readLine() == Ok(Some("last line")) // stdin: "last line" (no trailing newline)
+assert Console.readLine() == Ok(None)

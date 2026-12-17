@@ -2,13 +2,13 @@
  * Utilities for working with Console input and output.
  *
  * The Console module provides functions for reading input from the console and printing output to the
- * console. It also includes a Styled submodule for printing stylized text using ANSI escape codes.
+ * console.
  *
  * @example from "@std/console" include Console
  *
  * @example Console.output("Hello, world!")
- * @example Console.readLine(prompt=Some("Enter your name: "))
- * @example Console.readBoolean(prompt=Some("Enter a y/n: "))
+ * @example Console.readLine(prompt="Enter your name: ")
+ * @example Console.readBoolean(prompt="Enter a y/n: ")
  *
  * @since v0.8.0
  */
@@ -22,10 +22,10 @@ from "@std/string" include String
 from "@std/number" include Number
 
 /**
- * An error indicating that the input provided was empty.
+ * An error indicating that the end of input has been reached.
  * @since v0.8.0
  */
-provide exception InvalidEmptyInput
+provide exception EndOfInput
 /**
  * An error indicating that the input provided was not a valid number format.
  * @since v0.8.0
@@ -64,7 +64,7 @@ let _CARRIAGE_RETURN = 13us
 /**
  * Reads a line of input from the console.
  * @param prompt: An optional prompt to display when reading the line.
- * @returns `Ok(input)` if the line was read successfully, or `Err(wasiError)` if an error occurred.
+ * @returns `Ok(Some(line))` if a line was read, `Ok(None)` if the end of input was reached, or `Err(wasiError)` if an error occurred.
  *
  * @since v0.8.0
  */
@@ -135,12 +135,12 @@ provide let readLine = (prompt="") => {
 provide let readNumber = (prompt="") => {
   match (readLine(prompt=prompt)) {
     Ok(Some(line)) => {
-      match (Number.parse(line)) {
+      match (Number.parse(String.trim(line))) {
         Ok(number) => return Ok(number),
         Err(error) => return Err(InvalidNumberInput(error)),
       }
     },
-    Ok(None) => return Err(InvalidEmptyInput),
+    Ok(None) => return Err(EndOfInput),
     Err(error) => return Err(error),
   }
 }
@@ -159,12 +159,12 @@ provide let readNumber = (prompt="") => {
 provide let readInteger = (prompt="", radix=10) => {
   match (readLine(prompt=prompt)) {
     Ok(Some(line)) => {
-      match (Number.parseInt(line, radix=radix)) {
+      match (Number.parseInt(String.trim(line), radix=radix)) {
         Ok(number) => return Ok(number),
         Err(error) => return Err(InvalidNumberInput(error)),
       }
     },
-    Ok(None) => return Err(InvalidEmptyInput),
+    Ok(None) => return Err(EndOfInput),
     Err(error) => return Err(error),
   }
 }
@@ -207,7 +207,7 @@ provide let readBoolean = (prompt="") => {
         _ => return Err(InvalidBooleanInput(rawLine)),
       }
     },
-    Ok(None) => return Err(InvalidEmptyInput),
+    Ok(None) => return Err(EndOfInput),
     Err(error) => return Err(error),
   }
 }
