@@ -1,0 +1,5 @@
+module AliasedType
+
+provide record Type {
+  field: Number,
+}

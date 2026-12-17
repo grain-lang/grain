@@ -325,4 +325,43 @@ describe("includes", ({test, testSkip}) => {
     |},
     "1\n2\n3\n4\n",
   );
+  assertRun(
+    "type_through_include_alias",
+    {|
+      from "test-libs/aliasedType" include AliasedType as Renamed
+      use Renamed.{ type Type }
+      from "test-libs/aliasedTypeUser" include AliasedTypeUser
+      print(AliasedTypeUser.getField({ field: 5 }))
+    |},
+    "5\n",
+  );
+  assertRun(
+    "include_alias_in_dependency",
+    {|
+      from "test-libs/aliasedType" include AliasedType
+      from "test-libs/aliasedTypeAliasUser" include AliasedTypeAliasUser
+      let value: AliasedType.Type = { field: 6 }
+      print(AliasedTypeAliasUser.getField(value))
+    |},
+    "6\n",
+  );
+  assertCompileError(
+    "include_alias_in_type_error",
+    {|
+      from "test-libs/aliasedType" include AliasedType as Renamed
+      let value: Renamed.Type = 5
+    |},
+    "Renamed.Type",
+  );
+  assertRun(
+    "same_module_name_in_two_files",
+    {|
+      from "test-libs/sameName/first" include SameName as First
+      from "test-libs/sameName/second" include SameName as Second
+      let first: First.Point = { x: 1 }
+      let second: Second.Point = { y: 2 }
+      print(first.x + second.y)
+    |},
+    "3\n",
+  );
 });

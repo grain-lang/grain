@@ -64,6 +64,9 @@ let find_type_descrs: (Path.t, t) => type_descriptions;
 let find_constructor: (Path.t, t) => constructor_description;
 let find_module_chain: (Path.t, t) => list(module_declaration);
 let find_module: (Path.t, option(string), t) => module_declaration;
+let is_unit: Ident.t => bool;
+let unit_name: (t, Ident.t) => string;
+let display_path: (t, Path.t) => string;
 let find_modtype: (Path.t, t) => modtype_declaration;
 
 let find_type_expansion:

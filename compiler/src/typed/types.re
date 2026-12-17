@@ -298,8 +298,8 @@ let equal_tag = (t1, t2) =>
   switch (t1, t2) {
   | (CstrBlock(i1), CstrBlock(i2))
   | (CstrConstant(i1), CstrConstant(i2)) => i1 == i2
-  | (CstrExtension(i1, p1, b1, e1), CstrExtension(i2, p2, b2, e2)) =>
-    i1 == i2 && Path.same(p1, p2) && b1 == b2 && e1 == e2
+  | (CstrExtension(i1, p1, _, _), CstrExtension(i2, p2, _, _)) =>
+    i1 == i2 && Path.same(p1, p2)
   | (CstrUnboxed, CstrUnboxed) => true
   | _ => false
   };

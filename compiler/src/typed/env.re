@@ -848,26 +848,42 @@ module Persistent_signature = {
     );
 };
 
+let unit_ident = filename => Ident.create_persistent(filename);
+
+let is_unit = id =>
+  Ident.persistent(id) && !Filename.is_relative(Ident.name(id));
+
+let units_relative_to = object_dir =>
+  Subst.map_units(
+    id =>
+      unit_ident(
+        Fp.toString(
+          Filepath.String.derelativize(~base=object_dir, Ident.name(id)),
+        ),
+      ),
+    Subst.identity,
+  );
+
 let acknowledge_pers_struct = (check, {Persistent_signature.filename, cmi}) => {
   let name = cmi.cmi_name;
-  let sign = cmi.cmi_sign;
   let crcs = cmi.cmi_crcs;
   let crc = cmi.cmi_crc;
+  let ps_base_dir =
+    Fp.toString(Fp.dirName(Filepath.String.derelativize(filename)));
   let comps =
     components_of_module'^(
       ~deprecated=None,
       ~loc=Location.dummy_loc,
       empty,
-      Subst.identity,
-      PIdent(Ident.create_persistent(name)),
-      TModSignature(sign),
+      units_relative_to(ps_base_dir),
+      PIdent(unit_ident(filename)),
+      TModSignature(cmi.cmi_sign),
     );
 
-  let ps_base_dir =
-    Fp.toString(Fp.dirName(Filepath.String.derelativize(filename)));
   let ps = {
     ps_name: name,
-    ps_sig: lazy(Subst.signature(Subst.identity, sign)),
+    ps_sig:
+      lazy(Subst.signature(units_relative_to(ps_base_dir), cmi.cmi_sign)),
     ps_comps: comps,
     ps_crcs: crcs,
     ps_crc: crc,
@@ -908,6 +924,22 @@ let load_pers_struct = (~loc, filepath) => {
 
 let find_pers_struct = filename => find_pers_struct(true, filename);
 
+let find_unit = id => {
+  let filename = Ident.name(id);
+  switch (
+    Hashtbl.find_opt(persistent_structures, filename),
+    can_load_modules^,
+  ) {
+  | (Some(loaded), _) => loaded
+  | (None, Can_load_modules)
+      when is_unit(id) && Fs_access.file_exists(filename) =>
+    Some(
+      acknowledge_pers_struct(true, Persistent_signature.load^(filename)),
+    )
+  | (None, _) => None
+  };
+};
+
 let rec find_module_descr = (path, filename, env) => {
   switch (path) {
   | PIdent(id) =>
@@ -915,6 +947,11 @@ let rec find_module_descr = (path, filename, env) => {
     | Not_found =>
       let (_, unit_source) = get_unit();
       switch (filename) {
+      | _ when is_unit(id) =>
+        switch (find_unit(id)) {
+        | Some(ps) => ps.ps_comps
+        | None => raise(Not_found)
+        }
       | Some(filename)
           when Ident.persistent(id) && !(filename == unit_source) =>
         find_pers_struct(~loc=Location.dummy_loc, filename).ps_comps
@@ -1019,6 +1056,62 @@ let find_type = (p, env) => fst(find_type_full(p, env));
 
 let find_type_descrs = (p, env) => snd(find_type_full(p, env));
 
+let rec find_unit_include = (unit, summary) =>
+  switch (summary) {
+  | Env_empty => None
+  | Env_module(_, id, {md_type: TModAlias(PIdent(target))} as md)
+      when Ident.same(target, unit) =>
+    Some((id, md))
+  | Env_module(summary, _, _)
+  | Env_value(summary, _, _)
+  | Env_type(summary, _, _)
+  | Env_extension(summary, _, _)
+  | Env_modtype(summary, _, _)
+  | Env_constraints(summary, _)
+  | Env_open(summary, _) => find_unit_include(unit, summary)
+  };
+
+let unit_name = (env, unit) =>
+  switch (find_unit_include(unit, env.summary)) {
+  | Some((include_ident, _)) => Ident.name(include_ident)
+  | None =>
+    switch (Hashtbl.find_opt(persistent_structures, Ident.name(unit))) {
+    | Some(Some(ps)) => ps.ps_name
+    | Some(None)
+    | None => Ident.name(unit)
+    }
+  };
+
+let rec display_path = (env, path) =>
+  switch (path) {
+  | PIdent(id) when is_unit(id) => unit_name(env, id)
+  | PIdent(id) => Ident.name(id)
+  | PExternal(p, s) => display_path(env, p) ++ "." ++ s
+  };
+
+let find_unit_module = (unit, env) =>
+  Option.map(
+    ps => {
+      let (md_type, md_loc) =
+        switch (find_modtype(PIdent(unit), env)) {
+        | {mtd_type: Some(mty), mtd_loc} => (mty, mtd_loc)
+        | {mtd_type: None, _}
+        | exception Not_found => (
+            TModSignature(Lazy.force(ps.ps_sig)),
+            Location.dummy_loc,
+          )
+        };
+      switch (find_unit_include(unit, env.summary)) {
+      | Some((_, include_md)) => {
+          ...include_md,
+          md_type,
+        }
+      | None => md(md_type, Some(ps.ps_filename), md_loc)
+      };
+    },
+    find_unit(unit),
+  );
+
 let find_module = (path, filename, env) =>
   switch (path) {
   | PIdent(id) =>
@@ -1028,16 +1121,21 @@ let find_module = (path, filename, env) =>
     }) {
     | Not_found =>
       let (_, unit_source) = get_unit();
-      let filename = Option.value(~default=Ident.name(id), filename);
-      if (Ident.persistent(id) && !(filename == unit_source)) {
+      switch (filename) {
+      | _ when is_unit(id) =>
+        switch (find_unit_module(id, env)) {
+        | Some(md) => md
+        | None => raise(Not_found)
+        }
+      | Some(filename)
+          when Ident.persistent(id) && !(filename == unit_source) =>
         let ps = find_pers_struct(~loc=Location.dummy_loc, filename);
         md(
           TModSignature(Lazy.force(ps.ps_sig)),
           Some(filename),
           Location.dummy_loc,
         );
-      } else {
-        raise(Not_found);
+      | _ => raise(Not_found)
       };
     }
   | PExternal(m, n) =>
@@ -1049,6 +1147,11 @@ let find_module = (path, filename, env) =>
 let find_module_chain = (path, env) => {
   let rec find = (path, env) => {
     switch (path) {
+    | PIdent(id) when is_unit(id) =>
+      switch (find_unit_module(id, env), find_unit(id)) {
+      | (Some(md), Some(ps)) => ([md], ps.ps_comps)
+      | _ => raise(Not_found)
+      }
     | PIdent(id) =>
       let data = IdTbl.find_same(id, env.modules);
       (
@@ -1069,7 +1172,6 @@ let find_module_chain = (path, env) => {
 
 let rec normalize_path = (lax, env, path) =>
   switch (path) {
-  | PIdent(id) when lax && Ident.persistent(id) => path
   | PExternal(p, s) =>
     let p' = normalize_path(lax, env, p);
     if (p == p') {
@@ -1178,11 +1280,11 @@ let rec lookup_module_descr_aux = (~mark, id, env) =>
   )
 
 and lookup_module_descr = (~mark, id, env) => {
-  let (p, comps) as res = lookup_module_descr_aux(~mark, id, env);
+  let (p, comps) = lookup_module_descr_aux(~mark, id, env);
   if (mark) {
     mark_module_used(env, Path.last(p), comps.loc);
   };
-  res;
+  (normalize_path(None, env, p), comps);
 }
 
 and lookup_module = (~loc=?, ~load, ~mark, id, filename, env): Path.t =>
@@ -1200,22 +1302,19 @@ and lookup_module = (~loc=?, ~load, ~mark, id, filename, env): Path.t =>
         failwith("NYI: lookup_module: raise Recmodule")
       | _ => ()
       };
-      p;
+      normalize_path(None, env, p);
     }) {
     | Not_found =>
       let (_, unit_source) = get_unit();
       if (Option.value(~default=s, filename) == unit_source) {
         raise(Not_found);
       };
-      let p = PIdent(Ident.create_persistent(s));
       let loc = Option.value(~default=Location.dummy_loc, loc);
-      // !Grain_utils.Config.transparent_modules &&
       if (!load) {
         raise(Not_found);
-      } else {
-        ignore(find_pers_struct(~loc, Option.get(filename)));
       };
-      p;
+      let ps = find_pers_struct(~loc, Option.get(filename));
+      PIdent(unit_ident(ps.ps_filename));
     }
   | Identifier.IdentExternal(l, {txt: s}) =>
     let (p, descr) = lookup_module_descr(~mark, l, env);
@@ -2063,27 +2162,26 @@ let include_module = (mod_name, mod_: Parsetree.include_declaration, env0) => {
   let mod_ident = Ident.create_persistent(name.txt);
   let filename = Some(mod_.pinc_path.txt);
   switch (check_opened(mod_, env0)) {
-  | Some(path) =>
-    if (Path.same(path, PIdent(mod_ident))) {
-      env0;
-    } else {
-      let mod_type = TModAlias(path);
-      env0 |> add_module(mod_ident, mod_type, filename, mod_.pinc_loc);
-    }
+  | Some(path) when Path.same(path, PIdent(mod_ident)) => env0
   | _ =>
-    let {ps_sig} = find_pers_struct(~loc=mod_.pinc_loc, mod_.pinc_path.txt);
-    let sign = Lazy.force(ps_sig);
-    let sign = Translsig.translate_signature(sign);
-    let mod_type = TModSignature(sign);
+    let {ps_filename, ps_sig} =
+      find_pers_struct(~loc=mod_.pinc_loc, mod_.pinc_path.txt);
+    let unit = unit_ident(ps_filename);
+    let sign = Translsig.translate_signature(Lazy.force(ps_sig));
     add_modtype(
-      mod_ident,
+      unit,
       {
-        mtd_type: Some(mod_type),
+        mtd_type: Some(TModSignature(sign)),
         mtd_loc: mod_.pinc_loc,
       },
       env0,
     )
-    |> add_module(mod_ident, mod_type, filename, mod_.pinc_loc);
+    |> add_module(
+         mod_ident,
+         TModAlias(PIdent(unit)),
+         filename,
+         mod_.pinc_loc,
+       );
   };
 };
 
@@ -2111,7 +2209,11 @@ let use_partial_signature = (root, items, env0) => {
           switch (Tbl.find(old_name, comps.comp_values)) {
           | exception Not_found =>
             error(
-              Value_not_found_in_module(name.loc, old_name, Path.name(root)),
+              Value_not_found_in_module(
+                name.loc,
+                old_name,
+                display_path(env0, root),
+              ),
             )
           | (descr, pos) as d =>
             new_comps.comp_values =
@@ -2136,7 +2238,7 @@ let use_partial_signature = (root, items, env0) => {
               Module_not_found_in_module(
                 name.loc,
                 old_name,
-                Path.name(root),
+                display_path(env0, root),
                 possible_type,
               ),
             );
@@ -2161,7 +2263,11 @@ let use_partial_signature = (root, items, env0) => {
           switch (Tbl.find(old_name, comps.comp_types)) {
           | exception Not_found =>
             error(
-              Type_not_found_in_module(name.loc, old_name, Path.name(root)),
+              Type_not_found_in_module(
+                name.loc,
+                old_name,
+                display_path(env0, root),
+              ),
             )
           | ((decl, (constructors, labels)), _) as descr =>
             new_comps.comp_types =
@@ -2203,7 +2309,7 @@ let use_partial_signature = (root, items, env0) => {
               Exception_not_found_in_module(
                 name.loc,
                 old_name,
-                Path.name(root),
+                display_path(env0, root),
               ),
             )
           | cstrs =>
@@ -2259,14 +2365,43 @@ let imports = () => {
   List.map(unit => (unit, crc_of_unit(unit)), imported_units);
 };
 
+let unit_object_dir = source =>
+  Fp.dirName(
+    Filepath.String.derelativize(
+      Module_resolution.source_artifact_filename(
+        ~ext=Module_resolution.object_extension,
+        source,
+      ),
+    ),
+  );
+
+let units_for_cmi = () => {
+  let (_, source) = get_unit();
+  switch (unit_object_dir(source)) {
+  | object_dir =>
+    Subst.map_units(
+      id =>
+        if (is_unit(id)) {
+          let unit_path = Fp.absoluteCurrentPlatformExn(Ident.name(id));
+          Ident.create_persistent(
+            Fp.toDebugString(
+              Fp.relativizeExn(~source=object_dir, ~dest=unit_path),
+            ),
+          );
+        } else {
+          id;
+        },
+      Subst.for_cmi(Subst.identity),
+    )
+  | exception (Module_resolution.Error(_)) => Subst.for_cmi(Subst.identity)
+  };
+};
+
 /* Build a module signature */
 let build_signature_with_imports =
     (~deprecated=?, sg, modname, imports, type_metadata) => {
   Btype.cleanup_abbrev();
-  let sg =
-    Subst.with_reset_state(() =>
-      Subst.signature(Subst.for_cmi(Subst.identity), sg)
-    );
+  let sg = Subst.with_reset_state(() => Subst.signature(units_for_cmi(), sg));
 
   let crc = Cmi_format.build_crc(~name=modname, sg);
 
@@ -2281,16 +2416,6 @@ let build_signature_with_imports =
 };
 
 let add_cmi_to_persistent_structures = (filename, cmi) => {
-  let comps =
-    components_of_module(
-      ~deprecated=None,
-      ~loc=Location.dummy_loc,
-      empty,
-      Subst.identity,
-      PIdent(Ident.create_persistent(cmi.cmi_name)),
-      TModSignature(cmi.cmi_sign),
-    );
-
   let ps_filename =
     Filepath.String.derelativize(
       Module_resolution.source_artifact_filename(
@@ -2300,9 +2425,19 @@ let add_cmi_to_persistent_structures = (filename, cmi) => {
     );
   let ps_base_dir = Fp.toString(Fp.dirName(ps_filename));
   let ps_filename = Fp.toString(ps_filename);
+  let comps =
+    components_of_module(
+      ~deprecated=None,
+      ~loc=Location.dummy_loc,
+      empty,
+      units_relative_to(ps_base_dir),
+      PIdent(unit_ident(ps_filename)),
+      TModSignature(cmi.cmi_sign),
+    );
   let ps = {
     ps_name: cmi.cmi_name,
-    ps_sig: lazy(Subst.signature(Subst.identity, cmi.cmi_sign)),
+    ps_sig:
+      lazy(Subst.signature(units_relative_to(ps_base_dir), cmi.cmi_sign)),
     ps_comps: comps,
     ps_crcs: cmi.cmi_crcs,
     ps_crc: cmi.cmi_crc,
