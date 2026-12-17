@@ -302,6 +302,19 @@ let run = (~extra_args=[||], file) => {
   (out ++ err, code);
 };
 
+let call_exports = (file, export_names) => {
+  let host = Filepath.to_string(Fp.At.(test_dir / "call_exports.js"));
+  let cmd =
+    Array.concat([
+      [|"node", "--no-warnings", host, file|],
+      Array.of_list(export_names),
+    ]);
+
+  let (code, out, err) = open_process(cmd);
+
+  (out ++ err, code);
+};
+
 let format = file => {
   let cmd = [|"grain", "format", file|];
 
@@ -457,6 +470,25 @@ let makeRunner =
         module_header ++ prog,
       );
       let (result, _) = run(~extra_args?, wasmfile(name));
+      expect.string(result).toEqual(expected);
+    })
+  });
+};
+
+let makeExportRunner =
+    (
+      test,
+      ~config_fn=?,
+      ~module_header=module_header,
+      name,
+      prog,
+      export_names,
+      expected,
+    ) => {
+  test(name, ({expect}) => {
+    Config.preserve_all_configs(() => {
+      ignore @@ compile(~config_fn?, ~link=true, name, module_header ++ prog);
+      let (result, _) = call_exports(wasmfile(name), export_names);
       expect.string(result).toEqual(expected);
     })
   });
