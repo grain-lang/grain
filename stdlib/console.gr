@@ -1,0 +1,213 @@
+/**
+ * Utilities for working with Console input and output.
+ *
+ * The Console module provides functions for reading input from the console and printing output to the
+ * console.
+ *
+ * @example from "@std/console" include Console
+ *
+ * @example Console.output("Hello, world!")
+ * @example Console.readLine(prompt="Enter your name: ")
+ * @example Console.readBoolean(prompt="Enter a y/n: ")
+ *
+ * @since v0.8.0
+ */
+module Console
+
+from "@runtime/wasi" include Wasi
+from "@runtime/string" include String as RuntimeString
+from "@std/wasi/file" include File
+from "@std/buffer" include Buffer
+from "@std/string" include String
+from "@std/number" include Number
+
+/**
+ * An error indicating that the end of input has been reached.
+ * @since v0.8.0
+ */
+provide exception EndOfInput
+/**
+ * An error indicating that the input provided was not a valid number format.
+ * @since v0.8.0
+ */
+provide exception InvalidNumberInput(Number.ParseIntError)
+/**
+ * An error indicating that the input provided was not a valid boolean format.
+ * @since v0.8.0
+ */
+provide exception InvalidBooleanInput(String)
+
+/**
+ * Prints the given string to the console.
+ *
+ * @param str: The string to print
+ * @param suffix: An optional suffix to print after the string. Defaults to a newline.
+ *
+ * @since v0.8.0
+ */
+provide let output = RuntimeString.printString
+
+let stdinBuffer = Buffer.make(8)
+
+let bufferFindByteIndex = (byte: Uint8, startIndex, length, buffer) => {
+  let mut index = startIndex
+  while (index < length) {
+    if (Buffer.getUint8(index, buffer) == byte) return Some(index)
+    index += 1
+  }
+  return None
+}
+
+let _NEWLINE = 10us
+let _CARRIAGE_RETURN = 13us
+
+/**
+ * Reads a line of input from the console.
+ * @param prompt: An optional prompt to display when reading the line.
+ * @returns `Ok(Some(line))` if a line was read, `Ok(None)` if the end of input was reached, or `Err(wasiError)` if an error occurred.
+ *
+ * @since v0.8.0
+ */
+provide let readLine = (prompt="") => {
+  match (prompt) {
+    "" => void,
+    _ => output(prompt, suffix=""),
+  }
+
+  let mut scanIndex = 0
+  while (true) {
+    // Consume data from the buffer
+    let bufferLength = Buffer.length(stdinBuffer)
+    if (bufferLength > 0) {
+      match (
+        bufferFindByteIndex(_NEWLINE, scanIndex, bufferLength, stdinBuffer)
+      ) {
+        Some(index) => {
+          let lineEnd = if (
+            index > 0
+            && Buffer.getUint8(index - 1, stdinBuffer) == _CARRIAGE_RETURN
+          ) {
+            index - 1
+          } else {
+            index
+          }
+          let line = Buffer.toStringSlice(0, lineEnd, stdinBuffer)
+          let remainingLength = bufferLength - index - 1
+          let remaining = if (remainingLength > 0) {
+            Buffer.toBytesSlice(index + 1, remainingLength, stdinBuffer)
+          } else {
+            b""
+          }
+          Buffer.clear(stdinBuffer)
+          Buffer.addBytes(remaining, stdinBuffer)
+          return Ok(Some(line))
+        },
+        None => scanIndex = bufferLength,
+      }
+    }
+    // Read more data from stdin
+    match (File.fdRead(File.stdin, 256)) {
+      Ok((bytes, count)) => {
+        if (count == 0 && Buffer.length(stdinBuffer) == 0) return Ok(None)
+        if (count == 0) {
+          let line = Buffer.toString(stdinBuffer)
+          Buffer.clear(stdinBuffer)
+          return Ok(Some(line))
+        }
+        Buffer.addBytes(bytes, stdinBuffer)
+      },
+      Err(error) => return Err(error),
+    }
+  }
+  return Ok(None)
+}
+
+/**
+ * Reads a number from the console.
+ *
+ * Numbers must be in a format accepted by `Number.parse`.
+ *
+ * @param prompt: An optional prompt to display when reading the number.
+ * @returns `Ok(number)` if the number was read successfully, or `Err(error)` if an error occurred.
+ *
+ * @since v0.8.0
+ */
+provide let readNumber = (prompt="") => {
+  match (readLine(prompt=prompt)) {
+    Ok(Some(line)) => {
+      match (Number.parse(String.trim(line))) {
+        Ok(number) => return Ok(number),
+        Err(error) => return Err(InvalidNumberInput(error)),
+      }
+    },
+    Ok(None) => return Err(EndOfInput),
+    Err(error) => return Err(error),
+  }
+}
+
+/**
+ * Reads an integer from the console.
+ *
+ * Integer numbers must be in a format accepted by `Number.parseInt`.
+ *
+ * @param prompt: An optional prompt to display when reading the integer.
+ * @param radix: The radix (base) to use when parsing the integer. Defaults to 10.
+ * @returns `Ok(integer)` if the integer was read successfully, or `Err(error)` if an error occurred.
+ *
+ * @since v0.8.0
+ */
+provide let readInteger = (prompt="", radix=10) => {
+  match (readLine(prompt=prompt)) {
+    Ok(Some(line)) => {
+      match (Number.parseInt(String.trim(line), radix=radix)) {
+        Ok(number) => return Ok(number),
+        Err(error) => return Err(InvalidNumberInput(error)),
+      }
+    },
+    Ok(None) => return Err(EndOfInput),
+    Err(error) => return Err(error),
+  }
+}
+
+/**
+ * Reads a boolean from the console.
+ *
+ * Boolean values map according to the following rules (non case sensitive):
+ * - true: true
+ * - yes: true
+ * - y: true
+ * - t: true
+ * - 1: true
+ * - false: false
+ * - no: false
+ * - n: false
+ * - f: false
+ * - 0: false
+ *
+ * @param prompt: An optional prompt to display when reading the boolean.
+ * @returns `Ok(boolean)` if the boolean was read successfully, or `Err(error)` if an error occurred.
+ *
+ * @since v0.8.0
+ */
+provide let readBoolean = (prompt="") => {
+  match (readLine(prompt=prompt)) {
+    Ok(Some(rawLine)) => {
+      let line = String.trim(String.toAsciiLowercase(rawLine))
+      match (line) {
+        "true" => return Ok(true),
+        "yes" => return Ok(true),
+        "y" => return Ok(true),
+        "t" => return Ok(true),
+        "1" => return Ok(true),
+        "false" => return Ok(false),
+        "no" => return Ok(false),
+        "n" => return Ok(false),
+        "f" => return Ok(false),
+        "0" => return Ok(false),
+        _ => return Err(InvalidBooleanInput(rawLine)),
+      }
+    },
+    Ok(None) => return Err(EndOfInput),
+    Err(error) => return Err(error),
+  }
+}

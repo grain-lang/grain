@@ -1,0 +1,53 @@
+module ConsoleTest
+
+from "@std/console" include Console
+
+// Output and suffix behavior.
+Console.output("console output", suffix="!")
+Console.output("newline output")
+
+// Console.readLine
+assert Console.readLine() == Ok(Some("line input")) // stdin: "line input"
+assert Console.readLine(prompt="prompt: ") == Ok(Some("prompt input")) // stdin: "prompt input"
+
+// Console.readNumber
+assert Console.readNumber() == Ok(12.5) // stdin: "12.5"
+assert Console.readNumber() == Ok(12) // stdin: "12"
+match (Console.readNumber()) { // stdin: "not a number"
+  Err(Console.InvalidNumberInput(_)) => assert true,
+  _ => assert false,
+}
+
+// Console.readInteger
+assert Console.readInteger() == Ok(42) // stdin: "42"
+assert Console.readInteger(radix=16) == Ok(255) // stdin: "ff"
+match (Console.readInteger()) { // stdin: "not a number"
+  Err(Console.InvalidNumberInput(_)) => assert true,
+  _ => assert false,
+}
+match (Console.readInteger()) { // stdin: "3.14"
+  Err(Console.InvalidNumberInput(_)) => assert true,
+  _ => assert false,
+}
+
+// Boolean parsing is case insensitive and accepts every documented spelling.
+assert Console.readBoolean() == Ok(true) // stdin: "true"
+assert Console.readBoolean() == Ok(true) // stdin: "TruE"
+assert Console.readBoolean() == Ok(true) // stdin: "yes"
+assert Console.readBoolean() == Ok(true) // stdin: "t"
+assert Console.readBoolean() == Ok(true) // stdin: "y"
+assert Console.readBoolean() == Ok(true) // stdin: "1"
+assert Console.readBoolean() == Ok(false) // stdin: "false"
+assert Console.readBoolean() == Ok(false) // stdin: "fALSe"
+assert Console.readBoolean() == Ok(false) // stdin: "no"
+assert Console.readBoolean() == Ok(false) // stdin: "f"
+assert Console.readBoolean() == Ok(false) // stdin: "n"
+assert Console.readBoolean() == Ok(false) // stdin: "0"
+match (Console.readBoolean()) { // stdin: "maybe"
+  Err(Console.InvalidBooleanInput(_)) => assert true,
+  _ => assert false,
+}
+
+// EOF returns any remaining input once, then reports that the stream is empty.
+assert Console.readLine() == Ok(Some("last line")) // stdin: "last line" (no trailing newline)
+assert Console.readLine() == Ok(None)
