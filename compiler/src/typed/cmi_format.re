@@ -24,23 +24,17 @@ type error =
 
 exception Error(error);
 
-/* See: https://github.com/janestreet/ppx_sexp_conv/issues/26 */
-type cmi_digest = Digest.t;
-let cmi_digest_to_yojson = Grain_parsing.Parsetree.content_hash_to_yojson;
-let cmi_digest_of_yojson = Grain_parsing.Parsetree.content_hash_of_yojson;
-
-let sexp_of_cmi_digest = Grain_parsing.Parsetree.sexp_of_content_hash;
-let cmi_digest_of_sexp = Grain_parsing.Parsetree.content_hash_of_sexp;
+[@deriving sexp]
+type cmi_crcs = list((string, Grain_digest.digest));
+let rec cmi_crcs_of_yojson = [%of_yojson:
+  list((string, Grain_digest.digest))
+]
+and cmi_crcs_to_yojson = [%to_yojson: list((string, Grain_digest.digest))];
 
 [@deriving sexp]
-type cmi_crcs = list((string, cmi_digest));
-let rec cmi_crcs_of_yojson = [%of_yojson: list((string, cmi_digest))]
-and cmi_crcs_to_yojson = [%to_yojson: list((string, cmi_digest))];
-
-[@deriving sexp]
-type cmi_crc = cmi_digest;
-let rec cmi_crc_of_yojson = [%of_yojson: cmi_digest]
-and cmi_crc_to_yojson = [%to_yojson: cmi_digest];
+type cmi_crc = Grain_digest.digest;
+let rec cmi_crc_of_yojson = [%of_yojson: Grain_digest.digest]
+and cmi_crc_to_yojson = [%to_yojson: Grain_digest.digest];
 
 [@deriving (sexp, yojson)]
 type cmi_type_metadata = {
@@ -52,7 +46,7 @@ type cmi_type_metadata = {
 [@deriving (sexp, yojson)]
 type cmi_infos = {
   cmi_name: string,
-  cmi_content_hash: Grain_parsing.Parsetree.content_hash,
+  cmi_content_hash: Grain_digest.digest,
   cmi_sign: Types.signature,
   cmi_crcs,
   cmi_crc,

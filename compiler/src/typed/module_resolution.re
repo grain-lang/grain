@@ -75,7 +75,6 @@ let current_filename: ref(unit => string) =
 let file_exists = Fs_access.file_exists;
 
 let cmi_cache = Hashtbl.create(16);
-let source_digest_cache = Hashtbl.create(16);
 let read_file_cmi = f => {
   switch (Hashtbl.find_opt(cmi_cache, f)) {
   | Some(cmi) => cmi
@@ -86,19 +85,16 @@ let read_file_cmi = f => {
   };
 };
 
+let source_digest_cache = Hashtbl.create(16);
 let source_digest = f =>
   switch (Hashtbl.find_opt(source_digest_cache, f)) {
   | Some(digest) => Some(digest)
   | None =>
-    switch (
-      try(Some(Digest.file(f))) {
-      | Sys_error(_) => None
-      }
-    ) {
-    | Some(digest) =>
+    switch (Digest.file(f)) {
+    | digest =>
       Hashtbl.add(source_digest_cache, f, digest);
       Some(digest);
-    | None => None
+    | exception (Sys_error(_)) => None
     }
   };
 

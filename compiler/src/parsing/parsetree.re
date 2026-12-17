@@ -4,30 +4,7 @@
     the OCaml team. */
 open Sexplib.Conv;
 open Asttypes;
-
-/** Type for the content hash */
-/* See: https://github.com/janestreet/ppx_sexp_conv/issues/26 */
-type content_hash = Digest.t;
-let content_hash_of_sexp = d =>
-  try(Digest.from_hex(Sexplib.Conv.string_of_sexp(d))) {
-  | Invalid_argument(_) => of_sexp_error("digest_of_sexp: Invalid Digest", d)
-  };
-let sexp_of_content_hash = d =>
-  Sexplib.Conv.sexp_of_string(Digest.to_hex(d));
-let content_hash_to_yojson = d => `String(Digest.to_hex(d));
-let content_hash_of_yojson =
-  fun
-  | `String(s) as d =>
-    try(Result.Ok(Digest.from_hex(s))) {
-    | Invalid_argument(_) =>
-      Result.Error(
-        "digest_of_yojson: Invalid Digest: " ++ Yojson.Safe.to_string(d),
-      )
-    }
-  | d =>
-    Result.Error(
-      "digest_of_yojson: Invalid Digest: " ++ Yojson.Safe.to_string(d),
-    );
+open Grain_utils;
 
 let sexp_locs_disabled = _ => ! Grain_utils.Config.sexp_locs_enabled^;
 
@@ -759,7 +736,7 @@ type comment =
 
 [@deriving (sexp, yojson)]
 type parsed_program = {
-  content_hash,
+  content_hash: Grain_digest.digest,
   attributes,
   module_name: loc(string),
   statements: list(toplevel_stmt),
