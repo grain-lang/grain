@@ -2,6 +2,22 @@
 title: WasmV128
 ---
 
+Utilities for working with WebAssembly SIMD vectors in Grain.
+
+This module provides unsafe functions and should be used with extreme caution;
+incorrect usage will lead to runtime errors or undefined behavior.
+
+```grain
+from "@runtime/unsafe/wasmv128" include WasmV128
+```
+
+```grain
+use WasmV128.{ module I32x4 }
+let vector = I32x4.const(1n, 2n, 3n, 4n)
+let sum = I32x4.add(vector, I32x4.splat(10n))
+let lastLane = I32x4.extractLane(sum, 3n) // 14n
+```
+
 ## Values
 
 Functions and constants included in the WasmV128 module.

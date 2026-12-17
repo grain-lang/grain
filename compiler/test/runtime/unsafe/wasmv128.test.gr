@@ -7,7 +7,44 @@ from "@runtime/unsafe/wasmf64" include WasmF64
 
 from "@runtime/unsafe/wasmv128" include WasmV128
 from "@runtime/malloc" include Malloc
-use WasmV128.*
+use WasmV128.{
+  load,
+  store,
+  load8Splat,
+  load16Splat,
+  load32Splat,
+  load64Splat,
+  load8x8S,
+  load8x8U,
+  load16x4S,
+  load16x4U,
+  load32x2S,
+  load32x2U,
+  load32Zero,
+  load64Zero,
+  load8Lane,
+  load16Lane,
+  load32Lane,
+  load64Lane,
+  store8Lane,
+  store16Lane,
+  store32Lane,
+  store64Lane,
+  not,
+  anyTrue,
+  (&),
+  (|),
+  (^),
+  andNot,
+  bitselect,
+  (==),
+  module I8x16,
+  module I16x8,
+  module I32x4,
+  module I64x2,
+  module F32x4,
+  module F64x2,
+}
 
 @unsafe
 module BitwiseTest {

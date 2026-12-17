@@ -641,7 +641,68 @@ describe("scoped types", ({test, testSkip}) => {
 });
 
 describe("unsafe types", ({test, testSkip}) => {
+  let test_or_skip =
+    Sys.backend_type == Other("js_of_ocaml") ? testSkip : test;
+
   let assertCompileError = makeCompileErrorRunner(test);
+  let assertRun = makeRunner(test_or_skip);
+
+  assertRun(
+    "unsafe_module",
+    {|
+      from "@runtime/unsafe/wasmi32" include WasmI32
+
+      @unsafe
+      module Unsafe {
+        use WasmI32.{ (+), (==) }
+        let three = 1n + 2n
+        assert three == 3n
+      }
+      print("ok")
+    |},
+    "ok\n",
+  );
+  assertRun(
+    "unsafe_module_nested",
+    {|
+      from "@runtime/unsafe/wasmi32" include WasmI32
+
+      @unsafe
+      module Outer {
+        module Inner {
+          use WasmI32.{ (+), (==) }
+          let three = 1n + 2n
+          assert three == 3n
+        }
+      }
+      print("ok")
+    |},
+    "ok\n",
+  );
+  assertCompileError(
+    "unsafe_module_does_not_leak",
+    {|
+      @unsafe
+      module Unsafe {
+        let one = 1n
+      }
+      module Safe {
+        let two = 2n
+      }
+    |},
+    "Error: Wasm types cannot be used outside of an @unsafe context",
+  );
+  assertCompileError(
+    "unsafe_let_in_safe_module",
+    {|
+      module Safe {
+        @unsafe
+        let one = 1n
+        let two = 2n
+      }
+    |},
+    "Error: Wasm types cannot be used outside of an @unsafe context",
+  );
 
   assertCompileError(
     "internal_refs_are_unsafe",

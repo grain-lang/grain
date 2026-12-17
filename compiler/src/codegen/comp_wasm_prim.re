@@ -140,6 +140,7 @@ let op_map = {
         (Op_le_float64, Op.le_float64),
         (Op_gt_float64, Op.gt_float64),
         (Op_ge_float64, Op.ge_float64),
+        // SIMD
         (Op_splat_vec_i8x16, Op.splat_vec_i8x16),
         (Op_extract_lane_s_vec_i8x16, Op.extract_lane_s_vec_i8x16),
         (Op_extract_lane_u_vec_i8x16, Op.extract_lane_u_vec_i8x16),
