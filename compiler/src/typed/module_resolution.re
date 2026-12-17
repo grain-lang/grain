@@ -75,6 +75,7 @@ let current_filename: ref(unit => string) =
 let file_exists = Fs_access.file_exists;
 
 let cmi_cache = Hashtbl.create(16);
+let source_digest_cache = Hashtbl.create(16);
 let read_file_cmi = f => {
   switch (Hashtbl.find_opt(cmi_cache, f)) {
   | Some(cmi) => cmi
@@ -84,6 +85,22 @@ let read_file_cmi = f => {
     cmi;
   };
 };
+
+let source_digest = f =>
+  switch (Hashtbl.find_opt(source_digest_cache, f)) {
+  | Some(digest) => Some(digest)
+  | None =>
+    switch (
+      try(Some(Digest.file(f))) {
+      | Sys_error(_) => None
+      }
+    ) {
+    | Some(digest) =>
+      Hashtbl.add(source_digest_cache, f, digest);
+      Some(digest);
+    | None => None
+    }
+  };
 
 let profile_dir_name = () =>
   switch (Config.profile^) {
@@ -462,8 +479,9 @@ module Dependency_graph =
     let get_filename = dn => dn.dn_file_name;
 
     let has_matching_content_hash = (srcpath, cmi) =>
-      try(Digest.file(srcpath) == cmi.cmi_content_hash) {
-      | Sys_error(_) => false
+      switch (source_digest(srcpath)) {
+      | Some(digest) => digest == cmi.cmi_content_hash
+      | None => false
       };
 
     let rec get_dependencies: (t, string => option(t)) => list(t) =
@@ -682,6 +700,7 @@ let get_dependencies = () => {
 let get_out_of_date_dependencies = () => {
   let out_of_date = Dependency_graph.get_out_of_date_dependencies();
   Hashtbl.clear(cmi_cache);
+  Hashtbl.clear(source_digest_cache);
   out_of_date;
 };
 
@@ -689,6 +708,10 @@ let () = {
   Fs_access.register_cache_flusher((
     Hashtbl.remove(cmi_cache),
     () => Hashtbl.clear(cmi_cache),
+  ));
+  Fs_access.register_cache_flusher((
+    Hashtbl.remove(source_digest_cache),
+    () => Hashtbl.clear(source_digest_cache),
   ));
   Fs_access.register_cache_flusher((
     Hashtbl.remove(located_module_cache),

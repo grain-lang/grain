@@ -26,30 +26,11 @@ exception Error(error);
 
 /* See: https://github.com/janestreet/ppx_sexp_conv/issues/26 */
 type cmi_digest = Digest.t;
-let cmi_digest_to_yojson = d => `String(Digest.to_hex(d));
-let cmi_digest_of_yojson =
-  fun
-  | `String(s) as d =>
-    try(Result.Ok(Digest.from_hex(s))) {
-    | Invalid_argument(_) =>
-      Result.Error(
-        "cmi_digest_of_yojson: Invalid Digest: " ++ Yojson.Safe.to_string(d),
-      )
-    }
-  | d =>
-    Result.Error(
-      "cmi_digest_of_yojson: Invalid Digest: " ++ Yojson.Safe.to_string(d),
-    );
+let cmi_digest_to_yojson = Grain_parsing.Parsetree.content_hash_to_yojson;
+let cmi_digest_of_yojson = Grain_parsing.Parsetree.content_hash_of_yojson;
 
-let sexp_of_cmi_digest = d => Sexplib.Conv.sexp_of_string(Digest.to_hex(d));
-let cmi_digest_of_sexp =
-  fun
-  | Sexplib.Sexp.Atom(s) as d =>
-    try(Digest.from_hex(s)) {
-    | Invalid_argument(_) =>
-      of_sexp_error("cmi_digest_of_sexp: invalid digest", d)
-    }
-  | d => of_sexp_error("cmi_digest_of_sexp: invalid digest", d);
+let sexp_of_cmi_digest = Grain_parsing.Parsetree.sexp_of_content_hash;
+let cmi_digest_of_sexp = Grain_parsing.Parsetree.content_hash_of_sexp;
 
 [@deriving sexp]
 type cmi_crcs = list((string, cmi_digest));
