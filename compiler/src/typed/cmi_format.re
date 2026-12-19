@@ -24,42 +24,17 @@ type error =
 
 exception Error(error);
 
-/* See: https://github.com/janestreet/ppx_sexp_conv/issues/26 */
-type cmi_digest = Digest.t;
-let cmi_digest_to_yojson = d => `String(Digest.to_hex(d));
-let cmi_digest_of_yojson =
-  fun
-  | `String(s) as d =>
-    try(Result.Ok(Digest.from_hex(s))) {
-    | Invalid_argument(_) =>
-      Result.Error(
-        "cmi_digest_of_yojson: Invalid Digest: " ++ Yojson.Safe.to_string(d),
-      )
-    }
-  | d =>
-    Result.Error(
-      "cmi_digest_of_yojson: Invalid Digest: " ++ Yojson.Safe.to_string(d),
-    );
-
-let sexp_of_cmi_digest = d => Sexplib.Conv.sexp_of_string(Digest.to_hex(d));
-let cmi_digest_of_sexp =
-  fun
-  | Sexplib.Sexp.Atom(s) as d =>
-    try(Digest.from_hex(s)) {
-    | Invalid_argument(_) =>
-      of_sexp_error("cmi_digest_of_sexp: invalid digest", d)
-    }
-  | d => of_sexp_error("cmi_digest_of_sexp: invalid digest", d);
+[@deriving sexp]
+type cmi_crcs = list((string, Grain_digest.digest));
+let rec cmi_crcs_of_yojson = [%of_yojson:
+  list((string, Grain_digest.digest))
+]
+and cmi_crcs_to_yojson = [%to_yojson: list((string, Grain_digest.digest))];
 
 [@deriving sexp]
-type cmi_crcs = list((string, cmi_digest));
-let rec cmi_crcs_of_yojson = [%of_yojson: list((string, cmi_digest))]
-and cmi_crcs_to_yojson = [%to_yojson: list((string, cmi_digest))];
-
-[@deriving sexp]
-type cmi_crc = cmi_digest;
-let rec cmi_crc_of_yojson = [%of_yojson: cmi_digest]
-and cmi_crc_to_yojson = [%to_yojson: cmi_digest];
+type cmi_crc = Grain_digest.digest;
+let rec cmi_crc_of_yojson = [%of_yojson: Grain_digest.digest]
+and cmi_crc_to_yojson = [%to_yojson: Grain_digest.digest];
 
 [@deriving (sexp, yojson)]
 type cmi_type_metadata = {
@@ -71,6 +46,7 @@ type cmi_type_metadata = {
 [@deriving (sexp, yojson)]
 type cmi_infos = {
   cmi_name: string,
+  cmi_content_hash: Grain_digest.digest,
   cmi_sign: Types.signature,
   cmi_crcs,
   cmi_crc,

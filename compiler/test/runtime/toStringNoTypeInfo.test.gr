@@ -1,6 +1,6 @@
 module ToStringNoTypeInfoTest
 
-from "runtime/toString" include ToString
+from "@runtime/toString" include ToString
 use ToString.{ toString }
 
 record Record_ {

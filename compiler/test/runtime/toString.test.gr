@@ -1,9 +1,9 @@
 module ToStringTest
 
-from "array" include Array
-from "string" include String
-from "list" include List
-from "runtime/toString" include ToString
+from "@std/array" include Array
+from "@std/string" include String
+from "@std/list" include List
+from "@runtime/toString" include ToString
 use ToString.{ toString }
 
 // Short Values

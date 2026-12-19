@@ -237,6 +237,24 @@ describe("aliased types", ({test, testSkip}) => {
     |},
     "8\n",
   );
+
+  assertRun(
+    "regression_aliased_builtin_type_1",
+    {|
+      type Interval = Range<Number>
+      print({ rangeStart: 1, rangeEnd: 10 }: Interval)
+    |},
+    "{ rangeStart: 1, rangeEnd: 10 }\n",
+  );
+  assertRun(
+    "regression_aliased_builtin_type_2",
+    {|
+      type Interval = Range<Number>
+      type IntervalInterval = Interval
+      print({ rangeStart: 1, rangeEnd: 10 }: IntervalInterval)
+    |},
+    "{ rangeStart: 1, rangeEnd: 10 }\n",
+  );
 });
 
 describe("abstract types", ({test, testSkip}) => {
@@ -491,7 +509,7 @@ describe("function types", ({test, testSkip}) => {
   assertRun(
     "type_fn_4",
     {|
-      from "map" include Map
+      from "@std/map" include Map
       type Foo = Map.Map<List<Number>, Map.Map<Number, Number>> => Map.Map<Number, Number>
       let f: Foo = a => Map.make()
       print(f(Map.make()) == Map.make())
@@ -501,7 +519,7 @@ describe("function types", ({test, testSkip}) => {
   assertRun(
     "type_fn_5",
     {|
-      from "map" include Map
+      from "@std/map" include Map
       type Foo = Map.Map<Number, Number> => Map.Map<Number, Number> => Number
       let f: Foo = a => b => 1
       print(f(Map.make())(Map.make()))
@@ -559,5 +577,144 @@ describe("function types", ({test, testSkip}) => {
       }
     |},
     "",
+  );
+});
+
+describe("scoped types", ({test, testSkip}) => {
+  let assertCompileError = makeCompileErrorRunner(test);
+
+  assertCompileError(
+    "regression_1968_constructor_scoping_1",
+    {|
+      module A {
+        provide enum Variant {
+          VariantA,
+          VariantB,
+          VariantC,
+        }
+        provide let notSame = (x: a, y: b) => (x, y)
+      }
+      A.notSame(A.VariantA, A.VariantB) // Valid
+      A.notSame(A.VariantA, VariantC) // Invalid
+    |},
+    "Error: Unbound constructor VariantC",
+  );
+  assertCompileError(
+    "regression_1968_constructor_scoping_2",
+    {|
+      module A {
+        provide enum Variant {
+          VariantA,
+          VariantB,
+          VariantC,
+        }
+        provide let same = (x: a, y: a) => (x, y)
+      }
+      A.same(A.VariantA, A.VariantB) // Valid
+      A.same(A.VariantA, VariantC) // Invalid
+    |},
+    "Error: Unbound constructor VariantC",
+  );
+  assertCompileError(
+    "regression_1968_constructor_scoping_3",
+    {|
+      module A {
+        provide enum Variant {
+          VariantA,
+          VariantB,
+          VariantC,
+        }
+      }
+      match (A.VariantA) {
+        A.VariantA => void,
+        A.VariantB => void,
+        _ => void,
+      }
+      match (A.VariantA) {
+        A.VariantA => void,
+        VariantC => void,
+        _ => void,
+      }
+    |},
+    "Error: Unbound constructor VariantC",
+  );
+});
+
+describe("unsafe types", ({test, testSkip}) => {
+  let test_or_skip =
+    Sys.backend_type == Other("js_of_ocaml") ? testSkip : test;
+
+  let assertCompileError = makeCompileErrorRunner(test);
+  let assertRun = makeRunner(test_or_skip);
+
+  assertRun(
+    "unsafe_module",
+    {|
+      from "@runtime/unsafe/wasmi32" include WasmI32
+
+      @unsafe
+      module Unsafe {
+        use WasmI32.{ (+), (==) }
+        let three = 1n + 2n
+        assert three == 3n
+      }
+      print("ok")
+    |},
+    "ok\n",
+  );
+  assertRun(
+    "unsafe_module_nested",
+    {|
+      from "@runtime/unsafe/wasmi32" include WasmI32
+
+      @unsafe
+      module Outer {
+        module Inner {
+          use WasmI32.{ (+), (==) }
+          let three = 1n + 2n
+          assert three == 3n
+        }
+      }
+      print("ok")
+    |},
+    "ok\n",
+  );
+  assertCompileError(
+    "unsafe_module_does_not_leak",
+    {|
+      @unsafe
+      module Unsafe {
+        let one = 1n
+      }
+      module Safe {
+        let two = 2n
+      }
+    |},
+    "Error: Wasm types cannot be used outside of an @unsafe context",
+  );
+  assertCompileError(
+    "unsafe_let_in_safe_module",
+    {|
+      module Safe {
+        @unsafe
+        let one = 1n
+        let two = 2n
+      }
+    |},
+    "Error: Wasm types cannot be used outside of an @unsafe context",
+  );
+
+  assertCompileError(
+    "internal_refs_are_unsafe",
+    {|
+      from "@std/string" include String
+      from "@runtime/unsafe/dataStructures" include DataStructures
+
+      let notAString: String = DataStructures.Tuple.toGrain(
+        DataStructures.Tuple.fromGrain((1, 2))
+      )
+      print(String.length(notAString))
+    |},
+    "Error: Wasm types cannot be used outside of an @unsafe context",
   );
 });

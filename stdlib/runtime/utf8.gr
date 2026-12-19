@@ -8,8 +8,8 @@ primitive (!) = "@not"
 primitive (&&) = "@and"
 primitive throw = "@throw"
 
-from "runtime/unsafe/wasmi32" include WasmI32
-from "runtime/unsafe/wasmref" include WasmRef
+from "@runtime/unsafe/wasmi32" include WasmI32
+from "@runtime/unsafe/wasmref" include WasmRef
 use WasmRef.{ module WasmArrayRef }
 
 /**

@@ -1,6 +1,6 @@
 module NumberTest
 
-from "runtime/numbers" include Numbers
+from "@runtime/numbers" include Numbers
 
 // Simple isNaN
 let isNaN = x => x != x

@@ -14,6 +14,13 @@ module PrimMap: Hashtbl.S with type key = string;
 
 let prim_map: PrimMap.t(primitive);
 
+type immediate_argument =
+  | Literal
+  | LaneIndex(int)
+  | LaneValue({bits: int});
+
+let immediate_arguments: primitive => list(option(immediate_argument));
+
 let transl_prim:
   (Env.t, Grain_parsing.Parsetree.primitive_description) =>
   (list(value_binding), Ident.t, Types.value_description, Env.t);

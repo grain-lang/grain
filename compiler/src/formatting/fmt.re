@@ -3280,12 +3280,34 @@ let print_primitive_description = (fmt, {pprim_ident, pprim_name, pprim_loc}) =>
   ++ double_quotes(string(pprim_name.txt));
 };
 
+let normalize_stdlib_path = path => {
+  Stdlib.(
+    let (prefix, rest) =
+      switch (Filepath.String.first_segment(path)) {
+      | Some(("@std", rest)) => ("@std", rest)
+      | Some(("runtime" | "@runtime", rest)) => ("@runtime", rest)
+      | _ => ("@std", path)
+      };
+
+    let (prefix, rest) =
+      switch (prefix, Filepath.String.first_segment(rest)) {
+      | ("@std", Some(("runtime" | "@runtime", rest))) => ("@runtime", rest)
+      | _ => (prefix, rest)
+      };
+
+    Filepath.String.normalize_separators(prefix ++ "/" ++ rest);
+  );
+};
+
 let print_include_declaration =
     (fmt, {pinc_path, pinc_module, pinc_alias, pinc_loc}) => {
   open Filepath.String;
   let path =
     if (!is_relpath(pinc_path.txt) && check_suffix(pinc_path.txt, ".gr")) {
-      chop_suffix(pinc_path.txt, ".gr");
+      let path = chop_suffix(pinc_path.txt, ".gr");
+      // TODO(#2434): Remove the special handling of stdlib once we hit 0.9
+      Grain_typed.Module_resolution.resolve_in_stdlib(path)
+        ? normalize_stdlib_path(path) : path;
     } else {
       pinc_path.txt;
     };

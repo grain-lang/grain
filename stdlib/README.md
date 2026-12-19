@@ -22,7 +22,7 @@ For example, you can import the `number` stdlib:
 
 ```grain
 module Main
-from "number" include Number
+from "@std/number" include Number
 assert Number.abs(-1) == 1
 ```
 

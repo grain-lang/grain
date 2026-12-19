@@ -53,6 +53,7 @@ and ident_wasmi64 = ident_create("WasmI64")
 and ident_wasmf32 = ident_create("WasmF32")
 and ident_wasmf64 = ident_create("WasmF64")
 and ident_wasmref = ident_create("WasmRef")
+and ident_wasmv128 = ident_create("WasmV128")
 and ident_rational = ident_create("Rational")
 and ident_float32 = ident_create("Float32")
 and ident_float64 = ident_create("Float64")
@@ -63,11 +64,20 @@ and ident_bytes = ident_create("Bytes")
 and ident_char = ident_create("Char")
 and ident_void = ident_create("Void")
 and ident_box = ident_create("Box")
+and ident_box_value = ident_create("boxValue")
 and ident_array = ident_create("Array")
 and ident_assertion_error = ident_create_predef_exn("AssertionError")
 and ident_index_out_of_bounds = ident_create_predef_exn("IndexOutOfBounds")
 and ident_index_non_integer = ident_create_predef_exn("IndexNonInteger")
 and ident_match_failure = ident_create_predef_exn("MatchFailure");
+
+// GrainInternalRuntimeTypes module
+let ident_grain_internal_runtime_types =
+  ident_create("GrainInternalRuntimeTypes")
+and ident_runtime_tuple_ref = ident_create("TupleRef")
+and ident_runtime_array_ref = ident_create("ArrayRef")
+and ident_runtime_string_ref = ident_create("StringRef")
+and ident_runtime_bytes_ref = ident_create("BytesRef");
 
 let path_number = PIdent(ident_number)
 and path_exception = PIdent(ident_exception)
@@ -88,6 +98,7 @@ and path_wasmi64 = PIdent(ident_wasmi64)
 and path_wasmf32 = PIdent(ident_wasmf32)
 and path_wasmf64 = PIdent(ident_wasmf64)
 and path_wasmref = PIdent(ident_wasmref)
+and path_wasmv128 = PIdent(ident_wasmv128)
 and path_rational = PIdent(ident_rational)
 and path_float32 = PIdent(ident_float32)
 and path_float64 = PIdent(ident_float64)
@@ -99,6 +110,28 @@ and path_char = PIdent(ident_char)
 and path_void = PIdent(ident_void)
 and path_box = PIdent(ident_box)
 and path_array = PIdent(ident_array);
+
+// GrainInternalRuntimeTypes module
+let path_runtime_tuple_ref =
+  PExternal(
+    PIdent(ident_grain_internal_runtime_types),
+    ident_runtime_tuple_ref.name,
+  )
+and path_runtime_array_ref =
+  PExternal(
+    PIdent(ident_grain_internal_runtime_types),
+    ident_runtime_array_ref.name,
+  )
+and path_runtime_string_ref =
+  PExternal(
+    PIdent(ident_grain_internal_runtime_types),
+    ident_runtime_string_ref.name,
+  )
+and path_runtime_bytes_ref =
+  PExternal(
+    PIdent(ident_grain_internal_runtime_types),
+    ident_runtime_bytes_ref.name,
+  );
 
 let type_number = newgenty(TTyConstr(path_number, [], ref(TMemNil)))
 and type_exception = newgenty(TTyConstr(path_exception, [], ref(TMemNil)))
@@ -131,6 +164,7 @@ and type_wasmi64 = newgenty(TTyConstr(path_wasmi64, [], ref(TMemNil)))
 and type_wasmf32 = newgenty(TTyConstr(path_wasmf32, [], ref(TMemNil)))
 and type_wasmf64 = newgenty(TTyConstr(path_wasmf64, [], ref(TMemNil)))
 and type_wasmref = newgenty(TTyConstr(path_wasmref, [], ref(TMemNil)))
+and type_wasmv128 = newgenty(TTyConstr(path_wasmv128, [], ref(TMemNil)))
 and type_bool = newgenty(TTyConstr(path_bool, [], ref(TMemNil)))
 and type_string = newgenty(TTyConstr(path_string, [], ref(TMemNil)))
 and type_bytes = newgenty(TTyConstr(path_bytes, [], ref(TMemNil)))
@@ -141,6 +175,16 @@ and type_array = var =>
   newgenty(TTyConstr(path_array, [var], ref(TMemNil)))
 and type_lambda = (args, res) => newgenty(TTyArrow(args, res, TComOk));
 
+// GrainInternalRuntimeTypes module
+let type_runtime_tuple_ref =
+  newgenty(TTyConstr(path_runtime_tuple_ref, [], ref(TMemNil)))
+and type_runtime_array_ref =
+  newgenty(TTyConstr(path_runtime_array_ref, [], ref(TMemNil)))
+and type_runtime_string_ref =
+  newgenty(TTyConstr(path_runtime_string_ref, [], ref(TMemNil)))
+and type_runtime_bytes_ref =
+  newgenty(TTyConstr(path_runtime_bytes_ref, [], ref(TMemNil)));
+
 let decl_abstr = (repr, path) => {
   type_params: [],
   type_arity: 0,
@@ -150,6 +194,12 @@ let decl_abstr = (repr, path) => {
   type_manifest: None,
   type_newtype_level: Some((0, 0)),
   type_allocation: repr,
+};
+
+let decl_module = items => {
+  md_type: TModSignature(items),
+  md_filepath: None,
+  md_loc: Location.dummy_loc,
 };
 
 let cstr = (id, args) => {
@@ -251,6 +301,15 @@ and decl_box = {
     ...decl_abstr(GrainValue, path_box),
     type_params: [tvar],
     type_arity: 1,
+    type_kind:
+      TDataRecord([
+        {
+          rf_name: ident_box_value,
+          rf_type: tvar,
+          rf_mutable: true,
+          rf_loc: Location.dummy_loc,
+        },
+      ]),
   };
 }
 and decl_array = {
@@ -282,7 +341,30 @@ let decl_index_non_integer =
 let decl_match_failure =
   exception_create(ident_match_failure, [], TConstrSingleton);
 
-let initial_env = (add_type, add_extension, empty_env) =>
+let decl_grain_internal_runtime_types = [
+  TSigType(
+    ident_runtime_tuple_ref,
+    decl_abstr(WasmValue(WasmRef), path_runtime_tuple_ref),
+    TRecNot,
+  ),
+  TSigType(
+    ident_runtime_array_ref,
+    decl_abstr(WasmValue(WasmRef), path_runtime_array_ref),
+    TRecNot,
+  ),
+  TSigType(
+    ident_runtime_string_ref,
+    decl_abstr(WasmValue(WasmRef), path_runtime_string_ref),
+    TRecNot,
+  ),
+  TSigType(
+    ident_runtime_bytes_ref,
+    decl_abstr(WasmValue(WasmRef), path_runtime_bytes_ref),
+    TRecNot,
+  ),
+];
+
+let initial_env = (add_type, add_extension, add_module, empty_env) =>
   empty_env
   |> add_type(ident_number, decl_abstr(GrainValue, path_number))
   |> add_type(ident_exception, decl_exception)
@@ -305,6 +387,10 @@ let initial_env = (add_type, add_extension, empty_env) =>
   |> add_type(ident_wasmi64, decl_abstr(WasmValue(WasmI64), path_wasmi64))
   |> add_type(ident_wasmf32, decl_abstr(WasmValue(WasmF32), path_wasmf32))
   |> add_type(ident_wasmf64, decl_abstr(WasmValue(WasmF64), path_wasmf64))
+  |> add_type(
+       ident_wasmv128,
+       decl_abstr(WasmValue(WasmV128), path_wasmv128),
+     )
   |> add_type(ident_wasmref, decl_abstr(WasmValue(WasmRef), path_wasmref))
   |> add_type(ident_rational, decl_abstr(GrainValue, path_rational))
   |> add_type(ident_bool, decl_bool)
@@ -317,7 +403,11 @@ let initial_env = (add_type, add_extension, empty_env) =>
   |> add_extension(ident_assertion_error, decl_assertion_error)
   |> add_extension(ident_index_out_of_bounds, decl_index_out_of_bounds)
   |> add_extension(ident_index_non_integer, decl_index_non_integer)
-  |> add_extension(ident_match_failure, decl_match_failure);
+  |> add_extension(ident_match_failure, decl_match_failure)
+  |> add_module(
+       ident_grain_internal_runtime_types,
+       decl_module(decl_grain_internal_runtime_types),
+     );
 
 let builtin_values =
   List.map(

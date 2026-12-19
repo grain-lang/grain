@@ -42,10 +42,9 @@ describe("parsing", ({test, testSkip}) => {
     paa_loc: Location.dummy_loc,
   };
   let testOp = op =>
-    assertParse(
-      op,
-      "module Test; a " ++ op ++ " b",
+    assertParse(op, "module Test; a " ++ op ++ " b", (~content_hash) =>
       {
+        content_hash,
         attributes: [],
         module_name: Location.mknoloc("Test"),
         statements: [
@@ -69,7 +68,7 @@ describe("parsing", ({test, testSkip}) => {
         comments: [],
         prog_loc: Location.dummy_loc,
         prog_core_loc: Location.dummy_loc,
-      },
+      }
     );
 
   let ops = [
@@ -120,9 +119,9 @@ describe("parsing", ({test, testSkip}) => {
 
   // verify precedence is maintained
   assertParse(
-    "custom_op_precedence_1",
-    "module Test; a +++ b *** c",
+    "custom_op_precedence_1", "module Test; a +++ b *** c", (~content_hash) =>
     {
+      content_hash,
       attributes: [],
       module_name: Location.mknoloc("Test"),
       statements: [
@@ -162,12 +161,12 @@ describe("parsing", ({test, testSkip}) => {
       comments: [],
       prog_loc: Location.dummy_loc,
       prog_core_loc: Location.dummy_loc,
-    },
+    }
   );
   assertParse(
-    "custom_op_precedence_2",
-    "module Test; a &&-- b &-- c",
+    "custom_op_precedence_2", "module Test; a &&-- b &-- c", (~content_hash) =>
     {
+      content_hash,
       attributes: [],
       module_name: Location.mknoloc("Test"),
       statements: [
@@ -207,12 +206,12 @@ describe("parsing", ({test, testSkip}) => {
       comments: [],
       prog_loc: Location.dummy_loc,
       prog_core_loc: Location.dummy_loc,
-    },
+    }
   );
   assertParse(
-    "custom_op_precedence_3",
-    "module Test; a ||-- b |-- c",
+    "custom_op_precedence_3", "module Test; a ||-- b |-- c", (~content_hash) =>
     {
+      content_hash,
       attributes: [],
       module_name: Location.mknoloc("Test"),
       statements: [
@@ -252,12 +251,12 @@ describe("parsing", ({test, testSkip}) => {
       comments: [],
       prog_loc: Location.dummy_loc,
       prog_core_loc: Location.dummy_loc,
-    },
+    }
   );
   assertParse(
-    "regression_issue_1473",
-    "module Test; a << b >> c",
+    "regression_issue_1473", "module Test; a << b >> c", (~content_hash) =>
     {
+      content_hash,
       attributes: [],
       module_name: Location.mknoloc("Test"),
       statements: [
@@ -297,12 +296,12 @@ describe("parsing", ({test, testSkip}) => {
       comments: [],
       prog_loc: Location.dummy_loc,
       prog_core_loc: Location.dummy_loc,
-    },
+    }
   );
   assertParse(
-    "regression_issue_1609",
-    "module Test; return -1",
+    "regression_issue_1609", "module Test; return -1", (~content_hash) =>
     {
+      content_hash,
       attributes: [],
       module_name: Location.mknoloc("Test"),
       statements: [
@@ -335,7 +334,7 @@ describe("parsing", ({test, testSkip}) => {
       comments: [],
       prog_loc: Location.dummy_loc,
       prog_core_loc: Location.dummy_loc,
-    },
+    }
   );
 
   // Whitespace tests
@@ -371,14 +370,16 @@ describe("parsing", ({test, testSkip}) => {
     \xe2\x80\xa8
     \xe2\x80\xa9
     ",
+    (~content_hash) =>
     {
+      content_hash,
       attributes: [],
       module_name: Location.mknoloc("Test"),
       statements: [],
       comments: [],
       prog_loc: Location.dummy_loc,
       prog_core_loc: Location.dummy_loc,
-    },
+    }
   );
 
   assertCompileError(
@@ -403,9 +404,9 @@ describe("parsing", ({test, testSkip}) => {
   );
 
   assertParse(
-    "end_of_statement_linefeed",
-    "module Test; a\x0ab",
+    "end_of_statement_linefeed", "module Test; a\x0ab", (~content_hash) =>
     {
+      content_hash,
       attributes: [],
       module_name: Location.mknoloc("Test"),
       statements: [
@@ -423,12 +424,12 @@ describe("parsing", ({test, testSkip}) => {
       comments: [],
       prog_loc: Location.dummy_loc,
       prog_core_loc: Location.dummy_loc,
-    },
+    }
   );
   assertParse(
-    "end_of_statement_formfeed",
-    "module Test; a\x0cb",
+    "end_of_statement_formfeed", "module Test; a\x0cb", (~content_hash) =>
     {
+      content_hash,
       attributes: [],
       module_name: Location.mknoloc("Test"),
       statements: [
@@ -446,12 +447,12 @@ describe("parsing", ({test, testSkip}) => {
       comments: [],
       prog_loc: Location.dummy_loc,
       prog_core_loc: Location.dummy_loc,
-    },
+    }
   );
   assertParse(
-    "end_of_statement_carriagereturn",
-    "module Test; a\x0db",
+    "end_of_statement_carriagereturn", "module Test; a\x0db", (~content_hash) =>
     {
+      content_hash,
       attributes: [],
       module_name: Location.mknoloc("Test"),
       statements: [
@@ -469,12 +470,12 @@ describe("parsing", ({test, testSkip}) => {
       comments: [],
       prog_loc: Location.dummy_loc,
       prog_core_loc: Location.dummy_loc,
-    },
+    }
   );
   assertParse(
-    "end_of_statement_crlf",
-    "module Test; a\x0d\x0ab",
+    "end_of_statement_crlf", "module Test; a\x0d\x0ab", (~content_hash) =>
     {
+      content_hash,
       attributes: [],
       module_name: Location.mknoloc("Test"),
       statements: [
@@ -492,12 +493,12 @@ describe("parsing", ({test, testSkip}) => {
       comments: [],
       prog_loc: Location.dummy_loc,
       prog_core_loc: Location.dummy_loc,
-    },
+    }
   );
   assertParse(
-    "end_of_statement_nextline",
-    "module Test; a\xc2\x85b",
+    "end_of_statement_nextline", "module Test; a\xc2\x85b", (~content_hash) =>
     {
+      content_hash,
       attributes: [],
       module_name: Location.mknoloc("Test"),
       statements: [
@@ -515,12 +516,14 @@ describe("parsing", ({test, testSkip}) => {
       comments: [],
       prog_loc: Location.dummy_loc,
       prog_core_loc: Location.dummy_loc,
-    },
+    }
   );
   assertParse(
     "end_of_statement_lineseparator",
     "module Test; a\xe2\x80\xa8b",
+    (~content_hash) =>
     {
+      content_hash,
       attributes: [],
       module_name: Location.mknoloc("Test"),
       statements: [
@@ -538,12 +541,14 @@ describe("parsing", ({test, testSkip}) => {
       comments: [],
       prog_loc: Location.dummy_loc,
       prog_core_loc: Location.dummy_loc,
-    },
+    }
   );
   assertParse(
     "end_of_statement_paragraphseparator",
     "module Test; a\xe2\x80\xa9b",
+    (~content_hash) =>
     {
+      content_hash,
       attributes: [],
       module_name: Location.mknoloc("Test"),
       statements: [
@@ -561,7 +566,7 @@ describe("parsing", ({test, testSkip}) => {
       comments: [],
       prog_loc: Location.dummy_loc,
       prog_core_loc: Location.dummy_loc,
-    },
+    }
   );
   // Regression for #2369
   assertCompileError("lexer_hack_match_1", "(match { })", "Syntax error.");

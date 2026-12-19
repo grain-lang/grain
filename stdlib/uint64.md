@@ -10,7 +10,7 @@ No other changes yet.
 </details>
 
 ```grain
-from "uint64" include Uint64
+from "@std/uint64" include Uint64
 ```
 
 ## Values

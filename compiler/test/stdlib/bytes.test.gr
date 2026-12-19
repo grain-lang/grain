@@ -1,9 +1,9 @@
 module BytesTest
 
-from "bytes" include Bytes
-from "int8" include Int8
-from "uint8" include Uint8
-from "array" include Array
+from "@std/bytes" include Bytes
+from "@std/int8" include Int8
+from "@std/uint8" include Uint8
+from "@std/array" include Array
 
 // Bytes.empty
 assert Bytes.empty == Bytes.empty

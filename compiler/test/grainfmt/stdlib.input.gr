@@ -1,0 +1,12 @@
+module Stdlib
+
+// Legacy style
+from "list" include List
+from "runtime/toString" include ToString
+
+// New Style
+from "@std/list" include List
+from "@runtime/toString" include ToString
+
+// Hybrid runtime access
+from "@std/runtime/toString" include ToString

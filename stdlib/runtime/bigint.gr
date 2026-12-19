@@ -15,23 +15,32 @@ The following is the copyright notice from the `nim-lang/bigints` project (MIT L
 
 Copyright 2019 Dennis Felsing
 */
-from "runtime/unsafe/tags" include Tags
-from "runtime/unsafe/constants" include Constants
-use Constants.{ _UMAX_I64, _SMAX32_I64, _SMAX_I64, _SMAX_I32 }
-from "runtime/unsafe/wasmi32" include WasmI32
-from "runtime/unsafe/wasmi64" include WasmI64
-from "runtime/unsafe/wasmf32" include WasmF32
-from "runtime/unsafe/wasmf64" include WasmF64
-from "runtime/unsafe/wasmref" include WasmRef
+from "@runtime/unsafe/tags" include Tags
+from "@runtime/unsafe/constants" include Constants
+use Constants.{
+  _UMAX_I64,
+  _UMAX32_I64,
+  _SMAX32_I64,
+  _SMIN_I64,
+  _SMAX_I64,
+  _SMAX_I32,
+}
+from "@runtime/unsafe/wasmi32" include WasmI32
+from "@runtime/unsafe/wasmi64" include WasmI64
+from "@runtime/unsafe/wasmf32" include WasmF32
+from "@runtime/unsafe/wasmf64" include WasmF64
+from "@runtime/unsafe/wasmref" include WasmRef
 use WasmRef.{ module WasmArrayRef }
-from "runtime/exception" include Exception
-from "runtime/dataStructures" include DataStructures as DS
+from "@runtime/unsafe/dataStructures" include DataStructures as DS
+use GrainInternalRuntimeTypes.{ type StringRef }
+from "@runtime/exception" include Exception
 
 // things we need which are missing due to --no-pervasives:
 primitive (!) = "@not"
 primitive (&&) = "@and"
 primitive (||) = "@or"
 primitive throw = "@throw"
+primitive magic = "@magic"
 
 /*
  * Layout:
@@ -102,15 +111,15 @@ let lnot = n => {
 }
 
 @unsafe
-let init = DS.allocateBigInt
+let init = DS.BigInt.make
 
 @unsafe
-provide let getSize = DS.getBigIntSize
+provide let getSize = DS.BigInt.getSize
 
 @unsafe
-provide let getFlags = DS.getBigIntFlags
+provide let getFlags = DS.BigInt.getFlags
 @unsafe
-provide let setFlags = DS.setBigIntFlags
+provide let setFlags = DS.BigInt.setFlags
 
 @unsafe
 let flagIsSet = (ref, flag) => {
@@ -141,12 +150,12 @@ let setFlag = (ref, flag, value) => {
 
 @unsafe
 provide let getLimb = (ref, i) => {
-  WasmArrayRef.getI64(DS.getBigIntArrayRef(ref), i)
+  WasmArrayRef.getI64(DS.BigInt.getLimbData(ref), i)
 }
 
 @unsafe
 let setLimb = (ref, i, v) => {
-  WasmArrayRef.setI64(DS.getBigIntArrayRef(ref), i, v)
+  WasmArrayRef.setI64(DS.BigInt.getLimbData(ref), i, v)
 }
 
 @unsafe
@@ -185,6 +194,12 @@ let getHalfLimb = (ref, i) => {
 }
 
 @unsafe
+let getHalfLimbOrZero = (ref, i) => {
+  use WasmI32.{ (>>>), ltU as (<) }
+  if (i >>> 1n < getSize(ref)) getHalfLimb(ref, i) else 0n
+}
+
+@unsafe
 let setHalfLimb = (ref, i, v) => {
   use WasmI32.{ (&), (>>>) }
   let limb = getLimb(ref, i >>> 1n)
@@ -204,9 +219,9 @@ let clone = num => {
   let size = getSize(num)
   let ret = init(size)
   WasmArrayRef.copyI64(
-    DS.getBigIntArrayRef(ret),
+    DS.BigInt.getLimbData(ret),
     0n,
-    DS.getBigIntArrayRef(num),
+    DS.BigInt.getLimbData(num),
     0n,
     size
   )
@@ -219,9 +234,9 @@ let cloneWithLen = (num, len) => {
   let oldlen = getSize(num)
   let ret = init(len)
   WasmArrayRef.copyI64(
-    DS.getBigIntArrayRef(ret),
+    DS.BigInt.getLimbData(ret),
     0n,
-    DS.getBigIntArrayRef(num),
+    DS.BigInt.getLimbData(num),
     0n,
     if (WasmI32.ltU(oldlen, len)) oldlen else len
   )
@@ -402,12 +417,11 @@ provide let canConvertToInt64 = num => {
   if (numLimbs == 0n) {
     true
   } else if (numLimbs == 1n) {
-    let limb = getLimb(num, 0n)
-    if (limb <= _SMAX32_I64) {
-      true
-    } else {
-      false
-    }
+    let maxMagnitude = if (flagIsSet(num, _IS_NEGATIVE))
+      _SMIN_I64
+    else
+      _SMAX_I64
+    getLimb(num, 0n) <= maxMagnitude
   } else {
     false
   }
@@ -415,37 +429,28 @@ provide let canConvertToInt64 = num => {
 
 @unsafe
 provide let toInt64 = num => {
-  use WasmI64.{ leU as (<=), (*) }
+  use WasmI64.{ (*) }
   use WasmI32.{ (==) }
-  let numLimbs = getSize(num)
-  if (numLimbs == 0n) {
-    0N
-  } else if (numLimbs == 1n) {
-    let limb = getLimb(num, 0n)
-    if (limb <= _SMAX32_I64) {
-      if (flagIsSet(num, _IS_NEGATIVE)) {
-        -1N * limb
-      } else {
-        limb
-      }
-    } else {
-      throw Exception.Overflow
-    }
-  } else {
+  if (!canConvertToInt64(num)) {
     throw Exception.Overflow
+  }
+  if (getSize(num) == 0n) {
+    0N
+  } else if (flagIsSet(num, _IS_NEGATIVE)) {
+    -1N * getLimb(num, 0n)
+  } else {
+    getLimb(num, 0n)
   }
 }
 
 @unsafe
 provide let toUnsignedInt64 = num => {
-  use WasmI64.{ leU as (<=) }
   use WasmI32.{ (==) }
   let numLimbs = getSize(num)
   if (numLimbs == 0n) {
     0N
-  } else if (numLimbs == 1n) {
-    let limb = getLimb(num, 0n)
-    limb
+  } else if (numLimbs == 1n && !flagIsSet(num, _IS_NEGATIVE)) {
+    getLimb(num, 0n)
   } else {
     throw Exception.Overflow
   }
@@ -691,53 +696,22 @@ let countTrailingZeroBits = num => {
   result
 }
 
-let _DIGITS = "0123456789abcdefghijklmnopqrstuvwxyz"
-// maximum number of digits that can fully fit a uint64 (for each valid base):
-let _SIZES = [>
-  0,
-  0,
-  64, // 2
-  40, // 3
-  32, // 4
-  27, // 5
-  24, // 6
-  22, // 7
-  21, // 8
-  20, // 9
-  19, // 10
-  18, // 11
-  17, // 12
-  17, // 13
-  16, // 14
-  16, // 15
-  16, // 16
-  15, // 17
-  15, // 18
-  15, // 19
-  14, // 20
-  14, //
-  14, //
-  14, // 23
-  13, // 24
-  13, //
-  13, //
-  13, //
-  13, //
-  13, //
-  13, //
-  12,
-  12,
-  12,
-  12,
-  12,
-  12,
-]
+@unsafe
+let mut _DIGITS = WasmRef.fromGrain(void)
+
+@unsafe
+let getDigit = n => {
+  if (WasmRef.isRefI31(_DIGITS)) {
+    _DIGITS = WasmRef.fromGrain("0123456789abcdefghijklmnopqrstuvwxyz")
+  }
+  DS.tagChar(
+    WasmArrayRef.getI8U(DS.String.getData(magic(_DIGITS): StringRef), n)
+  )
+}
 
 @unsafe
 provide let bigIntToString = (num, base) => {
   use WasmI32.{ (+), (<), (>) }
-  let getDigit = n =>
-    WasmArrayRef.getI8U(DS.getStringArrayRef(WasmRef.fromGrain(_DIGITS)), n)
   if (base < 2n || base > 32n) {
     throw Exception.InvalidArgument("toString base must be in range [2,32]")
   }
@@ -745,16 +719,14 @@ provide let bigIntToString = (num, base) => {
   if (eqz(num)) {
     "0"
   } else {
-    let size = DS.untagSimpleNumber(_SIZES[DS.tagSimpleNumber(base)])
     use WasmI32.{ (==), (-) as subWasmI32 }
     let mut result = []
+    let mut length = 0n
     if (base == 2n || base == 4n || base == 8n || base == 16n || base == 32n) {
       // if base is a power of two, use optimized path
       let bits = WasmI64.extendI32U(WasmI32.ctz(base))
       let mask = (1N << bits) - 1N
       let numLimbs = getSize(num)
-      let totalBits = 64N * WasmI64.extendI32U(numLimbs)
-        - WasmI64.clz(getLimb(num, subWasmI32(numLimbs, 1n)))
       let mut acc = 0N
       let mut accBits = 0N
       for (let mut i = 0n; i < numLimbs; i += 1n) {
@@ -763,10 +735,9 @@ provide let bigIntToString = (num, base) => {
         acc = acc | limb << accBits
         accBits += 64N
         while (accBits >= bits) {
-          result = [
-            DS.tagChar(getDigit(WasmI32.wrapI64(acc & mask))),
-            ...result
-          ]
+          use WasmI32.{ (+) }
+          result = [getDigit(WasmI32.wrapI64(acc & mask)), ...result]
+          length += 1n
           acc = acc >>> bits
           if (accBits > 64N) {
             acc = limb >>> (64N - (accBits - bits))
@@ -775,13 +746,13 @@ provide let bigIntToString = (num, base) => {
         }
       }
       if (acc > 0N) {
-        result = [DS.tagChar(getDigit(WasmI32.wrapI64(acc))), ...result]
+        result = [getDigit(WasmI32.wrapI64(acc)), ...result]
+        length += 1n
       }
     } else {
       let base = WasmI64.extendI32U(base)
       let d = base
       let mut tmp = clone(num)
-      setFlag(tmp, _IS_NEGATIVE, 0n)
       while (!eqz(tmp)) {
         use WasmI32.{ (-), (<<), (>=) }
         let tmpCopy = tmp
@@ -801,23 +772,23 @@ provide let bigIntToString = (num, base) => {
           }
         }
         tmp = trimNumber(tmp)
-        result = [
-          DS.tagChar(getDigit(WasmI32.wrapI64(WasmI64.remU(c, base)))),
-          ...result
-        ]
+        result = [getDigit(WasmI32.wrapI64(WasmI64.remU(c, base))), ...result]
+        length += 1n
       }
     }
-    while (match (result) {
-      [c, ...tl] when DS.untagChar(c) == DS.untagChar('0') => true,
-      _ => false,
-    }) {
+    while (true) {
       match (result) {
-        [c, ...tl] => result = tl,
-        _ => void, // <- impossible
+        [c, ...tl] when DS.untagChar(c) == DS.untagChar('0') => {
+          use WasmI32.{ (-) }
+          result = tl
+          length -= 1n
+        },
+        _ => break,
       }
     }
     if (flagIsSet(num, _IS_NEGATIVE)) {
       result = ['-', ...result]
+      length += 1n
     }
     @unsafe
     let rec computeLength = (lst, acc) => {
@@ -827,20 +798,18 @@ provide let bigIntToString = (num, base) => {
       }
     }
     let length = computeLength(result, 0n)
-    let ret = DS.allocateString(length)
-    let retArray = DS.getStringArrayRef(ret)
-    @unsafe
-    let rec populateString = (lst, idx, str) => {
-      match (lst) {
-        [] => void,
+    let ret = DS.String.make(length)
+    let retArray = DS.String.getData(ret)
+    for (let mut i = 0n; i < length; i += 1n) {
+      match (result) {
         [hd, ...tl] => {
-          WasmArrayRef.setI8(str, idx, DS.untagChar(hd))
-          populateString(tl, idx + 1n, str)
+          WasmArrayRef.setI8(retArray, i, DS.untagChar(hd))
+          result = tl
         },
+        [] => break, // <- impossible as length == result.length
       }
     }
-    populateString(result, 0n, retArray)
-    WasmRef.toGrain(ret): String
+    DS.String.toGrain(ret)
   }
 }
 
@@ -874,10 +843,11 @@ let unsignedAdd = (num1, num2) => {
     } else {
       getLimb(num2, i)
     }
-    let z = limb1 + limb2 + carry
-    setLimb(dest, i, z)
+    let limbSum = limb1 + limb2
+    let sum = limbSum + carry
+    setLimb(dest, i, sum)
     use WasmI64.{ ltU as (<) }
-    carry = if (z < limb1 || z < limb2 || z < carry) 1N else 0N
+    carry = if (limbSum < limb1 || sum < limbSum) 1N else 0N
   }
   // handle remaining carry (resize if needed)
   if (carry != 0N) {
@@ -915,9 +885,9 @@ let unsignedAddInt = (num1, int) => {
     if (WasmI64.eqz(carry) && i < n - 1n) {
       // if we're not carrying, then there's nothing left to do but copy
       WasmArrayRef.copyI64(
-        DS.getBigIntArrayRef(dest),
+        DS.BigInt.getLimbData(dest),
         i + 1n,
-        DS.getBigIntArrayRef(num1),
+        DS.BigInt.getLimbData(num1),
         i + 1n,
         num1Limbs - (i + 1n)
       )
@@ -1014,9 +984,9 @@ let unsignedSubIntImpl = (num1, int) => {
     if (WasmI64.eqz(carry) && i < n - 1n) {
       // if we're not carrying, then there's nothing left to do but copy
       WasmArrayRef.copyI64(
-        DS.getBigIntArrayRef(dest),
+        DS.BigInt.getLimbData(dest),
         i + 1n,
-        DS.getBigIntArrayRef(num1),
+        DS.BigInt.getLimbData(num1),
         i + 1n,
         num1Limbs - (i + 1n)
       )
@@ -1590,7 +1560,7 @@ provide let popcnt = num => {
       let limbtz = WasmI64.popcnt(limb)
       ret += limbtz
     }
-    Some(WasmRef.toGrain(DS.newInt64(ret)): Int64)
+    Some(DS.Int64.toInt64(ret))
   }
 }
 
@@ -1670,11 +1640,13 @@ let baseCaseDivRem = (a, b) => {
   }
   for (let mut j = m - 1n; j >= 0n; j -= 1n) {
     use WasmI64.{ divU as (/), (|), (<<) }
-    let anjBeta = WasmI64.extendI32U(getHalfLimb(a, n + j)) << 32N // a_{n+j}\beta
-    let anj1 = WasmI64.extendI32U(getHalfLimb(a, n + j - 1n)) // a_{n+j-1}
+    let anjBeta = WasmI64.extendI32U(getHalfLimbOrZero(a, n + j)) << 32N // a_{n+j}\beta
+    let anj1 = WasmI64.extendI32U(getHalfLimbOrZero(a, n + j - 1n)) // a_{n+j-1}
     let bn1 = WasmI64.extendI32U(getHalfLimb(b, n - 1n)) // b_{n-1}
     let qjstar = (anjBeta | anj1) / bn1 // q_j^\ast (quotient selection)
-    let mut qj = WasmI32.wrapI64(qjstar) // min(q_j^ast, \beta - 1) (equiv. to qjstar & _UMAX_I6432)
+    let mut qj = WasmI32.wrapI64(
+      if (WasmI64.gtU(qjstar, _UMAX32_I64)) _UMAX32_I64 else qjstar
+    ) // min(q_j^\ast, \beta - 1)
     let bTimesBetaJ = shl(b, j * 32n) // b * \beta^j == b * (2^32)^j == b*2^(32*j)
     let qjWrapped = makeWrappedUint32(qj)
     let qjTimesBTimesBetaJ = mul(bTimesBetaJ, qjWrapped)
@@ -1770,6 +1742,7 @@ let division = (num1, num2, divMod) => {
   // https://en.wikipedia.org/wiki/Modulo_operation
   if (
     divMod
+    && !eqz(r)
     && (
       flagIsSet(r, _IS_NEGATIVE) && !flagIsSet(num2, _IS_NEGATIVE)
       || !flagIsSet(r, _IS_NEGATIVE) && flagIsSet(num2, _IS_NEGATIVE)

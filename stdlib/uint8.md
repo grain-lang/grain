@@ -10,7 +10,7 @@ No other changes yet.
 </details>
 
 ```grain
-from "uint8" include Uint8
+from "@std/uint8" include Uint8
 ```
 
 ```grain

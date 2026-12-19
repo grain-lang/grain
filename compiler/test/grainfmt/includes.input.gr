@@ -1,18 +1,18 @@
 module Includes
 
-from "runtime/unsafe/memory" include Memory
-from "runtime/unsafe/tags" include Tags
-from "list" include List
-from "option" include Option as Opt
-from "option" include Option as
+from "@runtime/unsafe/memory" include Memory
+from "@runtime/unsafe/tags" include Tags
+from "@std/list" include List
+from "@std/option" include Option as Opt
+from "@std/option" include Option as
  Opt
-from /* special include */ "array" include Array
-from "array" include Array as  /* special include */ Foo
+from /* special include */ "@std/array" include Array
+from "@std/array" include Array as  /* special include */ Foo
 use List.{ length, map, forEach as each }
 use Opt.{ module MutableOpt, module ImmutableOpt as Imm, type Opt, type Opt as OptAlias }
 use Opt.{ module MutableOpt, /* comment1 */ module ImmutableOpt /* comment2 */ as /* comment3 */ Imm /* comment4 */, /* comment5 */ type /* comment6 */ Opt, type Opt as /* comment7 */ OptAlias, exception Exc as /* comment8 */ E, exception Exc2 /* comment9 */ }
 
-from "runtime/unsafe/wasmi32" include WasmI32
+from "@runtime/unsafe/wasmi32" include WasmI32
 use WasmI32.{ 
   add as (+),
   mul as (*),
@@ -23,7 +23,7 @@ use WasmI32.{
 provide foreign wasm storage_read: (WasmI64, WasmI64, WasmI64) => WasmI64 as storageRead from "env"
 
 
-from "runtime/unsafe/wasmi32" include WasmI32
+from "@runtime/unsafe/wasmi32" include WasmI32
 use WasmI32.{
   eq, // comment1
   // comment 3

@@ -5,7 +5,7 @@ title: Random
 System access to random values.
 
 ```grain
-from "wasi/random" include Random
+from "@std/wasi/random" include Random
 ```
 
 ## Values

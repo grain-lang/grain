@@ -10,6 +10,7 @@
   ppx_sexp_conv.runtime-lib
   sexplib
   str
-  dune-build-info)
+  dune-build-info
+  yojson)
  (preprocess
   (pps ppx_sexp_conv sedlex.ppx)))

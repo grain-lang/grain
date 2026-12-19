@@ -12,7 +12,7 @@ No other changes yet.
 </details>
 
 ```grain
-from "char" include Char
+from "@std/char" include Char
 ```
 
 ```grain
@@ -518,7 +518,7 @@ No other changes yet.
 </details>
 
 ```grain
-Char.Ascii.isAscii('1')
+Char.Ascii.isValid('1')
 ```
 
 ### Values

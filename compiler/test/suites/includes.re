@@ -112,27 +112,27 @@ describe("includes", ({test, testSkip}) => {
   /* use well-formedness errors */
   assertCompileError(
     "include_alias_illegal_renaming",
-    "from \"list\" include List; use List.{module Cons as cons, module Empty}; cons(3, Empty)",
+    "from \"@std/list\" include List; use List.{module Cons as cons, module Empty}; cons(3, Empty)",
     "Expected an uppercase module alias",
   );
   assertCompileError(
     "include_alias_illegal_renaming2",
-    "from \"list\" include List; use List.{sum as Sum, module Empty}; sum(Empty)",
+    "from \"@std/list\" include List; use List.{sum as Sum, module Empty}; sum(Empty)",
     "Expected a lowercase alias",
   );
   assertCompileError(
     "include_module_illegal_name",
-    "from \"list\" include List as foo;",
+    "from \"@std/list\" include List as foo;",
     "Expected an uppercase module identifier",
   );
   assertCompileError(
     "include_module_not_external",
-    "from \"list\" include List as Foo.Foo;",
+    "from \"@std/list\" include List as Foo.Foo;",
     "A module alias cannot contain `.` as that would reference a binding within another module.",
   );
   assertCompileError(
     "include_value_not_external",
-    "from \"list\" include List; use List.{foo as Foo.foo};",
+    "from \"@std/list\" include List; use List.{foo as Foo.foo};",
     "Expected a lowercase alias",
   );
   /* include multiple modules tests */
@@ -184,8 +184,8 @@ describe("includes", ({test, testSkip}) => {
   );
   assertCompileError(
     "include_extension1",
-    "from \"list.gr\" include List",
-    "Missing file for module \"list.gr\": did you mean \"list\"?",
+    "from \"@std/list.gr\" include List",
+    "Missing file for module \"@std/list.gr\": did you mean \"@std/list\"?",
   );
   assertCompileError(
     "include_extension2",
@@ -283,6 +283,7 @@ describe("includes", ({test, testSkip}) => {
     ));
   });
 
+  // TODO(#2434): These test serves no purpose once we drop legacy stdlib handling support.
   test("stdlib_preceeds_library", ({expect}) => {
     let library_dir = Fp.At.(test_libs_dir / "runtime");
     ignore @@
@@ -306,4 +307,22 @@ describe("includes", ({test, testSkip}) => {
       );
     expect.string(obj_path).toMatch("deps/stdlib/");
   });
+
+  assertRun(
+    "mixed_stdlib_includes",
+    {|
+    from "runtime/toString" include ToString
+    from "@runtime/toString" include ToString as OldToString
+
+    from "@std/pervasives" include Pervasives
+    from "pervasives" include Pervasives as OldPervasives
+
+    print(ToString.toString(1))
+    print(OldToString.toString(2))
+
+    print(Pervasives.toString(3))
+    print(OldPervasives.toString(4))
+    |},
+    "1\n2\n3\n4\n",
+  );
 });

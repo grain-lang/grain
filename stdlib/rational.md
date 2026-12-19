@@ -10,7 +10,7 @@ No other changes yet.
 </details>
 
 ```grain
-from "rational" include Rational
+from "@std/rational" include Rational
 ```
 
 ```grain

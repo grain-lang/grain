@@ -138,6 +138,7 @@ let parse = (~name=?, lexbuf, source): Parsetree.parsed_program => {
     let program =
       try({
         ...parse_program(token, lexbuf),
+        content_hash: Digest.string(source),
         comments: Lexer.consume_comments(),
       }) {
       | Sedlexing.MalFormed =>

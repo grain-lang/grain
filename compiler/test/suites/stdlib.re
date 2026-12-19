@@ -8,6 +8,7 @@ describe("stdlib", ({test, testSkip}) => {
   let assertSnapshot = makeSnapshotRunner(test);
   let assertCompileError = makeCompileErrorRunner(test);
   let assertRun = makeRunner(test_or_skip);
+  let assertRunError = makeErrorRunner(test_or_skip);
   let assertFileRun = makeFileRunner(test_or_skip);
   let assertStdlib = makeStdlibRunner(test_or_skip);
 
@@ -15,7 +16,7 @@ describe("stdlib", ({test, testSkip}) => {
   assertSnapshot("stdlib_equal_1", "(1, 2) is (1, 2)");
   assertSnapshot(
     "stdlib_equal_2",
-    "from \"pervasives\" include Pervasives; use Pervasives.*; (1, 2) == (1, 2)",
+    "from \"@std/pervasives\" include Pervasives; use Pervasives.*; (1, 2) == (1, 2)",
   );
   assertSnapshot("stdlib_equal_3", "[1, 2, 3] == [1, 2, 3]");
   assertSnapshot("stdlib_equal_4", "1 == 1");
@@ -53,20 +54,20 @@ describe("stdlib", ({test, testSkip}) => {
   assertFileRun("recursive_equal_mut", "recursive-equal-mut", "OK\n");
   assertCompileError(
     "stdlib_length_err",
-    "from \"list\" include List; use List.*; length(true)",
+    "from \"@std/list\" include List; use List.*; length(true)",
     "This expression has type Bool but",
   );
   assertCompileError(
     "stdlib_reverse_err",
-    "from \"list\" include List; use List.*; reverse(1)",
+    "from \"@std/list\" include List; use List.*; reverse(1)",
     "This expression has type Number but",
   );
   // logging to the stdout file descriptor
   assertRun(
     "stdlib_file_stdout",
     {|
-      from "bytes" include Bytes
-      from "wasi/file" include File
+      from "@std/bytes" include Bytes
+      from "@std/wasi/file" include File
       ignore(File.fdWrite(File.stdout, Bytes.fromString("enterthe")))
       print(void)
     |},
@@ -77,6 +78,12 @@ describe("stdlib", ({test, testSkip}) => {
   assertStdlib("bytes.test");
   assertStdlib("buffer.test");
   assertStdlib("char.test");
+  assertStdlib(
+    ~stdin_input=
+      "line input\nprompt input\n12.5\n12\nnot a number\n42\nff\nnot a number\n3.14\ntrue\nTruE\nyes\nt\ny\n1\nfalse\nfALSe\nno\nf\nn\n0\nmaybe\nlast line",
+    ~snapshot=true,
+    "console.test",
+  );
   assertStdlib("exception.test");
   assertStdlib("float32.test");
   assertStdlib("float64.test");
@@ -87,7 +94,17 @@ describe("stdlib", ({test, testSkip}) => {
   assertStdlib("int8.test");
   assertStdlib("int16.test");
   assertStdlib("int32.test");
+  assertRunError(
+    "int32_division_by_zero",
+    {|from "@std/int32" include Int32; use Int32.{ (/) }; print(9l / 0l)|},
+    "DivisionByZero: Division by zero",
+  );
   assertStdlib("int64.test");
+  assertRunError(
+    "int64_division_by_zero",
+    {|from "@std/int64" include Int64; use Int64.{ (/) }; print(9L / 0L)|},
+    "DivisionByZero: Division by zero",
+  );
   assertStdlib("json.test");
   assertStdlib("uint8.test");
   assertStdlib("uint16.test");
@@ -111,6 +128,7 @@ describe("stdlib", ({test, testSkip}) => {
   assertStdlib("stack.test");
   assertStdlib("priorityqueue.test");
   assertStdlib("string.test");
+  assertStdlib("wasi/event.test");
   assertStdlib("wasi/file.test");
   assertStdlib(~code=5, "wasi/process.test");
   assertStdlib("wasi/random.test");

@@ -7,7 +7,7 @@ Utilities for accessing the filesystem & working with files.
 Many of the functions in this module are not intended to be used directly, but rather for other libraries to be built on top of them.
 
 ```grain
-from "wasi/file" include File
+from "@std/wasi/file" include File
 ```
 
 ## Types
@@ -299,8 +299,8 @@ The right to invoke `pathUnlinkFile`.
 PollFdReadwrite
 ```
 
-If `Rights::FdRead` is set, includes the right to invoke `pollOneoff` (not yet implemented) to subscribe to `EventType::FdRead`.
-If `Rights::FdWrite` is set, includes the right to invoke `pollOneoff` (not yet implemented) to subscribe to `EventType::FdWrite`.
+If `Rights::FdRead` is set, includes the right to invoke `pollOneoff` to subscribe to `EventType::FdRead`.
+If `Rights::FdWrite` is set, includes the right to invoke `pollOneoff` to subscribe to `EventType::FdWrite`.
 
 ```grain
 SockShutdown

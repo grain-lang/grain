@@ -105,7 +105,7 @@ describe("modules", ({test, testSkip}) => {
     "local_module_include",
     {|
       module Foo {
-        from "list" include List
+        from "@std/list" include List
       }
     |},
     "`include` statements may only appear at the file level",

@@ -1,6 +1,6 @@
 module Asserts
 
-from "runtime/unsafe/wasmi32" include WasmI32
+from "@runtime/unsafe/wasmi32" include WasmI32
 
 @unsafe
 primitive heapStart = "@heap.start"

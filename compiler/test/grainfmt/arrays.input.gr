@@ -1,6 +1,6 @@
 module Arrays
 
-from "array" include Array
+from "@std/array" include Array
 
 let empty = [>]
 

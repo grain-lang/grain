@@ -1,8 +1,8 @@
 module FileTest
 
-from "wasi/file" include File as Fs
-from "bytes" include Bytes
-from "result" include Result
+from "@std/wasi/file" include File as Fs
+from "@std/bytes" include Bytes
+from "@std/result" include Result
 
 // fdRead
 let foo = Result.unwrap(
@@ -57,6 +57,15 @@ Fs.fdClose(foo)
 
 assert buf == Bytes.fromString("foo, bar, & baz")
 assert nread == 15
+
+assert Fs.open("", [], [Fs.FdReaddir], [], [])
+  == Fs.open(".", [], [Fs.FdReaddir], [], [])
+assert Fs.open("/", [], [Fs.FdReaddir], [], [])
+  == Fs.open(".", [], [Fs.FdReaddir], [], [])
+let testData = Result.unwrap(
+  Fs.open("/test/test-data", [], [Fs.FdReaddir], [], [])
+)
+Fs.fdClose(testData)
 
 // fdWrite
 let foo = Result.unwrap(

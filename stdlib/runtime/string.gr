@@ -1,14 +1,13 @@
 @noPervasives
 module String
 
-from "runtime/unsafe/wasmi32" include WasmI32
-from "runtime/unsafe/wasmref" include WasmRef
+from "@runtime/unsafe/wasmi32" include WasmI32
+from "@runtime/unsafe/wasmref" include WasmRef
 use WasmRef.{ module WasmArrayRef }
-from "runtime/unsafe/memory" include Memory
-from "runtime/malloc" include Malloc
-from "runtime/dataStructures" include DataStructures
-use DataStructures.{ allocateString, getStringArrayRef }
-from "runtime/toString" include ToString
+from "@runtime/unsafe/memory" include Memory
+from "@runtime/malloc" include Malloc
+from "@runtime/unsafe/dataStructures" include DataStructures as DS
+from "@runtime/toString" include ToString
 use ToString.{ toString }
 
 foreign wasm fd_write:
@@ -28,57 +27,47 @@ foreign wasm fd_write:
 @unsafe
 provide let concat = (str1: String, str2: String) => {
   use WasmI32.{ (+) }
-  let ref1 = WasmRef.fromGrain(str1)
-  let ref2 = WasmRef.fromGrain(str2)
+  let ref1 = DS.String.fromGrain(str1)
+  let ref2 = DS.String.fromGrain(str2)
 
-  let size1 = DataStructures.getStringSize(ref1)
-  let size2 = DataStructures.getStringSize(ref2)
+  let size1 = DS.String.getSize(ref1)
+  let size2 = DS.String.getSize(ref2)
 
-  let newString = allocateString(size1 + size2)
+  let newString = DS.String.make(size1 + size2)
 
   WasmArrayRef.copyI8(
-    getStringArrayRef(newString),
+    DS.String.getData(newString),
     0n,
-    getStringArrayRef(ref1),
+    DS.String.getData(ref1),
     0n,
     size1
   )
   WasmArrayRef.copyI8(
-    getStringArrayRef(newString),
+    DS.String.getData(newString),
     size1,
-    getStringArrayRef(ref2),
+    DS.String.getData(ref2),
     0n,
     size2
   )
 
-  WasmRef.toGrain(newString): String
+  DS.String.toGrain(newString)
 }
 
 provide { toString }
 
-/**
- * Prints the given operand to the console. Works for any type. Internally, calls `toString`
- * on the operand, so a better representation of data type will be printed if those types
- * are provided from the module.
- *
- * @param value: The operand
- * @param suffix: The string to print after the argument
- *
- * @since v0.1.0
- * @history v0.6.0: Added support for custom suffixes
- */
+/** Prints a raw string to the console. */
 @unsafe
-provide let print = (value, suffix="\n") => {
+provide let printString = (str: String, suffix="\n") => {
   use WasmI32.{ (+) }
-  // First convert the value to string, if it isn't one already.
-  let valueRef = getStringArrayRef(WasmRef.fromGrain(toString(value)))
-  let suffixRef = getStringArrayRef(WasmRef.fromGrain(suffix))
-  let valueLength = WasmArrayRef.length(valueRef)
+  // Join the value and suffix into a single string to minimize the number of writes.
+  let strRef = DS.String.getData(DS.String.fromGrain(str))
+  let suffixRef = DS.String.getData(DS.String.fromGrain(suffix))
+  let strLength = WasmArrayRef.length(strRef)
   let suffixLength = WasmArrayRef.length(suffixRef)
-  let length = valueLength + suffixLength
+  let length = strLength + suffixLength
   let ptr = Malloc.malloc(length)
-  Memory.copyRefArrayToLinearMemory(ptr, valueRef, valueLength)
-  Memory.copyRefArrayToLinearMemory(ptr + valueLength, suffixRef, suffixLength)
+  Memory.copyRefArrayToLinearMemory(ptr, strRef, strLength)
+  Memory.copyRefArrayToLinearMemory(ptr + strLength, suffixRef, suffixLength)
 
   // iov: [<ptr to string> <nbytes of string>]
   // buf: <iov> <written>
@@ -95,4 +84,19 @@ provide let print = (value, suffix="\n") => {
   Malloc.free(ptr)
 
   void
+}
+
+/**
+ * Prints the given operand to the console. Works for any type. Internally, calls `toString`
+ * on the operand, so a better representation of data type will be printed if those types
+ * are provided from the module.
+ *
+ * @param value: The operand
+ * @param suffix: The string to print after the argument
+ *
+ * @since v0.1.0
+ * @history v0.6.0: Added support for custom suffixes
+ */
+provide let print = (value, suffix="\n") => {
+  printString(toString(value), suffix=suffix)
 }

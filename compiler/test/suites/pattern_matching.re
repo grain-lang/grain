@@ -102,6 +102,10 @@ describe("pattern matching", ({test, testSkip}) => {
     |},
     Warnings.PartialMatch("({b: {a: 0}, c: 0}|{b: {a: 1}, _ })"),
   );
+  assertSnapshot(
+    "box_record_match",
+    "match(box(1)) { { boxValue: 1 } => true, _ => false}",
+  );
   /* Pattern matching on ADTs */
   assertSnapshot(
     "adt_match_1",
@@ -289,6 +293,55 @@ describe("pattern matching", ({test, testSkip}) => {
     "match (Some(5)) { Some(3 | 4) as a => a, Some(5) | None as a => a, _ => None }",
   );
   assertFileRun("mixed_matching", "mixedPatternMatching", "true\n");
+  assertRun(
+    "constructor_via_module_alias",
+    {|
+      from "test-libs/tlists" include TLists
+      from "test-libs/tlists" include TLists as Other
+      let f = list => match (list) {
+        TLists.Cons(1, _) => "one",
+        Other.Cons(_, _) => "cons",
+        _ => "empty",
+      }
+      print(f(TLists.Cons(1, TLists.Empty)))
+      print(f(TLists.Cons(2, TLists.Empty)))
+      print(f(TLists.Empty))
+    |},
+    "one\ncons\nempty\n",
+  );
+  assertRun(
+    "constant_constructor_via_module_alias",
+    {|
+      from "test-libs/tlists" include TLists
+      from "test-libs/tlists" include TLists as Other
+      let f = pair => match (pair) {
+        (TLists.Empty, true) => "empty true",
+        (Other.Empty, _) => "empty",
+        _ => "cons",
+      }
+      print(f((TLists.Empty, true)))
+      print(f((TLists.Empty, false)))
+      print(f((TLists.Cons(1, TLists.Empty), false)))
+    |},
+    "empty true\nempty\ncons\n",
+  );
+  assertRun(
+    "constructor_via_use",
+    {|
+      from "test-libs/tlists" include TLists
+      from "test-libs/tlists" include TLists as Other
+      use Other.*
+      let f = list => match (list) {
+        TLists.Cons(1, _) => "one",
+        Cons(_, _) => "cons",
+        Empty => "empty",
+      }
+      print(f(Cons(1, Empty)))
+      print(f(Cons(2, Empty)))
+      print(f(Empty))
+    |},
+    "one\ncons\nempty\n",
+  );
   assertWarning(
     "bool_exhaustiveness1",
     "match (true) {

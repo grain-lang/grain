@@ -8,9 +8,9 @@ describe("wasi args and env", ({test, testSkip}) => {
   let assertRun = makeRunner(test_or_skip);
 
   let print_wasi_info = {|
-  from "wasi/process" include Process
-  from "array" include Array
-  from "string" include String
+  from "@std/wasi/process" include Process
+  from "@std/array" include Array
+  from "@std/string" include String
 
   match (Process.argv()) {
     Ok(args) => print(Array.slice(1, args)),

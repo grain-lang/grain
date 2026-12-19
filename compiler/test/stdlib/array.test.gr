@@ -1,9 +1,9 @@
 module ArrayTest
 
-from "list" include List
-from "array" include Array
-from "string" include String
-from "range" include Range
+from "@std/list" include List
+from "@std/array" include Array
+from "@std/string" include String
+from "@std/range" include Range
 
 let arr = [> 1, 2, 3]
 

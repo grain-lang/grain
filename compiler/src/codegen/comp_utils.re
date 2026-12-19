@@ -71,6 +71,7 @@ let type_of_repr = repr => {
     | WasmI64 => Type.int64
     | WasmF32 => Type.float32
     | WasmF64 => Type.float64
+    | WasmV128 => Type.vec128
     | WasmRef => ref_any()
     }
   );
@@ -85,6 +86,8 @@ let const_int32 = n => Literal.int32(Int32.of_int(n));
 let const_int64 = n => Literal.int64(Int64.of_int(n));
 let const_float32 = n => Literal.float32(n);
 let const_float64 = n => Literal.float64(n);
+let const_vec128 = (low, low_mid, high_mid, high) =>
+  Literal.vec128((low, low_mid, high_mid, high));
 
 type int_type =
   | Int8Type
@@ -203,6 +206,8 @@ let default_value = (wasm_mod, ty) =>
     Expression.Const.make(wasm_mod, const_float32(0.))
   | Types.WasmValue(WasmF64) =>
     Expression.Const.make(wasm_mod, const_float64(0.))
+  | Types.WasmValue(WasmV128) =>
+    Expression.Const.make(wasm_mod, const_vec128(0l, 0l, 0l, 0l))
   };
 
 /* WebAssembly helpers */
@@ -241,6 +246,7 @@ let store = (~ty=Type.int32, ~align=?, ~offset=0, ~sz=?, wasm_mod, ptr, arg) => 
         switch (ty) {
         | a when a === Type.int32 || a === Type.float32 => 4
         | a when a === Type.int64 || a === Type.float64 => 8
+        | a when a === Type.vec128 => 16
         | _ => failwith("sizing not defined for this type")
         },
       sz,
@@ -266,6 +272,7 @@ let load =
         switch (ty) {
         | a when a === Type.int32 || a === Type.float32 => 4
         | a when a === Type.int64 || a === Type.float64 => 8
+        | a when a === Type.vec128 => 16
         | _ => failwith("sizing not defined for this type")
         },
       sz,
@@ -337,14 +344,7 @@ let write_universal_exports =
           );
 
         let get_closure = () =>
-          Expression.Ref.cast(
-            wasm_mod,
-            Expression.Global_get.make(wasm_mod, internal_name, ref_any()),
-            Type.from_heap_type(
-              env.types.grain_closure_full(functype),
-              false,
-            ),
-          );
+          Expression.Global_get.make(wasm_mod, internal_name, ref_any());
         let arguments = [get_closure(), ...arguments];
         let function_call =
           switch (direct) {
@@ -356,15 +356,17 @@ let write_universal_exports =
               call_result_types,
             )
           | Indirect =>
+            let closure_type =
+              Type.from_heap_type(
+                env.types.grain_closure_full(functype),
+                false,
+              );
             let func_ptr =
               Expression.Struct.get(
                 wasm_mod,
                 3,
-                get_closure(),
-                Type.from_heap_type(
-                  env.types.grain_closure_full(functype),
-                  false,
-                ),
+                Expression.Ref.cast(wasm_mod, get_closure(), closure_type),
+                closure_type,
                 false,
               );
             Expression.Call_ref.make(

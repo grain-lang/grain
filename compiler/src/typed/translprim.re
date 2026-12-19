@@ -1540,13 +1540,2129 @@ let prim_map =
           }),
         ),
       ),
+      ("@wasm.simd.load", Primitive2(WasmLoadV128)),
+      ("@wasm.simd.store", PrimitiveN(WasmStoreV128)),
+      (
+        "@wasm.simd.load8_splat",
+        Primitive2(WasmSimdLoad({wasm_op: Op_load8_splat_vec128})),
+      ),
+      (
+        "@wasm.simd.load16_splat",
+        Primitive2(WasmSimdLoad({wasm_op: Op_load16_splat_vec128})),
+      ),
+      (
+        "@wasm.simd.load32_splat",
+        Primitive2(WasmSimdLoad({wasm_op: Op_load32_splat_vec128})),
+      ),
+      (
+        "@wasm.simd.load64_splat",
+        Primitive2(WasmSimdLoad({wasm_op: Op_load64_splat_vec128})),
+      ),
+      (
+        "@wasm.simd.load8x8_s",
+        Primitive2(WasmSimdLoad({wasm_op: Op_load8x8_s_vec128})),
+      ),
+      (
+        "@wasm.simd.load8x8_u",
+        Primitive2(WasmSimdLoad({wasm_op: Op_load8x8_u_vec128})),
+      ),
+      (
+        "@wasm.simd.load16x4_s",
+        Primitive2(WasmSimdLoad({wasm_op: Op_load16x4_s_vec128})),
+      ),
+      (
+        "@wasm.simd.load16x4_u",
+        Primitive2(WasmSimdLoad({wasm_op: Op_load16x4_u_vec128})),
+      ),
+      (
+        "@wasm.simd.load32x2_s",
+        Primitive2(WasmSimdLoad({wasm_op: Op_load32x2_s_vec128})),
+      ),
+      (
+        "@wasm.simd.load32x2_u",
+        Primitive2(WasmSimdLoad({wasm_op: Op_load32x2_u_vec128})),
+      ),
+      (
+        "@wasm.simd.load32_zero",
+        Primitive2(WasmSimdLoad({wasm_op: Op_load32_zero_vec128})),
+      ),
+      (
+        "@wasm.simd.load64_zero",
+        Primitive2(WasmSimdLoad({wasm_op: Op_load64_zero_vec128})),
+      ),
+      (
+        "@wasm.simd.load8_lane",
+        PrimitiveN(WasmSimdLoadLane({wasm_op: Op_load8_lane_vec128})),
+      ),
+      (
+        "@wasm.simd.load16_lane",
+        PrimitiveN(WasmSimdLoadLane({wasm_op: Op_load16_lane_vec128})),
+      ),
+      (
+        "@wasm.simd.load32_lane",
+        PrimitiveN(WasmSimdLoadLane({wasm_op: Op_load32_lane_vec128})),
+      ),
+      (
+        "@wasm.simd.load64_lane",
+        PrimitiveN(WasmSimdLoadLane({wasm_op: Op_load64_lane_vec128})),
+      ),
+      (
+        "@wasm.simd.store8_lane",
+        PrimitiveN(WasmSimdStoreLane({wasm_op: Op_store8_lane_vec128})),
+      ),
+      (
+        "@wasm.simd.store16_lane",
+        PrimitiveN(WasmSimdStoreLane({wasm_op: Op_store16_lane_vec128})),
+      ),
+      (
+        "@wasm.simd.store32_lane",
+        PrimitiveN(WasmSimdStoreLane({wasm_op: Op_store32_lane_vec128})),
+      ),
+      (
+        "@wasm.simd.store64_lane",
+        PrimitiveN(WasmSimdStoreLane({wasm_op: Op_store64_lane_vec128})),
+      ),
+      (
+        "@wasm.simd.not",
+        Primitive1(
+          WasmUnaryV128({
+            wasm_op: Op_not_vec128,
+            arg_type: Wasm_vec128,
+            ret_type: Wasm_vec128,
+          }),
+        ),
+      ),
+      (
+        "@wasm.simd.any_true",
+        Primitive1(
+          WasmUnaryV128({
+            wasm_op: Op_any_true_vec128,
+            arg_type: Wasm_vec128,
+            ret_type: Grain_bool,
+          }),
+        ),
+      ),
+      (
+        "@wasm.simd.and",
+        Primitive2(
+          WasmBinaryV128({
+            wasm_op: Op_and_vec128,
+            arg_types: (Wasm_vec128, Wasm_vec128),
+            ret_type: Wasm_vec128,
+          }),
+        ),
+      ),
+      (
+        "@wasm.simd.or",
+        Primitive2(
+          WasmBinaryV128({
+            wasm_op: Op_or_vec128,
+            arg_types: (Wasm_vec128, Wasm_vec128),
+            ret_type: Wasm_vec128,
+          }),
+        ),
+      ),
+      (
+        "@wasm.simd.xor",
+        Primitive2(
+          WasmBinaryV128({
+            wasm_op: Op_xor_vec128,
+            arg_types: (Wasm_vec128, Wasm_vec128),
+            ret_type: Wasm_vec128,
+          }),
+        ),
+      ),
+      (
+        "@wasm.simd.and_not",
+        Primitive2(
+          WasmBinaryV128({
+            wasm_op: Op_and_not_vec128,
+            arg_types: (Wasm_vec128, Wasm_vec128),
+            ret_type: Wasm_vec128,
+          }),
+        ),
+      ),
+      (
+        "@wasm.simd.bitselect",
+        PrimitiveN(WasmTernaryV128({wasm_op: Op_bitselect_vec128})),
+      ),
+      ("@wasm.simd.i8x16.const", PrimitiveN(WasmSimdConstI8x16)),
+      ("@wasm.simd.i8x16.shuffle", PrimitiveN(WasmSimdShuffle)),
+      (
+        "@wasm.simd.i8x16.swizzle",
+        Primitive2(
+          WasmBinaryV128({
+            wasm_op: Op_swizzle_vec8x16,
+            arg_types: (Wasm_vec128, Wasm_vec128),
+            ret_type: Wasm_vec128,
+          }),
+        ),
+      ),
+      (
+        "@wasm.simd.i8x16.splat",
+        Primitive1(
+          WasmUnaryV128({
+            wasm_op: Op_splat_vec_i8x16,
+            arg_type: Wasm_int32,
+            ret_type: Wasm_vec128,
+          }),
+        ),
+      ),
+      (
+        "@wasm.simd.i8x16.extract_lane_s",
+        Primitive2(
+          WasmSimdExtract({
+            wasm_op: Op_extract_lane_s_vec_i8x16,
+            ret_type: Wasm_int32,
+          }),
+        ),
+      ),
+      (
+        "@wasm.simd.i8x16.extract_lane_u",
+        Primitive2(
+          WasmSimdExtract({
+            wasm_op: Op_extract_lane_u_vec_i8x16,
+            ret_type: Wasm_int32,
+          }),
+        ),
+      ),
+      (
+        "@wasm.simd.i8x16.replace_lane",
+        PrimitiveN(
+          WasmSimdReplace({
+            wasm_op: Op_replace_lane_vec_i8x16,
+            arg_type: Wasm_int32,
+          }),
+        ),
+      ),
+      (
+        "@wasm.simd.i8x16.eq",
+        Primitive2(
+          WasmBinaryV128({
+            wasm_op: Op_eq_vec_i8x16,
+            arg_types: (Wasm_vec128, Wasm_vec128),
+            ret_type: Wasm_vec128,
+          }),
+        ),
+      ),
+      (
+        "@wasm.simd.i8x16.ne",
+        Primitive2(
+          WasmBinaryV128({
+            wasm_op: Op_ne_vec_i8x16,
+            arg_types: (Wasm_vec128, Wasm_vec128),
+            ret_type: Wasm_vec128,
+          }),
+        ),
+      ),
+      (
+        "@wasm.simd.i8x16.lt_s",
+        Primitive2(
+          WasmBinaryV128({
+            wasm_op: Op_lt_s_vec_i8x16,
+            arg_types: (Wasm_vec128, Wasm_vec128),
+            ret_type: Wasm_vec128,
+          }),
+        ),
+      ),
+      (
+        "@wasm.simd.i8x16.lt_u",
+        Primitive2(
+          WasmBinaryV128({
+            wasm_op: Op_lt_u_vec_i8x16,
+            arg_types: (Wasm_vec128, Wasm_vec128),
+            ret_type: Wasm_vec128,
+          }),
+        ),
+      ),
+      (
+        "@wasm.simd.i8x16.gt_s",
+        Primitive2(
+          WasmBinaryV128({
+            wasm_op: Op_gt_s_vec_i8x16,
+            arg_types: (Wasm_vec128, Wasm_vec128),
+            ret_type: Wasm_vec128,
+          }),
+        ),
+      ),
+      (
+        "@wasm.simd.i8x16.gt_u",
+        Primitive2(
+          WasmBinaryV128({
+            wasm_op: Op_gt_u_vec_i8x16,
+            arg_types: (Wasm_vec128, Wasm_vec128),
+            ret_type: Wasm_vec128,
+          }),
+        ),
+      ),
+      (
+        "@wasm.simd.i8x16.le_s",
+        Primitive2(
+          WasmBinaryV128({
+            wasm_op: Op_le_s_vec_i8x16,
+            arg_types: (Wasm_vec128, Wasm_vec128),
+            ret_type: Wasm_vec128,
+          }),
+        ),
+      ),
+      (
+        "@wasm.simd.i8x16.le_u",
+        Primitive2(
+          WasmBinaryV128({
+            wasm_op: Op_le_u_vec_i8x16,
+            arg_types: (Wasm_vec128, Wasm_vec128),
+            ret_type: Wasm_vec128,
+          }),
+        ),
+      ),
+      (
+        "@wasm.simd.i8x16.ge_s",
+        Primitive2(
+          WasmBinaryV128({
+            wasm_op: Op_ge_s_vec_i8x16,
+            arg_types: (Wasm_vec128, Wasm_vec128),
+            ret_type: Wasm_vec128,
+          }),
+        ),
+      ),
+      (
+        "@wasm.simd.i8x16.ge_u",
+        Primitive2(
+          WasmBinaryV128({
+            wasm_op: Op_ge_u_vec_i8x16,
+            arg_types: (Wasm_vec128, Wasm_vec128),
+            ret_type: Wasm_vec128,
+          }),
+        ),
+      ),
+      (
+        "@wasm.simd.i8x16.abs",
+        Primitive1(
+          WasmUnaryV128({
+            wasm_op: Op_abs_vec_i8x16,
+            arg_type: Wasm_vec128,
+            ret_type: Wasm_vec128,
+          }),
+        ),
+      ),
+      (
+        "@wasm.simd.i8x16.neg",
+        Primitive1(
+          WasmUnaryV128({
+            wasm_op: Op_neg_vec_i8x16,
+            arg_type: Wasm_vec128,
+            ret_type: Wasm_vec128,
+          }),
+        ),
+      ),
+      (
+        "@wasm.simd.i8x16.all_true",
+        Primitive1(
+          WasmUnaryV128({
+            wasm_op: Op_all_true_vec_i8x16,
+            arg_type: Wasm_vec128,
+            ret_type: Grain_bool,
+          }),
+        ),
+      ),
+      (
+        "@wasm.simd.i8x16.bitmask",
+        Primitive1(
+          WasmUnaryV128({
+            wasm_op: Op_bitmask_vec_i8x16,
+            arg_type: Wasm_vec128,
+            ret_type: Wasm_int32,
+          }),
+        ),
+      ),
+      (
+        "@wasm.simd.i8x16.popcnt",
+        Primitive1(
+          WasmUnaryV128({
+            wasm_op: Op_popcnt_vec_i8x16,
+            arg_type: Wasm_vec128,
+            ret_type: Wasm_vec128,
+          }),
+        ),
+      ),
+      (
+        "@wasm.simd.i8x16.shl",
+        Primitive2(WasmSimdShift({wasm_op: Op_shl_vec_i8x16})),
+      ),
+      (
+        "@wasm.simd.i8x16.shr_s",
+        Primitive2(WasmSimdShift({wasm_op: Op_shr_s_vec_i8x16})),
+      ),
+      (
+        "@wasm.simd.i8x16.shr_u",
+        Primitive2(WasmSimdShift({wasm_op: Op_shr_u_vec_i8x16})),
+      ),
+      (
+        "@wasm.simd.i8x16.add",
+        Primitive2(
+          WasmBinaryV128({
+            wasm_op: Op_add_vec_i8x16,
+            arg_types: (Wasm_vec128, Wasm_vec128),
+            ret_type: Wasm_vec128,
+          }),
+        ),
+      ),
+      (
+        "@wasm.simd.i8x16.add_sat_s",
+        Primitive2(
+          WasmBinaryV128({
+            wasm_op: Op_add_sat_s_vec_i8x16,
+            arg_types: (Wasm_vec128, Wasm_vec128),
+            ret_type: Wasm_vec128,
+          }),
+        ),
+      ),
+      (
+        "@wasm.simd.i8x16.add_sat_u",
+        Primitive2(
+          WasmBinaryV128({
+            wasm_op: Op_add_sat_u_vec_i8x16,
+            arg_types: (Wasm_vec128, Wasm_vec128),
+            ret_type: Wasm_vec128,
+          }),
+        ),
+      ),
+      (
+        "@wasm.simd.i8x16.sub",
+        Primitive2(
+          WasmBinaryV128({
+            wasm_op: Op_sub_vec_i8x16,
+            arg_types: (Wasm_vec128, Wasm_vec128),
+            ret_type: Wasm_vec128,
+          }),
+        ),
+      ),
+      (
+        "@wasm.simd.i8x16.sub_sat_s",
+        Primitive2(
+          WasmBinaryV128({
+            wasm_op: Op_sub_sat_s_vec_i8x16,
+            arg_types: (Wasm_vec128, Wasm_vec128),
+            ret_type: Wasm_vec128,
+          }),
+        ),
+      ),
+      (
+        "@wasm.simd.i8x16.sub_sat_u",
+        Primitive2(
+          WasmBinaryV128({
+            wasm_op: Op_sub_sat_u_vec_i8x16,
+            arg_types: (Wasm_vec128, Wasm_vec128),
+            ret_type: Wasm_vec128,
+          }),
+        ),
+      ),
+      (
+        "@wasm.simd.i8x16.min_s",
+        Primitive2(
+          WasmBinaryV128({
+            wasm_op: Op_min_s_vec_i8x16,
+            arg_types: (Wasm_vec128, Wasm_vec128),
+            ret_type: Wasm_vec128,
+          }),
+        ),
+      ),
+      (
+        "@wasm.simd.i8x16.min_u",
+        Primitive2(
+          WasmBinaryV128({
+            wasm_op: Op_min_u_vec_i8x16,
+            arg_types: (Wasm_vec128, Wasm_vec128),
+            ret_type: Wasm_vec128,
+          }),
+        ),
+      ),
+      (
+        "@wasm.simd.i8x16.max_s",
+        Primitive2(
+          WasmBinaryV128({
+            wasm_op: Op_max_s_vec_i8x16,
+            arg_types: (Wasm_vec128, Wasm_vec128),
+            ret_type: Wasm_vec128,
+          }),
+        ),
+      ),
+      (
+        "@wasm.simd.i8x16.max_u",
+        Primitive2(
+          WasmBinaryV128({
+            wasm_op: Op_max_u_vec_i8x16,
+            arg_types: (Wasm_vec128, Wasm_vec128),
+            ret_type: Wasm_vec128,
+          }),
+        ),
+      ),
+      (
+        "@wasm.simd.i8x16.avgr_u",
+        Primitive2(
+          WasmBinaryV128({
+            wasm_op: Op_avgr_u_vec_i8x16,
+            arg_types: (Wasm_vec128, Wasm_vec128),
+            ret_type: Wasm_vec128,
+          }),
+        ),
+      ),
+      (
+        "@wasm.simd.i8x16.narrow_i16x8_s",
+        Primitive2(
+          WasmBinaryV128({
+            wasm_op: Op_narrow_s_vec_i16x8_to_vec_i8x16,
+            arg_types: (Wasm_vec128, Wasm_vec128),
+            ret_type: Wasm_vec128,
+          }),
+        ),
+      ),
+      (
+        "@wasm.simd.i8x16.narrow_i16x8_u",
+        Primitive2(
+          WasmBinaryV128({
+            wasm_op: Op_narrow_u_vec_i16x8_to_vec_i8x16,
+            arg_types: (Wasm_vec128, Wasm_vec128),
+            ret_type: Wasm_vec128,
+          }),
+        ),
+      ),
+      ("@wasm.simd.i16x8.const", PrimitiveN(WasmSimdConstI16x8)),
+      (
+        "@wasm.simd.i16x8.splat",
+        Primitive1(
+          WasmUnaryV128({
+            wasm_op: Op_splat_vec_i16x8,
+            arg_type: Wasm_int32,
+            ret_type: Wasm_vec128,
+          }),
+        ),
+      ),
+      (
+        "@wasm.simd.i16x8.extract_lane_s",
+        Primitive2(
+          WasmSimdExtract({
+            wasm_op: Op_extract_lane_s_vec_i16x8,
+            ret_type: Wasm_int32,
+          }),
+        ),
+      ),
+      (
+        "@wasm.simd.i16x8.extract_lane_u",
+        Primitive2(
+          WasmSimdExtract({
+            wasm_op: Op_extract_lane_u_vec_i16x8,
+            ret_type: Wasm_int32,
+          }),
+        ),
+      ),
+      (
+        "@wasm.simd.i16x8.replace_lane",
+        PrimitiveN(
+          WasmSimdReplace({
+            wasm_op: Op_replace_lane_vec_i16x8,
+            arg_type: Wasm_int32,
+          }),
+        ),
+      ),
+      (
+        "@wasm.simd.i16x8.eq",
+        Primitive2(
+          WasmBinaryV128({
+            wasm_op: Op_eq_vec_i16x8,
+            arg_types: (Wasm_vec128, Wasm_vec128),
+            ret_type: Wasm_vec128,
+          }),
+        ),
+      ),
+      (
+        "@wasm.simd.i16x8.ne",
+        Primitive2(
+          WasmBinaryV128({
+            wasm_op: Op_ne_vec_i16x8,
+            arg_types: (Wasm_vec128, Wasm_vec128),
+            ret_type: Wasm_vec128,
+          }),
+        ),
+      ),
+      (
+        "@wasm.simd.i16x8.lt_s",
+        Primitive2(
+          WasmBinaryV128({
+            wasm_op: Op_lt_s_vec_i16x8,
+            arg_types: (Wasm_vec128, Wasm_vec128),
+            ret_type: Wasm_vec128,
+          }),
+        ),
+      ),
+      (
+        "@wasm.simd.i16x8.lt_u",
+        Primitive2(
+          WasmBinaryV128({
+            wasm_op: Op_lt_u_vec_i16x8,
+            arg_types: (Wasm_vec128, Wasm_vec128),
+            ret_type: Wasm_vec128,
+          }),
+        ),
+      ),
+      (
+        "@wasm.simd.i16x8.gt_s",
+        Primitive2(
+          WasmBinaryV128({
+            wasm_op: Op_gt_s_vec_i16x8,
+            arg_types: (Wasm_vec128, Wasm_vec128),
+            ret_type: Wasm_vec128,
+          }),
+        ),
+      ),
+      (
+        "@wasm.simd.i16x8.gt_u",
+        Primitive2(
+          WasmBinaryV128({
+            wasm_op: Op_gt_u_vec_i16x8,
+            arg_types: (Wasm_vec128, Wasm_vec128),
+            ret_type: Wasm_vec128,
+          }),
+        ),
+      ),
+      (
+        "@wasm.simd.i16x8.le_s",
+        Primitive2(
+          WasmBinaryV128({
+            wasm_op: Op_le_s_vec_i16x8,
+            arg_types: (Wasm_vec128, Wasm_vec128),
+            ret_type: Wasm_vec128,
+          }),
+        ),
+      ),
+      (
+        "@wasm.simd.i16x8.le_u",
+        Primitive2(
+          WasmBinaryV128({
+            wasm_op: Op_le_u_vec_i16x8,
+            arg_types: (Wasm_vec128, Wasm_vec128),
+            ret_type: Wasm_vec128,
+          }),
+        ),
+      ),
+      (
+        "@wasm.simd.i16x8.ge_s",
+        Primitive2(
+          WasmBinaryV128({
+            wasm_op: Op_ge_s_vec_i16x8,
+            arg_types: (Wasm_vec128, Wasm_vec128),
+            ret_type: Wasm_vec128,
+          }),
+        ),
+      ),
+      (
+        "@wasm.simd.i16x8.ge_u",
+        Primitive2(
+          WasmBinaryV128({
+            wasm_op: Op_ge_u_vec_i16x8,
+            arg_types: (Wasm_vec128, Wasm_vec128),
+            ret_type: Wasm_vec128,
+          }),
+        ),
+      ),
+      (
+        "@wasm.simd.i16x8.abs",
+        Primitive1(
+          WasmUnaryV128({
+            wasm_op: Op_abs_vec_i16x8,
+            arg_type: Wasm_vec128,
+            ret_type: Wasm_vec128,
+          }),
+        ),
+      ),
+      (
+        "@wasm.simd.i16x8.neg",
+        Primitive1(
+          WasmUnaryV128({
+            wasm_op: Op_neg_vec_i16x8,
+            arg_type: Wasm_vec128,
+            ret_type: Wasm_vec128,
+          }),
+        ),
+      ),
+      (
+        "@wasm.simd.i16x8.all_true",
+        Primitive1(
+          WasmUnaryV128({
+            wasm_op: Op_all_true_vec_i16x8,
+            arg_type: Wasm_vec128,
+            ret_type: Grain_bool,
+          }),
+        ),
+      ),
+      (
+        "@wasm.simd.i16x8.bitmask",
+        Primitive1(
+          WasmUnaryV128({
+            wasm_op: Op_bitmask_vec_i16x8,
+            arg_type: Wasm_vec128,
+            ret_type: Wasm_int32,
+          }),
+        ),
+      ),
+      (
+        "@wasm.simd.i16x8.shl",
+        Primitive2(WasmSimdShift({wasm_op: Op_shl_vec_i16x8})),
+      ),
+      (
+        "@wasm.simd.i16x8.shr_s",
+        Primitive2(WasmSimdShift({wasm_op: Op_shr_s_vec_i16x8})),
+      ),
+      (
+        "@wasm.simd.i16x8.shr_u",
+        Primitive2(WasmSimdShift({wasm_op: Op_shr_u_vec_i16x8})),
+      ),
+      (
+        "@wasm.simd.i16x8.add",
+        Primitive2(
+          WasmBinaryV128({
+            wasm_op: Op_add_vec_i16x8,
+            arg_types: (Wasm_vec128, Wasm_vec128),
+            ret_type: Wasm_vec128,
+          }),
+        ),
+      ),
+      (
+        "@wasm.simd.i16x8.add_sat_s",
+        Primitive2(
+          WasmBinaryV128({
+            wasm_op: Op_add_sat_s_vec_i16x8,
+            arg_types: (Wasm_vec128, Wasm_vec128),
+            ret_type: Wasm_vec128,
+          }),
+        ),
+      ),
+      (
+        "@wasm.simd.i16x8.add_sat_u",
+        Primitive2(
+          WasmBinaryV128({
+            wasm_op: Op_add_sat_u_vec_i16x8,
+            arg_types: (Wasm_vec128, Wasm_vec128),
+            ret_type: Wasm_vec128,
+          }),
+        ),
+      ),
+      (
+        "@wasm.simd.i16x8.sub",
+        Primitive2(
+          WasmBinaryV128({
+            wasm_op: Op_sub_vec_i16x8,
+            arg_types: (Wasm_vec128, Wasm_vec128),
+            ret_type: Wasm_vec128,
+          }),
+        ),
+      ),
+      (
+        "@wasm.simd.i16x8.sub_sat_s",
+        Primitive2(
+          WasmBinaryV128({
+            wasm_op: Op_sub_sat_s_vec_i16x8,
+            arg_types: (Wasm_vec128, Wasm_vec128),
+            ret_type: Wasm_vec128,
+          }),
+        ),
+      ),
+      (
+        "@wasm.simd.i16x8.sub_sat_u",
+        Primitive2(
+          WasmBinaryV128({
+            wasm_op: Op_sub_sat_u_vec_i16x8,
+            arg_types: (Wasm_vec128, Wasm_vec128),
+            ret_type: Wasm_vec128,
+          }),
+        ),
+      ),
+      (
+        "@wasm.simd.i16x8.mul",
+        Primitive2(
+          WasmBinaryV128({
+            wasm_op: Op_mul_vec_i16x8,
+            arg_types: (Wasm_vec128, Wasm_vec128),
+            ret_type: Wasm_vec128,
+          }),
+        ),
+      ),
+      (
+        "@wasm.simd.i16x8.min_s",
+        Primitive2(
+          WasmBinaryV128({
+            wasm_op: Op_min_s_vec_i16x8,
+            arg_types: (Wasm_vec128, Wasm_vec128),
+            ret_type: Wasm_vec128,
+          }),
+        ),
+      ),
+      (
+        "@wasm.simd.i16x8.min_u",
+        Primitive2(
+          WasmBinaryV128({
+            wasm_op: Op_min_u_vec_i16x8,
+            arg_types: (Wasm_vec128, Wasm_vec128),
+            ret_type: Wasm_vec128,
+          }),
+        ),
+      ),
+      (
+        "@wasm.simd.i16x8.max_s",
+        Primitive2(
+          WasmBinaryV128({
+            wasm_op: Op_max_s_vec_i16x8,
+            arg_types: (Wasm_vec128, Wasm_vec128),
+            ret_type: Wasm_vec128,
+          }),
+        ),
+      ),
+      (
+        "@wasm.simd.i16x8.max_u",
+        Primitive2(
+          WasmBinaryV128({
+            wasm_op: Op_max_u_vec_i16x8,
+            arg_types: (Wasm_vec128, Wasm_vec128),
+            ret_type: Wasm_vec128,
+          }),
+        ),
+      ),
+      (
+        "@wasm.simd.i16x8.avgr_u",
+        Primitive2(
+          WasmBinaryV128({
+            wasm_op: Op_avgr_u_vec_i16x8,
+            arg_types: (Wasm_vec128, Wasm_vec128),
+            ret_type: Wasm_vec128,
+          }),
+        ),
+      ),
+      (
+        "@wasm.simd.i16x8.q15_mulr_sat_s",
+        Primitive2(
+          WasmBinaryV128({
+            wasm_op: Op_q15_mulr_sat_s_vec_i16x8,
+            arg_types: (Wasm_vec128, Wasm_vec128),
+            ret_type: Wasm_vec128,
+          }),
+        ),
+      ),
+      (
+        "@wasm.simd.i16x8.ext_mul_low_s",
+        Primitive2(
+          WasmBinaryV128({
+            wasm_op: Op_ext_mul_low_s_vec_i16x8,
+            arg_types: (Wasm_vec128, Wasm_vec128),
+            ret_type: Wasm_vec128,
+          }),
+        ),
+      ),
+      (
+        "@wasm.simd.i16x8.ext_mul_high_s",
+        Primitive2(
+          WasmBinaryV128({
+            wasm_op: Op_ext_mul_high_s_vec_i16x8,
+            arg_types: (Wasm_vec128, Wasm_vec128),
+            ret_type: Wasm_vec128,
+          }),
+        ),
+      ),
+      (
+        "@wasm.simd.i16x8.ext_mul_low_u",
+        Primitive2(
+          WasmBinaryV128({
+            wasm_op: Op_ext_mul_low_u_vec_i16x8,
+            arg_types: (Wasm_vec128, Wasm_vec128),
+            ret_type: Wasm_vec128,
+          }),
+        ),
+      ),
+      (
+        "@wasm.simd.i16x8.ext_mul_high_u",
+        Primitive2(
+          WasmBinaryV128({
+            wasm_op: Op_ext_mul_high_u_vec_i16x8,
+            arg_types: (Wasm_vec128, Wasm_vec128),
+            ret_type: Wasm_vec128,
+          }),
+        ),
+      ),
+      (
+        "@wasm.simd.i16x8.ext_add_pairwise_s_i8x16",
+        Primitive1(
+          WasmUnaryV128({
+            wasm_op: Op_ext_add_pairwise_s_vec_i8x16_to_i16x8,
+            arg_type: Wasm_vec128,
+            ret_type: Wasm_vec128,
+          }),
+        ),
+      ),
+      (
+        "@wasm.simd.i16x8.ext_add_pairwise_u_i8x16",
+        Primitive1(
+          WasmUnaryV128({
+            wasm_op: Op_ext_add_pairwise_u_vec_i8x16_to_i16x8,
+            arg_type: Wasm_vec128,
+            ret_type: Wasm_vec128,
+          }),
+        ),
+      ),
+      (
+        "@wasm.simd.i16x8.narrow_i32x4_s",
+        Primitive2(
+          WasmBinaryV128({
+            wasm_op: Op_narrow_s_vec_i32x4_to_vec_i16x8,
+            arg_types: (Wasm_vec128, Wasm_vec128),
+            ret_type: Wasm_vec128,
+          }),
+        ),
+      ),
+      (
+        "@wasm.simd.i16x8.narrow_i32x4_u",
+        Primitive2(
+          WasmBinaryV128({
+            wasm_op: Op_narrow_u_vec_i32x4_to_vec_i16x8,
+            arg_types: (Wasm_vec128, Wasm_vec128),
+            ret_type: Wasm_vec128,
+          }),
+        ),
+      ),
+      (
+        "@wasm.simd.i16x8.extend_low_i8x16_s",
+        Primitive1(
+          WasmUnaryV128({
+            wasm_op: Op_extend_low_s_vec_i8x16_to_vec_i16x8,
+            arg_type: Wasm_vec128,
+            ret_type: Wasm_vec128,
+          }),
+        ),
+      ),
+      (
+        "@wasm.simd.i16x8.extend_high_i8x16_s",
+        Primitive1(
+          WasmUnaryV128({
+            wasm_op: Op_extend_high_s_vec_i8x16_to_vec_i16x8,
+            arg_type: Wasm_vec128,
+            ret_type: Wasm_vec128,
+          }),
+        ),
+      ),
+      (
+        "@wasm.simd.i16x8.extend_low_i8x16_u",
+        Primitive1(
+          WasmUnaryV128({
+            wasm_op: Op_extend_low_u_vec_i8x16_to_vec_i16x8,
+            arg_type: Wasm_vec128,
+            ret_type: Wasm_vec128,
+          }),
+        ),
+      ),
+      (
+        "@wasm.simd.i16x8.extend_high_i8x16_u",
+        Primitive1(
+          WasmUnaryV128({
+            wasm_op: Op_extend_high_u_vec_i8x16_to_vec_i16x8,
+            arg_type: Wasm_vec128,
+            ret_type: Wasm_vec128,
+          }),
+        ),
+      ),
+      ("@wasm.simd.i32x4.const", PrimitiveN(WasmSimdConstI32x4)),
+      (
+        "@wasm.simd.i32x4.splat",
+        Primitive1(
+          WasmUnaryV128({
+            wasm_op: Op_splat_vec_i32x4,
+            arg_type: Wasm_int32,
+            ret_type: Wasm_vec128,
+          }),
+        ),
+      ),
+      (
+        "@wasm.simd.i32x4.extract_lane",
+        Primitive2(
+          WasmSimdExtract({
+            wasm_op: Op_extract_lane_vec_i32x4,
+            ret_type: Wasm_int32,
+          }),
+        ),
+      ),
+      (
+        "@wasm.simd.i32x4.replace_lane",
+        PrimitiveN(
+          WasmSimdReplace({
+            wasm_op: Op_replace_lane_vec_i32x4,
+            arg_type: Wasm_int32,
+          }),
+        ),
+      ),
+      (
+        "@wasm.simd.i32x4.eq",
+        Primitive2(
+          WasmBinaryV128({
+            wasm_op: Op_eq_vec_i32x4,
+            arg_types: (Wasm_vec128, Wasm_vec128),
+            ret_type: Wasm_vec128,
+          }),
+        ),
+      ),
+      (
+        "@wasm.simd.i32x4.ne",
+        Primitive2(
+          WasmBinaryV128({
+            wasm_op: Op_ne_vec_i32x4,
+            arg_types: (Wasm_vec128, Wasm_vec128),
+            ret_type: Wasm_vec128,
+          }),
+        ),
+      ),
+      (
+        "@wasm.simd.i32x4.lt_s",
+        Primitive2(
+          WasmBinaryV128({
+            wasm_op: Op_lt_s_vec_i32x4,
+            arg_types: (Wasm_vec128, Wasm_vec128),
+            ret_type: Wasm_vec128,
+          }),
+        ),
+      ),
+      (
+        "@wasm.simd.i32x4.lt_u",
+        Primitive2(
+          WasmBinaryV128({
+            wasm_op: Op_lt_u_vec_i32x4,
+            arg_types: (Wasm_vec128, Wasm_vec128),
+            ret_type: Wasm_vec128,
+          }),
+        ),
+      ),
+      (
+        "@wasm.simd.i32x4.gt_s",
+        Primitive2(
+          WasmBinaryV128({
+            wasm_op: Op_gt_s_vec_i32x4,
+            arg_types: (Wasm_vec128, Wasm_vec128),
+            ret_type: Wasm_vec128,
+          }),
+        ),
+      ),
+      (
+        "@wasm.simd.i32x4.gt_u",
+        Primitive2(
+          WasmBinaryV128({
+            wasm_op: Op_gt_u_vec_i32x4,
+            arg_types: (Wasm_vec128, Wasm_vec128),
+            ret_type: Wasm_vec128,
+          }),
+        ),
+      ),
+      (
+        "@wasm.simd.i32x4.le_s",
+        Primitive2(
+          WasmBinaryV128({
+            wasm_op: Op_le_s_vec_i32x4,
+            arg_types: (Wasm_vec128, Wasm_vec128),
+            ret_type: Wasm_vec128,
+          }),
+        ),
+      ),
+      (
+        "@wasm.simd.i32x4.le_u",
+        Primitive2(
+          WasmBinaryV128({
+            wasm_op: Op_le_u_vec_i32x4,
+            arg_types: (Wasm_vec128, Wasm_vec128),
+            ret_type: Wasm_vec128,
+          }),
+        ),
+      ),
+      (
+        "@wasm.simd.i32x4.ge_s",
+        Primitive2(
+          WasmBinaryV128({
+            wasm_op: Op_ge_s_vec_i32x4,
+            arg_types: (Wasm_vec128, Wasm_vec128),
+            ret_type: Wasm_vec128,
+          }),
+        ),
+      ),
+      (
+        "@wasm.simd.i32x4.ge_u",
+        Primitive2(
+          WasmBinaryV128({
+            wasm_op: Op_ge_u_vec_i32x4,
+            arg_types: (Wasm_vec128, Wasm_vec128),
+            ret_type: Wasm_vec128,
+          }),
+        ),
+      ),
+      (
+        "@wasm.simd.i32x4.abs",
+        Primitive1(
+          WasmUnaryV128({
+            wasm_op: Op_abs_vec_i32x4,
+            arg_type: Wasm_vec128,
+            ret_type: Wasm_vec128,
+          }),
+        ),
+      ),
+      (
+        "@wasm.simd.i32x4.neg",
+        Primitive1(
+          WasmUnaryV128({
+            wasm_op: Op_neg_vec_i32x4,
+            arg_type: Wasm_vec128,
+            ret_type: Wasm_vec128,
+          }),
+        ),
+      ),
+      (
+        "@wasm.simd.i32x4.all_true",
+        Primitive1(
+          WasmUnaryV128({
+            wasm_op: Op_all_true_vec_i32x4,
+            arg_type: Wasm_vec128,
+            ret_type: Grain_bool,
+          }),
+        ),
+      ),
+      (
+        "@wasm.simd.i32x4.bitmask",
+        Primitive1(
+          WasmUnaryV128({
+            wasm_op: Op_bitmask_vec_i32x4,
+            arg_type: Wasm_vec128,
+            ret_type: Wasm_int32,
+          }),
+        ),
+      ),
+      (
+        "@wasm.simd.i32x4.shl",
+        Primitive2(WasmSimdShift({wasm_op: Op_shl_vec_i32x4})),
+      ),
+      (
+        "@wasm.simd.i32x4.shr_s",
+        Primitive2(WasmSimdShift({wasm_op: Op_shr_s_vec_i32x4})),
+      ),
+      (
+        "@wasm.simd.i32x4.shr_u",
+        Primitive2(WasmSimdShift({wasm_op: Op_shr_u_vec_i32x4})),
+      ),
+      (
+        "@wasm.simd.i32x4.add",
+        Primitive2(
+          WasmBinaryV128({
+            wasm_op: Op_add_vec_i32x4,
+            arg_types: (Wasm_vec128, Wasm_vec128),
+            ret_type: Wasm_vec128,
+          }),
+        ),
+      ),
+      (
+        "@wasm.simd.i32x4.sub",
+        Primitive2(
+          WasmBinaryV128({
+            wasm_op: Op_sub_vec_i32x4,
+            arg_types: (Wasm_vec128, Wasm_vec128),
+            ret_type: Wasm_vec128,
+          }),
+        ),
+      ),
+      (
+        "@wasm.simd.i32x4.mul",
+        Primitive2(
+          WasmBinaryV128({
+            wasm_op: Op_mul_vec_i32x4,
+            arg_types: (Wasm_vec128, Wasm_vec128),
+            ret_type: Wasm_vec128,
+          }),
+        ),
+      ),
+      (
+        "@wasm.simd.i32x4.min_s",
+        Primitive2(
+          WasmBinaryV128({
+            wasm_op: Op_min_s_vec_i32x4,
+            arg_types: (Wasm_vec128, Wasm_vec128),
+            ret_type: Wasm_vec128,
+          }),
+        ),
+      ),
+      (
+        "@wasm.simd.i32x4.min_u",
+        Primitive2(
+          WasmBinaryV128({
+            wasm_op: Op_min_u_vec_i32x4,
+            arg_types: (Wasm_vec128, Wasm_vec128),
+            ret_type: Wasm_vec128,
+          }),
+        ),
+      ),
+      (
+        "@wasm.simd.i32x4.max_s",
+        Primitive2(
+          WasmBinaryV128({
+            wasm_op: Op_max_s_vec_i32x4,
+            arg_types: (Wasm_vec128, Wasm_vec128),
+            ret_type: Wasm_vec128,
+          }),
+        ),
+      ),
+      (
+        "@wasm.simd.i32x4.max_u",
+        Primitive2(
+          WasmBinaryV128({
+            wasm_op: Op_max_u_vec_i32x4,
+            arg_types: (Wasm_vec128, Wasm_vec128),
+            ret_type: Wasm_vec128,
+          }),
+        ),
+      ),
+      (
+        "@wasm.simd.i32x4.dot_i16x8_s",
+        Primitive2(
+          WasmBinaryV128({
+            wasm_op: Op_dot_s_vec_i16x8_to_vec_i32x4,
+            arg_types: (Wasm_vec128, Wasm_vec128),
+            ret_type: Wasm_vec128,
+          }),
+        ),
+      ),
+      (
+        "@wasm.simd.i32x4.ext_mul_low_s",
+        Primitive2(
+          WasmBinaryV128({
+            wasm_op: Op_ext_mul_low_s_vec_i32x4,
+            arg_types: (Wasm_vec128, Wasm_vec128),
+            ret_type: Wasm_vec128,
+          }),
+        ),
+      ),
+      (
+        "@wasm.simd.i32x4.ext_mul_high_s",
+        Primitive2(
+          WasmBinaryV128({
+            wasm_op: Op_ext_mul_high_s_vec_i32x4,
+            arg_types: (Wasm_vec128, Wasm_vec128),
+            ret_type: Wasm_vec128,
+          }),
+        ),
+      ),
+      (
+        "@wasm.simd.i32x4.ext_mul_low_u",
+        Primitive2(
+          WasmBinaryV128({
+            wasm_op: Op_ext_mul_low_u_vec_i32x4,
+            arg_types: (Wasm_vec128, Wasm_vec128),
+            ret_type: Wasm_vec128,
+          }),
+        ),
+      ),
+      (
+        "@wasm.simd.i32x4.ext_mul_high_u",
+        Primitive2(
+          WasmBinaryV128({
+            wasm_op: Op_ext_mul_high_u_vec_i32x4,
+            arg_types: (Wasm_vec128, Wasm_vec128),
+            ret_type: Wasm_vec128,
+          }),
+        ),
+      ),
+      (
+        "@wasm.simd.i32x4.ext_add_pairwise_i16x8_s",
+        Primitive1(
+          WasmUnaryV128({
+            wasm_op: Op_ext_add_pairwise_s_vec_i16x8_to_i32x4,
+            arg_type: Wasm_vec128,
+            ret_type: Wasm_vec128,
+          }),
+        ),
+      ),
+      (
+        "@wasm.simd.i32x4.ext_add_pairwise_i16x8_u",
+        Primitive1(
+          WasmUnaryV128({
+            wasm_op: Op_ext_add_pairwise_u_vec_i16x8_to_i32x4,
+            arg_type: Wasm_vec128,
+            ret_type: Wasm_vec128,
+          }),
+        ),
+      ),
+      (
+        "@wasm.simd.i32x4.trunc_sat_f32x4_s",
+        Primitive1(
+          WasmUnaryV128({
+            wasm_op: Op_trunc_sat_s_vec_f32x4_to_vec_i32x4,
+            arg_type: Wasm_vec128,
+            ret_type: Wasm_vec128,
+          }),
+        ),
+      ),
+      (
+        "@wasm.simd.i32x4.trunc_sat_f32x4_u",
+        Primitive1(
+          WasmUnaryV128({
+            wasm_op: Op_trunc_sat_u_vec_f32x4_to_vec_i32x4,
+            arg_type: Wasm_vec128,
+            ret_type: Wasm_vec128,
+          }),
+        ),
+      ),
+      (
+        "@wasm.simd.i32x4.extend_low_i16x8_s",
+        Primitive1(
+          WasmUnaryV128({
+            wasm_op: Op_extend_low_s_vec_i16x8_to_vec_i32x4,
+            arg_type: Wasm_vec128,
+            ret_type: Wasm_vec128,
+          }),
+        ),
+      ),
+      (
+        "@wasm.simd.i32x4.extend_high_i16x8_s",
+        Primitive1(
+          WasmUnaryV128({
+            wasm_op: Op_extend_high_s_vec_i16x8_to_vec_i32x4,
+            arg_type: Wasm_vec128,
+            ret_type: Wasm_vec128,
+          }),
+        ),
+      ),
+      (
+        "@wasm.simd.i32x4.extend_low_i16x8_u",
+        Primitive1(
+          WasmUnaryV128({
+            wasm_op: Op_extend_low_u_vec_i16x8_to_vec_i32x4,
+            arg_type: Wasm_vec128,
+            ret_type: Wasm_vec128,
+          }),
+        ),
+      ),
+      (
+        "@wasm.simd.i32x4.extend_high_i16x8_u",
+        Primitive1(
+          WasmUnaryV128({
+            wasm_op: Op_extend_high_u_vec_i16x8_to_vec_i32x4,
+            arg_type: Wasm_vec128,
+            ret_type: Wasm_vec128,
+          }),
+        ),
+      ),
+      (
+        "@wasm.simd.i32x4.trunc_sat_f64x2_s_zero",
+        Primitive1(
+          WasmUnaryV128({
+            wasm_op: Op_trunc_sat_zero_s_vec_f64x2_to_vec_i32x4,
+            arg_type: Wasm_vec128,
+            ret_type: Wasm_vec128,
+          }),
+        ),
+      ),
+      (
+        "@wasm.simd.i32x4.trunc_sat_f64x2_u_zero",
+        Primitive1(
+          WasmUnaryV128({
+            wasm_op: Op_trunc_sat_zero_u_vec_f64x2_to_vec_i32x4,
+            arg_type: Wasm_vec128,
+            ret_type: Wasm_vec128,
+          }),
+        ),
+      ),
+      ("@wasm.simd.i64x2.const", Primitive2(WasmSimdConstI64x2)),
+      (
+        "@wasm.simd.i64x2.splat",
+        Primitive1(
+          WasmUnaryV128({
+            wasm_op: Op_splat_vec_i64x2,
+            arg_type: Wasm_int64,
+            ret_type: Wasm_vec128,
+          }),
+        ),
+      ),
+      (
+        "@wasm.simd.i64x2.extract_lane",
+        Primitive2(
+          WasmSimdExtract({
+            wasm_op: Op_extract_lane_vec_i64x2,
+            ret_type: Wasm_int64,
+          }),
+        ),
+      ),
+      (
+        "@wasm.simd.i64x2.replace_lane",
+        PrimitiveN(
+          WasmSimdReplace({
+            wasm_op: Op_replace_lane_vec_i64x2,
+            arg_type: Wasm_int64,
+          }),
+        ),
+      ),
+      (
+        "@wasm.simd.i64x2.eq",
+        Primitive2(
+          WasmBinaryV128({
+            wasm_op: Op_eq_vec_i64x2,
+            arg_types: (Wasm_vec128, Wasm_vec128),
+            ret_type: Wasm_vec128,
+          }),
+        ),
+      ),
+      (
+        "@wasm.simd.i64x2.ne",
+        Primitive2(
+          WasmBinaryV128({
+            wasm_op: Op_ne_vec_i64x2,
+            arg_types: (Wasm_vec128, Wasm_vec128),
+            ret_type: Wasm_vec128,
+          }),
+        ),
+      ),
+      (
+        "@wasm.simd.i64x2.lt_s",
+        Primitive2(
+          WasmBinaryV128({
+            wasm_op: Op_lt_s_vec_i64x2,
+            arg_types: (Wasm_vec128, Wasm_vec128),
+            ret_type: Wasm_vec128,
+          }),
+        ),
+      ),
+      (
+        "@wasm.simd.i64x2.gt_s",
+        Primitive2(
+          WasmBinaryV128({
+            wasm_op: Op_gt_s_vec_i64x2,
+            arg_types: (Wasm_vec128, Wasm_vec128),
+            ret_type: Wasm_vec128,
+          }),
+        ),
+      ),
+      (
+        "@wasm.simd.i64x2.le_s",
+        Primitive2(
+          WasmBinaryV128({
+            wasm_op: Op_le_s_vec_i64x2,
+            arg_types: (Wasm_vec128, Wasm_vec128),
+            ret_type: Wasm_vec128,
+          }),
+        ),
+      ),
+      (
+        "@wasm.simd.i64x2.ge_s",
+        Primitive2(
+          WasmBinaryV128({
+            wasm_op: Op_ge_s_vec_i64x2,
+            arg_types: (Wasm_vec128, Wasm_vec128),
+            ret_type: Wasm_vec128,
+          }),
+        ),
+      ),
+      (
+        "@wasm.simd.i64x2.abs",
+        Primitive1(
+          WasmUnaryV128({
+            wasm_op: Op_abs_vec_i64x2,
+            arg_type: Wasm_vec128,
+            ret_type: Wasm_vec128,
+          }),
+        ),
+      ),
+      (
+        "@wasm.simd.i64x2.neg",
+        Primitive1(
+          WasmUnaryV128({
+            wasm_op: Op_neg_vec_i64x2,
+            arg_type: Wasm_vec128,
+            ret_type: Wasm_vec128,
+          }),
+        ),
+      ),
+      (
+        "@wasm.simd.i64x2.all_true",
+        Primitive1(
+          WasmUnaryV128({
+            wasm_op: Op_all_true_vec_i64x2,
+            arg_type: Wasm_vec128,
+            ret_type: Grain_bool,
+          }),
+        ),
+      ),
+      (
+        "@wasm.simd.i64x2.bitmask",
+        Primitive1(
+          WasmUnaryV128({
+            wasm_op: Op_bitmask_vec_i64x2,
+            arg_type: Wasm_vec128,
+            ret_type: Wasm_int32,
+          }),
+        ),
+      ),
+      (
+        "@wasm.simd.i64x2.shl",
+        Primitive2(WasmSimdShift({wasm_op: Op_shl_vec_i64x2})),
+      ),
+      (
+        "@wasm.simd.i64x2.shr_s",
+        Primitive2(WasmSimdShift({wasm_op: Op_shr_s_vec_i64x2})),
+      ),
+      (
+        "@wasm.simd.i64x2.shr_u",
+        Primitive2(WasmSimdShift({wasm_op: Op_shr_u_vec_i64x2})),
+      ),
+      (
+        "@wasm.simd.i64x2.add",
+        Primitive2(
+          WasmBinaryV128({
+            wasm_op: Op_add_vec_i64x2,
+            arg_types: (Wasm_vec128, Wasm_vec128),
+            ret_type: Wasm_vec128,
+          }),
+        ),
+      ),
+      (
+        "@wasm.simd.i64x2.sub",
+        Primitive2(
+          WasmBinaryV128({
+            wasm_op: Op_sub_vec_i64x2,
+            arg_types: (Wasm_vec128, Wasm_vec128),
+            ret_type: Wasm_vec128,
+          }),
+        ),
+      ),
+      (
+        "@wasm.simd.i64x2.mul",
+        Primitive2(
+          WasmBinaryV128({
+            wasm_op: Op_mul_vec_i64x2,
+            arg_types: (Wasm_vec128, Wasm_vec128),
+            ret_type: Wasm_vec128,
+          }),
+        ),
+      ),
+      (
+        "@wasm.simd.i64x2.ext_mul_low_s",
+        Primitive2(
+          WasmBinaryV128({
+            wasm_op: Op_ext_mul_low_s_vec_i64x2,
+            arg_types: (Wasm_vec128, Wasm_vec128),
+            ret_type: Wasm_vec128,
+          }),
+        ),
+      ),
+      (
+        "@wasm.simd.i64x2.ext_mul_high_s",
+        Primitive2(
+          WasmBinaryV128({
+            wasm_op: Op_ext_mul_high_s_vec_i64x2,
+            arg_types: (Wasm_vec128, Wasm_vec128),
+            ret_type: Wasm_vec128,
+          }),
+        ),
+      ),
+      (
+        "@wasm.simd.i64x2.ext_mul_low_u",
+        Primitive2(
+          WasmBinaryV128({
+            wasm_op: Op_ext_mul_low_u_vec_i64x2,
+            arg_types: (Wasm_vec128, Wasm_vec128),
+            ret_type: Wasm_vec128,
+          }),
+        ),
+      ),
+      (
+        "@wasm.simd.i64x2.ext_mul_high_u",
+        Primitive2(
+          WasmBinaryV128({
+            wasm_op: Op_ext_mul_high_u_vec_i64x2,
+            arg_types: (Wasm_vec128, Wasm_vec128),
+            ret_type: Wasm_vec128,
+          }),
+        ),
+      ),
+      (
+        "@wasm.simd.i64x2.extend_low_i32x4_s",
+        Primitive1(
+          WasmUnaryV128({
+            wasm_op: Op_extend_low_s_vec_i32x4_to_vec_i64x2,
+            arg_type: Wasm_vec128,
+            ret_type: Wasm_vec128,
+          }),
+        ),
+      ),
+      (
+        "@wasm.simd.i64x2.extend_high_i32x4_s",
+        Primitive1(
+          WasmUnaryV128({
+            wasm_op: Op_extend_high_s_vec_i32x4_to_vec_i64x2,
+            arg_type: Wasm_vec128,
+            ret_type: Wasm_vec128,
+          }),
+        ),
+      ),
+      (
+        "@wasm.simd.i64x2.extend_low_i32x4_u",
+        Primitive1(
+          WasmUnaryV128({
+            wasm_op: Op_extend_low_u_vec_i32x4_to_vec_i64x2,
+            arg_type: Wasm_vec128,
+            ret_type: Wasm_vec128,
+          }),
+        ),
+      ),
+      (
+        "@wasm.simd.i64x2.extend_high_i32x4_u",
+        Primitive1(
+          WasmUnaryV128({
+            wasm_op: Op_extend_high_u_vec_i32x4_to_vec_i64x2,
+            arg_type: Wasm_vec128,
+            ret_type: Wasm_vec128,
+          }),
+        ),
+      ),
+      ("@wasm.simd.f32x4.const", PrimitiveN(WasmSimdConstF32x4)),
+      (
+        "@wasm.simd.f32x4.splat",
+        Primitive1(
+          WasmUnaryV128({
+            wasm_op: Op_splat_vec_f32x4,
+            arg_type: Wasm_float32,
+            ret_type: Wasm_vec128,
+          }),
+        ),
+      ),
+      (
+        "@wasm.simd.f32x4.extract_lane",
+        Primitive2(
+          WasmSimdExtract({
+            wasm_op: Op_extract_lane_vec_f32x4,
+            ret_type: Wasm_float32,
+          }),
+        ),
+      ),
+      (
+        "@wasm.simd.f32x4.replace_lane",
+        PrimitiveN(
+          WasmSimdReplace({
+            wasm_op: Op_replace_lane_vec_f32x4,
+            arg_type: Wasm_float32,
+          }),
+        ),
+      ),
+      (
+        "@wasm.simd.f32x4.eq",
+        Primitive2(
+          WasmBinaryV128({
+            wasm_op: Op_eq_vec_f32x4,
+            arg_types: (Wasm_vec128, Wasm_vec128),
+            ret_type: Wasm_vec128,
+          }),
+        ),
+      ),
+      (
+        "@wasm.simd.f32x4.ne",
+        Primitive2(
+          WasmBinaryV128({
+            wasm_op: Op_ne_vec_f32x4,
+            arg_types: (Wasm_vec128, Wasm_vec128),
+            ret_type: Wasm_vec128,
+          }),
+        ),
+      ),
+      (
+        "@wasm.simd.f32x4.lt",
+        Primitive2(
+          WasmBinaryV128({
+            wasm_op: Op_lt_vec_f32x4,
+            arg_types: (Wasm_vec128, Wasm_vec128),
+            ret_type: Wasm_vec128,
+          }),
+        ),
+      ),
+      (
+        "@wasm.simd.f32x4.gt",
+        Primitive2(
+          WasmBinaryV128({
+            wasm_op: Op_gt_vec_f32x4,
+            arg_types: (Wasm_vec128, Wasm_vec128),
+            ret_type: Wasm_vec128,
+          }),
+        ),
+      ),
+      (
+        "@wasm.simd.f32x4.le",
+        Primitive2(
+          WasmBinaryV128({
+            wasm_op: Op_le_vec_f32x4,
+            arg_types: (Wasm_vec128, Wasm_vec128),
+            ret_type: Wasm_vec128,
+          }),
+        ),
+      ),
+      (
+        "@wasm.simd.f32x4.ge",
+        Primitive2(
+          WasmBinaryV128({
+            wasm_op: Op_ge_vec_f32x4,
+            arg_types: (Wasm_vec128, Wasm_vec128),
+            ret_type: Wasm_vec128,
+          }),
+        ),
+      ),
+      (
+        "@wasm.simd.f32x4.abs",
+        Primitive1(
+          WasmUnaryV128({
+            wasm_op: Op_abs_vec_f32x4,
+            arg_type: Wasm_vec128,
+            ret_type: Wasm_vec128,
+          }),
+        ),
+      ),
+      (
+        "@wasm.simd.f32x4.neg",
+        Primitive1(
+          WasmUnaryV128({
+            wasm_op: Op_neg_vec_f32x4,
+            arg_type: Wasm_vec128,
+            ret_type: Wasm_vec128,
+          }),
+        ),
+      ),
+      (
+        "@wasm.simd.f32x4.sqrt",
+        Primitive1(
+          WasmUnaryV128({
+            wasm_op: Op_sqrt_vec_f32x4,
+            arg_type: Wasm_vec128,
+            ret_type: Wasm_vec128,
+          }),
+        ),
+      ),
+      (
+        "@wasm.simd.f32x4.add",
+        Primitive2(
+          WasmBinaryV128({
+            wasm_op: Op_add_vec_f32x4,
+            arg_types: (Wasm_vec128, Wasm_vec128),
+            ret_type: Wasm_vec128,
+          }),
+        ),
+      ),
+      (
+        "@wasm.simd.f32x4.sub",
+        Primitive2(
+          WasmBinaryV128({
+            wasm_op: Op_sub_vec_f32x4,
+            arg_types: (Wasm_vec128, Wasm_vec128),
+            ret_type: Wasm_vec128,
+          }),
+        ),
+      ),
+      (
+        "@wasm.simd.f32x4.mul",
+        Primitive2(
+          WasmBinaryV128({
+            wasm_op: Op_mul_vec_f32x4,
+            arg_types: (Wasm_vec128, Wasm_vec128),
+            ret_type: Wasm_vec128,
+          }),
+        ),
+      ),
+      (
+        "@wasm.simd.f32x4.div",
+        Primitive2(
+          WasmBinaryV128({
+            wasm_op: Op_div_vec_f32x4,
+            arg_types: (Wasm_vec128, Wasm_vec128),
+            ret_type: Wasm_vec128,
+          }),
+        ),
+      ),
+      (
+        "@wasm.simd.f32x4.min",
+        Primitive2(
+          WasmBinaryV128({
+            wasm_op: Op_min_vec_f32x4,
+            arg_types: (Wasm_vec128, Wasm_vec128),
+            ret_type: Wasm_vec128,
+          }),
+        ),
+      ),
+      (
+        "@wasm.simd.f32x4.max",
+        Primitive2(
+          WasmBinaryV128({
+            wasm_op: Op_max_vec_f32x4,
+            arg_types: (Wasm_vec128, Wasm_vec128),
+            ret_type: Wasm_vec128,
+          }),
+        ),
+      ),
+      (
+        "@wasm.simd.f32x4.p_min",
+        Primitive2(
+          WasmBinaryV128({
+            wasm_op: Op_p_min_vec_f32x4,
+            arg_types: (Wasm_vec128, Wasm_vec128),
+            ret_type: Wasm_vec128,
+          }),
+        ),
+      ),
+      (
+        "@wasm.simd.f32x4.p_max",
+        Primitive2(
+          WasmBinaryV128({
+            wasm_op: Op_p_max_vec_f32x4,
+            arg_types: (Wasm_vec128, Wasm_vec128),
+            ret_type: Wasm_vec128,
+          }),
+        ),
+      ),
+      (
+        "@wasm.simd.f32x4.ceil",
+        Primitive1(
+          WasmUnaryV128({
+            wasm_op: Op_ceil_vec_f32x4,
+            arg_type: Wasm_vec128,
+            ret_type: Wasm_vec128,
+          }),
+        ),
+      ),
+      (
+        "@wasm.simd.f32x4.floor",
+        Primitive1(
+          WasmUnaryV128({
+            wasm_op: Op_floor_vec_f32x4,
+            arg_type: Wasm_vec128,
+            ret_type: Wasm_vec128,
+          }),
+        ),
+      ),
+      (
+        "@wasm.simd.f32x4.trunc",
+        Primitive1(
+          WasmUnaryV128({
+            wasm_op: Op_trunc_vec_f32x4,
+            arg_type: Wasm_vec128,
+            ret_type: Wasm_vec128,
+          }),
+        ),
+      ),
+      (
+        "@wasm.simd.f32x4.nearest",
+        Primitive1(
+          WasmUnaryV128({
+            wasm_op: Op_nearest_vec_f32x4,
+            arg_type: Wasm_vec128,
+            ret_type: Wasm_vec128,
+          }),
+        ),
+      ),
+      (
+        "@wasm.simd.f32x4.convert_i32x4_s",
+        Primitive1(
+          WasmUnaryV128({
+            wasm_op: Op_convert_s_vec_i32x4_to_vec_f32x4,
+            arg_type: Wasm_vec128,
+            ret_type: Wasm_vec128,
+          }),
+        ),
+      ),
+      (
+        "@wasm.simd.f32x4.convert_i32x4_u",
+        Primitive1(
+          WasmUnaryV128({
+            wasm_op: Op_convert_u_vec_i32x4_to_vec_f32x4,
+            arg_type: Wasm_vec128,
+            ret_type: Wasm_vec128,
+          }),
+        ),
+      ),
+      (
+        "@wasm.simd.f32x4.demote_f64x2_zero",
+        Primitive1(
+          WasmUnaryV128({
+            wasm_op: Op_demote_zero_vec_f64x2_to_vec_f32x4,
+            arg_type: Wasm_vec128,
+            ret_type: Wasm_vec128,
+          }),
+        ),
+      ),
+      ("@wasm.simd.f64x2.const", Primitive2(WasmSimdConstF64x2)),
+      (
+        "@wasm.simd.f64x2.splat",
+        Primitive1(
+          WasmUnaryV128({
+            wasm_op: Op_splat_vec_f64x2,
+            arg_type: Wasm_float64,
+            ret_type: Wasm_vec128,
+          }),
+        ),
+      ),
+      (
+        "@wasm.simd.f64x2.extract_lane",
+        Primitive2(
+          WasmSimdExtract({
+            wasm_op: Op_extract_lane_vec_f64x2,
+            ret_type: Wasm_float64,
+          }),
+        ),
+      ),
+      (
+        "@wasm.simd.f64x2.replace_lane",
+        PrimitiveN(
+          WasmSimdReplace({
+            wasm_op: Op_replace_lane_vec_f64x2,
+            arg_type: Wasm_float64,
+          }),
+        ),
+      ),
+      (
+        "@wasm.simd.f64x2.eq",
+        Primitive2(
+          WasmBinaryV128({
+            wasm_op: Op_eq_vec_f64x2,
+            arg_types: (Wasm_vec128, Wasm_vec128),
+            ret_type: Wasm_vec128,
+          }),
+        ),
+      ),
+      (
+        "@wasm.simd.f64x2.ne",
+        Primitive2(
+          WasmBinaryV128({
+            wasm_op: Op_ne_vec_f64x2,
+            arg_types: (Wasm_vec128, Wasm_vec128),
+            ret_type: Wasm_vec128,
+          }),
+        ),
+      ),
+      (
+        "@wasm.simd.f64x2.lt",
+        Primitive2(
+          WasmBinaryV128({
+            wasm_op: Op_lt_vec_f64x2,
+            arg_types: (Wasm_vec128, Wasm_vec128),
+            ret_type: Wasm_vec128,
+          }),
+        ),
+      ),
+      (
+        "@wasm.simd.f64x2.gt",
+        Primitive2(
+          WasmBinaryV128({
+            wasm_op: Op_gt_vec_f64x2,
+            arg_types: (Wasm_vec128, Wasm_vec128),
+            ret_type: Wasm_vec128,
+          }),
+        ),
+      ),
+      (
+        "@wasm.simd.f64x2.le",
+        Primitive2(
+          WasmBinaryV128({
+            wasm_op: Op_le_vec_f64x2,
+            arg_types: (Wasm_vec128, Wasm_vec128),
+            ret_type: Wasm_vec128,
+          }),
+        ),
+      ),
+      (
+        "@wasm.simd.f64x2.ge",
+        Primitive2(
+          WasmBinaryV128({
+            wasm_op: Op_ge_vec_f64x2,
+            arg_types: (Wasm_vec128, Wasm_vec128),
+            ret_type: Wasm_vec128,
+          }),
+        ),
+      ),
+      (
+        "@wasm.simd.f64x2.abs",
+        Primitive1(
+          WasmUnaryV128({
+            wasm_op: Op_abs_vec_f64x2,
+            arg_type: Wasm_vec128,
+            ret_type: Wasm_vec128,
+          }),
+        ),
+      ),
+      (
+        "@wasm.simd.f64x2.neg",
+        Primitive1(
+          WasmUnaryV128({
+            wasm_op: Op_neg_vec_f64x2,
+            arg_type: Wasm_vec128,
+            ret_type: Wasm_vec128,
+          }),
+        ),
+      ),
+      (
+        "@wasm.simd.f64x2.sqrt",
+        Primitive1(
+          WasmUnaryV128({
+            wasm_op: Op_sqrt_vec_f64x2,
+            arg_type: Wasm_vec128,
+            ret_type: Wasm_vec128,
+          }),
+        ),
+      ),
+      (
+        "@wasm.simd.f64x2.add",
+        Primitive2(
+          WasmBinaryV128({
+            wasm_op: Op_add_vec_f64x2,
+            arg_types: (Wasm_vec128, Wasm_vec128),
+            ret_type: Wasm_vec128,
+          }),
+        ),
+      ),
+      (
+        "@wasm.simd.f64x2.sub",
+        Primitive2(
+          WasmBinaryV128({
+            wasm_op: Op_sub_vec_f64x2,
+            arg_types: (Wasm_vec128, Wasm_vec128),
+            ret_type: Wasm_vec128,
+          }),
+        ),
+      ),
+      (
+        "@wasm.simd.f64x2.mul",
+        Primitive2(
+          WasmBinaryV128({
+            wasm_op: Op_mul_vec_f64x2,
+            arg_types: (Wasm_vec128, Wasm_vec128),
+            ret_type: Wasm_vec128,
+          }),
+        ),
+      ),
+      (
+        "@wasm.simd.f64x2.div",
+        Primitive2(
+          WasmBinaryV128({
+            wasm_op: Op_div_vec_f64x2,
+            arg_types: (Wasm_vec128, Wasm_vec128),
+            ret_type: Wasm_vec128,
+          }),
+        ),
+      ),
+      (
+        "@wasm.simd.f64x2.min",
+        Primitive2(
+          WasmBinaryV128({
+            wasm_op: Op_min_vec_f64x2,
+            arg_types: (Wasm_vec128, Wasm_vec128),
+            ret_type: Wasm_vec128,
+          }),
+        ),
+      ),
+      (
+        "@wasm.simd.f64x2.max",
+        Primitive2(
+          WasmBinaryV128({
+            wasm_op: Op_max_vec_f64x2,
+            arg_types: (Wasm_vec128, Wasm_vec128),
+            ret_type: Wasm_vec128,
+          }),
+        ),
+      ),
+      (
+        "@wasm.simd.f64x2.p_min",
+        Primitive2(
+          WasmBinaryV128({
+            wasm_op: Op_p_min_vec_f64x2,
+            arg_types: (Wasm_vec128, Wasm_vec128),
+            ret_type: Wasm_vec128,
+          }),
+        ),
+      ),
+      (
+        "@wasm.simd.f64x2.p_max",
+        Primitive2(
+          WasmBinaryV128({
+            wasm_op: Op_p_max_vec_f64x2,
+            arg_types: (Wasm_vec128, Wasm_vec128),
+            ret_type: Wasm_vec128,
+          }),
+        ),
+      ),
+      (
+        "@wasm.simd.f64x2.ceil",
+        Primitive1(
+          WasmUnaryV128({
+            wasm_op: Op_ceil_vec_f64x2,
+            arg_type: Wasm_vec128,
+            ret_type: Wasm_vec128,
+          }),
+        ),
+      ),
+      (
+        "@wasm.simd.f64x2.floor",
+        Primitive1(
+          WasmUnaryV128({
+            wasm_op: Op_floor_vec_f64x2,
+            arg_type: Wasm_vec128,
+            ret_type: Wasm_vec128,
+          }),
+        ),
+      ),
+      (
+        "@wasm.simd.f64x2.trunc",
+        Primitive1(
+          WasmUnaryV128({
+            wasm_op: Op_trunc_vec_f64x2,
+            arg_type: Wasm_vec128,
+            ret_type: Wasm_vec128,
+          }),
+        ),
+      ),
+      (
+        "@wasm.simd.f64x2.nearest",
+        Primitive1(
+          WasmUnaryV128({
+            wasm_op: Op_nearest_vec_f64x2,
+            arg_type: Wasm_vec128,
+            ret_type: Wasm_vec128,
+          }),
+        ),
+      ),
+      (
+        "@wasm.simd.f64x2.convert_low_i32x4_s",
+        Primitive1(
+          WasmUnaryV128({
+            wasm_op: Op_convert_low_s_vec_i32x4_to_vec_f64x2,
+            arg_type: Wasm_vec128,
+            ret_type: Wasm_vec128,
+          }),
+        ),
+      ),
+      (
+        "@wasm.simd.f64x2.convert_low_i32x4_u",
+        Primitive1(
+          WasmUnaryV128({
+            wasm_op: Op_convert_low_u_vec_i32x4_to_vec_f64x2,
+            arg_type: Wasm_vec128,
+            ret_type: Wasm_vec128,
+          }),
+        ),
+      ),
+      (
+        "@wasm.simd.f64x2.promote_low_f32x4",
+        Primitive1(
+          WasmUnaryV128({
+            wasm_op: Op_promote_low_vec_f32x4_to_vec_f64x2,
+            arg_type: Wasm_vec128,
+            ret_type: Wasm_vec128,
+          }),
+        ),
+      ),
       ("@wasm.fromGrain", Primitive1(WasmFromGrain)),
       ("@wasm.toGrain", Primitive1(WasmToGrain)),
       ("@wasm.memory_grow", Primitive1(WasmMemoryGrow)),
       ("@wasm.memory_size", Primitive0(WasmMemorySize)),
       ("@wasm.memory_copy", PrimitiveN(WasmMemoryCopy)),
       ("@wasm.memory_fill", PrimitiveN(WasmMemoryFill)),
-      ("@wasm.memory_compare", PrimitiveN(WasmMemoryCompare)),
       ("@wasm.ref_array_len", Primitive1(WasmRefArrayLen)),
       (
         "@wasm.ref_array_i8_get_s",
@@ -1623,6 +3739,72 @@ let prim_map =
     ]),
   );
 
+type immediate_argument =
+  | Literal
+  | LaneIndex(int)
+  | LaneValue({bits: int});
+
+let lane_count = wasm_op =>
+  switch (wasm_op) {
+  | Op_extract_lane_s_vec_i8x16
+  | Op_extract_lane_u_vec_i8x16
+  | Op_replace_lane_vec_i8x16
+  | Op_load8_lane_vec128
+  | Op_store8_lane_vec128 => 16
+  | Op_extract_lane_s_vec_i16x8
+  | Op_extract_lane_u_vec_i16x8
+  | Op_replace_lane_vec_i16x8
+  | Op_load16_lane_vec128
+  | Op_store16_lane_vec128 => 8
+  | Op_extract_lane_vec_i32x4
+  | Op_replace_lane_vec_i32x4
+  | Op_extract_lane_vec_f32x4
+  | Op_replace_lane_vec_f32x4
+  | Op_load32_lane_vec128
+  | Op_store32_lane_vec128 => 4
+  | Op_extract_lane_vec_i64x2
+  | Op_replace_lane_vec_i64x2
+  | Op_extract_lane_vec_f64x2
+  | Op_replace_lane_vec_f64x2
+  | Op_load64_lane_vec128
+  | Op_store64_lane_vec128 => 2
+  | _ => failwith("Impossible: not a SIMD lane instruction")
+  };
+
+let literals = count => List.init(count, _ => Some(Literal));
+
+let immediate_arguments =
+  fun
+  | Primitive2(WasmSimdExtract({wasm_op})) => [
+      None,
+      Some(LaneIndex(lane_count(wasm_op))),
+    ]
+  | Primitive2(WasmSimdConstI64x2 | WasmSimdConstF64x2) => literals(2)
+  | PrimitiveN(WasmSimdReplace({wasm_op})) => [
+      None,
+      Some(LaneIndex(lane_count(wasm_op))),
+      None,
+    ]
+  | PrimitiveN(WasmSimdShuffle) => [
+      None,
+      None,
+      ...List.init(16, _ => Some(LaneIndex(32))),
+    ]
+  | PrimitiveN(WasmSimdLoadLane({wasm_op}) | WasmSimdStoreLane({wasm_op})) => [
+      None,
+      None,
+      Some(LaneIndex(lane_count(wasm_op))),
+      None,
+    ]
+  | PrimitiveN(WasmSimdConstI8x16) =>
+    List.init(16, _ => Some(LaneValue({bits: 8})))
+  | PrimitiveN(WasmSimdConstI16x8) =>
+    List.init(8, _ => Some(LaneValue({bits: 16})))
+  | PrimitiveN(WasmSimdConstI32x4 | WasmSimdConstF32x4) => literals(4)
+  | _ => [];
+
+let requires_immediates = primitive => immediate_arguments(primitive) != [];
+
 let active_memory_base = () => {
   switch (Grain_utils.Config.memory_base^) {
   | Some(x) => x
@@ -1666,6 +3848,14 @@ let transl_prim = (env, desc) => {
         ),
         Typecore.prim0_type(p),
       )
+    | Primitive2(p) when requires_immediates(prim) => (
+        Expression.constant(~loc, ~core_loc, PConstVoid),
+        Typecore.prim2_type(p),
+      )
+    | PrimitiveN(p) when requires_immediates(prim) => (
+        Expression.constant(~loc, ~core_loc, PConstVoid),
+        Typecore.primn_type(p),
+      )
     | Primitive1(BuiltinId as p) =>
       // This primitive must always be inlined, so we do not generate a lambda
       (
@@ -1697,9 +3887,10 @@ let transl_prim = (env, desc) => {
         | WasmStoreI64(_)
         | WasmStoreF32
         | WasmStoreF64
+        | WasmStoreV128
         | WasmMemoryCopy
         | WasmMemoryFill
-        | WasmMemoryCompare
+        | WasmTernaryV128(_)
         | WasmRefArraySet(_) => (
             [lambda_arg(pat_a), lambda_arg(pat_b), lambda_arg(pat_c)],
             [id_a, id_b, id_c],
@@ -1727,6 +3918,15 @@ let transl_prim = (env, desc) => {
             [lambda_arg(pat_a), lambda_arg(pat_b), lambda_arg(pat_c)],
             [id_a, id_b, id_c],
           )
+        | WasmSimdReplace(_)
+        | WasmSimdShuffle
+        | WasmSimdLoadLane(_)
+        | WasmSimdStoreLane(_)
+        | WasmSimdConstI8x16
+        | WasmSimdConstI16x8
+        | WasmSimdConstI32x4
+        | WasmSimdConstF32x4 =>
+          failwith("Impossible: primitive with immediates has no wrapper")
         | AllocateAdt => (
             [
               lambda_arg(pat_a),

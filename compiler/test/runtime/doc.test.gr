@@ -1,6 +1,6 @@
 module DocTest
 
-from "runtime/doc" include Doc
+from "@runtime/doc" include Doc
 
 // Regression test of engine mode behavior
 let makeTestTree = kind => {

@@ -63,6 +63,14 @@ Returns:
 | -------- | -------------------------------------------- |
 | `String` | The string representation of the Grain value |
 
+### String.**printString**
+
+```grain
+printString: (str: String, ?suffix: String) => Void
+```
+
+Prints a raw string to the console.
+
 ### String.**print**
 
 <details>

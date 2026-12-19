@@ -1,8 +1,8 @@
 module PriorityQueueTest
 
-from "priorityqueue" include PriorityQueue
-from "list" include List
-from "array" include Array
+from "@std/priorityqueue" include PriorityQueue
+from "@std/list" include List
+from "@std/array" include Array
 
 // formatter-ignore
 let lotsOfVals = [>

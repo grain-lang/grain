@@ -16,6 +16,10 @@ type item =
 
 type error =
   | WasmOutsideUnsafe
+  | PrimitiveNotCalledDirectly(string)
+  | ImmediateNotLiteral
+  | LaneIndexOutOfRange(int)
+  | LaneValueOutOfRange(int)
   | EscapedType(item, string)
   | EscapedModuleType(item, string, string);
 exception Error(Location.t, error);
@@ -25,7 +29,12 @@ let wasm_unsafe_types = [
   Builtin_types.path_wasmi64,
   Builtin_types.path_wasmf32,
   Builtin_types.path_wasmf64,
+  Builtin_types.path_wasmv128,
   Builtin_types.path_wasmref,
+  Builtin_types.path_runtime_tuple_ref,
+  Builtin_types.path_runtime_array_ref,
+  Builtin_types.path_runtime_string_ref,
+  Builtin_types.path_runtime_bytes_ref,
 ];
 
 let rec exp_is_wasm_unsafe = ({exp_type}) => {
@@ -58,8 +67,13 @@ let rec resolve_unsafe_type = ({exp_type}) => {
       | t when t == Builtin_types.path_wasmi32 => "I32"
       | t when t == Builtin_types.path_wasmi64 => "I64"
       | t when t == Builtin_types.path_wasmf32 => "F32"
-      | t when t == Builtin_types.path_wasmf64 => "I64"
+      | t when t == Builtin_types.path_wasmf64 => "F64"
+      | t when t == Builtin_types.path_wasmv128 => "V128"
       | t when t == Builtin_types.path_wasmref => "Ref"
+      | t when t == Builtin_types.path_runtime_tuple_ref => "TupleRef"
+      | t when t == Builtin_types.path_runtime_array_ref => "ArrayRef"
+      | t when t == Builtin_types.path_runtime_string_ref => "StringRef"
+      | t when t == Builtin_types.path_runtime_bytes_ref => "BytesRef"
       | _ => failwith("Impossible: type cannot be a wasm unsafe value")
       }
     | TTyLink(t) => type_is_wasm_unsafe(t)
@@ -251,11 +265,62 @@ let (
 let (push_unsafe, pop_unsafe, is_unsafe, reset_unsafe, dump_unsafe) =
   make_bool_stack();
 
+let primitive_immediates = name =>
+  switch (Translprim.PrimMap.find_opt(Translprim.prim_map, name)) {
+  | Some(primitive) => Translprim.immediate_arguments(primitive)
+  | None => []
+  };
+
+let check_immediate = (immediate, {arg_expr: {exp_desc, exp_loc}}) =>
+  switch (immediate, exp_desc) {
+  | (None, _) => ()
+  | (
+      Some(Translprim.Literal),
+      TExpConstant(
+        Const_wasmi32(_) | Const_wasmi64(_) | Const_wasmf32(_) |
+        Const_wasmf64(_),
+      ),
+    ) =>
+    ()
+  | (Some(LaneIndex(lane_count)), TExpConstant(Const_wasmi32(lane))) =>
+    if (lane < 0l || lane >= Int32.of_int(lane_count)) {
+      raise(Error(exp_loc, LaneIndexOutOfRange(lane_count)));
+    }
+  | (Some(LaneValue({bits})), TExpConstant(Const_wasmi32(value))) =>
+    let value = Int32.to_int(value);
+    if (value < - (1 lsl (bits - 1)) || value >= 1 lsl bits) {
+      raise(Error(exp_loc, LaneValueOutOfRange(bits)));
+    };
+  | (Some(_), _) => raise(Error(exp_loc, ImmediateNotLiteral))
+  };
+
+let next_expression_is_direct_call = ref(false);
+
 module WellFormednessArg: TypedtreeIter.IteratorArgument = {
   include TypedtreeIter.DefaultIteratorArgument;
 
   let enter_expression: expression => unit =
     ({exp_desc, exp_loc, exp_attributes} as exp) => {
+      // Check: Primitives with immediate arguments are only called directly
+      let is_direct_call = next_expression_is_direct_call^;
+      next_expression_is_direct_call := false;
+      switch (exp_desc) {
+      | TExpApp(
+          {exp_desc: TExpIdent(_, _, {val_kind: TValPrim(name)})},
+          _,
+          args,
+        ) =>
+        switch (primitive_immediates(name)) {
+        | [] => ()
+        | immediates =>
+          List.iter2(check_immediate, immediates, args);
+          next_expression_is_direct_call := true;
+        }
+      | TExpIdent(path, _, {val_kind: TValPrim(name)})
+          when !is_direct_call && primitive_immediates(name) != [] =>
+        raise(Error(exp_loc, PrimitiveNotCalledDirectly(Path.name(path))))
+      | _ => ()
+      };
       // Check: Avoid using Pervasives equality ops with WasmXX types
       switch (exp_desc) {
       | TExpLet(_) when is_marked_unsafe(exp_attributes) => push_unsafe(true)
@@ -410,7 +475,9 @@ module WellFormednessArg: TypedtreeIter.IteratorArgument = {
 
   let enter_toplevel_stmt = ({ttop_desc, ttop_attributes}) => {
     switch (ttop_desc) {
-    | TTopLet(_) => push_unsafe(is_marked_unsafe(ttop_attributes))
+    | TTopLet(_)
+    | TTopModule(_) when is_marked_unsafe(ttop_attributes) =>
+      push_unsafe(true)
     | _ => ()
     };
   };
@@ -423,14 +490,18 @@ module WellFormednessArg: TypedtreeIter.IteratorArgument = {
     };
   };
 
-  let leave_toplevel_stmt = ({ttop_desc, ttop_env}) => {
+  let leave_toplevel_stmt = ({ttop_desc, ttop_attributes}) => {
     switch (ttop_desc) {
-    | TTopLet(_) => pop_unsafe()
+    | TTopLet(_) when is_marked_unsafe(ttop_attributes) => pop_unsafe()
     | TTopModule({
         tmod_decl: {md_type: TModSignature(signature)},
         tmod_statements,
       }) =>
-      ensure_no_escaped_types(signature, tmod_statements)
+      if (is_marked_unsafe(ttop_attributes)) {
+        pop_unsafe();
+      };
+      ensure_no_escaped_types(signature, tmod_statements);
+    | TTopModule(_) when is_marked_unsafe(ttop_attributes) => pop_unsafe()
     | _ => ()
     };
   };
@@ -443,6 +514,7 @@ module WellFormednessArg: TypedtreeIter.IteratorArgument = {
 module WellFormednessIterator = TypedtreeIter.MakeIterator(WellFormednessArg);
 
 let check_well_formedness = program => {
+  next_expression_is_direct_call := false;
   WellFormednessIterator.iter_typed_program(program);
 };
 
@@ -460,6 +532,22 @@ let report_error = ppf =>
   fun
   | WasmOutsideUnsafe =>
     fprintf(ppf, "Wasm types cannot be used outside of an @unsafe context@.")
+  | PrimitiveNotCalledDirectly(name) =>
+    fprintf(ppf, "%s must be called directly with literal arguments@.", name)
+  | ImmediateNotLiteral => fprintf(ppf, "This argument must be a literal@.")
+  | LaneIndexOutOfRange(lane_count) =>
+    fprintf(
+      ppf,
+      "This lane index must be between 0n and %dn@.",
+      lane_count - 1,
+    )
+  | LaneValueOutOfRange(bits) =>
+    fprintf(
+      ppf,
+      "This lane value must be between %dn and %dn@.",
+      - (1 lsl (bits - 1)),
+      1 lsl bits - 1,
+    )
   | EscapedType(item, ty) =>
     fprintf(
       ppf,

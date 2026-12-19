@@ -14,7 +14,7 @@ functions › func_recursive_closure
                 (immediate_analyses ((last_usage Unknown)))))))))))))
       (stack_size
        ((stack_size_ref 0) (stack_size_i32 0) (stack_size_i64 0)
-        (stack_size_f32 0) (stack_size_f64 0)))
+        (stack_size_f32 0) (stack_size_f64 0) (stack_size_v128 0)))
       (attrs ()))
      ((id ((stamp 1116) (name truc))) (name (truc)) (args (GrainValue))
       (return_type (GrainValue)) (closure ())
@@ -37,7 +37,7 @@ functions › func_recursive_closure
               (immediate_analyses ((last_usage Unknown)))))))))))
       (stack_size
        ((stack_size_ref 1) (stack_size_i32 0) (stack_size_i64 0)
-        (stack_size_f32 0) (stack_size_f64 0)))
+        (stack_size_f32 0) (stack_size_f64 0) (stack_size_v128 0)))
       (attrs ()))
      ((id ((stamp 1145) (name func))) (name ())
       (args (GrainValue GrainValue)) (return_type (GrainValue)) (closure (1))
@@ -55,7 +55,7 @@ functions › func_recursive_closure
               (immediate_analyses ((last_usage Unknown)))))))))))
       (stack_size
        ((stack_size_ref 0) (stack_size_i32 0) (stack_size_i64 0)
-        (stack_size_f32 0) (stack_size_f64 0)))
+        (stack_size_f32 0) (stack_size_f64 0) (stack_size_v128 0)))
       (attrs ()))
      ((id ((stamp 1117) (name foo))) (name ()) (args (GrainValue GrainValue))
       (return_type (GrainValue)) (closure ())
@@ -167,7 +167,7 @@ functions › func_recursive_closure
                       (immediate_analyses ((last_usage Unknown)))))))))))))))))))
       (stack_size
        ((stack_size_ref 5) (stack_size_i32 0) (stack_size_i64 0)
-        (stack_size_f32 0) (stack_size_f64 0)))
+        (stack_size_f32 0) (stack_size_f64 0) (stack_size_v128 0)))
       (attrs ()))
      ((id ((stamp 1120) (name bar))) (name ()) (args (GrainValue GrainValue))
       (return_type (GrainValue)) (closure (2))
@@ -209,34 +209,34 @@ functions › func_recursive_closure
               (immediate_analyses ((last_usage Unknown)))))))))))
       (stack_size
        ((stack_size_ref 2) (stack_size_i32 0) (stack_size_i64 0)
-        (stack_size_f32 0) (stack_size_f64 0)))
+        (stack_size_f32 0) (stack_size_f64 0) (stack_size_v128 0)))
       (attrs ()))))
    (imports
-    (((mimp_id ((stamp 1137) (name -))) (mimp_mod pervasives.gr)
+    (((mimp_id ((stamp 1137) (name -))) (mimp_mod @std/pervasives.gr)
       (mimp_name -)
       (mimp_type
        (MFuncImport (GrainValue (WasmValue WasmRef) (WasmValue WasmRef))
         ((WasmValue WasmRef))))
       (mimp_kind MImportGrain) (mimp_setup MSetupNone) (mimp_used true))
-     ((mimp_id ((stamp 1137) (name -))) (mimp_mod pervasives.gr)
+     ((mimp_id ((stamp 1137) (name -))) (mimp_mod @std/pervasives.gr)
       (mimp_name -) (mimp_type (MGlobalImport GrainValue true))
       (mimp_kind MImportGrain) (mimp_setup MCallGetter) (mimp_used true))
-     ((mimp_id ((stamp 1132) (name ==))) (mimp_mod pervasives.gr)
+     ((mimp_id ((stamp 1132) (name ==))) (mimp_mod @std/pervasives.gr)
       (mimp_name ==)
       (mimp_type
        (MFuncImport (GrainValue (WasmValue WasmRef) (WasmValue WasmRef))
         ((WasmValue WasmRef))))
       (mimp_kind MImportGrain) (mimp_setup MSetupNone) (mimp_used true))
-     ((mimp_id ((stamp 1132) (name ==))) (mimp_mod pervasives.gr)
+     ((mimp_id ((stamp 1132) (name ==))) (mimp_mod @std/pervasives.gr)
       (mimp_name ==) (mimp_type (MGlobalImport GrainValue true))
       (mimp_kind MImportGrain) (mimp_setup MCallGetter) (mimp_used true))
-     ((mimp_id ((stamp 1122) (name +))) (mimp_mod pervasives.gr)
+     ((mimp_id ((stamp 1122) (name +))) (mimp_mod @std/pervasives.gr)
       (mimp_name +)
       (mimp_type
        (MFuncImport (GrainValue (WasmValue WasmRef) (WasmValue WasmRef))
         ((WasmValue WasmRef))))
       (mimp_kind MImportGrain) (mimp_setup MSetupNone) (mimp_used true))
-     ((mimp_id ((stamp 1122) (name +))) (mimp_mod pervasives.gr)
+     ((mimp_id ((stamp 1122) (name +))) (mimp_mod @std/pervasives.gr)
       (mimp_name +) (mimp_type (MGlobalImport GrainValue true))
       (mimp_kind MImportGrain) (mimp_setup MCallGetter) (mimp_used true))))
    (exports
@@ -267,7 +267,7 @@ functions › func_recursive_closure
         (func_type (() (GrainValue))) (args ()))))))
    (main_body_stack_size
     ((stack_size_ref 0) (stack_size_i32 0) (stack_size_i64 0)
-     (stack_size_f32 0) (stack_size_f64 0)))
+     (stack_size_f32 0) (stack_size_f64 0) (stack_size_v128 0)))
    (globals
     (((id ((stamp 1116) (name truc))) (mutable_ true)
       (allocation_type GrainValue) (initial_value ()))

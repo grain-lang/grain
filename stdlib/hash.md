@@ -10,7 +10,7 @@ No other changes yet.
 </details>
 
 ```grain
-from "hash" include Hash
+from "@std/hash" include Hash
 ```
 
 ```grain

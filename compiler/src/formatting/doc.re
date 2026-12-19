@@ -291,6 +291,99 @@ let concat_map = (~sep, ~lead, ~trail, ~f: (~final: bool, 'a) => t, l) => {
   };
 };
 
+/** Flattens the contents of a document for the tabulation process. */
+let rec flatten_for_tabulation = doc =>
+  switch (doc) {
+  | Empty
+  | GroupBreaker => empty
+  | String(_)
+  | Blank(_) => doc
+  | Hardline(_) => failwith("Tabulated cells cannot contain hardlines")
+  | BreakHint({doc})
+  | IfBroken({flat: doc})
+  | Indent({doc})
+  | Group({doc}) => flatten_for_tabulation(doc)
+  | Concat({left, right}) =>
+    flatten_for_tabulation(left) ++ flatten_for_tabulation(right)
+  };
+
+/**
+ * Tabulates a table of rows and columns, creating equally spaced cells, by padding to the right of each cell.
+ *
+ * Soft breaks are flattened, and hardlines are rejected.
+ * All rows must have the same number of cells.
+ * Padding is added to the right of each cell to align columns.
+ */
+let tabulate =
+    (
+      ~min_column_width=0,
+      ~row_prefix=empty,
+      ~column_separator=space,
+      ~row_suffix=empty,
+      ~padding_char=(row_index, column_index) => ' ',
+      rows,
+    ) => {
+  switch (rows) {
+  | [] => empty
+  | [first_row, ..._] =>
+    let column_count = List.length(first_row);
+    let rows =
+      List.map(
+        row => {
+          if (List.length(row) != column_count) {
+            failwith(
+              "Doc.tabulate: all rows must have the same number of cells",
+            );
+          };
+          List.map(flatten_for_tabulation, row);
+        },
+        rows,
+      );
+
+    let initial_widths = List.map(_ => max(min_column_width, 0), first_row);
+    let column_widths =
+      List.fold_left(
+        (widths, row) =>
+          List.map2(
+            (width, cell) => max(width, width_value(flat_width(cell))),
+            widths,
+            row,
+          ),
+        initial_widths,
+        rows,
+      );
+
+    let emit_row = (row_index, row) =>
+      row_prefix
+      ++ concat_map(
+           ~lead=cell => empty,
+           ~sep=(previous, next) => column_separator,
+           ~trail=cell => empty,
+           ~f=
+             (~final, (index, (width, cell))) =>
+               cell
+               ++ string(
+                    String.make(
+                      width - width_value(flat_width(cell)),
+                      padding_char(row_index, index),
+                    ),
+                  ),
+           List.mapi(
+             (index, (width, cell)) => (index, (width, cell)),
+             List.combine(column_widths, row),
+           ),
+         )
+      ++ row_suffix;
+    concat_map(
+      ~lead=first => empty,
+      ~sep=(previous, next) => hardline,
+      ~trail=last => empty,
+      ~f=(~final, (row_index, row)) => emit_row(row_index, row),
+      List.mapi((row_index, row) => (row_index, row), rows),
+    );
+  };
+};
+
 let parens = (~wrap=doc => group(doc), doc) =>
   wrap(string("(") ++ doc ++ string(")"));
 let braces = (~wrap=doc => group(doc), doc) =>

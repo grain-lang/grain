@@ -57,4 +57,6 @@ describe("formatter", ({test, testSkip}) => {
   assertFormatOutput("grouped_expr", "grouped_expr");
   assertFormatOutput("early_return", "early_return");
   assertFormatOutput("empty", "empty");
+  // TODO(#2434): This test serves no purpose once we drop legacy stdlib handling support.
+  assertFormatOutput("stdlib", "stdlib");
 });

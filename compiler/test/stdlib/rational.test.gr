@@ -1,6 +1,6 @@
 module RationalTest
 
-from "rational" include Rational
+from "@std/rational" include Rational
 use Rational.{
   fromNumber,
   toNumber,
@@ -22,6 +22,10 @@ assert fromNumber(1/2) == 1/2r
 assert fromNumber(0) == 0/1r
 assert fromNumber(1/1) == 1/1r
 assert fromNumber(-1) == -1/1r
+assert fromNumber(5000000000) == 5000000000/1r
+assert fromNumber(-5000000000) == -5000000000/1r
+assert toNumber(fromNumber(9223372036854775807)) == 9223372036854775807
+assert toNumber(fromNumber(-9223372036854775808)) == -9223372036854775808
 
 // Rational.toNumber
 assert toNumber(1/2r) == 1/2

@@ -130,6 +130,11 @@ describe("basic functionality", ({test, testSkip}) => {
     "Division by zero",
   );
   assertRunError("modulo_by_zero", "9 % 0", "Modulo by zero");
+  assertRunError(
+    "modulo_by_zero_bigint",
+    "100000000000000000000000 % 0",
+    "Modulo by zero",
+  );
   assertSnapshot("division1", "5 / 2");
   assertSnapshot("modulo1", "-17 % 4");
   assertSnapshot("modulo2", "17 % -4");
@@ -317,7 +322,9 @@ describe("basic functionality", ({test, testSkip}) => {
 
           type Über = Number
         |},
+        (~content_hash) =>
         {
+          content_hash,
           attributes: [],
           module_name: Location.mknoloc("Test"),
           statements: [
@@ -407,7 +414,7 @@ describe("basic functionality", ({test, testSkip}) => {
           comments: [],
           prog_loc: Location.dummy_loc,
           prog_core_loc: Location.dummy_loc,
-        },
+        }
       )
     )
   );
@@ -570,6 +577,6 @@ describe("basic functionality", ({test, testSkip}) => {
     ~config_fn=smallestFileConfig,
     "smallest_grain_program",
     "",
-    410,
+    325,
   );
 });

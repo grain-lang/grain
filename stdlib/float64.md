@@ -10,7 +10,7 @@ No other changes yet.
 </details>
 
 ```grain
-from "float64" include Float64
+from "@std/float64" include Float64
 ```
 
 ```grain

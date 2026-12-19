@@ -1,19 +1,19 @@
 /**
  * This module is automatically imported into every Grain program. You can think of it as the global environment. Although it is automatically imported, it can still be imported manually.
  *
- * @example from "pervasives" include Pervasives
+ * @example from "@std/pervasives" include Pervasives
  *
  * @since v0.1.0
  */
 @noPervasives
 module Pervasives
 
-from "runtime/exception" include Exception
-from "runtime/equal" include Equal
+from "@runtime/exception" include Exception
+from "@runtime/equal" include Equal
 use Equal.{ equal as (==) }
-from "runtime/compare" include Compare
+from "@runtime/compare" include Compare
 use Compare.{ compare }
-from "runtime/numbers" include Numbers
+from "@runtime/numbers" include Numbers
 use Numbers.{
   incr,
   decr,
@@ -35,7 +35,7 @@ use Numbers.{
   (>>>),
   (>>),
 }
-from "runtime/string" include String
+from "@runtime/string" include String
 use String.{ toString, print, concat as (++) }
 
 /**
@@ -230,21 +230,17 @@ provide primitive unbox = "@unbox"
 
 // Setup exception printing
 primitive elideTypeInfo = "@meta.elide_type_info"
-@unsafe
-let setupExceptions = () => {
-  Exception.registerPrinter(e => {
-    match (e) {
-      Failure(msg) => Some("Failure: " ++ msg),
-      InvalidArgument(msg) => Some("Invalid argument: " ++ msg),
-      _ => None,
-    }
-  })
 
-  // If type information is elided, remove dependency on toString as
-  // it will have no effect on exceptions
-  if (!elideTypeInfo) {
-    Exception.registerBasePrinter(e => toString(e))
+Exception.registerPrinter(e => {
+  match (e) {
+    Failure(msg) => Some("Failure: " ++ msg),
+    InvalidArgument(msg) => Some("Invalid argument: " ++ msg),
+    _ => None,
   }
-}
+})
 
-setupExceptions()
+// If type information is elided, remove dependency on toString as
+// it will have no effect on exceptions
+if (!elideTypeInfo) {
+  Exception.registerBasePrinter(e => toString(e))
+}

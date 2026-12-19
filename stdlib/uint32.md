@@ -10,7 +10,7 @@ No other changes yet.
 </details>
 
 ```grain
-from "uint32" include Uint32
+from "@std/uint32" include Uint32
 ```
 
 ## Values

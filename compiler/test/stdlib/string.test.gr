@@ -1,9 +1,9 @@
 module StringTest
 
-from "string" include String
-from "char" include Char
-from "array" include Array
-from "bytes" include Bytes
+from "@std/string" include String
+from "@std/char" include Char
+from "@std/array" include Array
+from "@std/bytes" include Bytes
 
 let fox = "The quick brown fox jumps over the lazy dog."
 let emojis =

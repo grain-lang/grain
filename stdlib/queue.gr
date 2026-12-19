@@ -5,7 +5,7 @@
  * The default implementation is mutable, but an immutable queue
  * implementation is available in the `Immutable` submodule.
  *
- * @example from "queue" include Queue
+ * @example from "@std/queue" include Queue
  *
  * @example
  * let queue = Queue.fromList([0, 1])
@@ -18,8 +18,8 @@
  */
 module Queue
 
-from "list" include List
-from "array" include Array
+from "@std/list" include List
+from "@std/array" include Array
 
 /**
  * A mutable FIFO (first-in-first-out) data structure.

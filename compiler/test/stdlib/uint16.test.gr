@@ -1,6 +1,6 @@
 module Uint16Test
 
-from "uint16" include Uint16
+from "@std/uint16" include Uint16
 use Uint16.{
   fromNumber,
   toNumber,

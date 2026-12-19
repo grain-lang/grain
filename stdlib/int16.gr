@@ -1,6 +1,6 @@
 /**
  * Utilities for working with the Int16 type.
- * @example from "int16" include Int16
+ * @example from "@std/int16" include Int16
  *
  * @example 1S
  * @example -1S
@@ -9,7 +9,7 @@
  */
 module Int16
 
-from "runtime/unsafe/wasmi32" include WasmI32
+from "@runtime/unsafe/wasmi32" include WasmI32
 use WasmI32.{
   (+),
   (-),
@@ -27,13 +27,13 @@ use WasmI32.{
   (>),
   (>=),
 }
-from "runtime/exception" include Exception
-from "runtime/numbers" include Numbers
+from "@runtime/exception" include Exception
+from "@runtime/numbers" include Numbers
 use Numbers.{
   coerceNumberToInt16 as fromNumber,
   coerceInt16ToNumber as toNumber,
 }
-from "runtime/dataStructures" include DataStructures
+from "@runtime/unsafe/dataStructures" include DataStructures
 use DataStructures.{ untagUint16, tagInt16, untagInt16 }
 
 provide { fromNumber, toNumber }
@@ -165,9 +165,7 @@ provide let (*) = (x: Int16, y: Int16) => {
 provide let (/) = (x: Int16, y: Int16) => {
   let x = untagInt16(x)
   let y = untagInt16(y)
-  // No need to re-sign-extend
-  let val = x / y
-  tagInt16(val)
+  tagInt16(WasmI32.extendS16(x / y))
 }
 
 /**

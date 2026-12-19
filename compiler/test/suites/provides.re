@@ -13,6 +13,7 @@ describe("provides", ({test, testSkip}) => {
   let assertRun = makeRunner(test_or_skip);
   let assertFileRun = makeFileRunner(test_or_skip);
   let assertRunError = makeErrorRunner(test_or_skip);
+  let assertExportsRun = makeExportRunner(test_or_skip);
   let assertHasWasmExport =
       (~use_start_section=false, name, prog, expectedExports) => {
     test(
@@ -254,6 +255,27 @@ describe("provides", ({test, testSkip}) => {
     "provide_from_import_with_rebind",
     "module Test; from \"test-libs/provideAll\" include ProvideAll; use ProvideAll.*; provide let z = y",
     [("z", Wasm_utils.WasmFunction)],
+  );
+  let provided_functions = {|
+    provide let elided = () => print("elided")
+    provide let withClosure = () => print("withClosure")
+    let call = f => f()
+    call(withClosure)
+    let make = message => () => print(message)
+    provide let captured = make("captured")
+  |};
+  assertExportsRun(
+    "provided_functions_called_from_host",
+    provided_functions,
+    ["elided", "withClosure", "captured"],
+    "withClosure\nelided\nwithClosure\ncaptured\n",
+  );
+  assertExportsRun(
+    "provided_functions_called_from_host_release",
+    ~config_fn=() => Config.profile := Config.Release,
+    provided_functions,
+    ["elided", "withClosure", "captured"],
+    "withClosure\nelided\nwithClosure\ncaptured\n",
   );
   assertFileRun(
     "issue_1886_type_reprovided_unify",

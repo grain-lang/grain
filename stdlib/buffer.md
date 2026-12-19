@@ -12,7 +12,7 @@ No other changes yet.
 </details>
 
 ```grain
-from "buffer" include Buffer
+from "@std/buffer" include Buffer
 ```
 
 ```grain

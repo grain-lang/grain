@@ -11,7 +11,9 @@ describe("blocks", ({test}) => {
       assertParse(
         "block_parse_lone_no_args_enum",
         "module Test; { Foo }",
+        (~content_hash) =>
         {
+          content_hash,
           attributes: [],
           module_name: Location.mknoloc("Test"),
           statements: [
@@ -36,7 +38,7 @@ describe("blocks", ({test}) => {
           comments: [],
           prog_loc: Location.dummy_loc,
           prog_core_loc: Location.dummy_loc,
-        },
+        }
       )
     )
   );

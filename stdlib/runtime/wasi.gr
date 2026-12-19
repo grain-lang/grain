@@ -1,10 +1,10 @@
 module Wasi
 
-from "runtime/unsafe/wasmi32" include WasmI32
-from "exception" include Exception
-from "runtime/string" include String
+from "@runtime/unsafe/wasmi32" include WasmI32
+from "@std/exception" include Exception
+from "@runtime/string" include String
 use String.{ concat as (++), toString }
-from "runtime/dataStructures" include DataStructures
+from "@runtime/unsafe/dataStructures" include DataStructures
 use DataStructures.{ untagSimpleNumber }
 
 // env
@@ -22,6 +22,10 @@ provide foreign wasm proc_exit: WasmI32 => Void from "wasi_snapshot_preview1"
 provide foreign wasm proc_raise:
   WasmI32 => WasmI32 from "wasi_snapshot_preview1"
 provide foreign wasm sched_yield: () => WasmI32 from "wasi_snapshot_preview1"
+
+// events
+provide foreign wasm poll_oneoff:
+  (WasmI32, WasmI32, WasmI32, WasmI32) => WasmI32 from "wasi_snapshot_preview1"
 
 // random
 provide foreign wasm random_get:
@@ -156,6 +160,14 @@ provide let _FDFLAG_NONBLOCK = 4n
 provide let _FDFLAG_RSYNC = 8n
 @unsafe
 provide let _FDFLAG_SYNC = 16n
+
+// subclock flags
+@unsafe
+provide let _SUBCLOCK_FLAG_CLOCK_ABSTIME = 1n
+
+// event read/write flags
+@unsafe
+provide let _EVENT_FD_READWRITE_HANGUP = 1n
 
 // whence
 @unsafe

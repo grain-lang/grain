@@ -1,6 +1,6 @@
 module NestedModules
 
-from "list" include List
+from "@std/list" include List
 from "./modules/provideIncludedModule.gr" include ProvideIncludedModule as Deep
 
 module Foo {

@@ -1,6 +1,6 @@
 module ResultTest
 
-from "result" include Result
+from "@std/result" include Result
 
 // isOk
 assert Result.isOk(Ok(1)) == true

@@ -1,6 +1,6 @@
 module Int64Test
 
-from "int64" include Int64
+from "@std/int64" include Int64
 use Int64.*
 
 // Suppress warnings about using `fromNumber` on constants, since that's what we want to test.
@@ -61,6 +61,27 @@ assert popcnt(0b1100110011L) == 6L
 assert rotl(0b11L, 3L) == 0b11000L
 assert rotr(0b110000L, 3L) == 0b110L
 
+assert 7L % 3L == 1L
+assert -7L % 3L == 2L
+assert 7L % -3L == -2L
+assert -7L % -3L == -1L
+assert 6L % -3L == 0L
+assert -6L % 3L == 0L
+assert 0L % -3L == 0L
+assert -9223372036854775808L % 3L == 1L
+assert -9223372036854775808L % -3L == -2L
+assert -9223372036854775808L % 1L == 0L
+assert -9223372036854775808L % -1L == 0L
+assert -9223372036854775808L % 9223372036854775807L == 9223372036854775806L
+assert -9223372036854775808L % -9223372036854775808L == 0L
+assert 9223372036854775807L % -9223372036854775808L == -1L
+assert 5L % -9223372036854775808L == -9223372036854775803L
+assert -5L % -9223372036854775808L == -5L
+assert 0L % -9223372036854775808L == 0L
+assert 9223372036854775807L % -1L == 0L
+assert 9223372036854775807L % -2L == -1L
+assert -9223372036854775807L % 9223372036854775807L == 0L
+
 assert 5L == 5L
 assert !(5L == 55L)
 assert 5L != 55L
@@ -100,3 +121,6 @@ assert 300L ** 1L == 300L
 assert -1L ** 1L == -1L
 assert -2L ** 1L == -2L
 assert -300L ** 1L == -300L
+
+assert -9223372036854775808L / -1L == -9223372036854775808L
+assert 7L / -1L == -7L

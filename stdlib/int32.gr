@@ -1,7 +1,7 @@
 /**
  * Utilities for working with the Int32 type.
  *
- * @example from "int32" include Int32
+ * @example from "@std/int32" include Int32
  *
  * @example 1l
  * @example -1l
@@ -10,7 +10,7 @@
  */
 module Int32
 
-from "runtime/unsafe/wasmi32" include WasmI32
+from "@runtime/unsafe/wasmi32" include WasmI32
 use WasmI32.{
   (+),
   (-),
@@ -28,9 +28,9 @@ use WasmI32.{
   (>),
   (>=),
 }
-from "runtime/exception" include Exception
-from "runtime/unsafe/conv" include Conv
-from "runtime/numbers" include Numbers
+from "@runtime/unsafe/dataStructures" include DataStructures as DS
+from "@runtime/exception" include Exception
+from "@runtime/numbers" include Numbers
 use Numbers.{
   coerceNumberToInt32 as fromNumber,
   coerceInt32ToNumber as toNumber,
@@ -50,8 +50,8 @@ provide { fromNumber, toNumber }
  */
 @unsafe
 provide let fromUint32 = (number: Uint32) => {
-  let value = Conv.fromUint32(number)
-  Conv.toInt32(value)
+  let value = DS.Uint32.fromUint32(number)
+  DS.Int32.toInt32(value)
 }
 
 /**
@@ -67,9 +67,9 @@ provide let fromUint32 = (number: Uint32) => {
  */
 @unsafe
 provide let reinterpretFloat32 = (value: Float32) => {
-  let value = Conv.fromFloat32(value)
+  let value = DS.Float32.fromFloat32(value)
   let value = WasmI32.reinterpretF32(value)
-  Conv.toInt32(value)
+  DS.Int32.toInt32(value)
 }
 
 /**
@@ -85,8 +85,8 @@ provide let reinterpretFloat32 = (value: Float32) => {
  */
 @unsafe
 provide let incr = (value: Int32) => {
-  let value = Conv.fromInt32(value)
-  Conv.toInt32(value + 1n)
+  let value = DS.Int32.fromInt32(value)
+  DS.Int32.toInt32(value + 1n)
 }
 
 /**
@@ -102,8 +102,8 @@ provide let incr = (value: Int32) => {
  */
 @unsafe
 provide let decr = (value: Int32) => {
-  let value = Conv.fromInt32(value)
-  Conv.toInt32(value - 1n)
+  let value = DS.Int32.fromInt32(value)
+  DS.Int32.toInt32(value - 1n)
 }
 
 /**
@@ -122,9 +122,9 @@ provide let decr = (value: Int32) => {
  */
 @unsafe
 provide let (+) = (x: Int32, y: Int32) => {
-  let xv = Conv.fromInt32(x)
-  let yv = Conv.fromInt32(y)
-  Conv.toInt32(xv + yv)
+  let xv = DS.Int32.fromInt32(x)
+  let yv = DS.Int32.fromInt32(y)
+  DS.Int32.toInt32(xv + yv)
 }
 
 /**
@@ -143,9 +143,9 @@ provide let (+) = (x: Int32, y: Int32) => {
  */
 @unsafe
 provide let (-) = (x: Int32, y: Int32) => {
-  let xv = Conv.fromInt32(x)
-  let yv = Conv.fromInt32(y)
-  Conv.toInt32(xv - yv)
+  let xv = DS.Int32.fromInt32(x)
+  let yv = DS.Int32.fromInt32(y)
+  DS.Int32.toInt32(xv - yv)
 }
 
 /**
@@ -164,9 +164,9 @@ provide let (-) = (x: Int32, y: Int32) => {
  */
 @unsafe
 provide let (*) = (x: Int32, y: Int32) => {
-  let xv = Conv.fromInt32(x)
-  let yv = Conv.fromInt32(y)
-  Conv.toInt32(xv * yv)
+  let xv = DS.Int32.fromInt32(x)
+  let yv = DS.Int32.fromInt32(y)
+  DS.Int32.toInt32(xv * yv)
 }
 
 /**
@@ -176,18 +176,30 @@ provide let (*) = (x: Int32, y: Int32) => {
  * @param y: The second operand
  * @returns The quotient of its operands
  *
+ * @throws DivisionByZero: When `y` is zero
+ *
  * @example
  * use Int32.{ (/) }
  * assert 8l / 2l == 4l
  *
  * @since v0.6.0
  * @history v0.2.0: Originally named `div`
+ * @history v0.8.0: Dividing the minimum `Int32` by -1 now wraps instead of trapping on overflow
+ * @history v0.8.0: Dividing by zero now throws `DivisionByZero` instead of trapping
  */
 @unsafe
 provide let (/) = (x: Int32, y: Int32) => {
-  let xv = Conv.fromInt32(x)
-  let yv = Conv.fromInt32(y)
-  Conv.toInt32(xv / yv)
+  use WasmI32.{ (-) }
+  let xv = DS.Int32.fromInt32(x)
+  let yv = DS.Int32.fromInt32(y)
+
+  if (WasmI32.eqz(yv)) {
+    throw Exception.DivisionByZero
+  }
+
+  // Wasm traps on division overflow, which only happens when dividing by -1
+  let quotient = if (yv == -1n) 0n - xv else xv / yv
+  DS.Int32.toInt32(quotient)
 }
 
 /**
@@ -203,16 +215,9 @@ provide let (/) = (x: Int32, y: Int32) => {
  */
 @unsafe
 provide let rem = (x: Int32, y: Int32) => {
-  let xv = Conv.fromInt32(x)
-  let yv = Conv.fromInt32(y)
-  Conv.toInt32(WasmI32.remS(xv, yv))
-}
-
-@unsafe
-let abs = n => {
-  use WasmI32.{ (-) }
-  let mask = n >> 31n
-  (n ^ mask) - mask
+  let xv = DS.Int32.fromInt32(x)
+  let yv = DS.Int32.fromInt32(y)
+  DS.Int32.toInt32(WasmI32.remS(xv, yv))
 }
 
 /**
@@ -234,22 +239,19 @@ let abs = n => {
  */
 @unsafe
 provide let (%) = (x: Int32, y: Int32) => {
-  use WasmI32.{ (-) }
-  let xval = Conv.fromInt32(x)
-  let yval = Conv.fromInt32(y)
+  use WasmI32.{ (+) }
+  let xval = DS.Int32.fromInt32(x)
+  let yval = DS.Int32.fromInt32(y)
 
   if (WasmI32.eqz(yval)) {
     throw Exception.ModuloByZero
   }
 
-  if ((xval ^ yval) < 0n) {
-    let xabs = abs(xval)
-    let yabs = abs(yval)
-    let mval = WasmI32.remS(xabs, yabs)
-    let mres = yabs - mval
-    Conv.toInt32(if (mval != 0n) (if (yval < 0n) 0n - mres else mres) else 0n)
+  let remainder = WasmI32.remS(xval, yval)
+  if (remainder != 0n && (remainder ^ yval) < 0n) {
+    DS.Int32.toInt32(remainder + yval)
   } else {
-    Conv.toInt32(WasmI32.remS(xval, yval))
+    DS.Int32.toInt32(remainder)
   }
 }
 
@@ -267,9 +269,9 @@ provide let (%) = (x: Int32, y: Int32) => {
  */
 @unsafe
 provide let rotl = (value: Int32, amount: Int32) => {
-  let value = Conv.fromInt32(value)
-  let amount = Conv.fromInt32(amount)
-  Conv.toInt32(WasmI32.rotl(value, amount))
+  let value = DS.Int32.fromInt32(value)
+  let amount = DS.Int32.fromInt32(amount)
+  DS.Int32.toInt32(WasmI32.rotl(value, amount))
 }
 
 /**
@@ -286,9 +288,9 @@ provide let rotl = (value: Int32, amount: Int32) => {
  */
 @unsafe
 provide let rotr = (value: Int32, amount: Int32) => {
-  let value = Conv.fromInt32(value)
-  let amount = Conv.fromInt32(amount)
-  Conv.toInt32(WasmI32.rotr(value, amount))
+  let value = DS.Int32.fromInt32(value)
+  let amount = DS.Int32.fromInt32(amount)
+  DS.Int32.toInt32(WasmI32.rotr(value, amount))
 }
 
 /**
@@ -307,9 +309,9 @@ provide let rotr = (value: Int32, amount: Int32) => {
  */
 @unsafe
 provide let (<<) = (value: Int32, amount: Int32) => {
-  let value = Conv.fromInt32(value)
-  let amount = Conv.fromInt32(amount)
-  Conv.toInt32(value << amount)
+  let value = DS.Int32.fromInt32(value)
+  let amount = DS.Int32.fromInt32(amount)
+  DS.Int32.toInt32(value << amount)
 }
 
 /**
@@ -328,9 +330,9 @@ provide let (<<) = (value: Int32, amount: Int32) => {
  */
 @unsafe
 provide let (>>) = (value: Int32, amount: Int32) => {
-  let value = Conv.fromInt32(value)
-  let amount = Conv.fromInt32(amount)
-  Conv.toInt32(value >> amount)
+  let value = DS.Int32.fromInt32(value)
+  let amount = DS.Int32.fromInt32(amount)
+  DS.Int32.toInt32(value >> amount)
 }
 
 /**
@@ -349,8 +351,8 @@ provide let (>>) = (value: Int32, amount: Int32) => {
  */
 @unsafe
 provide let (==) = (x: Int32, y: Int32) => {
-  let xv = Conv.fromInt32(x)
-  let yv = Conv.fromInt32(y)
+  let xv = DS.Int32.fromInt32(x)
+  let yv = DS.Int32.fromInt32(y)
   xv == yv
 }
 
@@ -370,8 +372,8 @@ provide let (==) = (x: Int32, y: Int32) => {
  */
 @unsafe
 provide let (!=) = (x: Int32, y: Int32) => {
-  let xv = Conv.fromInt32(x)
-  let yv = Conv.fromInt32(y)
+  let xv = DS.Int32.fromInt32(x)
+  let yv = DS.Int32.fromInt32(y)
   xv != yv
 }
 
@@ -388,7 +390,7 @@ provide let (!=) = (x: Int32, y: Int32) => {
  */
 @unsafe
 provide let eqz = (value: Int32) => {
-  let value = Conv.fromInt32(value)
+  let value = DS.Int32.fromInt32(value)
   WasmI32.eqz(value)
 }
 
@@ -408,8 +410,8 @@ provide let eqz = (value: Int32) => {
  */
 @unsafe
 provide let (<) = (x: Int32, y: Int32) => {
-  let xv = Conv.fromInt32(x)
-  let yv = Conv.fromInt32(y)
+  let xv = DS.Int32.fromInt32(x)
+  let yv = DS.Int32.fromInt32(y)
   xv < yv
 }
 
@@ -429,8 +431,8 @@ provide let (<) = (x: Int32, y: Int32) => {
  */
 @unsafe
 provide let (>) = (x: Int32, y: Int32) => {
-  let xv = Conv.fromInt32(x)
-  let yv = Conv.fromInt32(y)
+  let xv = DS.Int32.fromInt32(x)
+  let yv = DS.Int32.fromInt32(y)
   xv > yv
 }
 
@@ -453,8 +455,8 @@ provide let (>) = (x: Int32, y: Int32) => {
  */
 @unsafe
 provide let (<=) = (x: Int32, y: Int32) => {
-  let xv = Conv.fromInt32(x)
-  let yv = Conv.fromInt32(y)
+  let xv = DS.Int32.fromInt32(x)
+  let yv = DS.Int32.fromInt32(y)
   xv <= yv
 }
 
@@ -477,8 +479,8 @@ provide let (<=) = (x: Int32, y: Int32) => {
  */
 @unsafe
 provide let (>=) = (x: Int32, y: Int32) => {
-  let xv = Conv.fromInt32(x)
-  let yv = Conv.fromInt32(y)
+  let xv = DS.Int32.fromInt32(x)
+  let yv = DS.Int32.fromInt32(y)
   xv >= yv
 }
 
@@ -494,8 +496,8 @@ provide let (>=) = (x: Int32, y: Int32) => {
  */
 @unsafe
 provide let lnot = (value: Int32) => {
-  let value = Conv.fromInt32(value)
-  Conv.toInt32(value ^ 0xffffffffn)
+  let value = DS.Int32.fromInt32(value)
+  DS.Int32.toInt32(value ^ 0xffffffffn)
 }
 
 /**
@@ -514,9 +516,9 @@ provide let lnot = (value: Int32) => {
  */
 @unsafe
 provide let (&) = (x: Int32, y: Int32) => {
-  let xv = Conv.fromInt32(x)
-  let yv = Conv.fromInt32(y)
-  Conv.toInt32(xv & yv)
+  let xv = DS.Int32.fromInt32(x)
+  let yv = DS.Int32.fromInt32(y)
+  DS.Int32.toInt32(xv & yv)
 }
 
 /**
@@ -535,9 +537,9 @@ provide let (&) = (x: Int32, y: Int32) => {
  */
 @unsafe
 provide let (|) = (x: Int32, y: Int32) => {
-  let xv = Conv.fromInt32(x)
-  let yv = Conv.fromInt32(y)
-  Conv.toInt32(xv | yv)
+  let xv = DS.Int32.fromInt32(x)
+  let yv = DS.Int32.fromInt32(y)
+  DS.Int32.toInt32(xv | yv)
 }
 
 /**
@@ -556,9 +558,9 @@ provide let (|) = (x: Int32, y: Int32) => {
  */
 @unsafe
 provide let (^) = (x: Int32, y: Int32) => {
-  let xv = Conv.fromInt32(x)
-  let yv = Conv.fromInt32(y)
-  Conv.toInt32(xv ^ yv)
+  let xv = DS.Int32.fromInt32(x)
+  let yv = DS.Int32.fromInt32(y)
+  DS.Int32.toInt32(xv ^ yv)
 }
 
 /**
@@ -574,8 +576,8 @@ provide let (^) = (x: Int32, y: Int32) => {
  */
 @unsafe
 provide let clz = (value: Int32) => {
-  let value = Conv.fromInt32(value)
-  Conv.toInt32(WasmI32.clz(value))
+  let value = DS.Int32.fromInt32(value)
+  DS.Int32.toInt32(WasmI32.clz(value))
 }
 
 /**
@@ -591,8 +593,8 @@ provide let clz = (value: Int32) => {
  */
 @unsafe
 provide let ctz = (value: Int32) => {
-  let value = Conv.fromInt32(value)
-  Conv.toInt32(WasmI32.ctz(value))
+  let value = DS.Int32.fromInt32(value)
+  DS.Int32.toInt32(WasmI32.ctz(value))
 }
 
 /**
@@ -608,8 +610,8 @@ provide let ctz = (value: Int32) => {
  */
 @unsafe
 provide let popcnt = (value: Int32) => {
-  let value = Conv.fromInt32(value)
-  Conv.toInt32(WasmI32.popcnt(value))
+  let value = DS.Int32.fromInt32(value)
+  DS.Int32.toInt32(WasmI32.popcnt(value))
 }
 
 // Exponentiation by squaring https://en.wikipedia.org/wiki/Exponentiation_by_squaring special path for int^int

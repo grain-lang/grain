@@ -82,7 +82,8 @@ and wasm_repr =
   | WasmI64
   | WasmF32
   | WasmF64
-  | WasmRef;
+  | WasmRef
+  | WasmV128;
 
 [@deriving (sexp, yojson)]
 type val_repr =

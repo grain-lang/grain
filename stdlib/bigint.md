@@ -10,7 +10,7 @@ No other changes yet.
 </details>
 
 ```grain
-from "bigint" include Bigint
+from "@std/bigint" include Bigint
 ```
 
 ```grain

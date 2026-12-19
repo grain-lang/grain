@@ -1,6 +1,6 @@
 module Uint32Test
 
-from "uint32" include Uint32
+from "@std/uint32" include Uint32
 use Uint32.{
   fromNumber,
   toNumber,

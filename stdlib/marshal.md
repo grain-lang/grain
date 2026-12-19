@@ -10,7 +10,7 @@ No other changes yet.
 </details>
 
 ```grain
-from "marshal" include Marshal
+from "@std/marshal" include Marshal
 ```
 
 ```grain

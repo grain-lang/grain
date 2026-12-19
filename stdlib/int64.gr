@@ -1,7 +1,7 @@
 /**
  * Utilities for working with the Int64 type.
  *
- * @example from "int64" include Int64
+ * @example from "@std/int64" include Int64
  *
  * @example 1L
  * @example -1L
@@ -10,7 +10,7 @@
  */
 module Int64
 
-from "runtime/unsafe/wasmi64" include WasmI64
+from "@runtime/unsafe/wasmi64" include WasmI64
 use WasmI64.{
   (+),
   (-),
@@ -28,9 +28,9 @@ use WasmI64.{
   (>),
   (>=),
 }
-from "runtime/exception" include Exception
-from "runtime/unsafe/conv" include Conv
-from "runtime/numbers" include Numbers
+from "@runtime/unsafe/dataStructures" include DataStructures as DS
+from "@runtime/exception" include Exception
+from "@runtime/numbers" include Numbers
 use Numbers.{
   coerceNumberToInt64 as fromNumber,
   coerceInt64ToNumber as toNumber,
@@ -50,8 +50,8 @@ provide { fromNumber, toNumber }
  */
 @unsafe
 provide let fromUint64 = (number: Uint64) => {
-  let value = Conv.fromUint64(number)
-  Conv.toInt64(value)
+  let value = DS.Uint64.fromUint64(number)
+  DS.Int64.toInt64(value)
 }
 
 /**
@@ -67,9 +67,9 @@ provide let fromUint64 = (number: Uint64) => {
  */
 @unsafe
 provide let reinterpretFloat64 = (value: Float64) => {
-  let value = Conv.fromFloat64(value)
+  let value = DS.Float64.fromFloat64(value)
   let value = WasmI64.reinterpretF64(value)
-  Conv.toInt64(value)
+  DS.Int64.toInt64(value)
 }
 
 /**
@@ -85,8 +85,8 @@ provide let reinterpretFloat64 = (value: Float64) => {
  */
 @unsafe
 provide let incr = (value: Int64) => {
-  let value = Conv.fromInt64(value)
-  Conv.toInt64(value + 1N)
+  let value = DS.Int64.fromInt64(value)
+  DS.Int64.toInt64(value + 1N)
 }
 
 /**
@@ -102,8 +102,8 @@ provide let incr = (value: Int64) => {
  */
 @unsafe
 provide let decr = (value: Int64) => {
-  let value = Conv.fromInt64(value)
-  Conv.toInt64(value - 1N)
+  let value = DS.Int64.fromInt64(value)
+  DS.Int64.toInt64(value - 1N)
 }
 
 /**
@@ -122,9 +122,9 @@ provide let decr = (value: Int64) => {
  */
 @unsafe
 provide let (+) = (x: Int64, y: Int64) => {
-  let xv = Conv.fromInt64(x)
-  let yv = Conv.fromInt64(y)
-  Conv.toInt64(xv + yv)
+  let xv = DS.Int64.fromInt64(x)
+  let yv = DS.Int64.fromInt64(y)
+  DS.Int64.toInt64(xv + yv)
 }
 
 /**
@@ -143,9 +143,9 @@ provide let (+) = (x: Int64, y: Int64) => {
  */
 @unsafe
 provide let (-) = (x: Int64, y: Int64) => {
-  let xv = Conv.fromInt64(x)
-  let yv = Conv.fromInt64(y)
-  Conv.toInt64(xv - yv)
+  let xv = DS.Int64.fromInt64(x)
+  let yv = DS.Int64.fromInt64(y)
+  DS.Int64.toInt64(xv - yv)
 }
 
 /**
@@ -164,9 +164,9 @@ provide let (-) = (x: Int64, y: Int64) => {
  */
 @unsafe
 provide let (*) = (x: Int64, y: Int64) => {
-  let xv = Conv.fromInt64(x)
-  let yv = Conv.fromInt64(y)
-  Conv.toInt64(xv * yv)
+  let xv = DS.Int64.fromInt64(x)
+  let yv = DS.Int64.fromInt64(y)
+  DS.Int64.toInt64(xv * yv)
 }
 
 /**
@@ -176,18 +176,30 @@ provide let (*) = (x: Int64, y: Int64) => {
  * @param y: The second operand
  * @returns The quotient of its operands
  *
+ * @throws DivisionByZero: When `y` is zero
+ *
  * @example
  * use Int64.{ (/) }
  * assert 8L / 2L == 4L
  *
  * @since v0.6.0
  * @history v0.2.0: Originally named `div`
+ * @history v0.8.0: Dividing the minimum `Int64` by -1 now wraps instead of trapping on overflow
+ * @history v0.8.0: Dividing by zero now throws `DivisionByZero` instead of trapping
  */
 @unsafe
 provide let (/) = (x: Int64, y: Int64) => {
-  let xv = Conv.fromInt64(x)
-  let yv = Conv.fromInt64(y)
-  Conv.toInt64(xv / yv)
+  use WasmI64.{ (-) }
+  let xv = DS.Int64.fromInt64(x)
+  let yv = DS.Int64.fromInt64(y)
+
+  if (WasmI64.eqz(yv)) {
+    throw Exception.DivisionByZero
+  }
+
+  // Wasm traps on division overflow, which only happens when dividing by -1
+  let quotient = if (yv == -1N) 0N - xv else xv / yv
+  DS.Int64.toInt64(quotient)
 }
 
 /**
@@ -203,16 +215,9 @@ provide let (/) = (x: Int64, y: Int64) => {
  */
 @unsafe
 provide let rem = (x: Int64, y: Int64) => {
-  let xv = Conv.fromInt64(x)
-  let yv = Conv.fromInt64(y)
-  Conv.toInt64(WasmI64.remS(xv, yv))
-}
-
-@unsafe
-let abs = n => {
-  use WasmI64.{ (-) }
-  let mask = n >> 63N
-  (n ^ mask) - mask
+  let xv = DS.Int64.fromInt64(x)
+  let yv = DS.Int64.fromInt64(y)
+  DS.Int64.toInt64(WasmI64.remS(xv, yv))
 }
 
 /**
@@ -234,22 +239,19 @@ let abs = n => {
  */
 @unsafe
 provide let (%) = (x: Int64, y: Int64) => {
-  use WasmI64.{ (-) }
-  let xval = Conv.fromInt64(x)
-  let yval = Conv.fromInt64(y)
+  use WasmI64.{ (+) }
+  let xval = DS.Int64.fromInt64(x)
+  let yval = DS.Int64.fromInt64(y)
 
   if (WasmI64.eqz(yval)) {
     throw Exception.ModuloByZero
   }
 
-  if ((xval ^ yval) < 0N) {
-    let xabs = abs(xval)
-    let yabs = abs(yval)
-    let mval = WasmI64.remS(xabs, yabs)
-    let mres = yabs - mval
-    Conv.toInt64(if (mval != 0N) (if (yval < 0N) 0N - mres else mres) else 0N)
+  let remainder = WasmI64.remS(xval, yval)
+  if (remainder != 0N && (remainder ^ yval) < 0N) {
+    DS.Int64.toInt64(remainder + yval)
   } else {
-    Conv.toInt64(WasmI64.remS(xval, yval))
+    DS.Int64.toInt64(remainder)
   }
 }
 
@@ -267,9 +269,9 @@ provide let (%) = (x: Int64, y: Int64) => {
  */
 @unsafe
 provide let rotl = (value: Int64, amount: Int64) => {
-  let value = Conv.fromInt64(value)
-  let amount = Conv.fromInt64(amount)
-  Conv.toInt64(WasmI64.rotl(value, amount))
+  let value = DS.Int64.fromInt64(value)
+  let amount = DS.Int64.fromInt64(amount)
+  DS.Int64.toInt64(WasmI64.rotl(value, amount))
 }
 
 /**
@@ -286,9 +288,9 @@ provide let rotl = (value: Int64, amount: Int64) => {
  */
 @unsafe
 provide let rotr = (value: Int64, amount: Int64) => {
-  let value = Conv.fromInt64(value)
-  let amount = Conv.fromInt64(amount)
-  Conv.toInt64(WasmI64.rotr(value, amount))
+  let value = DS.Int64.fromInt64(value)
+  let amount = DS.Int64.fromInt64(amount)
+  DS.Int64.toInt64(WasmI64.rotr(value, amount))
 }
 
 /**
@@ -307,9 +309,9 @@ provide let rotr = (value: Int64, amount: Int64) => {
  */
 @unsafe
 provide let (<<) = (value: Int64, amount: Int64) => {
-  let value = Conv.fromInt64(value)
-  let amount = Conv.fromInt64(amount)
-  Conv.toInt64(value << amount)
+  let value = DS.Int64.fromInt64(value)
+  let amount = DS.Int64.fromInt64(amount)
+  DS.Int64.toInt64(value << amount)
 }
 
 /**
@@ -328,9 +330,9 @@ provide let (<<) = (value: Int64, amount: Int64) => {
  */
 @unsafe
 provide let (>>) = (value: Int64, amount: Int64) => {
-  let value = Conv.fromInt64(value)
-  let amount = Conv.fromInt64(amount)
-  Conv.toInt64(value >> amount)
+  let value = DS.Int64.fromInt64(value)
+  let amount = DS.Int64.fromInt64(amount)
+  DS.Int64.toInt64(value >> amount)
 }
 
 /**
@@ -349,8 +351,8 @@ provide let (>>) = (value: Int64, amount: Int64) => {
  */
 @unsafe
 provide let (==) = (x: Int64, y: Int64) => {
-  let xv = Conv.fromInt64(x)
-  let yv = Conv.fromInt64(y)
+  let xv = DS.Int64.fromInt64(x)
+  let yv = DS.Int64.fromInt64(y)
   xv == yv
 }
 
@@ -370,8 +372,8 @@ provide let (==) = (x: Int64, y: Int64) => {
  */
 @unsafe
 provide let (!=) = (x: Int64, y: Int64) => {
-  let xv = Conv.fromInt64(x)
-  let yv = Conv.fromInt64(y)
+  let xv = DS.Int64.fromInt64(x)
+  let yv = DS.Int64.fromInt64(y)
   xv != yv
 }
 
@@ -388,7 +390,7 @@ provide let (!=) = (x: Int64, y: Int64) => {
  */
 @unsafe
 provide let eqz = (value: Int64) => {
-  let value = Conv.fromInt64(value)
+  let value = DS.Int64.fromInt64(value)
   WasmI64.eqz(value)
 }
 
@@ -408,8 +410,8 @@ provide let eqz = (value: Int64) => {
  */
 @unsafe
 provide let (<) = (x: Int64, y: Int64) => {
-  let xv = Conv.fromInt64(x)
-  let yv = Conv.fromInt64(y)
+  let xv = DS.Int64.fromInt64(x)
+  let yv = DS.Int64.fromInt64(y)
   xv < yv
 }
 
@@ -429,8 +431,8 @@ provide let (<) = (x: Int64, y: Int64) => {
  */
 @unsafe
 provide let (>) = (x: Int64, y: Int64) => {
-  let xv = Conv.fromInt64(x)
-  let yv = Conv.fromInt64(y)
+  let xv = DS.Int64.fromInt64(x)
+  let yv = DS.Int64.fromInt64(y)
   xv > yv
 }
 
@@ -453,8 +455,8 @@ provide let (>) = (x: Int64, y: Int64) => {
  */
 @unsafe
 provide let (<=) = (x: Int64, y: Int64) => {
-  let xv = Conv.fromInt64(x)
-  let yv = Conv.fromInt64(y)
+  let xv = DS.Int64.fromInt64(x)
+  let yv = DS.Int64.fromInt64(y)
   xv <= yv
 }
 
@@ -477,8 +479,8 @@ provide let (<=) = (x: Int64, y: Int64) => {
  */
 @unsafe
 provide let (>=) = (x: Int64, y: Int64) => {
-  let xv = Conv.fromInt64(x)
-  let yv = Conv.fromInt64(y)
+  let xv = DS.Int64.fromInt64(x)
+  let yv = DS.Int64.fromInt64(y)
   xv >= yv
 }
 
@@ -494,8 +496,8 @@ provide let (>=) = (x: Int64, y: Int64) => {
  */
 @unsafe
 provide let lnot = (value: Int64) => {
-  let value = Conv.fromInt64(value)
-  Conv.toInt64(value ^ 0xffffffffffffffffN)
+  let value = DS.Int64.fromInt64(value)
+  DS.Int64.toInt64(value ^ 0xffffffffffffffffN)
 }
 
 /**
@@ -514,9 +516,9 @@ provide let lnot = (value: Int64) => {
  */
 @unsafe
 provide let (&) = (x: Int64, y: Int64) => {
-  let xv = Conv.fromInt64(x)
-  let yv = Conv.fromInt64(y)
-  Conv.toInt64(xv & yv)
+  let xv = DS.Int64.fromInt64(x)
+  let yv = DS.Int64.fromInt64(y)
+  DS.Int64.toInt64(xv & yv)
 }
 
 /**
@@ -535,9 +537,9 @@ provide let (&) = (x: Int64, y: Int64) => {
  */
 @unsafe
 provide let (|) = (x: Int64, y: Int64) => {
-  let xv = Conv.fromInt64(x)
-  let yv = Conv.fromInt64(y)
-  Conv.toInt64(xv | yv)
+  let xv = DS.Int64.fromInt64(x)
+  let yv = DS.Int64.fromInt64(y)
+  DS.Int64.toInt64(xv | yv)
 }
 
 /**
@@ -556,9 +558,9 @@ provide let (|) = (x: Int64, y: Int64) => {
  */
 @unsafe
 provide let (^) = (x: Int64, y: Int64) => {
-  let xv = Conv.fromInt64(x)
-  let yv = Conv.fromInt64(y)
-  Conv.toInt64(xv ^ yv)
+  let xv = DS.Int64.fromInt64(x)
+  let yv = DS.Int64.fromInt64(y)
+  DS.Int64.toInt64(xv ^ yv)
 }
 
 /**
@@ -574,8 +576,8 @@ provide let (^) = (x: Int64, y: Int64) => {
  */
 @unsafe
 provide let clz = (value: Int64) => {
-  let value = Conv.fromInt64(value)
-  Conv.toInt64(WasmI64.clz(value))
+  let value = DS.Int64.fromInt64(value)
+  DS.Int64.toInt64(WasmI64.clz(value))
 }
 
 /**
@@ -591,8 +593,8 @@ provide let clz = (value: Int64) => {
  */
 @unsafe
 provide let ctz = (value: Int64) => {
-  let value = Conv.fromInt64(value)
-  Conv.toInt64(WasmI64.ctz(value))
+  let value = DS.Int64.fromInt64(value)
+  DS.Int64.toInt64(WasmI64.ctz(value))
 }
 
 /**
@@ -608,8 +610,8 @@ provide let ctz = (value: Int64) => {
  */
 @unsafe
 provide let popcnt = (value: Int64) => {
-  let value = Conv.fromInt64(value)
-  Conv.toInt64(WasmI64.popcnt(value))
+  let value = DS.Int64.fromInt64(value)
+  DS.Int64.toInt64(WasmI64.popcnt(value))
 }
 
 // Exponentiation by squaring https://en.wikipedia.org/wiki/Exponentiation_by_squaring special path for int^int

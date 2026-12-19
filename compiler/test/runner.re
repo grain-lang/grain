@@ -227,6 +227,7 @@ let open_process = (~stdin_input=?, args) => {
   | Some(input) =>
     output_string(stdin, input);
     flush(stdin);
+    close_out(stdin);
   };
 
   let current_time = Unix.time();
@@ -269,7 +270,7 @@ let open_process = (~stdin_input=?, args) => {
   (code, out, err);
 };
 
-let run = (~extra_args=[||], file) => {
+let run = (~extra_args=[||], ~stdin_input=?, file) => {
   let stdlib =
     Filepath.to_string(Option.get(Grain_utils.Config.stdlib_dir^));
 
@@ -295,6 +296,19 @@ let run = (~extra_args=[||], file) => {
       [|"-S", stdlib, "-I", Filepath.to_string(test_libs_dir), preopen|],
       [|file|],
       extra_args,
+    ]);
+
+  let (code, out, err) = open_process(~stdin_input?, cmd);
+
+  (out ++ err, code);
+};
+
+let call_exports = (file, export_names) => {
+  let host = Filepath.to_string(Fp.At.(test_dir / "call_exports.js"));
+  let cmd =
+    Array.concat([
+      [|"node", "--no-warnings", host, file|],
+      Array.of_list(export_names),
     ]);
 
   let (code, out, err) = open_process(cmd);
@@ -462,6 +476,25 @@ let makeRunner =
   });
 };
 
+let makeExportRunner =
+    (
+      test,
+      ~config_fn=?,
+      ~module_header=module_header,
+      name,
+      prog,
+      export_names,
+      expected,
+    ) => {
+  test(name, ({expect}) => {
+    Config.preserve_all_configs(() => {
+      ignore @@ compile(~config_fn?, ~link=true, name, module_header ++ prog);
+      let (result, _) = call_exports(wasmfile(name), export_names);
+      expect.string(result).toEqual(expected);
+    })
+  });
+};
+
 let makeErrorRunner =
     (
       test,
@@ -547,7 +580,7 @@ let makeFileErrorRunner = (test, name, filename, expected) => {
   );
 };
 
-let makeStdlibRunner = (test, ~code=0, name) => {
+let makeStdlibRunner = (test, ~code=0, ~stdin_input=?, ~snapshot=false, name) => {
   test(name, ({expect}) => {
     Config.preserve_all_configs(() => {
       // Run stdlib suites in release mode
@@ -555,8 +588,12 @@ let makeStdlibRunner = (test, ~code=0, name) => {
       let infile = stdlibfile(name);
       let outfile = wasmfile(name);
       ignore @@ compile_file(~link=true, infile, outfile);
-      let (result, exit_code) = run(outfile);
-      expect.string(result).toEqual("");
+      let (result, exit_code) = run(~stdin_input?, outfile);
+      if (snapshot) {
+        expect.string(result).toMatchSnapshot();
+      } else {
+        expect.string(result).toEqual("");
+      };
       expect.int(exit_code).toBe(code);
     })
   });
@@ -598,7 +635,8 @@ let makeParseRunner =
       test,
       name,
       input,
-      expected: Grain_parsing.Parsetree.parsed_program,
+      expected:
+        (~content_hash: Digest.t) => Grain_parsing.Parsetree.parsed_program,
     ) => {
   test(
     name,
@@ -635,9 +673,10 @@ let makeParseRunner =
         };
       let strip_locs =
           (
-            {attributes, module_name, statements, comments}: Parsetree.parsed_program,
+            {content_hash, attributes, module_name, statements, comments}: Parsetree.parsed_program,
           ) =>
         Parsetree.{
+          content_hash,
           attributes,
           module_name: {
             ...module_name,
@@ -661,7 +700,9 @@ let makeParseRunner =
       let conv = p =>
         Sexplib.Sexp.to_string_hum @@
         Grain_parsing.Parsetree.sexp_of_parsed_program(p);
-      expect.string(conv(parsed)).toEqual(conv(expected));
+      expect.string(conv(parsed)).toEqual(
+        conv(expected(~content_hash=Digest.string(input))),
+      );
     },
   );
 };

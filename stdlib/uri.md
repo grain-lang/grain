@@ -10,7 +10,7 @@ No other changes yet.
 </details>
 
 ```grain
-from "uri" include Uri
+from "@std/uri" include Uri
 ```
 
 ## Types
@@ -182,9 +182,10 @@ Encodes a list of key-value pairs into an query string.
 
 Parameters:
 
-| param     | type                     | description               |
-| --------- | ------------------------ | ------------------------- |
-| `urlVals` | `List<(String, String)>` | A list of key-value pairs |
+| param        | type                     | description               |
+| ------------ | ------------------------ | ------------------------- |
+| `urlVals`    | `List<(String, String)>` | A list of key-value pairs |
+| `?encodeSet` | `EncodeSet`              |                           |
 
 Returns:
 

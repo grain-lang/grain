@@ -1,10 +1,10 @@
 module FsTest
 
-from "fs" include Fs
-from "path" include Path
-from "bytes" include Bytes
-from "result" include Result
-from "list" include List
+from "@std/fs" include Fs
+from "@std/path" include Path
+from "@std/bytes" include Bytes
+from "@std/result" include Result
+from "@std/list" include List
 
 let path = Path.fromString
 let testPath = str => path("test/test-data/" ++ str)

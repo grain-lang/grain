@@ -1,6 +1,6 @@
 module Int16Test
 
-from "int16" include Int16
+from "@std/int16" include Int16
 use Int16.{
   fromNumber,
   toNumber,
@@ -27,6 +27,8 @@ let fromNumber = fromNumber
 assert fromNumber(5) == 5S
 assert fromNumber(0) == 0S
 assert fromNumber(-1) == -1S
+assert fromNumber(32767) == 32767S
+assert fromNumber(-32768) == -32768S
 
 assert toNumber(55S) == 55
 assert toNumber(0S) == 0
@@ -59,6 +61,18 @@ assert -10S / -5S == 2S
 assert 5S / -10S == 0S
 assert -10S / 5S == -2S
 assert 1S / 2S == 0S
+assert 7S / 2S == 3S
+assert 7S / -2S == -3S
+assert -7S / 2S == -3S
+assert -7S / -2S == 3S
+assert 32767S / -1S == -32767S
+assert -32767S / -1S == 32767S
+assert -32768S / 1S == -32768S
+assert -32768S / 2S == -16384S
+assert -32768S / -2S == 16384S
+assert -32768S / -1S == -32768S
+assert -32768S / -32768S == 1S
+assert 32767S / -32768S == 0S
 
 assert rem(4S, 1S) == 0S
 assert rem(10S, 3S) == 1S
@@ -69,6 +83,26 @@ assert 4S % 1S == 0S
 assert 10S % 3S == 1S
 assert -1S % 10S == 9S
 assert 20S % -9S == -7S
+assert 7S % 3S == 1S
+assert -7S % 3S == 2S
+assert 7S % -3S == -2S
+assert -7S % -3S == -1S
+assert 6S % -3S == 0S
+assert -6S % 3S == 0S
+assert 0S % -3S == 0S
+assert -32768S % 3S == 1S
+assert -32768S % -3S == -2S
+assert -32768S % 1S == 0S
+assert -32768S % -1S == 0S
+assert -32768S % 32767S == 32766S
+assert -32768S % -32768S == 0S
+assert 32767S % -32768S == -1S
+assert 5S % -32768S == -32763S
+assert -5S % -32768S == -5S
+assert 0S % -32768S == 0S
+assert 32767S % -1S == 0S
+assert 32767S % -2S == -1S
+assert -32767S % 32767S == 0S
 
 assert lnot(-1S) == 0S
 assert lnot(0S) == -1S

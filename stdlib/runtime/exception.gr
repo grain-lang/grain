@@ -3,7 +3,7 @@
 @noExceptions
 module Exception
 
-from "runtime/unsafe/panic" include Panic
+from "@runtime/unsafe/panic" include Panic
 
 let _GENERIC_EXCEPTION_NAME = "GrainException"
 let mut basePrinter = None
