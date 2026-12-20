@@ -4,9 +4,13 @@ type encoding =
 
 let documents: Hashtbl.t(Protocol.uri, string);
 
-let encoding_to_string: encoding => string;
+let set_document: (Protocol.uri, string) => unit;
 
-let encoding_of_string: string => option(encoding);
+let remove_document: Protocol.uri => unit;
+
+let encoding_to_yojson: encoding => Yojson.Safe.t;
+
+let encoding_of_yojson: Yojson.Safe.t => result(encoding, string);
 
 let set_encoding: encoding => unit;
 

@@ -13,17 +13,18 @@ let request_uri: ref(option(Protocol.uri)) = ref(None);
 
 let encoding = ref(Utf16);
 
-let encoding_to_string = encoding =>
+let encoding_to_yojson = encoding =>
   switch (encoding) {
-  | Utf8 => "utf-8"
-  | Utf16 => "utf-16"
+  | Utf8 => `String("utf-8")
+  | Utf16 => `String("utf-16")
   };
 
-let encoding_of_string = string =>
-  switch (string) {
-  | "utf-8" => Some(Utf8)
-  | "utf-16" => Some(Utf16)
-  | _ => None
+// Unsupported kinds such as utf-32 use the required UTF-16 default.
+let encoding_of_yojson = json =>
+  switch (json) {
+  | `String("utf-8") => Ok(Utf8)
+  | `String(_) => Ok(Utf16)
+  | _ => Error("Position encoding must be a string")
   };
 
 let set_encoding = value => {
@@ -44,20 +45,12 @@ let split_lines = source => {
   );
 };
 
-let find_open_document = filename => {
-  switch (Hashtbl.find_opt(documents, Utils.filename_to_uri(filename))) {
-  | Some(source) => Some(source)
-  | None =>
-    let found = ref(None);
-    Hashtbl.iter(
-      (uri, source) =>
-        if (Utils.uri_to_filename(uri) == filename) {
-          found := Some(source);
-        },
-      documents,
-    );
-    found^;
-  };
+let set_document = (uri, source) => {
+  Hashtbl.replace(documents, uri, source);
+};
+
+let remove_document = uri => {
+  Hashtbl.remove(documents, uri);
 };
 
 let read_file = filename =>
@@ -70,10 +63,10 @@ let read_file = filename =>
   | _ => None
   };
 
-let source_for_filename = filename => {
-  switch (find_open_document(filename)) {
+let source_for_uri = uri => {
+  switch (Hashtbl.find_opt(documents, uri)) {
   | Some(_) as src => src
-  | None => read_file(filename)
+  | None => read_file(Utils.uri_to_filename(uri))
   };
 };
 
@@ -87,10 +80,11 @@ let lines_for = (filename, source) => {
   };
 };
 
-let get_line = (filename, line) => {
-  switch (source_for_filename(filename)) {
+let get_line = (uri, line) => {
+  switch (source_for_uri(uri)) {
   | None => None
   | Some(source) =>
+    let filename = Utils.uri_to_filename(uri);
     let lines = lines_for(filename, source);
     if (line >= 1 && line <= Array.length(lines)) {
       Some(lines[line - 1]);
@@ -135,9 +129,8 @@ let to_lsp_character = (text, character) =>
   };
 
 let from_lsp_position = (uri, position: Protocol.position) => {
-  let filename = Utils.uri_to_filename(uri);
   let character =
-    switch (get_line(filename, position.line + 1)) {
+    switch (get_line(uri, position.line + 1)) {
     | Some(text) => from_lsp_character(text, position.character)
     | None => position.character
     };
@@ -148,9 +141,8 @@ let from_lsp_position = (uri, position: Protocol.position) => {
 };
 
 let to_lsp_position = (uri, position: Protocol.position) => {
-  let filename = Utils.uri_to_filename(uri);
   let character =
-    switch (get_line(filename, position.line + 1)) {
+    switch (get_line(uri, position.line + 1)) {
     | Some(text) => to_lsp_character(text, position.character)
     | None => position.character
     };
