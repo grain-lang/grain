@@ -20,8 +20,8 @@ type text_document_client_capability = {
 // https://microsoft.github.io/language-server-protocol/specifications/lsp/3.17/specification/#generalClientCapabilities
 [@deriving yojson({strict: false})]
 type general_client_capability = {
-  [@key "positionEncodings"] [@default None]
-  position_encodings: option(list(string)),
+  [@key "positionEncodings"] [@default [Position_encoding.Utf16]]
+  position_encodings: list(Position_encoding.encoding),
 };
 
 [@deriving yojson({strict: false})]
@@ -115,7 +115,7 @@ module ResponseResult = {
     [@key "inlayHintProvider"]
     inlay_hint_provider: Protocol.inlay_hint_options,
     [@key "positionEncoding"]
-    position_encoding: string,
+    position_encoding: Position_encoding.encoding,
   };
   [@deriving yojson]
   type t = {capabilities: lsp_capabilities};
@@ -138,20 +138,15 @@ module ResponseResult = {
     inlay_hint_provider: {
       resolve_provider: false,
     },
-    position_encoding: Position_encoding.encoding_to_string(encoding),
+    position_encoding: encoding,
   };
 };
 
 // Prefer UTF-8 when the client offers it. UTF-16 is required and is the default.
 let choose_position_encoding = (params: RequestParams.t) =>
   switch (params.capabilities) {
-  | Some({general: Some({position_encodings: Some(encodings)}), _}) =>
-    if (List.exists(
-          e =>
-            Position_encoding.encoding_of_string(e)
-            == Some(Position_encoding.Utf8),
-          encodings,
-        )) {
+  | Some({general: Some({position_encodings}), _}) =>
+    if (List.mem(Position_encoding.Utf8, position_encodings)) {
       Position_encoding.Utf8;
     } else {
       Position_encoding.Utf16;
