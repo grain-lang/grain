@@ -7,7 +7,7 @@ type status =
   | Break
   | Exit(int);
 
-let documents: Hashtbl.t(Protocol.uri, string) = Hashtbl.create(128);
+let documents = Position_encoding.documents;
 
 /* we keep the last successful compile to help with completion and definition*/
 let compiled_code: Hashtbl.t(Protocol.uri, code) = Hashtbl.create(128);
@@ -15,7 +15,10 @@ let compiled_code: Hashtbl.t(Protocol.uri, code) = Hashtbl.create(128);
 let is_initialized = ref(false);
 let is_shutting_down = ref(false);
 
+Protocol.set_outbound_transform(Position_encoding.encode_outbound);
+
 let process = msg => {
+  Position_encoding.begin_request(msg);
   switch (Message.of_request(msg)) {
   | Initialize(id, params) =>
     Trace.log("initializing");

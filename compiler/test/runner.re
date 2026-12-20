@@ -798,6 +798,16 @@ let lsp_initialize_params_definition_plain_type_link =
     {|{"processId":1,"clientInfo":null,"locale":null,"rootUri":null,"trace":"off","capabilities":{"textDocument":{"definition":{"linkSupport":false},"typeDefinition":{"linkSupport":true}}}}|},
   );
 
+let lsp_initialize_params_utf8 =
+  Yojson.Safe.from_string(
+    {|{"processId":1,"clientInfo":null,"locale":null,"rootUri":null,"trace":"off","capabilities":{"general":{"positionEncodings":["utf-8","utf-16"]},"textDocument":{"definition":{"linkSupport":true},"typeDefinition":{"linkSupport":true}}}}|},
+  );
+
+let lsp_initialize_params_utf16_and_utf8 =
+  Yojson.Safe.from_string(
+    {|{"processId":1,"clientInfo":null,"locale":null,"rootUri":null,"trace":"off","capabilities":{"general":{"positionEncodings":["utf-16","utf-8"]},"textDocument":{"definition":{"linkSupport":true},"typeDefinition":{"linkSupport":true}}}}|},
+  );
+
 let lsp_setup_teardown_requests =
     (~initialize_params=lsp_default_initialize_params, code_uri, code) => {
   let init_request = lsp_input("initialize", initialize_params);
@@ -836,13 +846,34 @@ let assert_lsp_responses =
       expected_open_diagnostics,
       ~expected_output=?,
       ~expected_notification=?,
+      ~position_encoding="utf-16",
       result,
     ) => {
   let expected_init_response =
     lsp_expected_response(
       lsp_success_response(
         Yojson.Safe.from_string(
-          {|{"capabilities":{"documentFormattingProvider":true,"textDocumentSync":1,"hoverProvider":true,"definitionProvider":true,"typeDefinitionProvider":true,"referencesProvider":false,"documentSymbolProvider":true,"codeActionProvider":true,"codeLensProvider":{"resolveProvider":false},"documentHighlightProvider":false,"documentRangeFormattingProvider":false,"renameProvider":false,"inlayHintProvider":{"resolveProvider":false}}}|},
+          Printf.sprintf(
+            {|{
+            "capabilities": {
+              "documentFormattingProvider":true,
+              "textDocumentSync":1,
+              "hoverProvider":true,
+              "definitionProvider":true,
+              "typeDefinitionProvider":true,
+              "referencesProvider":false,
+              "documentSymbolProvider":true,
+              "codeActionProvider":true,
+              "codeLensProvider":{"resolveProvider":false},
+              "documentHighlightProvider":false,
+              "documentRangeFormattingProvider":false,
+              "renameProvider":false,
+              "inlayHintProvider":{"resolveProvider":false},
+              "positionEncoding":"%s"
+            }
+          }|},
+            position_encoding,
+          ),
         ),
       ),
     );
@@ -883,6 +914,7 @@ let makeLspRunner =
     (
       test,
       ~initialize_params=lsp_default_initialize_params,
+      ~position_encoding="utf-16",
       name,
       code_uri,
       code,
@@ -904,6 +936,7 @@ let makeLspRunner =
         expect,
         `Assoc([("uri", `String(code_uri)), ("diagnostics", `List([]))]),
         ~expected_output,
+        ~position_encoding,
         result,
       );
 
@@ -913,16 +946,29 @@ let makeLspRunner =
 };
 
 let makeLspDiagnosticsRunner =
-    (test, name, code_uri, code, expected_diagnostics) => {
+    (
+      test,
+      ~initialize_params=lsp_default_initialize_params,
+      ~position_encoding="utf-16",
+      name,
+      code_uri,
+      code,
+      expected_diagnostics,
+    ) => {
   test(
     name,
     ({expect}) => {
       let (setup_request, teardown_request) =
-        lsp_setup_teardown_requests(code_uri, code);
+        lsp_setup_teardown_requests(~initialize_params, code_uri, code);
 
       let (result, code) = lsp(setup_request ++ teardown_request);
 
-      assert_lsp_responses(expect, expected_diagnostics, result);
+      assert_lsp_responses(
+        expect,
+        expected_diagnostics,
+        ~position_encoding,
+        result,
+      );
 
       expect.int(code).toBe(0);
     },
