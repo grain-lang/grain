@@ -19,6 +19,14 @@ type t =
   | Error(string);
 
 let of_request = (msg: Protocol.request_message): t => {
+  let msg = {
+    ...msg,
+    params:
+      switch (msg.params) {
+      | Some(params) => Some(Position_encoding.decode_request(params))
+      | None => None
+      },
+  };
   switch (msg) {
   | {method: "initialize", id: Some(id), params: Some(params)} =>
     switch (Initialize.RequestParams.of_yojson(params)) {

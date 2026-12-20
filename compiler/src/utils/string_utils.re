@@ -94,15 +94,84 @@ let trim_each_line = (~style=FullTrim, str) => {
   lines |> List.map(trim_style) |> String.concat("\n");
 };
 
-module Utf8 = {
-  let utf_length_at_offset = (str, offset) => {
-    switch (Char.code(str.[offset])) {
-    | c when c land 0x80 == 0x00 => 1
-    | c when c land 0xF0 == 0xF0 => 4
-    | c when c land 0xE0 == 0xE0 => 3
-    | c => 2
-    };
+let utf_length_of_char = c => {
+  switch (Char.code(c)) {
+  | c when c land 0x80 == 0x00 => 1
+  | c when c land 0xF0 == 0xF0 => 4
+  | c when c land 0xE0 == 0xE0 => 3
+  | c => 2
   };
+};
+
+let utf_length_at_offset = (str, offset) => utf_length_of_char(str.[offset]);
+
+let is_ascii = str => {
+  let len = String.length(str);
+  let rec loop = i =>
+    if (i >= len) {
+      true;
+    } else if (Char.code(str.[i]) >= 128) {
+      false;
+    } else {
+      loop(i + 1);
+    };
+  loop(0);
+};
+
+// units maps a UTF-8 byte length to the number of units that character
+// occupies in the encoding being converted. UTF-8 uses the byte length
+// itself while UTF-16 uses 2 units for characters that need 4 bytes
+// and 1 otherwise.
+let of_codepoint_offset = (~units, str, col) => {
+  let col = col < 0 ? 0 : col;
+  let len = String.length(str);
+  if (is_ascii(str)) {
+    col > len ? len : col;
+  } else {
+    let chars = ref(0);
+    let offset = ref(0);
+    let unit_count = ref(0);
+    while (chars^ < col && offset^ < len) {
+      let nbytes = utf_length_at_offset(str, offset^);
+      offset := offset^ + nbytes;
+      unit_count := unit_count^ + units(nbytes);
+      incr(chars);
+    };
+    unit_count^;
+  };
+};
+
+let to_codepoint_offset = (~units, str, col) => {
+  let col = col < 0 ? 0 : col;
+  let len = String.length(str);
+  if (is_ascii(str)) {
+    col > len ? len : col;
+  } else {
+    let chars = ref(0);
+    let offset = ref(0);
+    let unit_count = ref(0);
+    let break = ref(false);
+    while (! break^ && offset^ < len && unit_count^ < col) {
+      let nbytes = utf_length_at_offset(str, offset^);
+      let next_units = unit_count^ + units(nbytes);
+      // A column that lands in the middle of a character maps to the
+      // code point that contains it.
+      if (next_units > col) {
+        break := true;
+      } else {
+        offset := offset^ + nbytes;
+        unit_count := next_units;
+        incr(chars);
+      };
+    };
+    chars^;
+  };
+};
+
+module Utf8 = {
+  let utf_length_of_char = utf_length_of_char;
+
+  let utf_length_at_offset = utf_length_at_offset;
 
   let sub = (str, start_chars, count_chars) => {
     // compute byte offsets
@@ -137,4 +206,22 @@ module Utf8 = {
     };
     String.sub(str, start_bytes^, String.length(str) - start_bytes^);
   };
+
+  let is_ascii = is_ascii;
+
+  let of_codepoint_offset = (str, col) =>
+    of_codepoint_offset(~units=n => n, str, col);
+
+  let to_codepoint_offset = (str, col) =>
+    to_codepoint_offset(~units=n => n, str, col);
+};
+
+module Utf16 = {
+  let is_ascii = is_ascii;
+
+  let of_codepoint_offset = (str, col) =>
+    of_codepoint_offset(~units=n => n == 4 ? 2 : 1, str, col);
+
+  let to_codepoint_offset = (str, col) =>
+    to_codepoint_offset(~units=n => n == 4 ? 2 : 1, str, col);
 };

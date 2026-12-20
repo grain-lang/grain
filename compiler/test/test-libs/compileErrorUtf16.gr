@@ -1,0 +1,3 @@
+module CompileErrorUtf16
+
+let s = "😀"; let val = 3 + true

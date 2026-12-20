@@ -238,6 +238,12 @@ type workspace_edit = {
   document_changes: list(text_document_edit),
 };
 
+let outbound_transform = ref((json: Yojson.Safe.t) => json);
+
+let set_outbound_transform = transform => {
+  outbound_transform := transform;
+};
+
 let version: version = "2.0";
 
 let header_prefix = "Content-Length: ";
@@ -305,6 +311,7 @@ let jsonrpc_response_error = (~id: option(message_id), err: response_error) => {
 };
 
 let response = (~id=?, result) => {
+  let result = outbound_transform^(result);
   let content =
     Yojson.Safe.to_string(~std=true, jsonrpc_response_success(~id, result));
   let length = String.length(content);
@@ -322,7 +329,7 @@ let empty_response = id => {
   let content =
     Yojson.Safe.to_string(
       ~std=true,
-      jsonrpc_response_success(~id=Some(id), `Null),
+      jsonrpc_response_success(~id=Some(id), outbound_transform^(`Null)),
     );
   let length = String.length(content);
 
@@ -348,7 +355,7 @@ let notification = (~method, params) => {
   let notification_message = {
     jsonrpc: version,
     method,
-    params,
+    params: outbound_transform^(params),
   };
   let content =
     Yojson.Safe.to_string(

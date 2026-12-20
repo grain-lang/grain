@@ -17,10 +17,19 @@ type text_document_client_capability = {
   type_definition: option(link_support_capability),
 };
 
+// https://microsoft.github.io/language-server-protocol/specifications/lsp/3.17/specification/#generalClientCapabilities
+[@deriving yojson({strict: false})]
+type general_client_capability = {
+  [@key "positionEncodings"] [@default None]
+  position_encodings: option(list(string)),
+};
+
 [@deriving yojson({strict: false})]
 type client_capabilities = {
   [@key "textDocument"] [@default None]
   text_document: option(text_document_client_capability),
+  [@default None]
+  general: option(general_client_capability),
 };
 
 let client_definition_link_support = ref(false);
@@ -56,7 +65,7 @@ module RequestParams = {
 // (definition linkSupport, typeDefinition linkSupport)
 let take_text_document_link_support = (params: RequestParams.t) =>
   switch (params.capabilities) {
-  | Some({text_document: Some({definition, type_definition})}) => (
+  | Some({text_document: Some({definition, type_definition}), general: _}) => (
       switch (definition) {
       | None => false
       | Some({link_support}) => link_support
@@ -105,11 +114,13 @@ module ResponseResult = {
     rename_provider: bool,
     [@key "inlayHintProvider"]
     inlay_hint_provider: Protocol.inlay_hint_options,
+    [@key "positionEncoding"]
+    position_encoding: string,
   };
   [@deriving yojson]
   type t = {capabilities: lsp_capabilities};
 
-  let capabilities = {
+  let capabilities = encoding => {
     document_formatting_provider: true,
     text_document_sync: Full,
     hover_provider: true,
@@ -127,8 +138,26 @@ module ResponseResult = {
     inlay_hint_provider: {
       resolve_provider: false,
     },
+    position_encoding: Position_encoding.encoding_to_string(encoding),
   };
 };
+
+// Prefer UTF-8 when the client offers it. UTF-16 is required and is the default.
+let choose_position_encoding = (params: RequestParams.t) =>
+  switch (params.capabilities) {
+  | Some({general: Some({position_encodings: Some(encodings)}), _}) =>
+    if (List.exists(
+          e =>
+            Position_encoding.encoding_of_string(e)
+            == Some(Position_encoding.Utf8),
+          encodings,
+        )) {
+      Position_encoding.Utf8;
+    } else {
+      Position_encoding.Utf16;
+    }
+  | _ => Position_encoding.Utf16
+  };
 
 let set_project_root_from_uri = root_uri => {
   switch (root_uri) {
@@ -153,11 +182,15 @@ let process =
     take_text_document_link_support(params);
   client_definition_link_support := definition_ls;
   client_type_definition_link_support := type_definition_ls;
+  let encoding = choose_position_encoding(params);
+  Position_encoding.set_encoding(encoding);
   // The initialize request can set up the initial trace level
   Trace.set_level(params.trace);
   set_project_root_from_uri(params.root_uri);
   Protocol.response(
     ~id,
-    ResponseResult.to_yojson({capabilities: ResponseResult.capabilities}),
+    ResponseResult.to_yojson({
+      capabilities: ResponseResult.capabilities(encoding),
+    }),
   );
 };
