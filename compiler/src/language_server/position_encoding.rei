@@ -2,9 +2,9 @@ type encoding =
   | Utf8
   | Utf16;
 
-let set_document: (Protocol.uri, string) => unit;
+let set_document: (Protocol.uri, string) => Document.t;
 
-let get_document: Protocol.uri => option(string);
+let get_document: Protocol.uri => option(Document.t);
 
 let remove_document: Protocol.uri => unit;
 

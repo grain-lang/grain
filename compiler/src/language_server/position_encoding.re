@@ -32,7 +32,9 @@ let set_encoding = value => {
 };
 
 let set_document = (uri, source) => {
-  Hashtbl.replace(documents, uri, Document.of_string(source));
+  let doc = Document.of_string(source);
+  Hashtbl.replace(documents, uri, doc);
+  doc;
 };
 
 let get_document = uri => Hashtbl.find_opt(documents, uri);
@@ -44,7 +46,11 @@ let remove_document = uri => {
 let source_for_uri = uri => {
   switch (get_document(uri)) {
   | Some(_) as src => src
-  | None => Fs_access.read_file(Utils.uri_to_filename(uri))
+  | None =>
+    Option.map(
+      Document.of_string,
+      Fs_access.read_file(Utils.uri_to_filename(uri)),
+    )
   };
 };
 
@@ -63,7 +69,7 @@ let get_line = (uri, line) => {
   | None => None
   | Some(source) =>
     let filename = Utils.uri_to_filename(uri);
-    let lines = lines_for(filename, source);
+    let lines = lines_for(filename, Document.text(source));
     if (line >= 1 && line <= Array.length(lines)) {
       Some(lines[line - 1]);
     } else {
@@ -119,7 +125,7 @@ let from_lsp_position = (uri, position: Protocol.position) => {
 };
 
 let from_lsp_position_in_source = (source, position: Protocol.position) => {
-  let lines = split_lines(source);
+  let lines = String_utils.split_lines(source);
   let character =
     if (position.line >= 0 && position.line < Array.length(lines)) {
       from_lsp_character(lines[position.line], position.character);

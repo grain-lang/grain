@@ -220,7 +220,7 @@ module DidOpen = {
         ~compiled_code: Hashtbl.t(Protocol.uri, code),
         params: RequestParams.t,
       ) => {
-    Position_encoding.set_document(uri, params.text_document.text);
+    ignore(Position_encoding.set_document(uri, params.text_document.text));
 
     let compilerRes = compile_source(uri, params.text_document.text);
     switch (compilerRes) {
@@ -285,12 +285,9 @@ module DidChange = {
         params: RequestParams.t,
       ) => {
     let doc =
-      switch (Hashtbl.find_opt(documents, uri)) {
+      switch (Position_encoding.get_document(uri)) {
       | Some(doc) => doc
-      | None =>
-        let doc = Document.of_string("");
-        Hashtbl.replace(documents, uri, doc);
-        doc;
+      | None => Position_encoding.set_document(uri, "")
       };
     List.iter(
       (change: RequestParams.text_document_content_change_event) =>
