@@ -1,82 +1,35 @@
 /* Modelled off of typetreeMap.ml; see note about OCaml copyright */
 open Anftree;
-open Grain_parsing;
-open Grain_typed;
-open Types;
 
-/*
-  This module pushes work onto a stack and processes it in a loop to keep
-  stack usage low. This is done instead of something simpler like CPS because
-  of JSOO's limitation of tail call optimization.
- */
-
-type stack_node =
-  | AnfNode(anf_expression)
-  | AnfMarker(anf_marker)
-  | BindingsNode(list((Ident.t, comp_expression)))
-  | BindingsMarker(list(Ident.t))
-  | CompNode(comp_expression)
-  | CompMarker(comp_marker)
-  | BranchesNode(list((int, anf_expression)))
-  | BranchesMarker(list(int))
-  | OptNode(option(stack_node))
-  | OptMarker
-
-and anf_marker =
-  | Let(
-      (list((Ident.t, comp_expression)), anf_expression) => anf_expression,
-    )
-  | Seq((comp_expression, anf_expression) => anf_expression)
-  | Comp(comp_expression => anf_expression)
-
-and comp_marker =
-  | If((anf_expression, anf_expression) => comp_expression)
-  | For(
-      (option(anf_expression), option(anf_expression), anf_expression) =>
-      comp_expression,
-    )
-  | Switch(list((int, anf_expression)) => comp_expression)
-  | Lambda(anf_expression => comp_expression);
-
-let inputs = ref([]);
-let outputs = ref([]);
-
-let push_input = v => {
-  inputs := [v, ...inputs^];
-};
-
-let push_output = v => {
-  outputs := [v, ...outputs^];
-};
-
-let pop_input = () => {
-  switch (inputs^) {
+let rec map_sharing = (f, list) =>
+  switch (list) {
+  | [] => list
   | [hd, ...tl] =>
-    inputs := tl;
-    Some(hd);
-  | _ => None
-  };
-};
-
-let rec list_take = (i, list) =>
-  if (i == 0) {
-    [];
-  } else {
-    switch (list) {
-    | [hd, ...tl] => [hd, ...list_take(i - 1, tl)]
-    | [] => raise(Invalid_argument("Not enough elements to take"))
+    let new_hd = f(hd);
+    let new_tl = map_sharing(f, tl);
+    if (new_hd === hd && new_tl === tl) {
+      list;
+    } else {
+      [new_hd, ...new_tl];
     };
   };
 
-let rec list_drop = (i, list) =>
-  if (i == 0) {
-    list;
-  } else {
-    switch (list) {
-    | [_, ...tl] => list_drop(i - 1, tl)
-    | [] => raise(Invalid_argument("Not enough elements to drop"))
-    };
+let same_option = (new_value, value) =>
+  switch (new_value, value) {
+  | (Some(new_value), Some(value)) => new_value === value
+  | (None, None) => true
+  | _ => false
   };
+
+// js_of_ocaml has a small stack, so we finish longer blocks with a heap-allocated list
+let max_recursion_depth = 256;
+
+type enclosing_anf =
+  | EnclosingLet(
+      anf_expression,
+      list((Grain_typed.Ident.t, comp_expression)),
+    )
+  | EnclosingSeq(anf_expression, comp_expression);
 
 module type MapArgument = {
   let enter_imm_expression: imm_expression => imm_expression;
@@ -107,367 +60,415 @@ module DefaultMapArgument: MapArgument = {
 };
 
 module MakeMap = (Iter: MapArgument) => {
-  let rec process_imm_expression = i =>
-    Iter.leave_imm_expression(Iter.enter_imm_expression(i))
+  let map_imm_expression = imm =>
+    Iter.leave_imm_expression(Iter.enter_imm_expression(imm));
 
-  and process_comp_expression = c => {
-    let {comp_desc: desc} as c = Iter.enter_comp_expression(c);
-    let leave_with = d =>
-      push_output(
-        CompNode(
-          Iter.leave_comp_expression({
-            ...c,
-            comp_desc: d,
-          }),
-        ),
-      );
+  let leave_comp = (comp, new_desc) =>
+    Iter.leave_comp_expression(
+      if (new_desc === comp.comp_desc) {
+        comp;
+      } else {
+        {
+          ...comp,
+          comp_desc: new_desc,
+        };
+      },
+    );
+
+  let leave_anf = (anf, new_desc) =>
+    Iter.leave_anf_expression(
+      if (new_desc === anf.anf_desc) {
+        anf;
+      } else {
+        {
+          ...anf,
+          anf_desc: new_desc,
+        };
+      },
+    );
+
+  let leave_let = (anf, new_bindings, new_body) =>
+    switch (anf.anf_desc) {
+    | AELet(global, recursive, mutable_, bindings, body) as desc =>
+      leave_anf(
+        anf,
+        if (new_bindings === bindings && new_body === body) {
+          desc;
+        } else {
+          AELet(global, recursive, mutable_, new_bindings, new_body);
+        },
+      )
+    | _ => failwith("Impossible: expected a let expression")
+    };
+
+  let leave_seq = (anf, new_hd, new_tl) =>
+    switch (anf.anf_desc) {
+    | AESeq(hd, tl) as desc =>
+      leave_anf(
+        anf,
+        if (new_hd === hd && new_tl === tl) {
+          desc;
+        } else {
+          AESeq(new_hd, new_tl);
+        },
+      )
+    | _ => failwith("Impossible: expected a sequence expression")
+    };
+
+  let leave_block_end = (anf, new_comp) =>
+    switch (anf.anf_desc) {
+    | AEComp(comp) as desc =>
+      leave_anf(
+        anf,
+        if (new_comp === comp) {
+          desc;
+        } else {
+          AEComp(new_comp);
+        },
+      )
+    | _ =>
+      failwith("Impossible: expected a computation at the end of a block")
+    };
+
+  let finish_enclosing = (new_tail, enclosing) =>
+    switch (enclosing) {
+    | EnclosingLet(anf, new_bindings) =>
+      leave_let(anf, new_bindings, new_tail)
+    | EnclosingSeq(anf, new_hd) => leave_seq(anf, new_hd, new_tail)
+    };
+
+  let map_operands = desc =>
     switch (desc) {
-    | CImmExpr(i) => leave_with(CImmExpr(process_imm_expression(i)))
-    | CPrim0(p0) => leave_with(CPrim0(p0))
-    | CPrim1(p1, arg) =>
-      leave_with(CPrim1(p1, process_imm_expression(arg)))
-    | CPrim2(p2, arg1, arg2) =>
-      let arg1 = process_imm_expression(arg1);
-      let arg2 = process_imm_expression(arg2);
-      leave_with(CPrim2(p2, arg1, arg2));
-    | CPrimN(p, args) =>
-      leave_with(CPrimN(p, List.map(process_imm_expression, args)))
+    | CImmExpr(imm) =>
+      let new_imm = map_imm_expression(imm);
+      if (new_imm !== imm) {
+        CImmExpr(new_imm);
+      } else {
+        desc;
+      };
+    | CPrim0(_) => desc
+    | CPrim1(prim1, arg) =>
+      let new_arg = map_imm_expression(arg);
+      if (new_arg !== arg) {
+        CPrim1(prim1, new_arg);
+      } else {
+        desc;
+      };
+    | CPrim2(prim2, arg1, arg2) =>
+      let new_arg1 = map_imm_expression(arg1);
+      let new_arg2 = map_imm_expression(arg2);
+      if (new_arg1 !== arg1 || new_arg2 !== arg2) {
+        CPrim2(prim2, new_arg1, new_arg2);
+      } else {
+        desc;
+      };
+    | CPrimN(primn, args) =>
+      let new_args = map_sharing(map_imm_expression, args);
+      if (new_args !== args) {
+        CPrimN(primn, new_args);
+      } else {
+        desc;
+      };
     | CBoxAssign(lhs, rhs) =>
-      let lhs = process_imm_expression(lhs);
-      let rhs = process_imm_expression(rhs);
-      leave_with(CBoxAssign(lhs, rhs));
+      let new_lhs = map_imm_expression(lhs);
+      let new_rhs = map_imm_expression(rhs);
+      if (new_lhs !== lhs || new_rhs !== rhs) {
+        CBoxAssign(new_lhs, new_rhs);
+      } else {
+        desc;
+      };
     | CAssign(lhs, rhs) =>
-      let lhs = process_imm_expression(lhs);
-      let rhs = process_imm_expression(rhs);
-      leave_with(CAssign(lhs, rhs));
+      let new_lhs = map_imm_expression(lhs);
+      let new_rhs = map_imm_expression(rhs);
+      if (new_lhs !== lhs || new_rhs !== rhs) {
+        CAssign(new_lhs, new_rhs);
+      } else {
+        desc;
+      };
     | CLocalAssign(id, rhs) =>
-      let rhs = process_imm_expression(rhs);
-      leave_with(CLocalAssign(id, rhs));
-    | CTuple(elts) =>
-      leave_with(CTuple(List.map(process_imm_expression, elts)))
-    | CArray(elts) =>
-      leave_with(CArray(List.map(process_imm_expression, elts)))
+      let new_rhs = map_imm_expression(rhs);
+      if (new_rhs !== rhs) {
+        CLocalAssign(id, new_rhs);
+      } else {
+        desc;
+      };
+    | CTuple(elements) =>
+      let new_elements = map_sharing(map_imm_expression, elements);
+      if (new_elements !== elements) {
+        CTuple(new_elements);
+      } else {
+        desc;
+      };
+    | CArray(elements) =>
+      let new_elements = map_sharing(map_imm_expression, elements);
+      if (new_elements !== elements) {
+        CArray(new_elements);
+      } else {
+        desc;
+      };
     | CArrayGet(arg1, arg2) =>
-      leave_with(
-        CArrayGet(
-          process_imm_expression(arg1),
-          process_imm_expression(arg2),
-        ),
-      )
+      let new_arg1 = map_imm_expression(arg1);
+      let new_arg2 = map_imm_expression(arg2);
+      if (new_arg1 !== arg1 || new_arg2 !== arg2) {
+        CArrayGet(new_arg1, new_arg2);
+      } else {
+        desc;
+      };
     | CArraySet(arg1, arg2, arg3) =>
-      leave_with(
-        CArraySet(
-          process_imm_expression(arg1),
-          process_imm_expression(arg2),
-          process_imm_expression(arg3),
-        ),
-      )
-    | CRecord(type_hash, ttag, elts) =>
-      leave_with(
-        CRecord(
-          process_imm_expression(type_hash),
-          process_imm_expression(ttag),
-          List.map(
-            ((name, elt)) => (name, process_imm_expression(elt)),
-            elts,
-          ),
-        ),
-      )
-    | CAdt(type_hash, ttag, vtag, elts) =>
-      leave_with(
-        CAdt(
-          process_imm_expression(type_hash),
-          process_imm_expression(ttag),
-          process_imm_expression(vtag),
-          List.map(process_imm_expression, elts),
-        ),
-      )
-    | CGetTupleItem(idx, tup) =>
-      leave_with(CGetTupleItem(idx, process_imm_expression(tup)))
-    | CSetTupleItem(idx, tup, value) =>
-      let tup = process_imm_expression(tup);
-      let value = process_imm_expression(value);
-      leave_with(CSetTupleItem(idx, tup, value));
-    | CGetAdtItem(idx, adt) =>
-      leave_with(CGetAdtItem(idx, process_imm_expression(adt)))
-    | CGetAdtTag(adt) => leave_with(CGetAdtTag(process_imm_expression(adt)))
-    | CGetRecordItem(idx, record) =>
-      leave_with(CGetRecordItem(idx, process_imm_expression(record)))
-    | CSetRecordItem(idx, record, arg) =>
-      leave_with(
-        CSetRecordItem(
-          idx,
-          process_imm_expression(record),
-          process_imm_expression(arg),
-        ),
-      )
-    | CIf(cond, t, f) =>
-      let cond = process_imm_expression(cond);
-      push_input(
-        CompMarker(
-          If(
-            (t, f) =>
-              {
-                ...c,
-                comp_desc: CIf(cond, t, f),
-              },
-          ),
-        ),
-      );
-      push_input(AnfNode(f));
-      push_input(AnfNode(t));
-    | CFor(cond, inc, body) =>
-      push_input(
-        CompMarker(
-          For(
-            (cond, inc, body) =>
-              {
-                ...c,
-                comp_desc: CFor(cond, inc, body),
-              },
-          ),
-        ),
-      );
-      push_input(AnfNode(body));
-      push_input(OptNode(Option.map(inc => AnfNode(inc), inc)));
-      push_input(OptNode(Option.map(cond => AnfNode(cond), cond)));
-    | CContinue => leave_with(CContinue)
-    | CBreak => leave_with(CBreak)
+      let new_arg1 = map_imm_expression(arg1);
+      let new_arg2 = map_imm_expression(arg2);
+      let new_arg3 = map_imm_expression(arg3);
+      if (new_arg1 !== arg1 || new_arg2 !== arg2 || new_arg3 !== arg3) {
+        CArraySet(new_arg1, new_arg2, new_arg3);
+      } else {
+        desc;
+      };
+    | CRecord(type_hash, ttag, elements) =>
+      let new_type_hash = map_imm_expression(type_hash);
+      let new_ttag = map_imm_expression(ttag);
+      let new_elements =
+        map_sharing(
+          ((name, element) as field) => {
+            let new_element = map_imm_expression(element);
+            if (new_element === element) {
+              field;
+            } else {
+              (name, new_element);
+            };
+          },
+          elements,
+        );
+      if (new_type_hash !== type_hash
+          || new_ttag !== ttag
+          || new_elements !== elements) {
+        CRecord(new_type_hash, new_ttag, new_elements);
+      } else {
+        desc;
+      };
+    | CAdt(type_hash, ttag, vtag, elements) =>
+      let new_type_hash = map_imm_expression(type_hash);
+      let new_ttag = map_imm_expression(ttag);
+      let new_vtag = map_imm_expression(vtag);
+      let new_elements = map_sharing(map_imm_expression, elements);
+      if (new_type_hash !== type_hash
+          || new_ttag !== ttag
+          || new_vtag !== vtag
+          || new_elements !== elements) {
+        CAdt(new_type_hash, new_ttag, new_vtag, new_elements);
+      } else {
+        desc;
+      };
+    | CGetTupleItem(index, tup) =>
+      let new_tup = map_imm_expression(tup);
+      if (new_tup !== tup) {
+        CGetTupleItem(index, new_tup);
+      } else {
+        desc;
+      };
+    | CSetTupleItem(index, tup, value) =>
+      let new_tup = map_imm_expression(tup);
+      let new_value = map_imm_expression(value);
+      if (new_tup !== tup || new_value !== value) {
+        CSetTupleItem(index, new_tup, new_value);
+      } else {
+        desc;
+      };
+    | CGetAdtItem(index, adt) =>
+      let new_adt = map_imm_expression(adt);
+      if (new_adt !== adt) {
+        CGetAdtItem(index, new_adt);
+      } else {
+        desc;
+      };
+    | CGetAdtTag(adt) =>
+      let new_adt = map_imm_expression(adt);
+      if (new_adt !== adt) {
+        CGetAdtTag(new_adt);
+      } else {
+        desc;
+      };
+    | CGetRecordItem(index, record) =>
+      let new_record = map_imm_expression(record);
+      if (new_record !== record) {
+        CGetRecordItem(index, new_record);
+      } else {
+        desc;
+      };
+    | CSetRecordItem(index, record, arg) =>
+      let new_record = map_imm_expression(record);
+      let new_arg = map_imm_expression(arg);
+      if (new_record !== record || new_arg !== arg) {
+        CSetRecordItem(index, new_record, new_arg);
+      } else {
+        desc;
+      };
+    | CContinue
+    | CBreak => desc
     | CReturn(expr) =>
-      leave_with(CReturn(Option.map(process_imm_expression, expr)))
-    | CSwitch(cond, branches, partial) =>
-      let cond = process_imm_expression(cond);
-      push_input(
-        CompMarker(
-          Switch(
-            branches =>
-              {
-                ...c,
-                comp_desc: CSwitch(cond, branches, partial),
-              },
-          ),
-        ),
+      let new_expr = Option.map(map_imm_expression, expr);
+      if (!same_option(new_expr, expr)) {
+        CReturn(new_expr);
+      } else {
+        desc;
+      };
+    | CApp((func, func_type), args, tail) =>
+      let new_func = map_imm_expression(func);
+      let new_args = map_sharing(map_imm_expression, args);
+      if (new_func !== func || new_args !== args) {
+        CApp((new_func, func_type), new_args, tail);
+      } else {
+        desc;
+      };
+    | CBytes(_)
+    | CString(_)
+    | CNumber(_)
+    | CInt32(_)
+    | CInt64(_)
+    | CUint32(_)
+    | CUint64(_)
+    | CFloat32(_)
+    | CFloat64(_) => desc
+    | CIf(_)
+    | CFor(_)
+    | CSwitch(_)
+    | CLambda(_) =>
+      failwith("Impossible: compound expression mapped as a simple one")
+    };
+
+  let rec map_comp_expression = comp => {
+    let comp = Iter.enter_comp_expression(comp);
+    switch (comp.comp_desc) {
+    | CIf(cond, true_branch, false_branch) as desc =>
+      let new_cond = map_imm_expression(cond);
+      let new_true_branch = map_anf_expression(true_branch);
+      let new_false_branch = map_anf_expression(false_branch);
+      leave_comp(
+        comp,
+        if (new_cond === cond
+            && new_true_branch === true_branch
+            && new_false_branch === false_branch) {
+          desc;
+        } else {
+          CIf(new_cond, new_true_branch, new_false_branch);
+        },
       );
-      push_input(BranchesNode(branches));
-    | CApp((f, fty), args, tail) =>
-      let f = process_imm_expression(f);
-      let args = List.map(process_imm_expression, args);
-      leave_with(CApp((f, fty), args, tail));
-    | CLambda(name, idents, (expr, alloc_ty), closure_status) =>
-      push_input(
-        CompMarker(
-          Lambda(
-            expr =>
-              {
-                ...c,
-                comp_desc:
-                  CLambda(name, idents, (expr, alloc_ty), closure_status),
-              },
-          ),
-        ),
+    | CFor(cond, inc, body) as desc =>
+      let new_cond = Option.map(map_anf_expression, cond);
+      let new_inc = Option.map(map_anf_expression, inc);
+      let new_body = map_anf_expression(body);
+      leave_comp(
+        comp,
+        if (same_option(new_cond, cond)
+            && same_option(new_inc, inc)
+            && new_body === body) {
+          desc;
+        } else {
+          CFor(new_cond, new_inc, new_body);
+        },
       );
-      push_input(AnfNode(expr));
-    | CBytes(b) => leave_with(CBytes(b))
-    | CString(s) => leave_with(CString(s))
-    | CNumber(i) => leave_with(CNumber(i))
-    | CInt32(i) => leave_with(CInt32(i))
-    | CInt64(i) => leave_with(CInt64(i))
-    | CUint32(i) => leave_with(CUint32(i))
-    | CUint64(i) => leave_with(CUint64(i))
-    | CFloat32(f) => leave_with(CFloat32(f))
-    | CFloat64(f) => leave_with(CFloat64(f))
+    | CSwitch(cond, branches, partial) as desc =>
+      let new_cond = map_imm_expression(cond);
+      let new_branches = map_sharing(map_branch, branches);
+      leave_comp(
+        comp,
+        if (new_cond === cond && new_branches === branches) {
+          desc;
+        } else {
+          CSwitch(new_cond, new_branches, partial);
+        },
+      );
+    | CLambda(name, idents, (body, allocation_type), closure_status) as desc =>
+      let new_body = map_anf_expression(body);
+      leave_comp(
+        comp,
+        if (new_body === body) {
+          desc;
+        } else {
+          CLambda(name, idents, (new_body, allocation_type), closure_status);
+        },
+      );
+    | desc => leave_comp(comp, map_operands(desc))
     };
   }
 
-  and process_anf_expression = anf => {
-    let {anf_desc: desc} as anf = Iter.enter_anf_expression(anf);
+  and map_binding = ((name, comp) as binding) => {
+    let new_comp = map_comp_expression(comp);
+    if (new_comp === comp) {
+      binding;
+    } else {
+      (name, new_comp);
+    };
+  }
+
+  and map_branch = ((tag, branch) as tagged_branch) => {
+    let new_branch = map_anf_expression(branch);
+    if (new_branch === branch) {
+      tagged_branch;
+    } else {
+      (tag, new_branch);
+    };
+  }
+
+  and map_anf_expression = anf =>
+    finish_block_recursively(0, Iter.enter_anf_expression(anf))
+
+  and finish_block_recursively = (depth, {anf_desc: desc} as anf) =>
+    if (depth == max_recursion_depth) {
+      finish_block_iteratively([], anf);
+    } else {
+      switch (desc) {
+      | AELet(_, _, _, bindings, body) =>
+        let new_bindings = map_sharing(map_binding, bindings);
+        let new_body =
+          finish_block_recursively(
+            depth + 1,
+            Iter.enter_anf_expression(body),
+          );
+        leave_let(anf, new_bindings, new_body);
+      | AESeq(hd, tl) =>
+        let new_hd = map_comp_expression(hd);
+        let new_tl =
+          finish_block_recursively(depth + 1, Iter.enter_anf_expression(tl));
+        leave_seq(anf, new_hd, new_tl);
+      | AEComp(comp) => leave_block_end(anf, map_comp_expression(comp))
+      };
+    }
+
+  and finish_block_iteratively = (enclosing, {anf_desc: desc} as anf) =>
     switch (desc) {
-    | AELet(g, r, m, bindings, body) =>
-      push_input(
-        AnfMarker(
-          Let(
-            (bindings, body) =>
-              {
-                ...anf,
-                anf_desc: AELet(g, r, m, bindings, body),
-              },
-          ),
-        ),
-      );
-      push_input(AnfNode(body));
-      push_input(BindingsNode(bindings));
+    | AELet(_, _, _, bindings, body) =>
+      finish_block_iteratively(
+        [
+          EnclosingLet(anf, map_sharing(map_binding, bindings)),
+          ...enclosing,
+        ],
+        Iter.enter_anf_expression(body),
+      )
     | AESeq(hd, tl) =>
-      push_input(
-        AnfMarker(
-          Seq(
-            (hd, tl) =>
-              {
-                ...anf,
-                anf_desc: AESeq(hd, tl),
-              },
-          ),
-        ),
-      );
-      push_input(AnfNode(tl));
-      push_input(CompNode(hd));
-    | AEComp(c) =>
-      push_input(
-        AnfMarker(
-          Comp(
-            c =>
-              {
-                ...anf,
-                anf_desc: AEComp(c),
-              },
-          ),
-        ),
-      );
-      push_input(CompNode(c));
+      finish_block_iteratively(
+        [EnclosingSeq(anf, map_comp_expression(hd)), ...enclosing],
+        Iter.enter_anf_expression(tl),
+      )
+    | AEComp(comp) =>
+      List.fold_left(
+        finish_enclosing,
+        leave_block_end(anf, map_comp_expression(comp)),
+        enclosing,
+      )
     };
-  }
 
-  and map_bindings = bindings => {
-    let (names, binds) = List.split(bindings);
-    push_input(BindingsMarker(names));
-    List.iter(process_comp_expression, binds);
-  }
-
-  and map_branches = branches => {
-    let (tags, branches) = List.split(branches);
-    push_input(BranchesMarker(tags));
-    List.iter(process_anf_expression, branches);
-  }
-
-  and process_worklist = () => {
-    switch (pop_input()) {
-    | None => ()
-    | Some(input) =>
-      switch (input) {
-      | OptNode(None) => push_output(OptNode(None))
-      | OptNode(Some(node)) =>
-        push_input(OptMarker);
-        push_input(node);
-      | OptMarker =>
-        switch (outputs^) {
-        | [hd, ...rest] => outputs := [OptNode(Some(hd)), ...rest]
-        | [] => failwith("Impossible: invalid output stack")
-        }
-      | BindingsMarker(names) =>
-        let count = List.length(names);
-        let binds = list_take(count, outputs^);
-        let binds =
-          List.map(
-            bind => {
-              switch (bind) {
-              | CompNode(bind) => bind
-              | _ => failwith("Impossible: invalid output stack")
-              }
-            },
-            binds,
-          );
-        let binds = List.combine(names, binds);
-        outputs := list_drop(count, outputs^);
-        outputs := [BindingsNode(binds), ...outputs^];
-      | BranchesMarker(tags) =>
-        let count = List.length(tags);
-        let branches = list_take(count, outputs^);
-        let branches =
-          List.map(
-            bind => {
-              switch (bind) {
-              | AnfNode(bind) => bind
-              | _ => failwith("Impossible: invalid output stack")
-              }
-            },
-            branches,
-          );
-        let branches = List.combine(tags, branches);
-        outputs := list_drop(count, outputs^);
-        outputs := [BranchesNode(branches), ...outputs^];
-      | AnfNode(anf) => process_anf_expression(anf)
-      | CompNode(comp) => process_comp_expression(comp)
-      | BindingsNode(bindings) => map_bindings(bindings)
-      | BranchesNode(branches) => map_branches(branches)
-      | AnfMarker(Let(f)) =>
-        switch (outputs^) {
-        | [AnfNode(body), BindingsNode(bindings), ...rest] =>
-          let node = Iter.leave_anf_expression(f(bindings, body));
-          outputs := [AnfNode(node), ...rest];
-        | _ => failwith("Impossible: invalid output stack")
-        }
-      | AnfMarker(Seq(f)) =>
-        switch (outputs^) {
-        | [AnfNode(body), CompNode(comp), ...rest] =>
-          let node = Iter.leave_anf_expression(f(comp, body));
-          outputs := [AnfNode(node), ...rest];
-        | _ => failwith("Impossible: invalid output stack")
-        }
-      | AnfMarker(Comp(f)) =>
-        switch (outputs^) {
-        | [CompNode(comp), ...rest] =>
-          let node = Iter.leave_anf_expression(f(comp));
-          outputs := [AnfNode(node), ...rest];
-        | _ => failwith("Impossible: invalid output stack")
-        }
-      | CompMarker(If(f)) =>
-        switch (outputs^) {
-        | [AnfNode(false_), AnfNode(true_), ...rest] =>
-          let node = Iter.leave_comp_expression(f(true_, false_));
-          outputs := [CompNode(node), ...rest];
-        | _ => failwith("Impossible: invalid output stack")
-        }
-      | CompMarker(Switch(f)) =>
-        switch (outputs^) {
-        | [BranchesNode(branches), ...rest] =>
-          let node = Iter.leave_comp_expression(f(branches));
-          outputs := [CompNode(node), ...rest];
-        | _ => failwith("Impossible: invalid output stack")
-        }
-      | CompMarker(Lambda(f)) =>
-        switch (outputs^) {
-        | [AnfNode(body), ...rest] =>
-          let node = Iter.leave_comp_expression(f(body));
-          outputs := [CompNode(node), ...rest];
-        | _ => failwith("Impossible: invalid output stack")
-        }
-      | CompMarker(For(f)) =>
-        switch (outputs^) {
-        | [AnfNode(body), OptNode(inc), OptNode(cond), ...rest] =>
-          let cond =
-            switch (cond) {
-            | Some(AnfNode(cond)) => Some(cond)
-            | None => None
-            | _ => failwith("Impossible: invalid output stack")
-            };
-          let inc =
-            switch (inc) {
-            | Some(AnfNode(inc)) => Some(inc)
-            | None => None
-            | _ => failwith("Impossible: invalid output stack")
-            };
-          let node = Iter.leave_comp_expression(f(cond, inc, body));
-          outputs := [CompNode(node), ...rest];
-        | _ => failwith("Impossible: invalid output stack")
-        }
-      };
-      process_worklist();
-    };
-  }
-
-  and map_anf_program = prog => {
-    let {body} as prog = Iter.enter_anf_program(prog);
-    push_input(AnfNode(body));
-    process_worklist();
-    let body =
-      switch (outputs^) {
-      | [AnfNode(body)] =>
-        outputs := [];
-        body;
-      | _ => failwith("Impossible: invalid output stack")
-      };
-    Iter.leave_anf_program({
-      ...prog,
-      body,
-    });
+  let map_anf_program = prog => {
+    let prog = Iter.enter_anf_program(prog);
+    let body = map_anf_expression(prog.body);
+    Iter.leave_anf_program(
+      if (body === prog.body) {
+        prog;
+      } else {
+        {
+          ...prog,
+          body,
+        };
+      },
+    );
   };
 };

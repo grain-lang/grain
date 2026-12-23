@@ -183,13 +183,6 @@ module AExp = {
     anf_allocation_type: alloc_type,
   };
 
-  let rec alloc_type = a =>
-    switch (a.anf_desc) {
-    | AELet(_, _, _, _, b) => alloc_type(b)
-    | AESeq(_, b) => alloc_type(b)
-    | AEComp(e) => e.comp_allocation_type
-    };
-
   let let_ =
       (
         ~loc,
@@ -203,11 +196,11 @@ module AExp = {
     mk(
       ~loc,
       ~env?,
-      ~alloc_type=alloc_type(body),
+      ~alloc_type=body.anf_allocation_type,
       AELet(global, rec_flag, mut_flag, binds, body),
     );
   let seq = (~loc, ~env=?, hd, tl) =>
-    mk(~loc, ~env?, ~alloc_type=alloc_type(tl), AESeq(hd, tl));
+    mk(~loc, ~env?, ~alloc_type=tl.anf_allocation_type, AESeq(hd, tl));
   let comp = (~loc, ~env=?, e) =>
     mk(~loc, ~env?, ~alloc_type=e.comp_allocation_type, AEComp(e));
 };

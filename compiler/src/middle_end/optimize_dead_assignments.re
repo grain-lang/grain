@@ -1,12 +1,11 @@
 open Anftree;
 open Grain_typed;
 
-let used_symbols = ref(Ident.empty: Ident.tbl(unit));
-let exported_symbols = ref(Ident.empty: Ident.tbl(unit));
+let used_symbols: Ident_tbl.t(unit) = Ident_tbl.create(1024);
+let exported_symbols: Ident_tbl.t(unit) = Ident_tbl.create(256);
 
-let mark_used = id => used_symbols := Ident.add(id, (), used_symbols^);
-let mark_exported = id =>
-  exported_symbols := Ident.add(id, (), exported_symbols^);
+let mark_used = id => Ident_tbl.replace(used_symbols, id, ());
+let mark_exported = id => Ident_tbl.replace(exported_symbols, id, ());
 
 let get_comp_purity = c =>
   Option.value(~default=false) @@ Analyze_purity.comp_expression_purity(c);
@@ -17,10 +16,8 @@ let safe_to_remove_import = i =>
   | _ => false
   };
 
-let is_used = ident =>
-  Option.is_some(Ident.find_same_opt(ident, used_symbols^));
-let is_exported = ident =>
-  Option.is_some(Ident.find_same_opt(ident, exported_symbols^));
+let is_used = ident => Ident_tbl.mem(used_symbols, ident);
+let is_exported = ident => Ident_tbl.mem(exported_symbols, ident);
 
 let can_remove = (ident, value) =>
   if (is_used(ident) || is_exported(ident)) {
@@ -40,6 +37,8 @@ module DAEArg: Anf_mapper.MapArgument = {
   include Anf_mapper.DefaultMapArgument;
 
   let enter_anf_program = ({signature: {cmi_sign}, imports} as p) => {
+    Ident_tbl.reset(used_symbols);
+    Ident_tbl.reset(exported_symbols);
     open Types;
     // Consider exported values as used so they are not removed
     let rec process_sig =
@@ -73,7 +72,7 @@ module DAEArg: Anf_mapper.MapArgument = {
     p;
   };
 
-  let enter_imm_expression = ({imm_desc: desc} as i) => {
+  let leave_imm_expression = ({imm_desc: desc} as i) => {
     switch (desc) {
     | ImmId(i) => mark_used(i)
     | _ => ()
@@ -114,32 +113,28 @@ module DAEArg: Anf_mapper.MapArgument = {
         );
       switch (new_binds) {
       | [] => body
+      | _ when List.compare_lengths(new_binds, binds) == 0 => a
       | _ => {
           ...a,
           anf_desc: AELet(g, r, m, new_binds, body),
         }
       };
     };
-};
 
-module DAEMapper = Anf_mapper.MakeMap(DAEArg);
-
-let optimize = anfprog => {
-  /* Reset state */
-  used_symbols := Ident.empty;
-  exported_symbols := Ident.empty;
-
-  let optimized = DAEMapper.map_anf_program(anfprog);
-  let imports = {
-    ...optimized.imports,
-    specs:
-      List.filter(
-        import => !can_remove_import(import),
-        optimized.imports.specs,
-      ),
-  };
-  {
-    ...optimized,
-    imports,
-  };
+  let leave_anf_program = program =>
+    if (List.exists(can_remove_import, program.imports.specs)) {
+      {
+        ...program,
+        imports: {
+          ...program.imports,
+          specs:
+            List.filter(
+              import => !can_remove_import(import),
+              program.imports.specs,
+            ),
+        },
+      };
+    } else {
+      program;
+    };
 };

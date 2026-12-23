@@ -1,3 +1,3 @@
-/** Optimization pass which propagates constant values throughout the program. */
+/** Mapper hooks which propagate constant values throughout the program. */
 
-let optimize: Optimization_pass.t;
+module ConstantPropagationArg: Anf_mapper.MapArgument;

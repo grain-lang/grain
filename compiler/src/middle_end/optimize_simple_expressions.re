@@ -37,7 +37,3 @@ module ConstantFoldingArg: Anf_mapper.MapArgument = {
     | _ => c
     };
 };
-
-module ConstantFoldingMapper = Anf_mapper.MakeMap(ConstantFoldingArg);
-
-let optimize = anfprog => ConstantFoldingMapper.map_anf_program(anfprog);

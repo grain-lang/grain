@@ -12,31 +12,43 @@ let is_optimizable_var = id =>
 module LocalMutationsArg: Anf_mapper.MapArgument = {
   include Anf_mapper.DefaultMapArgument;
 
+  let enter_anf_program = program => {
+    imported_vars :=
+      Ident.Set.of_list(
+        List.map(({imp_use_id}) => imp_use_id, program.imports.specs),
+      );
+    program;
+  };
+
+  let is_optimizable_box_bind = ((bind_id, expr)) =>
+    switch (expr.comp_desc) {
+    | CPrim1(BoxBind, _) => is_optimizable_var(bind_id)
+    | _ => false
+    };
+
   let leave_anf_expression = ({anf_desc: desc} as a) => {
     switch (desc) {
-    | AELet(g, r, m, binds, b) =>
-      let mut_flag = ref(m);
+    | AELet(g, r, _, binds, b)
+        when List.exists(is_optimizable_box_bind, binds) =>
       let binds =
         List.map(
-          ((bind_id, expr)) => {
+          ((bind_id, expr) as bind) => {
             switch (expr.comp_desc) {
-            | CPrim1(BoxBind, arg) when is_optimizable_var(bind_id) =>
-              mut_flag := Mutable;
-              (
+            | CPrim1(BoxBind, arg) when is_optimizable_var(bind_id) => (
                 bind_id,
                 {
                   ...expr,
                   comp_desc: CImmExpr(arg),
                 },
-              );
-            | _ => (bind_id, expr)
+              )
+            | _ => bind
             }
           },
           binds,
         );
       {
         ...a,
-        anf_desc: AELet(g, r, mut_flag^, binds, b),
+        anf_desc: AELet(g, r, Mutable, binds, b),
       };
     | _ => a
     };
@@ -55,14 +67,4 @@ module LocalMutationsArg: Anf_mapper.MapArgument = {
       }
     | _ => c
     };
-};
-
-module LocalMutationsMapper = Anf_mapper.MakeMap(LocalMutationsArg);
-
-let optimize = anfprog => {
-  imported_vars :=
-    Ident.Set.of_list(
-      List.map(({imp_use_id}) => imp_use_id, anfprog.imports.specs),
-    );
-  LocalMutationsMapper.map_anf_program(anfprog);
 };

@@ -1,3 +1,3 @@
-/** Optimization pass which removes static `if` condition checks. */
+/** Mapper hooks which remove static `if` condition checks. */
 
-let optimize: Optimization_pass.t;
+module BranchArg: Anf_mapper.MapArgument;

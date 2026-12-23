@@ -71,7 +71,9 @@ module BranchArg: Anf_mapper.MapArgument = {
         comp_desc: CIf({imm_desc: ImmConst(Const_bool(false))}, _, branch),
       }) => branch
     | AELet(global, recursive, mutable_, binds, body)
-        when has_simple_optimizable_conditional(binds) =>
+        when
+          has_optimizable_conditional(binds)
+          && has_simple_optimizable_conditional(binds) =>
       let binds =
         List.map(
           ((id, {comp_desc} as comp)) =>
@@ -111,9 +113,3 @@ module BranchArg: Anf_mapper.MapArgument = {
     | _ => a
     };
 };
-
-module BranchMapper = Anf_mapper.MakeMap(BranchArg);
-
-let optimize = anfprog =>
-  /* Reset state */
-  BranchMapper.map_anf_program(anfprog);
