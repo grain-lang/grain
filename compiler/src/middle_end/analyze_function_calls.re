@@ -4,9 +4,9 @@ open Grain_typed;
 
 /*
    This module tracks function calls throughout the program to determine whether
-   functions are ever used as first-class values. If not, we can skip adding a
-   pointer in a WebAssembly table and use the regular call instruction over
-   call_indirect, which gives a significant performance boost.
+   functions are ever used as first-class values. If a function is only called
+   directly and doesn't capture any variables, we can skip allocating a closure
+   for it.
 
    We implement a simple algorithm to track this: we increment a counter each
    time we see a function identifier, and we decrement that counter each time we

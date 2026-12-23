@@ -21,7 +21,7 @@ let same_option = (new_value, value) =>
   | _ => false
   };
 
-// js_of_ocaml has a small stack
+// js_of_ocaml has a small stack, so we finish longer blocks with a heap-allocated list
 let max_recursion_depth = 256;
 
 type enclosing_anf =

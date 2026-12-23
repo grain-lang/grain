@@ -2,7 +2,6 @@ open Anftree;
 
 let analysis_passes = [
   Analyze_purity.analyze,
-  Analyze_tail_calls.analyze,
   Analyze_free_vars.analyze,
   Analyze_closure_scoped_vars.analyze,
 ];
@@ -28,10 +27,7 @@ module PropagationArg: Anf_mapper.MapArgument = {
       Optimize_constants.ConstantPropagationArg.leave_imm_expression(imm),
     );
 
-  let leave_comp_expression = comp =>
-    Optimize_simple_expressions.ConstantFoldingArg.leave_comp_expression(
-      Optimize_tail_calls.TailCallsArg.leave_comp_expression(comp),
-    );
+  let leave_comp_expression = Optimize_simple_expressions.ConstantFoldingArg.leave_comp_expression;
 
   let leave_anf_expression = Optimize_dead_assignments.DAEArg.leave_anf_expression;
 
@@ -56,6 +52,8 @@ module CleanupArg: Anf_mapper.MapArgument = {
 };
 
 module CleanupMapper = Anf_mapper.MakeMap(CleanupArg);
+
+module TailCallsMapper = Anf_mapper.MakeMap(Optimize_tail_calls.TailCallsArg);
 
 let optimization_passes: list(Optimization_pass.t) = [
   PropagationMapper.map_anf_program,
@@ -84,19 +82,26 @@ let analyze = prog => List.iter(f => f(prog), analysis_passes);
 let run_optimization_pass = prog =>
   List.fold_left((prog, f) => f(prog), prog, optimization_passes);
 
+let mark_tail_calls = prog => {
+  Analyze_tail_calls.analyze(prog);
+  TailCallsMapper.map_anf_program(prog);
+};
+
+let max_optimization_rounds = 4;
+
 let optimize_program = (prog: Anftree.anf_program): Anftree.anf_program => {
-  let rec pass = (n, prog) => {
+  let rec optimize_to_fixpoint = (rounds_left, prog) => {
     analyze(clear_analyses(prog));
     let optimized = run_optimization_pass(prog);
-    if (n == 1 || optimized === prog) {
+    if (rounds_left == 1 || optimized === prog) {
       optimized;
     } else {
-      pass(n - 1, optimized);
+      optimize_to_fixpoint(rounds_left - 1, optimized);
     };
   };
 
-  // TODO: Make 4 a config value
-  let optimized = pass(4, prog);
+  let optimized =
+    mark_tail_calls(optimize_to_fixpoint(max_optimization_rounds, prog));
   List.iter(f => f(optimized), translation_analysis_passes);
   optimized;
 };
