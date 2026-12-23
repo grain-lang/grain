@@ -50,7 +50,7 @@
     "commander": "^8.1.0"
   },
   "devDependencies": {
-    "@yao-pkg/pkg": "github:spotandjake/pkg#58560b0c20991e43f84005b9ad97ec6d424b5abc",
+    "@yao-pkg/pkg": "github:spotandjake/pkg#3398e8f24e2cc910b2cf831715f145af4c3f2de1",
     "del-cli": "^7.0.0",
     "prettier": "^3.10.2"
   }
