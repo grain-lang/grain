@@ -2,9 +2,9 @@ type encoding =
   | Utf8
   | Utf16;
 
-let documents: Hashtbl.t(Protocol.uri, string);
-
 let set_document: (Protocol.uri, string) => unit;
+
+let get_document: Protocol.uri => option(string);
 
 let remove_document: Protocol.uri => unit;
 

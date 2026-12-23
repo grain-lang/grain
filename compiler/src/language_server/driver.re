@@ -7,8 +7,6 @@ type status =
   | Break
   | Exit(int);
 
-let documents = Position_encoding.documents;
-
 /* we keep the last successful compile to help with completion and definition*/
 let compiled_code: Hashtbl.t(Protocol.uri, code) = Hashtbl.create(128);
 
@@ -23,43 +21,43 @@ let process = msg => {
   | Initialize(id, params) =>
     Trace.log("initializing");
     is_initialized := true;
-    Initialize.process(~id, ~compiled_code, ~documents, params);
+    Initialize.process(~id, ~compiled_code, params);
     Reading;
   | TextDocumentHover(id, params) when is_initialized^ =>
-    Hover.process(~id, ~compiled_code, ~documents, params);
+    Hover.process(~id, ~compiled_code, params);
     Reading;
   | TextDocumentInlayHint(id, params) when is_initialized^ =>
-    Inlayhint.process(~id, ~compiled_code, ~documents, params);
+    Inlayhint.process(~id, ~compiled_code, params);
     Reading;
   | TextDocumentSymbol(id, params) when is_initialized^ =>
-    Symbol.process(~id, ~compiled_code, ~documents, params);
+    Symbol.process(~id, ~compiled_code, params);
     Reading;
   | TextDocumentCodeLens(id, params) when is_initialized^ =>
-    Lenses.process(~id, ~compiled_code, ~documents, params);
+    Lenses.process(~id, ~compiled_code, params);
     Reading;
   | Shutdown(id, params) when is_initialized^ =>
-    Shutdown.process(~id, ~compiled_code, ~documents, params);
+    Shutdown.process(~id, ~compiled_code, params);
     is_shutting_down := true;
     Reading;
   | Exit(_) when is_shutting_down^ => Break
   | Exit(_) => Exit(1)
   | TextDocumentDidOpen(uri, params) when is_initialized^ =>
-    Code_file.DidOpen.process(~uri, ~compiled_code, ~documents, params);
+    Code_file.DidOpen.process(~uri, ~compiled_code, params);
     Reading;
   | TextDocumentDidChange(uri, params) when is_initialized^ =>
-    Code_file.DidChange.process(~uri, ~compiled_code, ~documents, params);
+    Code_file.DidChange.process(~uri, ~compiled_code, params);
     Reading;
   | TextDocumentDidClose(uri, params) when is_initialized^ =>
-    Code_file.DidClose.process(~uri, ~compiled_code, ~documents, params);
+    Code_file.DidClose.process(~uri, ~compiled_code, params);
     Reading;
   | Formatting(id, params) when is_initialized^ =>
-    Formatting.process(~id, ~compiled_code, ~documents, params);
+    Formatting.process(~id, ~compiled_code, params);
     Reading;
   | Goto(id, goto_request_type, params) when is_initialized^ =>
-    Goto.process(~id, ~compiled_code, ~documents, goto_request_type, params);
+    Goto.process(~id, ~compiled_code, goto_request_type, params);
     Reading;
   | CodeAction(id, params) when is_initialized^ =>
-    Code_action.process(~id, ~compiled_code, ~documents, params);
+    Code_action.process(~id, ~compiled_code, params);
     Reading;
   | SetTrace(trace_value) =>
     Trace.set_level(trace_value);

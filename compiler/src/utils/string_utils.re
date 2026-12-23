@@ -17,6 +17,20 @@ let deasterisk_each_line = str => {
   Str.global_replace(Str.regexp("^[ \t]*\\*"), "", str);
 };
 
+let split_lines = source => {
+  Array.of_list(
+    List.map(
+      line =>
+        if (String.ends_with(~suffix="\r", line)) {
+          String.sub(line, 0, String.length(line) - 1);
+        } else {
+          line;
+        },
+      String.split_on_char('\n', source),
+    ),
+  );
+};
+
 /**
 Slices a string given optional zero-based [~first] and [~last] indexes. The character
 at the [~last] index will not be included in the result.

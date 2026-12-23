@@ -218,7 +218,6 @@ module DidOpen = {
       (
         ~uri: Protocol.uri,
         ~compiled_code: Hashtbl.t(Protocol.uri, code),
-        ~documents: Hashtbl.t(Protocol.uri, string),
         params: RequestParams.t,
       ) => {
     Position_encoding.set_document(uri, params.text_document.text);
@@ -283,7 +282,6 @@ module DidChange = {
       (
         ~uri: Protocol.uri,
         ~compiled_code: Hashtbl.t(Protocol.uri, code),
-        ~documents: Hashtbl.t(Protocol.uri, string),
         params: RequestParams.t,
       ) => {
     // TODO: Handle all `content_changes` items
@@ -340,7 +338,6 @@ module DidClose = {
       (
         ~uri: Protocol.uri,
         ~compiled_code: Hashtbl.t(Protocol.uri, code),
-        ~documents: Hashtbl.t(Protocol.uri, string),
         _params: RequestParams.t,
       ) => {
     Position_encoding.remove_document(uri);

@@ -34,10 +34,9 @@ let process =
     (
       ~id: Protocol.message_id,
       ~compiled_code: Hashtbl.t(Protocol.uri, Lsp_types.code),
-      ~documents: Hashtbl.t(Protocol.uri, string),
       params: RequestParams.t,
     ) => {
-  switch (Hashtbl.find_opt(documents, params.text_document.uri)) {
+  switch (Position_encoding.get_document(params.text_document.uri)) {
   | None =>
     Protocol.error(
       ~id,

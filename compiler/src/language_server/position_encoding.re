@@ -31,42 +31,20 @@ let set_encoding = value => {
   encoding := value;
 };
 
-let split_lines = source => {
-  Array.of_list(
-    List.map(
-      line =>
-        if (String.ends_with(~suffix="\r", line)) {
-          String.sub(line, 0, String.length(line) - 1);
-        } else {
-          line;
-        },
-      String.split_on_char('\n', source),
-    ),
-  );
-};
-
 let set_document = (uri, source) => {
   Hashtbl.replace(documents, uri, source);
 };
+
+let get_document = uri => Hashtbl.find_opt(documents, uri);
 
 let remove_document = uri => {
   Hashtbl.remove(documents, uri);
 };
 
-let read_file = filename =>
-  try({
-    let ic = open_in_bin(filename);
-    let source = really_input_string(ic, in_channel_length(ic));
-    close_in(ic);
-    Some(source);
-  }) {
-  | _ => None
-  };
-
 let source_for_uri = uri => {
-  switch (Hashtbl.find_opt(documents, uri)) {
+  switch (get_document(uri)) {
   | Some(_) as src => src
-  | None => read_file(Utils.uri_to_filename(uri))
+  | None => Fs_access.read_file(Utils.uri_to_filename(uri))
   };
 };
 
@@ -74,7 +52,7 @@ let lines_for = (filename, source) => {
   switch (Hashtbl.find_opt(line_cache, filename)) {
   | Some((cached, lines)) when cached === source => lines
   | _ =>
-    let lines = split_lines(source);
+    let lines = String_utils.split_lines(source);
     Hashtbl.replace(line_cache, filename, (source, lines));
     lines;
   };
