@@ -178,6 +178,7 @@ let use_full_signature_of_initially_included_module: (Path.t, t) => t;
 let build_signature:
   (~deprecated: string=?, signature, string, Cmi_format.cmi_type_metadata) =>
   Cmi_format.cmi_infos;
+let signature_for_object: (string, signature) => signature;
 /* Arguments: signature, module name, file name. */
 let build_signature_with_imports:
   (

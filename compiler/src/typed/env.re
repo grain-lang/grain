@@ -2375,8 +2375,7 @@ let unit_object_dir = source =>
     ),
   );
 
-let units_for_cmi = () => {
-  let (_, source) = get_unit();
+let units_for_object = source =>
   switch (unit_object_dir(source)) {
   | object_dir =>
     Subst.map_units(
@@ -2391,19 +2390,28 @@ let units_for_cmi = () => {
         } else {
           id;
         },
-      Subst.for_cmi(Subst.identity),
+      Subst.identity,
     )
-  | exception (Module_resolution.Error(_)) => Subst.for_cmi(Subst.identity)
+  | exception (Module_resolution.Error(_)) => Subst.identity
   };
-};
+
+let signature_for_object = (source, sg) =>
+  Subst.with_reset_state(() =>
+    Subst.signature(units_for_object(source), sg)
+  );
 
 /* Build a module signature */
 let build_signature_with_imports =
     (~deprecated=?, sg, modname, imports, type_metadata) => {
   Btype.cleanup_abbrev();
-  let sg = Subst.with_reset_state(() => Subst.signature(units_for_cmi(), sg));
+  let (_, source) = get_unit();
+  let sg =
+    Subst.with_reset_state(() =>
+      Subst.signature(Subst.for_cmi(Subst.identity), sg)
+    );
 
-  let crc = Cmi_format.build_crc(~name=modname, sg);
+  let crc =
+    Cmi_format.build_crc(~name=modname, signature_for_object(source, sg));
 
   {
     cmi_name: modname,
