@@ -4,7 +4,7 @@ The middle end takes a typechecked program, converts it to
 [A-normal form](https://en.wikipedia.org/wiki/A-normal_form) (ANF), and does
 basic optimizations before passing it to codegen.
 
-## Why ANF and not CPS?
+## Why ANF
 
 ANF lets us translate directly to wasm easier, since wasm has functions. Grain
 functions just map directly to wasm functions, and constructs like `CIf` and
@@ -34,7 +34,8 @@ optimization possible in the Grain compiler.
 
 The optimizations we focus on are ones that are possible because of things we
 know about Grain programs that Binaryen wouldn't, or ones that make it easier
-for Binaryen to do its own optimizations. The main ones are:
+for Binaryen to do its own optimizations. For example, we know which values are
+closures, but Binaryen only sees the generated wasm. The main ones are:
 
 - not allocating a closure when it's not needed
 - turning boxed mutable variables into locals
@@ -50,7 +51,8 @@ outside of the actual optimization passes, either because they can be shared or
 because all of the information is needed before the optimization pass is run.
 
 We run the analyses and then optimizations in a loop until the program doesn't
-change.
+change or we hit `max_optimization_rounds`. Optimizations feed into each other,
+like when propagating a constant leaves a branch dead.
 
 ### Analysis passes
 
@@ -108,7 +110,8 @@ module DSEArg: Anf_mapper.MapArgument = {
 ```
 
 If your optimization needs information the existing analyses don't have, add a
-new analysis pass for it. Then decide where it runs in `optimize.re`.
+new analysis pass for it. Then decide where it runs in `optimize.re` and add
+tests in `compiler/test/suites/optimizations.re`.
 
 This will change a ton of snapshot tests. A useful tip is to compile your test
 program with `--verbose --hide-locs`, because it's easy to see what your
