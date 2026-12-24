@@ -85,6 +85,7 @@ and matrix_type =
 
 and switch_type =
   | ConstructorSwitch
+  | ExtensionConstructorSwitch
   | ArraySwitch
 
 and equality_type =
@@ -101,6 +102,9 @@ let transl_anf_expression: ref(expression => Anftree.anf_expression) =
   ref(_ => failwith("forward decl"));
 let transl_imm_expression:
   ref(expression => (Anftree.imm_expression, list(Anftree.anf_bind))) =
+  ref(_ => failwith("forward decl"));
+let transl_comp_expression:
+  ref(expression => (Anftree.comp_expression, list(Anftree.anf_bind))) =
   ref(_ => failwith("forward decl"));
 let transl_const:
   ref(
@@ -693,15 +697,23 @@ let rec compile_matrix = mtx =>
         let (result, switch_branches) =
           List.fold_left(handle_constructor, (Fail, []), constructors);
 
+        let {cstr_tag, cstr_consts, cstr_nonconsts} = List.hd(constructors);
+        let switch_type =
+          switch (cstr_tag) {
+          | CstrExtension(_) => ExtensionConstructorSwitch
+          | _ => ConstructorSwitch
+          };
+        let covers_all_constructors =
+          List.length(constructors) == cstr_consts + cstr_nonconsts;
         let default = default_matrix(alias, mtx);
         let default_tree =
-          if (List.length(default) != 0) {
+          if (List.length(default) != 0 && !covers_all_constructors) {
             let tree = compile_matrix(default);
             Some(tree);
           } else {
             None;
           };
-        Switch(ConstructorSwitch, switch_branches, default_tree);
+        Switch(switch_type, switch_branches, default_tree);
       };
     | ConstantMatrix =>
       let constants = matrix_head_constants(mtx);
@@ -745,6 +757,22 @@ let rec compile_matrix = mtx =>
     Swap(i, result);
   };
 
+let rec leaf_actions = tree =>
+  switch (tree) {
+  | Leaf(action, _, _) => [action]
+  | Guard(_, _, _, true_tree, false_tree)
+  | Conditional(_, _, true_tree, false_tree) =>
+    leaf_actions(true_tree) @ leaf_actions(false_tree)
+  | Fail => []
+  | Switch(_, cases, default_tree) =>
+    List.concat_map(((_, tree)) => leaf_actions(tree), cases)
+    @ Option.fold(~none=[], ~some=leaf_actions, default_tree)
+  | Swap(_, tree)
+  | Explode(_, _, tree) => leaf_actions(tree)
+  };
+
+let minimum_variant_table_cases = 3;
+
 let convert_match_branches =
     (match_branches: list(Typedtree.match_branch)): conversion_result => {
   let mtx = make_matrix(match_branches);
@@ -767,35 +795,12 @@ module MatchTreeCompiler = {
     | _ => true
     };
 
-  let fold_tree = (setup, ans) => {
+  let fold_tree = (setup, ans) =>
     List.fold_right(
-      (bind, body) =>
-        switch (bind) {
-        | BLet(name, exp, global) =>
-          AExp.let_(
-            ~loc=exp.comp_loc,
-            ~global,
-            Nonrecursive,
-            [(name, exp)],
-            body,
-          )
-        | BLetMut(name, exp, global) =>
-          AExp.let_(
-            ~loc=exp.comp_loc,
-            ~global,
-            ~mut_flag=Mutable,
-            Nonrecursive,
-            [(name, exp)],
-            body,
-          )
-        | BSeq(exp) => AExp.seq(~loc=exp.comp_loc, exp, body)
-        | _ =>
-          failwith("match_comp: compile_tree_help: unsupported binding type")
-        },
+      (bind, body) => convert_bind(body, bind),
       setup,
       AExp.comp(~loc=ans.comp_loc, ans),
     );
-  };
 
   let set_alias_bindings = (~mut_boxing, env, binds) => {
     List.map(
@@ -869,30 +874,59 @@ module MatchTreeCompiler = {
     @ set_row_bindings(~mut_boxing, env, row, values);
   };
 
+  let failed_match =
+    Comp.imm(
+      ~loc=Location.dummy_loc,
+      ~allocation_type=GrainValue,
+      Imm.trap(~loc=Location.dummy_loc, ()),
+    );
+
+  let label_leaf = action => (
+    Comp.imm(
+      ~loc=Location.dummy_loc,
+      ~allocation_type=GrainValue,
+      Imm.const(
+        ~loc=Location.dummy_loc,
+        Const_number(Const_number_int(Int64.of_int(action))),
+      ),
+    ),
+    [],
+  );
+
   let rec compile_tree_help =
           (
             ~loc=Location.dummy_loc,
             ~env=Env.empty,
             ~mut_boxing,
+            ~allocation_type,
+            ~compile_leaf,
             tree,
             values,
             expr,
             helpI,
             helpConst,
           ) => {
+    let compile_subtree = (tree, values) =>
+      compile_tree_help(
+        ~loc,
+        ~env,
+        ~mut_boxing,
+        ~allocation_type,
+        ~compile_leaf,
+        tree,
+        values,
+        expr,
+        helpI,
+        helpConst,
+      );
     switch (tree) {
     | Leaf(i, patterns, aliases) =>
       let env = expr.imm_env;
+      let (action, action_setup) = compile_leaf(i);
       (
-        Comp.imm(
-          ~loc=Location.dummy_loc,
-          ~allocation_type=GrainValue,
-          Imm.const(
-            ~loc=Location.dummy_loc,
-            Const_number(Const_number_int(Int64.of_int(i))),
-          ),
-        ),
-        get_bindings(~mut_boxing, env, patterns, values, aliases),
+        action,
+        get_bindings(~mut_boxing, env, patterns, values, aliases)
+        @ action_setup,
       );
     | Guard(mb, patterns, aliases, true_tree, false_tree) =>
       let guard =
@@ -912,32 +946,12 @@ module MatchTreeCompiler = {
           aliases,
         );
       let (cond, cond_setup) = helpI(guard);
-      let (true_comp, true_setup) =
-        compile_tree_help(
-          ~loc,
-          ~env,
-          ~mut_boxing,
-          true_tree,
-          values,
-          expr,
-          helpI,
-          helpConst,
-        );
-      let (false_comp, false_setup) =
-        compile_tree_help(
-          ~loc,
-          ~env,
-          ~mut_boxing,
-          false_tree,
-          values,
-          expr,
-          helpI,
-          helpConst,
-        );
+      let (true_comp, true_setup) = compile_subtree(true_tree, values);
+      let (false_comp, false_setup) = compile_subtree(false_tree, values);
       (
         Comp.if_(
           ~loc=Location.dummy_loc,
-          ~allocation_type=true_comp.comp_allocation_type,
+          ~allocation_type,
           cond,
           fold_tree(true_setup, true_comp),
           fold_tree(false_setup, false_comp),
@@ -999,28 +1013,8 @@ module MatchTreeCompiler = {
         );
       let cond_id = Ident.create("match_conditional");
       let cond_setup = const_setup @ [BLet(cond_id, cond, Nonglobal)];
-      let (true_comp, true_setup) =
-        compile_tree_help(
-          ~loc,
-          ~env,
-          ~mut_boxing,
-          true_tree,
-          values,
-          expr,
-          helpI,
-          helpConst,
-        );
-      let (false_comp, false_setup) =
-        compile_tree_help(
-          ~loc,
-          ~env,
-          ~mut_boxing,
-          false_tree,
-          values,
-          expr,
-          helpI,
-          helpConst,
-        );
+      let (true_comp, true_setup) = compile_subtree(true_tree, values);
+      let (false_comp, false_setup) = compile_subtree(false_tree, values);
 
       // Add a binding for aliases
       let alias_binding =
@@ -1037,21 +1031,14 @@ module MatchTreeCompiler = {
       (
         Comp.if_(
           ~loc=Location.dummy_loc,
-          ~allocation_type=true_comp.comp_allocation_type,
+          ~allocation_type,
           Imm.id(~loc=Location.dummy_loc, cond_id),
           fold_tree(true_setup, true_comp),
           fold_tree(false_setup, false_comp),
         ),
         [alias_binding, ...cond_setup],
       );
-    | Fail => (
-        Comp.imm(
-          ~loc=Location.dummy_loc,
-          ~allocation_type=GrainValue,
-          Imm.trap(~loc=Location.dummy_loc, ()),
-        ),
-        [],
-      )
+    | Fail => (failed_match, [])
     | Explode(matrix_type, alias, rest) =>
       /* Tack on the new bindings. We assume that the indices of 'rest'
          already account for the new indices. */
@@ -1170,55 +1157,23 @@ module MatchTreeCompiler = {
         ...bindings,
       ];
 
-      let (rest_ans, rest_setup) =
-        compile_tree_help(
-          ~loc,
-          ~env,
-          ~mut_boxing,
-          rest,
-          new_values,
-          expr,
-          helpI,
-          helpConst,
-        );
+      let (rest_ans, rest_setup) = compile_subtree(rest, new_values);
       (rest_ans, bindings @ rest_setup);
     | Swap(idx, rest_tree) =>
-      compile_tree_help(
-        ~loc,
-        ~env,
-        ~mut_boxing,
-        rest_tree,
-        swap_list(idx, values),
-        expr,
-        helpI,
-        helpConst,
-      )
+      compile_subtree(rest_tree, swap_list(idx, values))
     | Switch(switch_type, cases, default_tree) =>
-      let ((cur_value, cur_alloc), rest_values) =
+      let (cur_value, _) =
         switch (values) {
         | [] => failwith("Impossible (compile_tree_help): Empty value stack")
-        | [hd, ...tl] => (hd, tl)
+        | [hd, ..._] => hd
         };
-
-      /* Runs when no cases match */
-      let base_tree = Option.value(~default=Fail, default_tree);
-      let base =
-        compile_tree_help(
-          ~loc,
-          ~env,
-          ~mut_boxing,
-          base_tree,
-          values,
-          expr,
-          helpI,
-          helpConst,
-        );
       let value_constr_name = Ident.create("match_constructor");
       let value_constr_id =
         Imm.id(~loc=Location.dummy_loc, value_constr_name);
       let value_constr =
         switch (switch_type) {
-        | ConstructorSwitch =>
+        | ConstructorSwitch
+        | ExtensionConstructorSwitch =>
           Comp.adt_get_tag(~loc=Location.dummy_loc, cur_value)
         | ArraySwitch =>
           Comp.prim1(
@@ -1228,55 +1183,63 @@ module MatchTreeCompiler = {
             cur_value,
           )
         };
-      /* Fold left should be safe here, since there should be at most one branch
-         per constructor */
+      let compile_arm = tree => {
+        let (ans, setup) = compile_subtree(tree, values);
+        fold_tree(setup, ans);
+      };
+      /* Runs when no cases match */
+      let base_tree = Option.value(~default=Fail, default_tree);
       let (switch_body_ans, switch_body_setup) =
-        List.fold_left(
-          ((body_ans, body_setup), (tag, tree)) => {
-            let cmp_id_name = Ident.create("match_cmp_constructors");
-            let cmp_id = Imm.id(~loc=Location.dummy_loc, cmp_id_name);
-            /* If the constructor has the correct tag, execute this branch.
-               Otherwise continue. */
-            let setup = [
-              BLet(
-                cmp_id_name,
-                Comp.prim2(
-                  ~loc=Location.dummy_loc,
-                  ~allocation_type=GrainValue,
-                  Is,
-                  value_constr_id,
-                  Imm.const(
+        switch (switch_type) {
+        | ConstructorSwitch
+            when List.length(cases) >= minimum_variant_table_cases => (
+            Comp.switch_(
+              ~loc=Location.dummy_loc,
+              ~allocation_type,
+              value_constr_id,
+              List.map(((tag, tree)) => (tag, compile_arm(tree)), cases),
+              compile_arm(base_tree),
+            ),
+            [],
+          )
+        | _ =>
+          /* Fold left should be safe here, since there should be at most one branch
+             per constructor */
+          List.fold_left(
+            ((body_ans, body_setup), (tag, tree)) => {
+              let cmp_id_name = Ident.create("match_cmp_constructors");
+              /* If the constructor has the correct tag, execute this branch.
+                 Otherwise continue. */
+              let setup = [
+                BLet(
+                  cmp_id_name,
+                  Comp.prim2(
                     ~loc=Location.dummy_loc,
-                    Const_number(Const_number_int(Int64.of_int(tag))),
+                    ~allocation_type=GrainValue,
+                    Is,
+                    value_constr_id,
+                    Imm.const(
+                      ~loc=Location.dummy_loc,
+                      Const_number(Const_number_int(Int64.of_int(tag))),
+                    ),
                   ),
+                  Nonglobal,
                 ),
-                Nonglobal,
-              ),
-            ];
-            let (tree_ans, tree_setup) =
-              compile_tree_help(
-                ~loc,
-                ~env,
-                ~mut_boxing,
-                tree,
-                values,
-                expr,
-                helpI,
-                helpConst,
-              );
-            let ans =
-              Comp.if_(
-                ~loc=Location.dummy_loc,
-                ~allocation_type=tree_ans.comp_allocation_type,
-                cmp_id,
-                fold_tree(tree_setup, tree_ans),
-                fold_tree(body_setup, body_ans),
-              );
-            (ans, setup);
-          },
-          base,
-          cases,
-        );
+              ];
+              let ans =
+                Comp.if_(
+                  ~loc=Location.dummy_loc,
+                  ~allocation_type,
+                  Imm.id(~loc=Location.dummy_loc, cmp_id_name),
+                  compile_arm(tree),
+                  fold_tree(body_setup, body_ans),
+                );
+              (ans, setup);
+            },
+            compile_subtree(base_tree, values),
+            cases,
+          )
+        };
       (
         switch_body_ans,
         [
@@ -1369,7 +1332,7 @@ module MatchTreeCompiler = {
   };
 
   let compile_match =
-      (~allocation_type, ~partial, branches, expr)
+      (~allocation_type, branches, expr)
       : (Anftree.comp_expression, list(Anftree.anf_bind)) => {
     let helpA = transl_anf_expression^;
     let helpI = transl_imm_expression^;
@@ -1380,34 +1343,52 @@ module MatchTreeCompiler = {
     // Create slots for bindings in each of the branches
     let bind_setup = collect_bindings(branches);
     let {imm_loc: loc, imm_env: env} = expr;
-    let (ans, setup) =
+    let compile_tree = (~allocation_type, compile_leaf) =>
       compile_tree_help(
         ~loc,
         ~env,
         ~mut_boxing=false,
+        ~allocation_type,
+        ~compile_leaf,
         tree,
         [(expr, GrainValue)],
         expr,
         helpI,
         helpConst,
       );
-    let jmp_name = Ident.create("match_dest");
-    let setup = bind_setup @ setup @ [BLet(jmp_name, ans, Nonglobal)];
-    let switch_branches =
-      List.map(
-        ((tag, branch, orig_pat)) => (tag, helpA(branch)),
-        branches,
+    let actions = List.map(((action, _, _)) => action, branches);
+    let each_action_has_one_leaf =
+      List.sort(Int.compare, leaf_actions(tree))
+      == List.sort(Int.compare, actions);
+    if (each_action_has_one_leaf) {
+      let compile_action = action => {
+        let (_, body, _) =
+          List.find(((branch, _, _)) => branch == action, branches);
+        transl_comp_expression^(body);
+      };
+      let (ans, setup) = compile_tree(~allocation_type, compile_action);
+      (ans, bind_setup @ setup);
+    } else {
+      let (ans, setup) =
+        compile_tree(~allocation_type=GrainValue, label_leaf);
+      let jmp_name = Ident.create("match_dest");
+      let setup = bind_setup @ setup @ [BLet(jmp_name, ans, Nonglobal)];
+      let switch_branches =
+        List.map(
+          ((tag, branch, orig_pat)) => (tag, helpA(branch)),
+          branches,
+        );
+      (
+        Comp.switch_(
+          ~loc=Location.dummy_loc,
+          ~allocation_type,
+          Imm.id(~loc=Location.dummy_loc, jmp_name),
+          switch_branches,
+          AExp.comp(~loc=Location.dummy_loc, failed_match),
+        ),
+        setup,
       );
-    (
-      Comp.switch_(
-        ~loc=Location.dummy_loc,
-        ~allocation_type,
-        Imm.id(~loc=Location.dummy_loc, jmp_name),
-        switch_branches,
-        partial,
-      ),
-      setup,
-    );
+    };
   };
 
   let destructure =
@@ -1447,6 +1428,8 @@ module MatchTreeCompiler = {
         ~loc,
         ~env,
         ~mut_boxing,
+        ~allocation_type=GrainValue,
+        ~compile_leaf=label_leaf,
         tree,
         [(expr, GrainValue)],
         expr,

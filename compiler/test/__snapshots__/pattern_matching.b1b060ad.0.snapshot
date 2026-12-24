@@ -2,13 +2,13 @@ pattern matching › adt_match_2
 ((mash_code
   ((functions ())
    (imports
-    (((mimp_id ((stamp 1145) (name +))) (mimp_mod @std/pervasives.gr)
+    (((mimp_id ((stamp 1139) (name +))) (mimp_mod @std/pervasives.gr)
       (mimp_name +)
       (mimp_type
        (MFuncImport (GrainValue (WasmValue WasmRef) (WasmValue WasmRef))
         ((WasmValue WasmRef))))
       (mimp_kind MImportGrain) (mimp_setup MSetupNone) (mimp_used true))
-     ((mimp_id ((stamp 1145) (name +))) (mimp_mod @std/pervasives.gr)
+     ((mimp_id ((stamp 1139) (name +))) (mimp_mod @std/pervasives.gr)
       (mimp_name +) (mimp_type (MGlobalImport GrainValue true))
       (mimp_kind MImportGrain) (mimp_setup MCallGetter) (mimp_used true))))
    (exports ())
@@ -101,340 +101,289 @@ pattern matching › adt_match_2
              ((immediate_desc (MImmConst (MConstSimpleNumber 0)))
               (immediate_analyses ((last_usage Unknown))))))))))))
      ((instr_desc
-       (MStore
-        (((MLocalBind 10 GrainValue)
-          ((instr_desc
-            (MIf
-             ((immediate_desc (MImmBinding (MLocalBind 9 GrainValue)))
-              (immediate_analyses ((last_usage Unknown))))
-             (((instr_desc
-                (MStore
-                 (((MLocalBind 12 GrainValue)
-                   ((instr_desc
-                     (MAdtOp (MAdtGet 0)
-                      ((immediate_desc
-                        (MImmBinding (MLocalBind 1 GrainValue)))
-                       (immediate_analyses ((last_usage Unknown))))))))))))
-              ((instr_desc
-                (MStore
-                 (((MLocalBind 13 GrainValue)
-                   ((instr_desc
-                     (MAdtOp (MAdtGet 1)
-                      ((immediate_desc
-                        (MImmBinding (MLocalBind 1 GrainValue)))
-                       (immediate_analyses ((last_usage Unknown))))))))))))
-              ((instr_desc
-                (MStore
-                 (((MLocalBind 14 GrainValue)
-                   ((instr_desc
-                     (MAdtOp MAdtGetTag
-                      ((immediate_desc
-                        (MImmBinding (MLocalBind 13 GrainValue)))
-                       (immediate_analyses ((last_usage Unknown))))))))))))
-              ((instr_desc
-                (MStore
-                 (((MLocalBind 15 GrainValue)
-                   ((instr_desc
-                     (MPrim2 Is
-                      ((immediate_desc
-                        (MImmBinding (MLocalBind 14 GrainValue)))
-                       (immediate_analyses ((last_usage Unknown))))
-                      ((immediate_desc (MImmConst (MConstSimpleNumber 0)))
-                       (immediate_analyses ((last_usage Unknown))))))))))))
-              ((instr_desc
-                (MIf
-                 ((immediate_desc (MImmBinding (MLocalBind 15 GrainValue)))
-                  (immediate_analyses ((last_usage Unknown))))
-                 (((instr_desc
-                    (MStore
-                     (((MLocalBind 17 GrainValue)
-                       ((instr_desc
-                         (MAdtOp (MAdtGet 0)
-                          ((immediate_desc
-                            (MImmBinding (MLocalBind 13 GrainValue)))
-                           (immediate_analyses ((last_usage Unknown))))))))))))
-                  ((instr_desc
-                    (MStore
-                     (((MLocalBind 18 GrainValue)
-                       ((instr_desc
-                         (MAdtOp (MAdtGet 1)
-                          ((immediate_desc
-                            (MImmBinding (MLocalBind 13 GrainValue)))
-                           (immediate_analyses ((last_usage Unknown))))))))))))
-                  ((instr_desc
-                    (MStore
-                     (((MLocalBind 19 GrainValue)
-                       ((instr_desc
-                         (MAdtOp MAdtGetTag
-                          ((immediate_desc
-                            (MImmBinding (MLocalBind 18 GrainValue)))
-                           (immediate_analyses ((last_usage Unknown))))))))))))
-                  ((instr_desc
-                    (MStore
-                     (((MLocalBind 20 GrainValue)
-                       ((instr_desc
-                         (MPrim2 Is
-                          ((immediate_desc
-                            (MImmBinding (MLocalBind 19 GrainValue)))
-                           (immediate_analyses ((last_usage Unknown))))
-                          ((immediate_desc
-                            (MImmConst (MConstSimpleNumber 0)))
-                           (immediate_analyses ((last_usage Unknown))))))))))))
-                  ((instr_desc
-                    (MIf
-                     ((immediate_desc
-                       (MImmBinding (MLocalBind 20 GrainValue)))
-                      (immediate_analyses ((last_usage Unknown))))
-                     (((instr_desc
-                        (MStore
-                         (((MLocalBind 22 GrainValue)
-                           ((instr_desc
-                             (MAdtOp (MAdtGet 0)
-                              ((immediate_desc
-                                (MImmBinding (MLocalBind 18 GrainValue)))
-                               (immediate_analyses ((last_usage Unknown))))))))))))
-                      ((instr_desc
-                        (MStore
-                         (((MLocalBind 23 GrainValue)
-                           ((instr_desc
-                             (MAdtOp (MAdtGet 1)
-                              ((immediate_desc
-                                (MImmBinding (MLocalBind 18 GrainValue)))
-                               (immediate_analyses ((last_usage Unknown))))))))))))
-                      ((instr_desc
-                        (MStore
-                         (((MLocalBind 24 GrainValue)
-                           ((instr_desc
-                             (MAdtOp MAdtGetTag
-                              ((immediate_desc
-                                (MImmBinding (MLocalBind 23 GrainValue)))
-                               (immediate_analyses ((last_usage Unknown))))))))))))
-                      ((instr_desc
-                        (MStore
-                         (((MLocalBind 25 GrainValue)
-                           ((instr_desc
-                             (MPrim2 Is
-                              ((immediate_desc
-                                (MImmBinding (MLocalBind 24 GrainValue)))
-                               (immediate_analyses ((last_usage Unknown))))
-                              ((immediate_desc
-                                (MImmConst (MConstSimpleNumber 1)))
-                               (immediate_analyses ((last_usage Unknown))))))))))))
-                      ((instr_desc
-                        (MIf
-                         ((immediate_desc
-                           (MImmBinding (MLocalBind 25 GrainValue)))
-                          (immediate_analyses ((last_usage Unknown))))
-                         (((instr_desc
-                            (MDrop
-                             ((instr_desc
-                               (MSet (MLocalBind 5 GrainValue)
-                                ((instr_desc
-                                  (MImmediate
-                                   ((immediate_desc
-                                     (MImmBinding (MLocalBind 12 GrainValue)))
-                                    (immediate_analyses
-                                     ((last_usage Unknown)))))))))))))
-                          ((instr_desc
-                            (MDrop
-                             ((instr_desc
-                               (MSet (MLocalBind 6 GrainValue)
-                                ((instr_desc
-                                  (MImmediate
-                                   ((immediate_desc
-                                     (MImmBinding (MLocalBind 17 GrainValue)))
-                                    (immediate_analyses
-                                     ((last_usage Unknown)))))))))))))
-                          ((instr_desc
-                            (MDrop
-                             ((instr_desc
-                               (MSet (MLocalBind 7 GrainValue)
-                                ((instr_desc
-                                  (MImmediate
-                                   ((immediate_desc
-                                     (MImmBinding (MLocalBind 22 GrainValue)))
-                                    (immediate_analyses
-                                     ((last_usage Unknown)))))))))))))
-                          ((instr_desc
-                            (MImmediate
-                             ((immediate_desc
-                               (MImmConst (MConstSimpleNumber 3)))
-                              (immediate_analyses ((last_usage Unknown))))))))
-                         (((instr_desc
-                            (MImmediate
-                             ((immediate_desc
-                               (MImmConst (MConstSimpleNumber 4)))
-                              (immediate_analyses ((last_usage Unknown))))))))))))
-                     (((instr_desc
-                        (MStore
-                         (((MLocalBind 21 GrainValue)
-                           ((instr_desc
-                             (MPrim2 Is
-                              ((immediate_desc
-                                (MImmBinding (MLocalBind 19 GrainValue)))
-                               (immediate_analyses ((last_usage Unknown))))
-                              ((immediate_desc
-                                (MImmConst (MConstSimpleNumber 1)))
-                               (immediate_analyses ((last_usage Unknown))))))))))))
-                      ((instr_desc
-                        (MIf
-                         ((immediate_desc
-                           (MImmBinding (MLocalBind 21 GrainValue)))
-                          (immediate_analyses ((last_usage Unknown))))
-                         (((instr_desc
-                            (MDrop
-                             ((instr_desc
-                               (MSet (MLocalBind 3 GrainValue)
-                                ((instr_desc
-                                  (MImmediate
-                                   ((immediate_desc
-                                     (MImmBinding (MLocalBind 12 GrainValue)))
-                                    (immediate_analyses
-                                     ((last_usage Unknown)))))))))))))
-                          ((instr_desc
-                            (MDrop
-                             ((instr_desc
-                               (MSet (MLocalBind 4 GrainValue)
-                                ((instr_desc
-                                  (MImmediate
-                                   ((immediate_desc
-                                     (MImmBinding (MLocalBind 17 GrainValue)))
-                                    (immediate_analyses
-                                     ((last_usage Unknown)))))))))))))
-                          ((instr_desc
-                            (MImmediate
-                             ((immediate_desc
-                               (MImmConst (MConstSimpleNumber 2)))
-                              (immediate_analyses ((last_usage Unknown))))))))
-                         (((instr_desc
-                            (MImmediate
-                             ((immediate_desc
-                               (MImmConst (MConstSimpleNumber 4)))
-                              (immediate_analyses ((last_usage Unknown))))))))))))))))
-                 (((instr_desc
-                    (MStore
-                     (((MLocalBind 16 GrainValue)
-                       ((instr_desc
-                         (MPrim2 Is
-                          ((immediate_desc
-                            (MImmBinding (MLocalBind 14 GrainValue)))
-                           (immediate_analyses ((last_usage Unknown))))
-                          ((immediate_desc
-                            (MImmConst (MConstSimpleNumber 1)))
-                           (immediate_analyses ((last_usage Unknown))))))))))))
-                  ((instr_desc
-                    (MIf
-                     ((immediate_desc
-                       (MImmBinding (MLocalBind 16 GrainValue)))
-                      (immediate_analyses ((last_usage Unknown))))
-                     (((instr_desc
-                        (MDrop
-                         ((instr_desc
-                           (MSet (MLocalBind 2 GrainValue)
-                            ((instr_desc
-                              (MImmediate
-                               ((immediate_desc
-                                 (MImmBinding (MLocalBind 12 GrainValue)))
-                                (immediate_analyses ((last_usage Unknown)))))))))))))
-                      ((instr_desc
-                        (MImmediate
-                         ((immediate_desc (MImmConst (MConstSimpleNumber 1)))
-                          (immediate_analyses ((last_usage Unknown))))))))
-                     (((instr_desc
-                        (MImmediate
-                         ((immediate_desc (MImmConst (MConstSimpleNumber 4)))
-                          (immediate_analyses ((last_usage Unknown))))))))))))))))
-             (((instr_desc
-                (MStore
-                 (((MLocalBind 11 GrainValue)
-                   ((instr_desc
-                     (MPrim2 Is
-                      ((immediate_desc
-                        (MImmBinding (MLocalBind 8 GrainValue)))
-                       (immediate_analyses ((last_usage Unknown))))
-                      ((immediate_desc (MImmConst (MConstSimpleNumber 1)))
-                       (immediate_analyses ((last_usage Unknown))))))))))))
-              ((instr_desc
-                (MIf
-                 ((immediate_desc (MImmBinding (MLocalBind 11 GrainValue)))
-                  (immediate_analyses ((last_usage Unknown))))
-                 (((instr_desc
-                    (MImmediate
-                     ((immediate_desc (MImmConst (MConstSimpleNumber 0)))
-                      (immediate_analyses ((last_usage Unknown))))))))
-                 (((instr_desc
-                    (MImmediate
-                     ((immediate_desc MImmTrap)
-                      (immediate_analyses ((last_usage Unknown))))))))))))))))))))
-     ((instr_desc
-       (MSwitch
-        ((immediate_desc (MImmBinding (MLocalBind 10 GrainValue)))
+       (MIf
+        ((immediate_desc (MImmBinding (MLocalBind 9 GrainValue)))
          (immediate_analyses ((last_usage Unknown))))
-        ((0
-          (((instr_desc
-             (MImmediate
-              ((immediate_desc (MImmConst (MConstSimpleNumber 0)))
-               (immediate_analyses ((last_usage Unknown)))))))))
-         (1
-          (((instr_desc
-             (MImmediate
-              ((immediate_desc (MImmBinding (MLocalBind 2 GrainValue)))
-               (immediate_analyses ((last_usage Unknown)))))))))
-         (2
-          (((instr_desc
-             (MReturnCallKnown (func +_1145)
-              (closure
-               ((immediate_desc
-                 (MImmBinding (MGlobalBind +_1145 GrainValue)))
-                (immediate_analyses ((last_usage Unknown)))))
-              (func_type ((GrainValue GrainValue) (GrainValue)))
-              (args
-               (((immediate_desc (MImmBinding (MLocalBind 3 GrainValue)))
-                 (immediate_analyses ((last_usage Unknown))))
-                ((immediate_desc (MImmBinding (MLocalBind 4 GrainValue)))
-                 (immediate_analyses ((last_usage Unknown)))))))))))
-         (3
-          (((instr_desc
-             (MStore
-              (((MLocalBind 26 GrainValue)
-                ((instr_desc
-                  (MCallKnown (func +_1145)
-                   (closure
-                    ((immediate_desc
-                      (MImmBinding (MGlobalBind +_1145 GrainValue)))
-                     (immediate_analyses ((last_usage Unknown)))))
-                   (func_type ((GrainValue GrainValue) (GrainValue)))
-                   (args
-                    (((immediate_desc
-                       (MImmBinding (MLocalBind 5 GrainValue)))
-                      (immediate_analyses ((last_usage Unknown))))
-                     ((immediate_desc
-                       (MImmBinding (MLocalBind 6 GrainValue)))
-                      (immediate_analyses ((last_usage Unknown))))))))))))))
-           ((instr_desc
-             (MReturnCallKnown (func +_1145)
-              (closure
-               ((immediate_desc
-                 (MImmBinding (MGlobalBind +_1145 GrainValue)))
-                (immediate_analyses ((last_usage Unknown)))))
-              (func_type ((GrainValue GrainValue) (GrainValue)))
-              (args
-               (((immediate_desc (MImmBinding (MLocalBind 26 GrainValue)))
-                 (immediate_analyses ((last_usage Unknown))))
-                ((immediate_desc (MImmBinding (MLocalBind 7 GrainValue)))
-                 (immediate_analyses ((last_usage Unknown)))))))))))
-         (4
-          (((instr_desc
-             (MImmediate
-              ((immediate_desc (MImmConst (MConstSimpleNumber 999)))
-               (immediate_analyses ((last_usage Unknown))))))))))
         (((instr_desc
-           (MImmediate
-            ((immediate_desc MImmTrap)
-             (immediate_analyses ((last_usage Unknown))))))))
-        GrainValue)))))
+           (MStore
+            (((MLocalBind 11 GrainValue)
+              ((instr_desc
+                (MAdtOp (MAdtGet 0)
+                 ((immediate_desc (MImmBinding (MLocalBind 1 GrainValue)))
+                  (immediate_analyses ((last_usage Unknown))))))))))))
+         ((instr_desc
+           (MStore
+            (((MLocalBind 12 GrainValue)
+              ((instr_desc
+                (MAdtOp (MAdtGet 1)
+                 ((immediate_desc (MImmBinding (MLocalBind 1 GrainValue)))
+                  (immediate_analyses ((last_usage Unknown))))))))))))
+         ((instr_desc
+           (MStore
+            (((MLocalBind 13 GrainValue)
+              ((instr_desc
+                (MAdtOp MAdtGetTag
+                 ((immediate_desc (MImmBinding (MLocalBind 12 GrainValue)))
+                  (immediate_analyses ((last_usage Unknown))))))))))))
+         ((instr_desc
+           (MStore
+            (((MLocalBind 14 GrainValue)
+              ((instr_desc
+                (MPrim2 Is
+                 ((immediate_desc (MImmBinding (MLocalBind 13 GrainValue)))
+                  (immediate_analyses ((last_usage Unknown))))
+                 ((immediate_desc (MImmConst (MConstSimpleNumber 0)))
+                  (immediate_analyses ((last_usage Unknown))))))))))))
+         ((instr_desc
+           (MIf
+            ((immediate_desc (MImmBinding (MLocalBind 14 GrainValue)))
+             (immediate_analyses ((last_usage Unknown))))
+            (((instr_desc
+               (MStore
+                (((MLocalBind 16 GrainValue)
+                  ((instr_desc
+                    (MAdtOp (MAdtGet 0)
+                     ((immediate_desc
+                       (MImmBinding (MLocalBind 12 GrainValue)))
+                      (immediate_analyses ((last_usage Unknown))))))))))))
+             ((instr_desc
+               (MStore
+                (((MLocalBind 17 GrainValue)
+                  ((instr_desc
+                    (MAdtOp (MAdtGet 1)
+                     ((immediate_desc
+                       (MImmBinding (MLocalBind 12 GrainValue)))
+                      (immediate_analyses ((last_usage Unknown))))))))))))
+             ((instr_desc
+               (MStore
+                (((MLocalBind 18 GrainValue)
+                  ((instr_desc
+                    (MAdtOp MAdtGetTag
+                     ((immediate_desc
+                       (MImmBinding (MLocalBind 17 GrainValue)))
+                      (immediate_analyses ((last_usage Unknown))))))))))))
+             ((instr_desc
+               (MStore
+                (((MLocalBind 19 GrainValue)
+                  ((instr_desc
+                    (MPrim2 Is
+                     ((immediate_desc
+                       (MImmBinding (MLocalBind 18 GrainValue)))
+                      (immediate_analyses ((last_usage Unknown))))
+                     ((immediate_desc (MImmConst (MConstSimpleNumber 0)))
+                      (immediate_analyses ((last_usage Unknown))))))))))))
+             ((instr_desc
+               (MIf
+                ((immediate_desc (MImmBinding (MLocalBind 19 GrainValue)))
+                 (immediate_analyses ((last_usage Unknown))))
+                (((instr_desc
+                   (MStore
+                    (((MLocalBind 21 GrainValue)
+                      ((instr_desc
+                        (MAdtOp (MAdtGet 0)
+                         ((immediate_desc
+                           (MImmBinding (MLocalBind 17 GrainValue)))
+                          (immediate_analyses ((last_usage Unknown))))))))))))
+                 ((instr_desc
+                   (MStore
+                    (((MLocalBind 22 GrainValue)
+                      ((instr_desc
+                        (MAdtOp (MAdtGet 1)
+                         ((immediate_desc
+                           (MImmBinding (MLocalBind 17 GrainValue)))
+                          (immediate_analyses ((last_usage Unknown))))))))))))
+                 ((instr_desc
+                   (MStore
+                    (((MLocalBind 23 GrainValue)
+                      ((instr_desc
+                        (MAdtOp MAdtGetTag
+                         ((immediate_desc
+                           (MImmBinding (MLocalBind 22 GrainValue)))
+                          (immediate_analyses ((last_usage Unknown))))))))))))
+                 ((instr_desc
+                   (MStore
+                    (((MLocalBind 24 GrainValue)
+                      ((instr_desc
+                        (MPrim2 Is
+                         ((immediate_desc
+                           (MImmBinding (MLocalBind 23 GrainValue)))
+                          (immediate_analyses ((last_usage Unknown))))
+                         ((immediate_desc (MImmConst (MConstSimpleNumber 1)))
+                          (immediate_analyses ((last_usage Unknown))))))))))))
+                 ((instr_desc
+                   (MIf
+                    ((immediate_desc
+                      (MImmBinding (MLocalBind 24 GrainValue)))
+                     (immediate_analyses ((last_usage Unknown))))
+                    (((instr_desc
+                       (MDrop
+                        ((instr_desc
+                          (MSet (MLocalBind 5 GrainValue)
+                           ((instr_desc
+                             (MImmediate
+                              ((immediate_desc
+                                (MImmBinding (MLocalBind 11 GrainValue)))
+                               (immediate_analyses ((last_usage Unknown)))))))))))))
+                     ((instr_desc
+                       (MDrop
+                        ((instr_desc
+                          (MSet (MLocalBind 6 GrainValue)
+                           ((instr_desc
+                             (MImmediate
+                              ((immediate_desc
+                                (MImmBinding (MLocalBind 16 GrainValue)))
+                               (immediate_analyses ((last_usage Unknown)))))))))))))
+                     ((instr_desc
+                       (MDrop
+                        ((instr_desc
+                          (MSet (MLocalBind 7 GrainValue)
+                           ((instr_desc
+                             (MImmediate
+                              ((immediate_desc
+                                (MImmBinding (MLocalBind 21 GrainValue)))
+                               (immediate_analyses ((last_usage Unknown)))))))))))))
+                     ((instr_desc
+                       (MStore
+                        (((MLocalBind 25 GrainValue)
+                          ((instr_desc
+                            (MCallKnown (func +_1139)
+                             (closure
+                              ((immediate_desc
+                                (MImmBinding (MGlobalBind +_1139 GrainValue)))
+                               (immediate_analyses ((last_usage Unknown)))))
+                             (func_type
+                              ((GrainValue GrainValue) (GrainValue)))
+                             (args
+                              (((immediate_desc
+                                 (MImmBinding (MLocalBind 5 GrainValue)))
+                                (immediate_analyses ((last_usage Unknown))))
+                               ((immediate_desc
+                                 (MImmBinding (MLocalBind 6 GrainValue)))
+                                (immediate_analyses ((last_usage Unknown))))))))))))))
+                     ((instr_desc
+                       (MReturnCallKnown (func +_1139)
+                        (closure
+                         ((immediate_desc
+                           (MImmBinding (MGlobalBind +_1139 GrainValue)))
+                          (immediate_analyses ((last_usage Unknown)))))
+                        (func_type ((GrainValue GrainValue) (GrainValue)))
+                        (args
+                         (((immediate_desc
+                            (MImmBinding (MLocalBind 25 GrainValue)))
+                           (immediate_analyses ((last_usage Unknown))))
+                          ((immediate_desc
+                            (MImmBinding (MLocalBind 7 GrainValue)))
+                           (immediate_analyses ((last_usage Unknown))))))))))
+                    (((instr_desc
+                       (MImmediate
+                        ((immediate_desc
+                          (MImmConst (MConstSimpleNumber 999)))
+                         (immediate_analyses ((last_usage Unknown))))))))))))
+                (((instr_desc
+                   (MStore
+                    (((MLocalBind 20 GrainValue)
+                      ((instr_desc
+                        (MPrim2 Is
+                         ((immediate_desc
+                           (MImmBinding (MLocalBind 18 GrainValue)))
+                          (immediate_analyses ((last_usage Unknown))))
+                         ((immediate_desc (MImmConst (MConstSimpleNumber 1)))
+                          (immediate_analyses ((last_usage Unknown))))))))))))
+                 ((instr_desc
+                   (MIf
+                    ((immediate_desc
+                      (MImmBinding (MLocalBind 20 GrainValue)))
+                     (immediate_analyses ((last_usage Unknown))))
+                    (((instr_desc
+                       (MDrop
+                        ((instr_desc
+                          (MSet (MLocalBind 3 GrainValue)
+                           ((instr_desc
+                             (MImmediate
+                              ((immediate_desc
+                                (MImmBinding (MLocalBind 11 GrainValue)))
+                               (immediate_analyses ((last_usage Unknown)))))))))))))
+                     ((instr_desc
+                       (MDrop
+                        ((instr_desc
+                          (MSet (MLocalBind 4 GrainValue)
+                           ((instr_desc
+                             (MImmediate
+                              ((immediate_desc
+                                (MImmBinding (MLocalBind 16 GrainValue)))
+                               (immediate_analyses ((last_usage Unknown)))))))))))))
+                     ((instr_desc
+                       (MReturnCallKnown (func +_1139)
+                        (closure
+                         ((immediate_desc
+                           (MImmBinding (MGlobalBind +_1139 GrainValue)))
+                          (immediate_analyses ((last_usage Unknown)))))
+                        (func_type ((GrainValue GrainValue) (GrainValue)))
+                        (args
+                         (((immediate_desc
+                            (MImmBinding (MLocalBind 3 GrainValue)))
+                           (immediate_analyses ((last_usage Unknown))))
+                          ((immediate_desc
+                            (MImmBinding (MLocalBind 4 GrainValue)))
+                           (immediate_analyses ((last_usage Unknown))))))))))
+                    (((instr_desc
+                       (MImmediate
+                        ((immediate_desc MImmTrap)
+                         (immediate_analyses ((last_usage Unknown))))))))))))))))
+            (((instr_desc
+               (MStore
+                (((MLocalBind 15 GrainValue)
+                  ((instr_desc
+                    (MPrim2 Is
+                     ((immediate_desc
+                       (MImmBinding (MLocalBind 13 GrainValue)))
+                      (immediate_analyses ((last_usage Unknown))))
+                     ((immediate_desc (MImmConst (MConstSimpleNumber 1)))
+                      (immediate_analyses ((last_usage Unknown))))))))))))
+             ((instr_desc
+               (MIf
+                ((immediate_desc (MImmBinding (MLocalBind 15 GrainValue)))
+                 (immediate_analyses ((last_usage Unknown))))
+                (((instr_desc
+                   (MDrop
+                    ((instr_desc
+                      (MSet (MLocalBind 2 GrainValue)
+                       ((instr_desc
+                         (MImmediate
+                          ((immediate_desc
+                            (MImmBinding (MLocalBind 11 GrainValue)))
+                           (immediate_analyses ((last_usage Unknown)))))))))))))
+                 ((instr_desc
+                   (MImmediate
+                    ((immediate_desc (MImmBinding (MLocalBind 2 GrainValue)))
+                     (immediate_analyses ((last_usage Unknown))))))))
+                (((instr_desc
+                   (MImmediate
+                    ((immediate_desc MImmTrap)
+                     (immediate_analyses ((last_usage Unknown))))))))))))))))
+        (((instr_desc
+           (MStore
+            (((MLocalBind 10 GrainValue)
+              ((instr_desc
+                (MPrim2 Is
+                 ((immediate_desc (MImmBinding (MLocalBind 8 GrainValue)))
+                  (immediate_analyses ((last_usage Unknown))))
+                 ((immediate_desc (MImmConst (MConstSimpleNumber 1)))
+                  (immediate_analyses ((last_usage Unknown))))))))))))
+         ((instr_desc
+           (MIf
+            ((immediate_desc (MImmBinding (MLocalBind 10 GrainValue)))
+             (immediate_analyses ((last_usage Unknown))))
+            (((instr_desc
+               (MImmediate
+                ((immediate_desc (MImmConst (MConstSimpleNumber 0)))
+                 (immediate_analyses ((last_usage Unknown))))))))
+            (((instr_desc
+               (MImmediate
+                ((immediate_desc MImmTrap)
+                 (immediate_analyses ((last_usage Unknown)))))))))))))))))
    (main_body_stack_size
-    ((stack_size_ref 27) (stack_size_i32 0) (stack_size_i64 0)
+    ((stack_size_ref 26) (stack_size_i32 0) (stack_size_i64 0)
      (stack_size_f32 0) (stack_size_f64 0) (stack_size_v128 0)))
    (globals ()) (compilation_mode Normal) (type_metadata <opaque>)))
  (signature <opaque>))

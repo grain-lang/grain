@@ -366,15 +366,18 @@ module MakeMap = (Iter: MapArgument) => {
           CFor(new_cond, new_inc, new_body);
         },
       );
-    | CSwitch(cond, branches, partial) as desc =>
+    | CSwitch(cond, branches, default) as desc =>
       let new_cond = map_imm_expression(cond);
       let new_branches = map_sharing(map_branch, branches);
+      let new_default = map_anf_expression(default);
       leave_comp(
         comp,
-        if (new_cond === cond && new_branches === branches) {
+        if (new_cond === cond
+            && new_branches === branches
+            && new_default === default) {
           desc;
         } else {
-          CSwitch(new_cond, new_branches, partial);
+          CSwitch(new_cond, new_branches, new_default);
         },
       );
     | CLambda(name, idents, (body, allocation_type), closure_status) as desc =>

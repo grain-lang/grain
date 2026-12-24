@@ -224,8 +224,7 @@ pattern matching › or_match_3
                               (immediate_analyses ((last_usage Unknown))))))))
                          (((instr_desc
                             (MImmediate
-                             ((immediate_desc
-                               (MImmConst (MConstSimpleNumber 1)))
+                             ((immediate_desc MImmTrap)
                               (immediate_analyses ((last_usage Unknown))))))))))))))))
                  (((instr_desc
                     (MStore
@@ -258,7 +257,7 @@ pattern matching › or_match_3
                           (immediate_analyses ((last_usage Unknown))))))))
                      (((instr_desc
                         (MImmediate
-                         ((immediate_desc (MImmConst (MConstSimpleNumber 1)))
+                         ((immediate_desc MImmTrap)
                           (immediate_analyses ((last_usage Unknown))))))))))))))))
              (((instr_desc
                 (MImmediate

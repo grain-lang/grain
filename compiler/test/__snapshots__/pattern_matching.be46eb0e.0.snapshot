@@ -46,7 +46,7 @@ pattern matching › low_level_constant_match_1
               (immediate_analyses ((last_usage Unknown))))
              (((instr_desc
                 (MImmediate
-                 ((immediate_desc (MImmConst (MConstSimpleNumber 0)))
+                 ((immediate_desc (MImmConst MConstFalse))
                   (immediate_analyses ((last_usage Unknown))))))))
              (((instr_desc
                 (MStore
@@ -66,7 +66,7 @@ pattern matching › low_level_constant_match_1
                   (immediate_analyses ((last_usage Unknown))))
                  (((instr_desc
                     (MImmediate
-                     ((immediate_desc (MImmConst (MConstSimpleNumber 1)))
+                     ((immediate_desc (MImmConst MConstTrue))
                       (immediate_analyses ((last_usage Unknown))))))))
                  (((instr_desc
                     (MStore
@@ -87,47 +87,15 @@ pattern matching › low_level_constant_match_1
                       (immediate_analyses ((last_usage Unknown))))
                      (((instr_desc
                         (MImmediate
-                         ((immediate_desc (MImmConst (MConstSimpleNumber 2)))
+                         ((immediate_desc (MImmConst MConstFalse))
                           (immediate_analyses ((last_usage Unknown))))))))
                      (((instr_desc
                         (MImmediate
-                         ((immediate_desc (MImmConst (MConstSimpleNumber 3)))
+                         ((immediate_desc (MImmConst MConstFalse))
                           (immediate_analyses ((last_usage Unknown))))))))))))))))))))))))
      ((instr_desc
        (MStore
         (((MLocalBind 5 GrainValue)
-          ((instr_desc
-            (MSwitch
-             ((immediate_desc (MImmBinding (MLocalBind 2 GrainValue)))
-              (immediate_analyses ((last_usage Unknown))))
-             ((0
-               (((instr_desc
-                  (MImmediate
-                   ((immediate_desc (MImmConst MConstFalse))
-                    (immediate_analyses ((last_usage Unknown)))))))))
-              (1
-               (((instr_desc
-                  (MImmediate
-                   ((immediate_desc (MImmConst MConstTrue))
-                    (immediate_analyses ((last_usage Unknown)))))))))
-              (2
-               (((instr_desc
-                  (MImmediate
-                   ((immediate_desc (MImmConst MConstFalse))
-                    (immediate_analyses ((last_usage Unknown)))))))))
-              (3
-               (((instr_desc
-                  (MImmediate
-                   ((immediate_desc (MImmConst MConstFalse))
-                    (immediate_analyses ((last_usage Unknown))))))))))
-             (((instr_desc
-                (MImmediate
-                 ((immediate_desc MImmTrap)
-                  (immediate_analyses ((last_usage Unknown))))))))
-             GrainValue))))))))
-     ((instr_desc
-       (MStore
-        (((MLocalBind 6 GrainValue)
           ((instr_desc
             (MCallKnown (func print_1116)
              (closure
@@ -136,7 +104,7 @@ pattern matching › low_level_constant_match_1
                (immediate_analyses ((last_usage Unknown)))))
              (func_type ((GrainValue GrainValue) (GrainValue)))
              (args
-              (((immediate_desc (MImmBinding (MLocalBind 5 GrainValue)))
+              (((immediate_desc (MImmBinding (MLocalBind 2 GrainValue)))
                 (immediate_analyses ((last_usage Unknown))))
                ((immediate_desc (MImmBinding (MLocalBind 0 GrainValue)))
                 (immediate_analyses ((last_usage Unknown))))))))))))))
@@ -145,7 +113,7 @@ pattern matching › low_level_constant_match_1
         ((immediate_desc (MImmConst (MConstSimpleNumber 0)))
          (immediate_analyses ((last_usage Unknown)))))))))
    (main_body_stack_size
-    ((stack_size_ref 7) (stack_size_i32 0) (stack_size_i64 0)
+    ((stack_size_ref 6) (stack_size_i32 0) (stack_size_i64 0)
      (stack_size_f32 0) (stack_size_f64 0) (stack_size_v128 0)))
    (globals ()) (compilation_mode Normal) (type_metadata <opaque>)))
  (signature <opaque>))

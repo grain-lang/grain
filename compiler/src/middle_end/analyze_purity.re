@@ -178,10 +178,11 @@ let rec analyze_comp_expression =
     | CContinue
     | CBreak
     | CReturn(_) => false
-    | CSwitch(_, branches, _) =>
+    | CSwitch(_, branches, default) =>
       let branches_purities =
         List.map(((_, b)) => {analyze_anf_expression(b)}, branches);
-      List.for_all(x => x, branches_purities);
+      let default_purity = analyze_anf_expression(default);
+      List.for_all(x => x, branches_purities) && default_purity;
     | CApp(_) => false
     | CLambda(_, _, (body, _), _) =>
       ignore(analyze_anf_expression(body));

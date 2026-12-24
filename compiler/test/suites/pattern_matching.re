@@ -618,6 +618,190 @@ describe("pattern matching", ({test, testSkip}) => {
       "B{_}\n(However, some guarded clause may match this value.)",
     ),
   );
+  assertRun(
+    "constructor_coverage_through_module_aliases",
+    {|
+      from "test-libs/tlists" include TLists
+      from "test-libs/tlists" include TLists as OtherLists
+      from "test-libs/provideContents" include ProvideContents
+      from "test-libs/provideContents" include ProvideContents as OtherContents
+      let list = x => match (x) {
+        TLists.Cons(1, _) => "one",
+        OtherLists.Cons(_, _) => "cons",
+        _ => "empty",
+      }
+      let contents = x => match (x) {
+        ProvideContents.A => "a",
+        OtherContents.A => "other a",
+        ProvideContents.B => "b",
+        _ => "c",
+      }
+      print((list(TLists.Cons(1, TLists.Empty)), list(TLists.Empty)))
+      print((contents(ProvideContents.A), contents(OtherContents.B), contents(ProvideContents.C)))
+    |},
+    "(\"one\", \"empty\")\n(\"a\", \"b\", \"c\")\n",
+  );
+  let dispatch_program = {|
+    enum Color { Red, Green, Blue, Yellow, Cyan, Magenta }
+    enum Shape { Circle(Number), Rect(Number, Number), Tri(Number, Number, Number), Empty }
+    exception Boom(Number)
+    exception Bang
+
+    let next = color => match (color) {
+      Red => Green,
+      Green => Blue,
+      Blue => Yellow,
+      Yellow => Cyan,
+      Cyan => Magenta,
+      Magenta => Red,
+    }
+    let sparse = color => match (color) {
+      Red => 0,
+      Blue => 2,
+      Magenta => 5,
+      _ => -1,
+    }
+    let sparseWithoutDefault = color => match (color) {
+      Red => 0,
+      Blue => 2,
+      Magenta => 5,
+    }
+    let warm = color => match (color) {
+      Red | Yellow | Magenta => true,
+      _ => false,
+    }
+    let area = shape => match (shape) {
+      Circle(r) when r > 10 => r * 3,
+      Circle(r) => r,
+      Rect(w, h) when w == h => w,
+      Rect(w, h) => w * h,
+      Tri(a, b, c) => {
+        let rec sum = (n, acc) => if (n == 0) acc else sum(n - 1, acc + c)
+        sum(a + b, 0)
+      },
+      Empty => 0,
+    }
+    let describe = exn => match (exn) {
+      Boom(n) => "boom " ++ toString(n),
+      Bang => "bang",
+      Failure(msg) => "failure " ++ msg,
+      _ => "other",
+    }
+
+    let mut color = Red
+    for (let mut i = 0; i < 7; i += 1) {
+      print((color, sparse(color), warm(color)))
+      color = next(color)
+    }
+    print((sparseWithoutDefault(Red), sparseWithoutDefault(Blue), sparseWithoutDefault(Magenta)))
+    print((area(Circle(1)), area(Circle(11)), area(Rect(2, 2)), area(Rect(2, 3)), area(Tri(1, 2, 3)), area(Empty)))
+    print((describe(Boom(4)), describe(Bang), describe(Failure("x")), describe(InvalidArgument("y"))))
+  |};
+  let dispatch_output = {|(Red, 0, true)
+(Green, -1, false)
+(Blue, 2, false)
+(Yellow, -1, true)
+(Cyan, -1, false)
+(Magenta, 5, true)
+(Red, 0, true)
+(0, 2, 5)
+(1, 33, 2, 6, 9, 0)
+("boom 4", "bang", "failure x", "other")
+|};
+  assertRun("constructor_dispatch", dispatch_program, dispatch_output);
+  assertRun(
+    ~config_fn=() => Config.profile := Config.Release,
+    "constructor_dispatch_release",
+    dispatch_program,
+    dispatch_output,
+  );
+  let default_arm_program = {|
+    enum rec Tree { Leaf, Value(Number), Pair(Tree, Tree), Marker, Point{ x: Number, y: Number }, End }
+
+    let closureInDefault = (tree, k) => match (tree) {
+      Leaf => n => n,
+      Value(m) => n => n + m,
+      Marker => n => n * 2,
+      _ => n => n + k,
+    }
+    let rec tailCallInDefault = (tree, n, acc) => match (tree) {
+      Leaf => acc,
+      Value(m) => tailCallInDefault(Leaf, n, acc + m),
+      Marker => tailCallInDefault(Value(5), n, acc),
+      _ => if (n == 0) tailCallInDefault(Marker, 0, acc) else tailCallInDefault(tree, n - 1, acc + 1),
+    }
+    let nested = tree => match (tree) {
+      Pair(Leaf, Value(n)) => n,
+      Pair(Value(n), _) => n + 10,
+      Pair(Marker, Marker) => 20,
+      Pair(_, second) => match (second) { Leaf => 30, Value(_) => 31, Marker => 32, _ => 33 },
+      Value(n) when n > 100 => 40,
+      Point{ x, _ } => x,
+      Leaf => 50,
+      other => match (other) { Value(n) => n, _ => 60 },
+    }
+    let mutationInDefault = tree => {
+      let mut total = 0
+      let bump = () => match (tree) {
+        Leaf => total += 1,
+        Value(n) => total += n,
+        Marker => total += 4,
+        _ => total += 100,
+      }
+      bump()
+      bump()
+      total
+    }
+
+    let trees = [> Leaf, Value(3), Value(101), Pair(Leaf, Value(7)), Pair(Value(1), End), Pair(Marker, Marker), Pair(End, End), Marker, Point{ x: 8, y: 9 }, End]
+    for (let mut i = 0; i < 10; i += 1) {
+      let tree = trees[i]
+      print((closureInDefault(tree, 7)(10), tailCallInDefault(tree, 50000, 0), nested(tree), mutationInDefault(tree)))
+    }
+  |};
+  let default_arm_output = {|(10, 0, 50, 2)
+(13, 3, 3, 6)
+(111, 101, 40, 202)
+(17, 50005, 7, 200)
+(17, 50005, 11, 200)
+(17, 50005, 20, 200)
+(17, 50005, 33, 200)
+(20, 5, 60, 8)
+(17, 50005, 8, 200)
+(17, 50005, 60, 200)
+|};
+  assertRun(
+    "constructor_default_arm",
+    default_arm_program,
+    default_arm_output,
+  );
+  assertRun(
+    ~config_fn=() => Config.profile := Config.Release,
+    "constructor_default_arm_release",
+    default_arm_program,
+    default_arm_output,
+  );
+  assertRun(
+    "return_in_wasm_typed_match",
+    {|
+      from "runtime/unsafe/wasmi32" include WasmI32
+      use WasmI32.{ (==) }
+      enum Color { Red, Green, Blue, Yellow }
+      @unsafe
+      let first = color => {
+        let value = match (color) { Red => return "early", Green => 1n, Blue => 2n, _ => 3n }
+        return if (value == 1n) "one" else "many"
+      }
+      @unsafe
+      let last = color => {
+        let value = match (color) { Red => 1n, Green => 2n, Blue => return "early", _ => 3n }
+        return if (value == 1n) "one" else "many"
+      }
+      print((first(Red), first(Green), first(Yellow)))
+      print((last(Red), last(Blue), last(Yellow)))
+    |},
+    "(\"early\", \"one\", \"many\")\n(\"one\", \"early\", \"many\")\n",
+  );
   //
   assertWarning(
     "regression_2261_str_nested_list",

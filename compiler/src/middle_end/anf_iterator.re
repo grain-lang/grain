@@ -94,9 +94,10 @@ module MakeIter = (Iter: IterArgument) => {
     | CContinue
     | CBreak => ()
     | CReturn(e) => Option.iter(iter_imm_expression, e)
-    | CSwitch(c, branches, _) =>
+    | CSwitch(c, branches, default) =>
       iter_imm_expression(c);
       List.iter(((_, body)) => iter_anf_expression(body), branches);
+      iter_anf_expression(default);
     | CApp((f, _), args, _) =>
       iter_imm_expression(f);
       List.iter(iter_imm_expression, args);
