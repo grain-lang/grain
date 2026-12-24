@@ -874,19 +874,15 @@ module MatchTreeCompiler = {
     @ set_row_bindings(~mut_boxing, env, row, values);
   };
 
-  let failed_match =
-    Comp.imm(
-      ~loc=Location.dummy_loc,
-      ~allocation_type=GrainValue,
-      Imm.trap(~loc=Location.dummy_loc, ()),
-    );
+  let failed_match = loc =>
+    Comp.imm(~loc, ~allocation_type=GrainValue, Imm.trap(~loc, ()));
 
-  let label_leaf = action => (
+  let label_leaf = (loc, action) => (
     Comp.imm(
-      ~loc=Location.dummy_loc,
+      ~loc,
       ~allocation_type=GrainValue,
       Imm.const(
-        ~loc=Location.dummy_loc,
+        ~loc,
         Const_number(Const_number_int(Int64.of_int(action))),
       ),
     ),
@@ -895,7 +891,7 @@ module MatchTreeCompiler = {
 
   let rec compile_tree_help =
           (
-            ~loc=Location.dummy_loc,
+            ~loc,
             ~env=Env.empty,
             ~mut_boxing,
             ~allocation_type,
@@ -950,7 +946,7 @@ module MatchTreeCompiler = {
       let (false_comp, false_setup) = compile_subtree(false_tree, values);
       (
         Comp.if_(
-          ~loc=Location.dummy_loc,
+          ~loc,
           ~allocation_type,
           cond,
           fold_tree(true_setup, true_comp),
@@ -998,14 +994,11 @@ module MatchTreeCompiler = {
       let (const, const_setup) =
         switch (helpConst(const)) {
         | Left(imm) => (imm, [])
-        | Right((name, binds)) => (
-            Imm.id(~loc=Location.dummy_loc, name),
-            binds,
-          )
+        | Right((name, binds)) => (Imm.id(~loc, name), binds)
         };
       let cond =
         Comp.prim2(
-          ~loc=Location.dummy_loc,
+          ~loc,
           ~allocation_type=GrainValue,
           equality_op,
           cur_value,
@@ -1020,25 +1013,21 @@ module MatchTreeCompiler = {
       let alias_binding =
         BLet(
           alias,
-          Comp.imm(
-            ~loc=Location.dummy_loc,
-            ~allocation_type=cur_value_alloc,
-            cur_value,
-          ),
+          Comp.imm(~loc, ~allocation_type=cur_value_alloc, cur_value),
           Nonglobal,
         );
 
       (
         Comp.if_(
-          ~loc=Location.dummy_loc,
+          ~loc,
           ~allocation_type,
-          Imm.id(~loc=Location.dummy_loc, cond_id),
+          Imm.id(~loc, cond_id),
           fold_tree(true_setup, true_comp),
           fold_tree(false_setup, false_comp),
         ),
         [alias_binding, ...cond_setup],
       );
-    | Fail => (failed_match, [])
+    | Fail => (failed_match(loc), [])
     | Explode(matrix_type, alias, rest) =>
       /* Tack on the new bindings. We assume that the indices of 'rest'
          already account for the new indices. */
@@ -1057,7 +1046,7 @@ module MatchTreeCompiler = {
               BLet(
                 id,
                 Comp.adt_get(
-                  ~loc=Location.dummy_loc,
+                  ~loc,
                   ~allocation_type=GrainValue,
                   Int32.of_int(idx),
                   cur_value,
@@ -1076,7 +1065,7 @@ module MatchTreeCompiler = {
               BLet(
                 id,
                 Comp.tuple_get(
-                  ~loc=Location.dummy_loc,
+                  ~loc,
                   ~allocation_type=GrainValue,
                   Int32.of_int(idx),
                   cur_value,
@@ -1093,10 +1082,10 @@ module MatchTreeCompiler = {
               BLet(
                 id,
                 Comp.array_get(
-                  ~loc=Location.dummy_loc,
+                  ~loc,
                   ~allocation_type=GrainValue,
                   Imm.const(
-                    ~loc=Location.dummy_loc,
+                    ~loc,
                     Const_number(Const_number_int(Int64.of_int(idx))),
                   ),
                   cur_value,
@@ -1114,7 +1103,7 @@ module MatchTreeCompiler = {
               BLet(
                 id,
                 Comp.record_get(
-                  ~loc=Location.dummy_loc,
+                  ~loc,
                   ~allocation_type=GrainValue,
                   Int32.of_int(label_pos),
                   cur_value,
@@ -1131,10 +1120,7 @@ module MatchTreeCompiler = {
       let new_values =
         List.map(
           fun
-          | BLet(id, _, _) => (
-              Imm.id(~loc=Location.dummy_loc, id),
-              Types.GrainValue,
-            )
+          | BLet(id, _, _) => (Imm.id(~loc, id), Types.GrainValue)
           | _ =>
             failwith(
               "Impossible: matchcomp: compile_tree_help: binding was not BLet",
@@ -1147,11 +1133,7 @@ module MatchTreeCompiler = {
       let bindings = [
         BLet(
           alias,
-          Comp.imm(
-            ~loc=Location.dummy_loc,
-            ~allocation_type=GrainValue,
-            cur_value,
-          ),
+          Comp.imm(~loc, ~allocation_type=GrainValue, cur_value),
           Nonglobal,
         ),
         ...bindings,
@@ -1168,16 +1150,14 @@ module MatchTreeCompiler = {
         | [hd, ..._] => hd
         };
       let value_constr_name = Ident.create("match_constructor");
-      let value_constr_id =
-        Imm.id(~loc=Location.dummy_loc, value_constr_name);
+      let value_constr_id = Imm.id(~loc, value_constr_name);
       let value_constr =
         switch (switch_type) {
         | ConstructorSwitch
-        | ExtensionConstructorSwitch =>
-          Comp.adt_get_tag(~loc=Location.dummy_loc, cur_value)
+        | ExtensionConstructorSwitch => Comp.adt_get_tag(~loc, cur_value)
         | ArraySwitch =>
           Comp.prim1(
-            ~loc=Location.dummy_loc,
+            ~loc,
             ~allocation_type=GrainValue,
             ArrayLength,
             cur_value,
@@ -1194,7 +1174,7 @@ module MatchTreeCompiler = {
         | ConstructorSwitch
             when List.length(cases) >= minimum_variant_table_cases => (
             Comp.switch_(
-              ~loc=Location.dummy_loc,
+              ~loc,
               ~allocation_type,
               value_constr_id,
               List.map(((tag, tree)) => (tag, compile_arm(tree)), cases),
@@ -1214,12 +1194,12 @@ module MatchTreeCompiler = {
                 BLet(
                   cmp_id_name,
                   Comp.prim2(
-                    ~loc=Location.dummy_loc,
+                    ~loc,
                     ~allocation_type=GrainValue,
                     Is,
                     value_constr_id,
                     Imm.const(
-                      ~loc=Location.dummy_loc,
+                      ~loc,
                       Const_number(Const_number_int(Int64.of_int(tag))),
                     ),
                   ),
@@ -1228,9 +1208,9 @@ module MatchTreeCompiler = {
               ];
               let ans =
                 Comp.if_(
-                  ~loc=Location.dummy_loc,
+                  ~loc,
                   ~allocation_type,
-                  Imm.id(~loc=Location.dummy_loc, cmp_id_name),
+                  Imm.id(~loc, cmp_id_name),
                   compile_arm(tree),
                   fold_tree(body_setup, body_ans),
                 );
@@ -1370,7 +1350,7 @@ module MatchTreeCompiler = {
       (ans, bind_setup @ setup);
     } else {
       let (ans, setup) =
-        compile_tree(~allocation_type=GrainValue, label_leaf);
+        compile_tree(~allocation_type=GrainValue, label_leaf(loc));
       let jmp_name = Ident.create("match_dest");
       let setup = bind_setup @ setup @ [BLet(jmp_name, ans, Nonglobal)];
       let switch_branches =
@@ -1380,11 +1360,11 @@ module MatchTreeCompiler = {
         );
       (
         Comp.switch_(
-          ~loc=Location.dummy_loc,
+          ~loc,
           ~allocation_type,
-          Imm.id(~loc=Location.dummy_loc, jmp_name),
+          Imm.id(~loc, jmp_name),
           switch_branches,
-          AExp.comp(~loc=Location.dummy_loc, failed_match),
+          AExp.comp(~loc, failed_match(loc)),
         ),
         setup,
       );
@@ -1429,7 +1409,7 @@ module MatchTreeCompiler = {
         ~env,
         ~mut_boxing,
         ~allocation_type=GrainValue,
-        ~compile_leaf=label_leaf,
+        ~compile_leaf=label_leaf(loc),
         tree,
         [(expr, GrainValue)],
         expr,
