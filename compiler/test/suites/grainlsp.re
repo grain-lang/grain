@@ -1115,4 +1115,403 @@ let Some(a) = Some(1)
       ),
     ),
   );
+
+  // 😀 is one code point but two UTF-16 code units, so columns after it
+  // are shifted by 1 relative to the compiler's code-point offsets.
+  // For example, `let s = "😃"; let x = 1` has `x` at code-point column 17 but UTF-16 column 18.
+  assertLspOutput(
+    "hover_utf16_surrogate_pair",
+    "file:///a.gr",
+    {|module A
+let s = "😀"; let x = 1
+x
+|},
+    lsp_input(
+      "textDocument/hover",
+      lsp_text_document_position("file:///a.gr", 1, 18),
+    ),
+    `Assoc([
+      (
+        "contents",
+        `Assoc([
+          ("kind", `String("markdown")),
+          ("value", `String("```grain-type\nNumber\n```\n\n")),
+        ]),
+      ),
+      ("range", lsp_range((1, 18), (1, 19))),
+    ]),
+  );
+
+  assertLspOutput(
+    "goto_definition_utf16_surrogate_pair",
+    "file:///a.gr",
+    {|module A
+let s = "😀"; let x = 1
+x
+|},
+    lsp_input(
+      "textDocument/definition",
+      lsp_text_document_position("file:///a.gr", 2, 0),
+    ),
+    lsp_location_link(
+      "file:///a.gr",
+      ((2, 0), (2, 1)),
+      ((1, 18), (1, 19)),
+    ),
+  );
+
+  // 😀 is four UTF-8 bytes, so columns after it are shifted by 3 relative
+  // to the compiler's code-point offsets.
+  assertLspOutput(
+    ~initialize_params=lsp_initialize_params_utf8,
+    ~position_encoding="utf-8",
+    "hover_utf8_surrogate_pair",
+    "file:///a.gr",
+    {|module A
+let s = "😀"; let x = 1
+x
+|},
+    lsp_input(
+      "textDocument/hover",
+      lsp_text_document_position("file:///a.gr", 1, 20),
+    ),
+    `Assoc([
+      (
+        "contents",
+        `Assoc([
+          ("kind", `String("markdown")),
+          ("value", `String("```grain-type\nNumber\n```\n\n")),
+        ]),
+      ),
+      ("range", lsp_range((1, 20), (1, 21))),
+    ]),
+  );
+
+  assertLspOutput(
+    ~initialize_params=lsp_initialize_params_utf8,
+    ~position_encoding="utf-8",
+    "goto_definition_utf8_surrogate_pair",
+    "file:///a.gr",
+    {|module A
+let s = "😀"; let x = 1
+x
+|},
+    lsp_input(
+      "textDocument/definition",
+      lsp_text_document_position("file:///a.gr", 2, 0),
+    ),
+    lsp_location_link(
+      "file:///a.gr",
+      ((2, 0), (2, 1)),
+      ((1, 20), (1, 21)),
+    ),
+  );
+
+  assertLspDiagnostics(
+    "compile_error_utf16_surrogate_pair",
+    "file:///a.gr",
+    {|module A
+let s = "😀"; let n = "a" + 1
+|},
+    `Assoc([
+      ("uri", `String("file:///a.gr")),
+      (
+        "diagnostics",
+        `List([
+          `Assoc([
+            ("range", lsp_range((1, 22), (1, 25))),
+            ("severity", `Int(1)),
+            (
+              "message",
+              `String(
+                "This expression has type String but an expression was expected of type\n         Number",
+              ),
+            ),
+            ("relatedInformation", `List([])),
+          ]),
+        ]),
+      ),
+    ]),
+  );
+
+  assertLspDiagnostics(
+    ~initialize_params=lsp_initialize_params_utf8,
+    ~position_encoding="utf-8",
+    "compile_error_utf8_surrogate_pair",
+    "file:///a.gr",
+    {|module A
+let s = "😀"; let n = "a" + 1
+|},
+    `Assoc([
+      ("uri", `String("file:///a.gr")),
+      (
+        "diagnostics",
+        `List([
+          `Assoc([
+            ("range", lsp_range((1, 24), (1, 27))),
+            ("severity", `Int(1)),
+            (
+              "message",
+              `String(
+                "This expression has type String but an expression was expected of type\n         Number",
+              ),
+            ),
+            ("relatedInformation", `List([])),
+          ]),
+        ]),
+      ),
+    ]),
+  );
+
+  assertLspOutput(
+    ~initialize_params=lsp_initialize_params_utf16_and_utf8,
+    ~position_encoding="utf-8",
+    "hover_utf8_when_client_also_offers_utf16",
+    "file:///a.gr",
+    {|module A
+let s = "😀"; let x = 1
+x
+|},
+    lsp_input(
+      "textDocument/hover",
+      lsp_text_document_position("file:///a.gr", 1, 20),
+    ),
+    `Assoc([
+      (
+        "contents",
+        `Assoc([
+          ("kind", `String("markdown")),
+          ("value", `String("```grain-type\nNumber\n```\n\n")),
+        ]),
+      ),
+      ("range", lsp_range((1, 20), (1, 21))),
+    ]),
+  );
+
+  assertLspOutput(
+    "hover_utf16_crlf",
+    "file:///a.gr",
+    "module A\r\nlet s = \"😀\"; let x = 1\r\nx\r\n",
+    lsp_input(
+      "textDocument/hover",
+      lsp_text_document_position("file:///a.gr", 1, 18),
+    ),
+    `Assoc([
+      (
+        "contents",
+        `Assoc([
+          ("kind", `String("markdown")),
+          ("value", `String("```grain-type\nNumber\n```\n\n")),
+        ]),
+      ),
+      ("range", lsp_range((1, 18), (1, 19))),
+    ]),
+  );
+
+  // é is one UTF-16 code unit and two UTF-8 bytes.
+  assertLspOutput(
+    ~initialize_params=lsp_initialize_params_utf8,
+    ~position_encoding="utf-8",
+    "hover_utf8_bmp",
+    "file:///a.gr",
+    {|module A
+let s = "é"; let x = 1
+x
+|},
+    lsp_input(
+      "textDocument/hover",
+      lsp_text_document_position("file:///a.gr", 1, 18),
+    ),
+    `Assoc([
+      (
+        "contents",
+        `Assoc([
+          ("kind", `String("markdown")),
+          ("value", `String("```grain-type\nNumber\n```\n\n")),
+        ]),
+      ),
+      ("range", lsp_range((1, 18), (1, 19))),
+    ]),
+  );
+
+  assertLspDiagnostics(
+    ~initialize_params=lsp_initialize_params_utf8,
+    ~position_encoding="utf-8",
+    "compile_error_utf8_bmp",
+    "file:///a.gr",
+    {|module A
+let s = "é"; let n = "a" + 1
+|},
+    `Assoc([
+      ("uri", `String("file:///a.gr")),
+      (
+        "diagnostics",
+        `List([
+          `Assoc([
+            ("range", lsp_range((1, 22), (1, 25))),
+            ("severity", `Int(1)),
+            (
+              "message",
+              `String(
+                "This expression has type String but an expression was expected of type\n         Number",
+              ),
+            ),
+            ("relatedInformation", `List([])),
+          ]),
+        ]),
+      ),
+    ]),
+  );
+
+  assertLspOutput(
+    "code_action_utf16_surrogate_pair",
+    "file:///a.gr",
+    {|module A
+record T { x: Number }
+let s = "😀"; let abc = { x: 1 }
+|},
+    lsp_input(
+      "textDocument/codeAction",
+      `Assoc([
+        ("textDocument", `Assoc([("uri", `String("file:///a.gr"))])),
+        ("range", lsp_range((2, 18), (2, 20))),
+        ("context", `Assoc([("diagnostics", `List([]))])),
+      ]),
+    ),
+    `List([
+      `Assoc([
+        ("title", `String("Annotate type")),
+        ("kind", `String("annotate-type")),
+        (
+          "edit",
+          lsp_text_document_edit(
+            "file:///a.gr",
+            [(lsp_range((2, 21), (2, 21)), ": T")],
+          ),
+        ),
+      ]),
+    ]),
+  );
+
+  assertLspOutput(
+    "document_symbol_utf16_surrogate_pair",
+    "file:///a.gr",
+    {|module A
+let s = "😀"
+let abc = 1
+|},
+    lsp_input(
+      "textDocument/documentSymbol",
+      `Assoc([
+        ("textDocument", `Assoc([("uri", `String("file:///a.gr"))])),
+      ]),
+    ),
+    `List([
+      `Assoc([
+        ("name", `String("A")),
+        ("kind", `Int(2)),
+        ("range", lsp_range((0, 0), (3, 0))),
+        ("selectionRange", lsp_range((0, 0), (3, 0))),
+        (
+          "children",
+          `List([
+            `Assoc([
+              ("name", `String("s")),
+              ("detail", `String("String")),
+              ("kind", `Int(13)),
+              ("range", lsp_range((1, 4), (1, 12))),
+              ("selectionRange", lsp_range((1, 4), (1, 12))),
+            ]),
+            `Assoc([
+              ("name", `String("abc")),
+              ("detail", `String("Number")),
+              ("kind", `Int(13)),
+              ("range", lsp_range((2, 4), (2, 11))),
+              ("selectionRange", lsp_range((2, 4), (2, 11))),
+            ]),
+          ]),
+        ),
+      ]),
+    ]),
+  );
+
+  assertLspOutput(
+    "inlay_hints_utf16_surrogate_pair",
+    "file:///a.gr",
+    {|module A
+{
+  let s = "😀"; let abc = 1
+  abc
+}
+|},
+    lsp_input(
+      "textDocument/inlayHint",
+      `Assoc([
+        ("textDocument", `Assoc([("uri", `String("file:///a.gr"))])),
+        ("range", lsp_range((0, 0), (5, 0))),
+      ]),
+    ),
+    `List([
+      `Assoc([
+        ("label", `String(": Number")),
+        ("position", lsp_position(2, 23)),
+      ]),
+      `Assoc([
+        ("label", `String(": String")),
+        ("position", lsp_position(2, 7)),
+      ]),
+    ]),
+  );
+
+  assertLspDiagnostics(
+    "compile_error_related_utf16_surrogate_pair",
+    make_test_utils_uri("a.gr"),
+    {|module A
+from "./compileErrorUtf16.gr" include CompileErrorUtf16
+|},
+    `Assoc([
+      ("uri", `String(make_test_utils_uri("a.gr"))),
+      (
+        "diagnostics",
+        `List([
+          `Assoc([
+            ("range", lsp_range((0, 0), (0, 1))),
+            ("severity", `Int(1)),
+            (
+              "message",
+              `String(
+                "Failed to compile "
+                ++ Filepath.to_string(
+                     Fp.At.(test_libs_dir / "compileErrorUtf16.gr"),
+                   ),
+              ),
+            ),
+            (
+              "relatedInformation",
+              `List([
+                `Assoc([
+                  (
+                    "location",
+                    `Assoc([
+                      (
+                        "uri",
+                        `String(make_test_utils_uri("compileErrorUtf16.gr")),
+                      ),
+                      ("range", lsp_range((2, 28), (2, 32))),
+                    ]),
+                  ),
+                  (
+                    "message",
+                    `String(
+                      "This expression has type Bool but an expression was expected of type\n         Number",
+                    ),
+                  ),
+                ]),
+              ]),
+            ),
+          ]),
+        ]),
+      ),
+    ]),
+  );
 });

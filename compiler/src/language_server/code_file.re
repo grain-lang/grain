@@ -218,10 +218,9 @@ module DidOpen = {
       (
         ~uri: Protocol.uri,
         ~compiled_code: Hashtbl.t(Protocol.uri, code),
-        ~documents: Hashtbl.t(Protocol.uri, string),
         params: RequestParams.t,
       ) => {
-    Hashtbl.replace(documents, uri, params.text_document.text);
+    Position_encoding.set_document(uri, params.text_document.text);
 
     let compilerRes = compile_source(uri, params.text_document.text);
     switch (compilerRes) {
@@ -283,12 +282,11 @@ module DidChange = {
       (
         ~uri: Protocol.uri,
         ~compiled_code: Hashtbl.t(Protocol.uri, code),
-        ~documents: Hashtbl.t(Protocol.uri, string),
         params: RequestParams.t,
       ) => {
     // TODO: Handle all `content_changes` items
     let change = List.hd(params.content_changes);
-    Hashtbl.replace(documents, uri, change.text);
+    Position_encoding.set_document(uri, change.text);
 
     let compilerRes = compile_source(uri, change.text);
     switch (compilerRes) {
@@ -340,10 +338,9 @@ module DidClose = {
       (
         ~uri: Protocol.uri,
         ~compiled_code: Hashtbl.t(Protocol.uri, code),
-        ~documents: Hashtbl.t(Protocol.uri, string),
         _params: RequestParams.t,
       ) => {
-    Hashtbl.remove(documents, uri);
+    Position_encoding.remove_document(uri);
     Hashtbl.remove(compiled_code, uri);
     clear_diagnostics(~uri, ());
   };

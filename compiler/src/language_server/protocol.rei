@@ -201,6 +201,8 @@ type workspace_edit = {
 
 let request: unit => result(request_message, string);
 
+let set_outbound_transform: (Yojson.Safe.t => Yojson.Safe.t) => unit;
+
 let response: (~id: message_id=?, Yojson.Safe.t) => unit;
 
 let empty_response: message_id => unit;

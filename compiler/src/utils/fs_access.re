@@ -37,6 +37,16 @@ let file_exists = f => {
   };
 };
 
+let read_file = filename =>
+  try({
+    let ic = open_in_bin(filename);
+    let source = really_input_string(ic, in_channel_length(ic));
+    close_in(ic);
+    Some(source);
+  }) {
+  | _ => None
+  };
+
 let cache_flushers: ref(list((string => unit, unit => unit))) = ref([]);
 
 let register_cache_flusher = f => {

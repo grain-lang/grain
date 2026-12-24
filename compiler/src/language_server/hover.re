@@ -147,7 +147,6 @@ let process =
     (
       ~id: Protocol.message_id,
       ~compiled_code: Hashtbl.t(Protocol.uri, code),
-      ~documents: Hashtbl.t(Protocol.uri, string),
       params: RequestParams.t,
     ) => {
   switch (Hashtbl.find_opt(compiled_code, params.text_document.uri)) {

@@ -223,5 +223,261 @@ describe("utils/string_utils", ({describe}) => {
         )
       });
     });
+
+    describe("of_codepoint_offset", ({test}) => {
+      test("ascii is unchanged", ({expect}) => {
+        expect.int(String_utils.Utf8.of_codepoint_offset("abc", 0)).toBe(0);
+        expect.int(String_utils.Utf8.of_codepoint_offset("abc", 2)).toBe(2);
+        expect.int(String_utils.Utf8.of_codepoint_offset("abc", 3)).toBe(3);
+      });
+
+      test(
+        "bmp characters shift later columns by their extra bytes", ({expect}) => {
+        expect.int(String_utils.Utf8.of_codepoint_offset("ஹ", 0)).toBe(0);
+        expect.int(String_utils.Utf8.of_codepoint_offset("ஹ", 1)).toBe(3);
+        expect.int(String_utils.Utf8.of_codepoint_offset("aஹc", 2)).toBe(
+          4,
+        );
+      });
+
+      test("surrogate-pair characters occupy four bytes", ({expect}) => {
+        expect.int(String_utils.Utf8.of_codepoint_offset("a💯c", 0)).toBe(
+          0,
+        );
+        expect.int(String_utils.Utf8.of_codepoint_offset("a💯c", 1)).toBe(
+          1,
+        );
+        expect.int(String_utils.Utf8.of_codepoint_offset("a💯c", 2)).toBe(
+          5,
+        );
+        expect.int(String_utils.Utf8.of_codepoint_offset("a💯c", 3)).toBe(
+          6,
+        );
+      });
+
+      test("columns past the end of the string are clamped", ({expect}) => {
+        expect.int(String_utils.Utf8.of_codepoint_offset("a💯c", 10)).toBe(
+          6,
+        );
+        expect.int(String_utils.Utf8.of_codepoint_offset("abc", 10)).toBe(
+          3,
+        );
+      });
+    });
+
+    describe("to_codepoint_offset", ({test}) => {
+      test("ascii is unchanged", ({expect}) => {
+        expect.int(String_utils.Utf8.to_codepoint_offset("abc", 0)).toBe(0);
+        expect.int(String_utils.Utf8.to_codepoint_offset("abc", 2)).toBe(2);
+        expect.int(String_utils.Utf8.to_codepoint_offset("abc", 3)).toBe(3);
+      });
+
+      test("bmp characters shift later columns", ({expect}) => {
+        expect.int(String_utils.Utf8.to_codepoint_offset("ஹ", 0)).toBe(0);
+        expect.int(String_utils.Utf8.to_codepoint_offset("ஹ", 3)).toBe(1);
+        expect.int(String_utils.Utf8.to_codepoint_offset("aஹc", 4)).toBe(
+          2,
+        );
+      });
+
+      test("surrogate-pair characters occupy four bytes", ({expect}) => {
+        expect.int(String_utils.Utf8.to_codepoint_offset("a💯c", 0)).toBe(
+          0,
+        );
+        expect.int(String_utils.Utf8.to_codepoint_offset("a💯c", 1)).toBe(
+          1,
+        );
+        expect.int(String_utils.Utf8.to_codepoint_offset("a💯c", 5)).toBe(
+          2,
+        );
+        expect.int(String_utils.Utf8.to_codepoint_offset("a💯c", 6)).toBe(
+          3,
+        );
+      });
+
+      test(
+        "a column inside a multi-byte character maps to the containing code point",
+        ({expect}) => {
+        expect.int(String_utils.Utf8.to_codepoint_offset("a💯c", 2)).toBe(
+          1,
+        );
+        expect.int(String_utils.Utf8.to_codepoint_offset("ஹ", 1)).toBe(0);
+      });
+
+      test("columns past the end of the string are clamped", ({expect}) => {
+        expect.int(String_utils.Utf8.to_codepoint_offset("a💯c", 10)).toBe(
+          3,
+        );
+        expect.int(String_utils.Utf8.to_codepoint_offset("abc", 10)).toBe(
+          3,
+        );
+      });
+    });
+  });
+
+  describe("utf16", ({describe}) => {
+    describe("of_codepoint_offset", ({test}) => {
+      test("ascii is unchanged", ({expect}) => {
+        expect.int(String_utils.Utf16.of_codepoint_offset("abc", 0)).toBe(
+          0,
+        );
+        expect.int(String_utils.Utf16.of_codepoint_offset("abc", 2)).toBe(
+          2,
+        );
+        expect.int(String_utils.Utf16.of_codepoint_offset("abc", 3)).toBe(
+          3,
+        );
+      });
+
+      test("bmp characters map to the same column", ({expect}) => {
+        expect.int(String_utils.Utf16.of_codepoint_offset("ஹ", 0)).toBe(
+          0,
+        );
+        expect.int(String_utils.Utf16.of_codepoint_offset("ஹ", 1)).toBe(
+          1,
+        );
+        expect.int(String_utils.Utf16.of_codepoint_offset("aஹc", 2)).toBe(
+          2,
+        );
+      });
+
+      test("surrogate pairs shift later columns by 1", ({expect}) => {
+        expect.int(String_utils.Utf16.of_codepoint_offset("a💯c", 0)).toBe(
+          0,
+        );
+        expect.int(String_utils.Utf16.of_codepoint_offset("a💯c", 1)).toBe(
+          1,
+        );
+        expect.int(String_utils.Utf16.of_codepoint_offset("a💯c", 2)).toBe(
+          3,
+        );
+        expect.int(String_utils.Utf16.of_codepoint_offset("a💯c", 3)).toBe(
+          4,
+        );
+      });
+
+      test("zwj sequences count each code point", ({expect}) => {
+        // 🙇🏽‍♂️ is 5 code points: 🙇 🏽 ZWJ ♂ VS16
+        // 🙇 and 🏽 are surrogate pairs. The rest are BMP
+        expect.int(
+          String_utils.Utf16.of_codepoint_offset("🙇🏽‍♂️", 0),
+        ).
+          toBe(
+          0,
+        );
+        expect.int(
+          String_utils.Utf16.of_codepoint_offset("🙇🏽‍♂️", 1),
+        ).
+          toBe(
+          2,
+        );
+        expect.int(
+          String_utils.Utf16.of_codepoint_offset("🙇🏽‍♂️", 2),
+        ).
+          toBe(
+          4,
+        );
+        expect.int(
+          String_utils.Utf16.of_codepoint_offset("🙇🏽‍♂️", 5),
+        ).
+          toBe(
+          7,
+        );
+      });
+
+      test("columns past the end of the string are clamped", ({expect}) => {
+        expect.int(String_utils.Utf16.of_codepoint_offset("a💯c", 10)).toBe(
+          4,
+        );
+        expect.int(String_utils.Utf16.of_codepoint_offset("abc", 10)).toBe(
+          3,
+        );
+      });
+    });
+
+    describe("to_codepoint_offset", ({test}) => {
+      test("ascii is unchanged", ({expect}) => {
+        expect.int(String_utils.Utf16.to_codepoint_offset("abc", 0)).toBe(
+          0,
+        );
+        expect.int(String_utils.Utf16.to_codepoint_offset("abc", 2)).toBe(
+          2,
+        );
+        expect.int(String_utils.Utf16.to_codepoint_offset("abc", 3)).toBe(
+          3,
+        );
+      });
+
+      test("bmp characters map to the same column", ({expect}) => {
+        expect.int(String_utils.Utf16.to_codepoint_offset("ஹ", 0)).toBe(
+          0,
+        );
+        expect.int(String_utils.Utf16.to_codepoint_offset("ஹ", 1)).toBe(
+          1,
+        );
+        expect.int(String_utils.Utf16.to_codepoint_offset("aஹc", 2)).toBe(
+          2,
+        );
+      });
+
+      test("surrogate pairs shift later columns", ({expect}) => {
+        expect.int(String_utils.Utf16.to_codepoint_offset("a💯c", 0)).toBe(
+          0,
+        );
+        expect.int(String_utils.Utf16.to_codepoint_offset("a💯c", 1)).toBe(
+          1,
+        );
+        expect.int(String_utils.Utf16.to_codepoint_offset("a💯c", 3)).toBe(
+          2,
+        );
+        expect.int(String_utils.Utf16.to_codepoint_offset("a💯c", 4)).toBe(
+          3,
+        );
+      });
+
+      test(
+        "a column between the two parts of a surrogate pair maps to the containing code point",
+        ({expect}) => {
+        expect.int(String_utils.Utf16.to_codepoint_offset("a💯c", 2)).toBe(
+          1,
+        )
+      });
+
+      test("zwj sequences count each code point", ({expect}) => {
+        expect.int(
+          String_utils.Utf16.to_codepoint_offset("🙇🏽‍♂️", 0),
+        ).
+          toBe(
+          0,
+        );
+        expect.int(
+          String_utils.Utf16.to_codepoint_offset("🙇🏽‍♂️", 2),
+        ).
+          toBe(
+          1,
+        );
+        expect.int(
+          String_utils.Utf16.to_codepoint_offset("🙇🏽‍♂️", 3),
+        ).
+          toBe(
+          1,
+        );
+        expect.int(
+          String_utils.Utf16.to_codepoint_offset("🙇🏽‍♂️", 7),
+        ).
+          toBe(
+          5,
+        );
+      });
+
+      test("columns past the end of the string are clamped", ({expect}) => {
+        expect.int(String_utils.Utf16.to_codepoint_offset("a💯c", 10)).toBe(
+          3,
+        );
+        expect.int(String_utils.Utf16.to_codepoint_offset("abc", 10)).toBe(
+          3,
+        );
+      });
+    });
   });
 });
