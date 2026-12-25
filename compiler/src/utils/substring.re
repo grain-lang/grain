@@ -20,22 +20,27 @@
 
    */
 
+/** A positioned substring within a larger document. */
 type t = {
   pos: int,
   len: int,
   base: string,
 };
 
+/** Create a new substring from a string. */
 let of_string = base => {
   base,
   pos: 0,
   len: String.length(base),
 };
 
+/** Get the length of the substring. */
 let length = t => t.len;
 
+/** Get the character at the given index. */
 let get = (t, i) => t.base.[t.pos + i];
 
+/** Take the given number of characters from the substring. */
 let take = (t, len) => {
   let len = len < 0 ? 0 : len > t.len ? t.len : len;
   {
@@ -44,6 +49,7 @@ let take = (t, len) => {
   };
 };
 
+/** Drop the given number of characters from the substring. */
 let drop = (t, len) => {
   let len = len < 0 ? 0 : len > t.len ? t.len : len;
   {
@@ -53,8 +59,10 @@ let drop = (t, len) => {
   };
 };
 
+/** Split the substring at the given index. */
 let split_at = (t, n) => (take(t, n), drop(t, n));
 
+/** Find the index of the first occurrence of the given character in the substring. */
 let index_from = (t, ~pos, c) => {
   let rec loop = i =>
     if (i >= t.len) {
@@ -67,6 +75,7 @@ let index_from = (t, ~pos, c) => {
   loop(pos < 0 ? 0 : pos);
 };
 
+/** Find the index of the last occurrence of the given character in the substring. */
 let rindex_from = (t, ~pos, c) => {
   let rec loop = i =>
     if (i < 0) {
@@ -80,6 +89,7 @@ let rindex_from = (t, ~pos, c) => {
   loop(start);
 };
 
+/** Blit the substring into a byte sequence. */
 let blit = (t, ~dst, ~dst_pos) => {
   Bytes.blit_string(t.base, t.pos, dst, dst_pos, t.len);
 };
