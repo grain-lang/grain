@@ -1,0 +1,5 @@
+module SameName
+
+provide record Point {
+  y: Number,
+}

@@ -1,0 +1,5 @@
+module TypeProvider
+
+provide record Point {
+  x: Number,
+}

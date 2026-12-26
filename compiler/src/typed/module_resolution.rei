@@ -1,3 +1,9 @@
+type error =
+  | No_module_file(Grain_parsing.Location.t, string, option(string))
+  | Source_outside_roots(Fp.t(Fp.absolute));
+
+exception Error(error);
+
 let object_extension: string;
 
 let get_object_name: string => string;

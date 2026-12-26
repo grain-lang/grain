@@ -1,0 +1,20 @@
+module IncludedTypes
+
+from "./typeProvider.gr" include TypeProvider
+from "./aliasedProvider.gr" include AliasedProvider as Renamed
+
+/**
+ * Gets the x coordinate of a point
+ *
+ * @param point: The point
+ * @returns The x coordinate
+ */
+provide let getX = (point: TypeProvider.Point) => point.x
+
+/**
+ * Gets the size of a shape
+ *
+ * @param shape: The shape
+ * @returns The size
+ */
+provide let getSize = (shape: Renamed.Shape) => shape.size
