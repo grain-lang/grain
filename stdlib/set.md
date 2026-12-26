@@ -465,7 +465,7 @@ Returns:
 ### Set.**intersection**
 
 <details>
-<summary>Added in <code>next</code></summary>
+<summary>Added in <code>0.8.0</code></summary>
 <table>
 <thead>
 <tr><th>version</th><th>changes</th></tr>
@@ -938,7 +938,7 @@ Returns:
 #### Set.Immutable.**intersection**
 
 <details>
-<summary>Added in <code>next</code></summary>
+<summary>Added in <code>0.8.0</code></summary>
 <table>
 <thead>
 <tr><th>version</th><th>changes</th></tr>
