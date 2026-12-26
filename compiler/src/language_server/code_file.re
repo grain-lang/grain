@@ -220,7 +220,7 @@ module DidOpen = {
         ~compiled_code: Hashtbl.t(Protocol.uri, code),
         params: RequestParams.t,
       ) => {
-    Position_encoding.set_document(uri, params.text_document.text);
+    ignore(Position_encoding.set_document(uri, params.text_document.text));
 
     let compilerRes = compile_source(uri, params.text_document.text);
     switch (compilerRes) {
@@ -284,11 +284,28 @@ module DidChange = {
         ~compiled_code: Hashtbl.t(Protocol.uri, code),
         params: RequestParams.t,
       ) => {
-    // TODO: Handle all `content_changes` items
-    let change = List.hd(params.content_changes);
-    Position_encoding.set_document(uri, change.text);
+    let doc =
+      switch (Position_encoding.get_document(uri)) {
+      | Some(doc) => doc
+      | None => Position_encoding.set_document(uri, "")
+      };
+    List.iter(
+      (change: RequestParams.text_document_content_change_event) =>
+        switch (change.range) {
+        | None => Document.replace(doc, change.text)
+        | Some(range) =>
+          let range =
+            Position_encoding.from_lsp_range_in_source(
+              Document.text(doc),
+              range,
+            );
+          Document.apply_change(doc, range, change.text);
+        },
+      params.content_changes,
+    );
+    let source = Document.text(doc);
 
-    let compilerRes = compile_source(uri, change.text);
+    let compilerRes = compile_source(uri, source);
     switch (compilerRes) {
     | {program: Some(typed_program), error: [], warnings} =>
       Hashtbl.replace(

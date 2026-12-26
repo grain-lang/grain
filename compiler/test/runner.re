@@ -857,7 +857,7 @@ let assert_lsp_responses =
             {|{
             "capabilities": {
               "documentFormattingProvider":true,
-              "textDocumentSync":1,
+              "textDocumentSync":2,
               "hoverProvider":true,
               "definitionProvider":true,
               "typeDefinitionProvider":true,
@@ -1005,6 +1005,57 @@ let makeLspDidCloseRunner =
               ("diagnostics", `List([])),
             ]),
           ),
+        result,
+      );
+
+      expect.int(exit_code).toBe(0);
+    },
+  );
+};
+
+let makeLspDidChangeRunner =
+    (
+      test,
+      ~initialize_params=lsp_default_initialize_params,
+      ~position_encoding="utf-16",
+      name,
+      code_uri,
+      code,
+      content_changes,
+      expected_change_diagnostics,
+    ) => {
+  test(
+    name,
+    ({expect}) => {
+      let (setup_request, teardown_request) =
+        lsp_setup_teardown_requests(~initialize_params, code_uri, code);
+
+      let change_request =
+        lsp_notification(
+          "textDocument/didChange",
+          `Assoc([
+            (
+              "textDocument",
+              `Assoc([("uri", `String(code_uri)), ("version", `Int(2))]),
+            ),
+            ("contentChanges", `List(content_changes)),
+          ]),
+        );
+
+      let (result, exit_code) =
+        lsp(
+          setup_request ++ lsp_request(change_request) ++ teardown_request,
+        );
+
+      assert_lsp_responses(
+        expect,
+        `Assoc([("uri", `String(code_uri)), ("diagnostics", `List([]))]),
+        ~expected_notification=
+          lsp_notification(
+            "textDocument/publishDiagnostics",
+            expected_change_diagnostics,
+          ),
+        ~position_encoding,
         result,
       );
 

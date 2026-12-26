@@ -47,8 +47,8 @@ let process =
           ++ Utils.uri_to_filename(params.text_document.uri),
       },
     )
-  | Some(compiled_code) =>
-    switch (Fmt.parse_source(compiled_code)) {
+  | Some(doc) =>
+    switch (Fmt.parse_source(Document.text(doc))) {
     | Ok((parsed_program, lines, eol)) =>
       // I'm pretty sure this code path can raise errors. We should change these to Results
       try({

@@ -25,6 +25,13 @@ let lsp_range = (start_position, end_position) => {
   ]);
 };
 
+let lsp_content_change = (~range=?, text) => {
+  switch (range) {
+  | None => `Assoc([("text", `String(text))])
+  | Some(range) => `Assoc([("range", range), ("text", `String(text))])
+  };
+};
+
 let lsp_text_document_edit = (uri, edits) => {
   `Assoc([
     (
@@ -93,6 +100,7 @@ describe("grainlsp", ({test, testSkip}) => {
   let assertLspOutput = makeLspRunner(test_or_skip);
   let assertLspDiagnostics = makeLspDiagnosticsRunner(test_or_skip);
   let assertLspDidClose = makeLspDidCloseRunner(test_or_skip);
+  let assertLspDidChange = makeLspDidChangeRunner(test_or_skip);
 
   assertLspOutput(
     "goto_definition1",
@@ -1512,6 +1520,268 @@ from "./compileErrorUtf16.gr" include CompileErrorUtf16
           ]),
         ]),
       ),
+    ]),
+  );
+
+  assertLspDidChange(
+    "did_change_range_single_line",
+    "file:///a.gr",
+    {|module A
+let a = 1
+|},
+    [lsp_content_change(~range=lsp_range((1, 8), (1, 9)), "\"a\" + a")],
+    `Assoc([
+      ("uri", `String("file:///a.gr")),
+      (
+        "diagnostics",
+        `List([
+          `Assoc([
+            ("range", lsp_range((1, 8), (1, 11))),
+            ("severity", `Int(1)),
+            (
+              "message",
+              `String(
+                "This expression has type String but an expression was expected of type\n         Number",
+              ),
+            ),
+            ("relatedInformation", `List([])),
+          ]),
+        ]),
+      ),
+    ]),
+  );
+
+  assertLspDidChange(
+    "did_change_multiline_replacement",
+    "file:///a.gr",
+    {|module A
+let a = 1
+let b = a
+|},
+    [
+      lsp_content_change(
+        ~range=lsp_range((1, 0), (2, 9)),
+        "let a = 1\nlet b = \"a\" + a",
+      ),
+    ],
+    `Assoc([
+      ("uri", `String("file:///a.gr")),
+      (
+        "diagnostics",
+        `List([
+          `Assoc([
+            ("range", lsp_range((2, 8), (2, 11))),
+            ("severity", `Int(1)),
+            (
+              "message",
+              `String(
+                "This expression has type String but an expression was expected of type\n         Number",
+              ),
+            ),
+            ("relatedInformation", `List([])),
+          ]),
+        ]),
+      ),
+    ]),
+  );
+
+  assertLspDidChange(
+    "did_change_multiple_content_changes",
+    "file:///a.gr",
+    {|module A
+let a = 1
+let b = a
+|},
+    [
+      lsp_content_change(~range=lsp_range((1, 8), (1, 9)), "2"),
+      lsp_content_change(~range=lsp_range((2, 8), (2, 9)), "\"a\" + a"),
+    ],
+    `Assoc([
+      ("uri", `String("file:///a.gr")),
+      (
+        "diagnostics",
+        `List([
+          `Assoc([
+            ("range", lsp_range((2, 8), (2, 11))),
+            ("severity", `Int(1)),
+            (
+              "message",
+              `String(
+                "This expression has type String but an expression was expected of type\n         Number",
+              ),
+            ),
+            ("relatedInformation", `List([])),
+          ]),
+        ]),
+      ),
+    ]),
+  );
+
+  assertLspDidChange(
+    "did_change_multiple_content_changes_reverse_order",
+    "file:///a.gr",
+    {|module A
+let a = 1
+let b = a
+|},
+    [
+      lsp_content_change(~range=lsp_range((2, 8), (2, 9)), "\"a\" + a"),
+      lsp_content_change(~range=lsp_range((1, 8), (1, 9)), "2"),
+    ],
+    `Assoc([
+      ("uri", `String("file:///a.gr")),
+      (
+        "diagnostics",
+        `List([
+          `Assoc([
+            ("range", lsp_range((2, 8), (2, 11))),
+            ("severity", `Int(1)),
+            (
+              "message",
+              `String(
+                "This expression has type String but an expression was expected of type\n         Number",
+              ),
+            ),
+            ("relatedInformation", `List([])),
+          ]),
+        ]),
+      ),
+    ]),
+  );
+
+  assertLspDidChange(
+    "did_change_full_document",
+    "file:///a.gr",
+    {|module A
+let a = 1
+|},
+    [lsp_content_change({|module A
+let a = 123
+let b = "a" + a
+|})],
+    `Assoc([
+      ("uri", `String("file:///a.gr")),
+      (
+        "diagnostics",
+        `List([
+          `Assoc([
+            ("range", lsp_range((2, 8), (2, 11))),
+            ("severity", `Int(1)),
+            (
+              "message",
+              `String(
+                "This expression has type String but an expression was expected of type\n         Number",
+              ),
+            ),
+            ("relatedInformation", `List([])),
+          ]),
+        ]),
+      ),
+    ]),
+  );
+
+  assertLspDidChange(
+    "did_change_surrogate_pair_range",
+    "file:///a.gr",
+    {|module A
+let s = "😀"; let x = 1
+x + 1
+|},
+    [lsp_content_change(~range=lsp_range((1, 22), (1, 23)), "\"a\"")],
+    `Assoc([
+      ("uri", `String("file:///a.gr")),
+      (
+        "diagnostics",
+        `List([
+          `Assoc([
+            ("range", lsp_range((2, 0), (2, 1))),
+            ("severity", `Int(1)),
+            (
+              "message",
+              `String(
+                "This expression has type String but an expression was expected of type\n         Number",
+              ),
+            ),
+            ("relatedInformation", `List([])),
+          ]),
+        ]),
+      ),
+    ]),
+  );
+
+  assertLspDidChange(
+    ~initialize_params=lsp_initialize_params_utf8,
+    ~position_encoding="utf-8",
+    "did_change_utf8_surrogate_pair_range",
+    "file:///a.gr",
+    {|module A
+let s = "😀"; let x = 1
+x + 1
+|},
+    [lsp_content_change(~range=lsp_range((1, 24), (1, 25)), "\"a\"")],
+    `Assoc([
+      ("uri", `String("file:///a.gr")),
+      (
+        "diagnostics",
+        `List([
+          `Assoc([
+            ("range", lsp_range((2, 0), (2, 1))),
+            ("severity", `Int(1)),
+            (
+              "message",
+              `String(
+                "This expression has type String but an expression was expected of type\n         Number",
+              ),
+            ),
+            ("relatedInformation", `List([])),
+          ]),
+        ]),
+      ),
+    ]),
+  );
+
+  // The second change is relative to the document after the emoji is removed,
+  // so its columns must be converted against that updated line.
+  assertLspDidChange(
+    "did_change_sequential_surrogate_pair_ranges",
+    "file:///a.gr",
+    {|module A
+let s = "😀x"
+|},
+    [
+      lsp_content_change(~range=lsp_range((1, 9), (1, 11)), ""),
+      lsp_content_change(~range=lsp_range((1, 9), (1, 10)), "y"),
+    ],
+    `Assoc([
+      ("uri", `String("file:///a.gr")),
+      ("diagnostics", `List([])),
+    ]),
+  );
+
+  assertLspDidChange(
+    "did_change_rename_binding",
+    "file:///a.gr",
+    {|module A
+let a = 1
+|},
+    [lsp_content_change(~range=lsp_range((1, 4), (1, 5)), "n")],
+    `Assoc([
+      ("uri", `String("file:///a.gr")),
+      ("diagnostics", `List([])),
+    ]),
+  );
+
+  assertLspDidChange(
+    "did_change_replace_literal",
+    "file:///a.gr",
+    {|module A
+let a = 1
+a
+|},
+    [lsp_content_change(~range=lsp_range((1, 8), (1, 9)), "2")],
+    `Assoc([
+      ("uri", `String("file:///a.gr")),
+      ("diagnostics", `List([])),
     ]),
   );
 });

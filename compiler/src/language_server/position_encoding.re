@@ -4,7 +4,7 @@ type encoding =
   | Utf8
   | Utf16;
 
-let documents: Hashtbl.t(Protocol.uri, string) = Hashtbl.create(128);
+let documents: Hashtbl.t(Protocol.uri, Document.t) = Hashtbl.create(128);
 
 let line_cache: Hashtbl.t(string, (string, array(string))) =
   Hashtbl.create(64);
@@ -32,7 +32,9 @@ let set_encoding = value => {
 };
 
 let set_document = (uri, source) => {
-  Hashtbl.replace(documents, uri, source);
+  let doc = Document.of_string(source);
+  Hashtbl.replace(documents, uri, doc);
+  doc;
 };
 
 let get_document = uri => Hashtbl.find_opt(documents, uri);
@@ -44,7 +46,11 @@ let remove_document = uri => {
 let source_for_uri = uri => {
   switch (get_document(uri)) {
   | Some(_) as src => src
-  | None => Fs_access.read_file(Utils.uri_to_filename(uri))
+  | None =>
+    Option.map(
+      Document.of_string,
+      Fs_access.read_file(Utils.uri_to_filename(uri)),
+    )
   };
 };
 
@@ -63,7 +69,7 @@ let get_line = (uri, line) => {
   | None => None
   | Some(source) =>
     let filename = Utils.uri_to_filename(uri);
-    let lines = lines_for(filename, source);
+    let lines = lines_for(filename, Document.text(source));
     if (line >= 1 && line <= Array.length(lines)) {
       Some(lines[line - 1]);
     } else {
@@ -117,6 +123,26 @@ let from_lsp_position = (uri, position: Protocol.position) => {
     character,
   };
 };
+
+let from_lsp_position_in_source = (source, position: Protocol.position) => {
+  let lines = String_utils.split_lines(source);
+  let character =
+    if (position.line >= 0 && position.line < Array.length(lines)) {
+      from_lsp_character(lines[position.line], position.character);
+    } else {
+      position.character;
+    };
+  Protocol.{
+    line: position.line,
+    character,
+  };
+};
+
+let from_lsp_range_in_source = (source, range: Protocol.range) =>
+  Protocol.{
+    range_start: from_lsp_position_in_source(source, range.range_start),
+    range_end: from_lsp_position_in_source(source, range.range_end),
+  };
 
 let to_lsp_position = (uri, position: Protocol.position) => {
   let character =
@@ -180,18 +206,23 @@ let rec map_positions = (~convert, ~uri, json) =>
       let target_uri = target_uri_of(fields);
       `Assoc(
         List.map(
-          ((key, value)) => {
-            let field_uri =
-              if (is_target_key(key)) {
-                switch (target_uri) {
-                | Some(_) as found => found
-                | None => uri
+          ((key, value)) =>
+            // Incremental edits are applied in order, so each range must be
+            // converted against the document as it exists at that step.
+            if (key == "contentChanges") {
+              (key, value);
+            } else {
+              let field_uri =
+                if (is_target_key(key)) {
+                  switch (target_uri) {
+                  | Some(_) as found => found
+                  | None => uri
+                  };
+                } else {
+                  uri;
                 };
-              } else {
-                uri;
-              };
-            (key, map_positions(~convert, ~uri=field_uri, value));
-          },
+              (key, map_positions(~convert, ~uri=field_uri, value));
+            },
           fields,
         ),
       );
