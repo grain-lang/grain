@@ -18,9 +18,6 @@ type attributes = Typedtree.attributes;
 
 type analysis = ..;
 
-[@deriving sexp]
-type partial = Typedtree.partial = | Partial | Total;
-
 type wasm_prim_type =
   Parsetree.wasm_prim_type =
     | Wasm_int32
@@ -671,7 +668,7 @@ and comp_expression_desc =
   | CContinue
   | CBreak
   | CReturn(option(imm_expression))
-  | CSwitch(imm_expression, list((int, anf_expression)), partial)
+  | CSwitch(imm_expression, list((int, anf_expression)), anf_expression)
   | CApp(
       (imm_expression, (list(allocation_type), allocation_type)),
       list(imm_expression),

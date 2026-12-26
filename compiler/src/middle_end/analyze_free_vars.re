@@ -81,13 +81,14 @@ and add_comp_free_vars = (bound, free_vars, {comp_desc}) =>
       ~some=add_imm_free_var(bound, free_vars),
       expr,
     )
-  | CSwitch(arg, branches, _) =>
+  | CSwitch(arg, branches, default) =>
+    let free_vars = add_imm_free_var(bound, free_vars, arg);
     List.fold_left(
       (free_vars, (_, branch)) =>
         add_anf_free_vars(bound, free_vars, branch),
-      add_imm_free_var(bound, free_vars, arg),
+      add_anf_free_vars(bound, free_vars, default),
       branches,
-    )
+    );
   | CPrim0(_) => free_vars
   | CPrim1(_, arg)
   | CLocalAssign(_, arg)
@@ -166,8 +167,9 @@ let rec analyze_comp_lambdas = ({comp_desc}) =>
     Option.iter(analyze_anf_lambdas, cond);
     Option.iter(analyze_anf_lambdas, inc);
     analyze_anf_lambdas(body);
-  | CSwitch(_, branches, _) =>
-    List.iter(((_, branch)) => analyze_anf_lambdas(branch), branches)
+  | CSwitch(_, branches, default) =>
+    List.iter(((_, branch)) => analyze_anf_lambdas(branch), branches);
+    analyze_anf_lambdas(default);
   | _ => ()
   }
 

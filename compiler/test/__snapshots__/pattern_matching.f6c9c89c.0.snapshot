@@ -136,7 +136,7 @@ pattern matching › or_match_2
                                   (immediate_analyses ((last_usage Unknown))))))))))))))))))))
                  (((instr_desc
                     (MImmediate
-                     ((immediate_desc (MImmConst (MConstSimpleNumber 2)))
+                     ((immediate_desc MImmTrap)
                       (immediate_analyses ((last_usage Unknown))))))))))))))))))))
      ((instr_desc
        (MSwitch

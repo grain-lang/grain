@@ -17,9 +17,6 @@ type loc('a) = Location.loc('a);
 [@deriving sexp]
 type attributes = Typedtree.attributes;
 
-[@deriving sexp]
-type partial = Typedtree.partial = | Partial | Total;
-
 type analysis = ..;
 
 type wasm_prim_type =
@@ -651,7 +648,7 @@ and comp_expression_desc =
   | CContinue
   | CBreak
   | CReturn(option(imm_expression))
-  | CSwitch(imm_expression, list((int, anf_expression)), partial)
+  | CSwitch(imm_expression, list((int, anf_expression)), anf_expression)
   | CApp(
       (imm_expression, (list(allocation_type), allocation_type)),
       list(imm_expression),

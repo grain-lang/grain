@@ -68,84 +68,58 @@ pattern matching › adt_match_deep
              ((immediate_desc (MImmConst (MConstSimpleNumber 0)))
               (immediate_analyses ((last_usage Unknown))))))))))))
      ((instr_desc
-       (MStore
-        (((MLocalBind 6 GrainValue)
-          ((instr_desc
-            (MIf
-             ((immediate_desc (MImmBinding (MLocalBind 5 GrainValue)))
-              (immediate_analyses ((last_usage Unknown))))
-             (((instr_desc
-                (MStore
-                 (((MLocalBind 8 GrainValue)
-                   ((instr_desc
-                     (MAdtOp (MAdtGet 0)
-                      ((immediate_desc
-                        (MImmBinding (MLocalBind 2 GrainValue)))
-                       (immediate_analyses ((last_usage Unknown))))))))))))
-              ((instr_desc
-                (MStore
-                 (((MLocalBind 9 GrainValue)
-                   ((instr_desc
-                     (MRecordOp (MRecordGet 0)
-                      ((immediate_desc
-                        (MImmBinding (MLocalBind 8 GrainValue)))
-                       (immediate_analyses ((last_usage Unknown))))))))))))
-              ((instr_desc
-                (MDrop
-                 ((instr_desc
-                   (MSet (MLocalBind 3 GrainValue)
-                    ((instr_desc
-                      (MImmediate
-                       ((immediate_desc
-                         (MImmBinding (MLocalBind 9 GrainValue)))
-                        (immediate_analyses ((last_usage Unknown)))))))))))))
-              ((instr_desc
-                (MImmediate
-                 ((immediate_desc (MImmConst (MConstSimpleNumber 1)))
-                  (immediate_analyses ((last_usage Unknown))))))))
-             (((instr_desc
-                (MStore
-                 (((MLocalBind 7 GrainValue)
-                   ((instr_desc
-                     (MPrim2 Is
-                      ((immediate_desc
-                        (MImmBinding (MLocalBind 4 GrainValue)))
-                       (immediate_analyses ((last_usage Unknown))))
-                      ((immediate_desc (MImmConst (MConstSimpleNumber 1)))
-                       (immediate_analyses ((last_usage Unknown))))))))))))
-              ((instr_desc
-                (MIf
-                 ((immediate_desc (MImmBinding (MLocalBind 7 GrainValue)))
-                  (immediate_analyses ((last_usage Unknown))))
-                 (((instr_desc
-                    (MImmediate
-                     ((immediate_desc (MImmConst (MConstSimpleNumber 0)))
-                      (immediate_analyses ((last_usage Unknown))))))))
-                 (((instr_desc
-                    (MImmediate
-                     ((immediate_desc MImmTrap)
-                      (immediate_analyses ((last_usage Unknown))))))))))))))))))))
-     ((instr_desc
-       (MSwitch
-        ((immediate_desc (MImmBinding (MLocalBind 6 GrainValue)))
+       (MIf
+        ((immediate_desc (MImmBinding (MLocalBind 5 GrainValue)))
          (immediate_analyses ((last_usage Unknown))))
-        ((0
-          (((instr_desc
-             (MImmediate
-              ((immediate_desc (MImmConst (MConstSimpleNumber 999)))
-               (immediate_analyses ((last_usage Unknown)))))))))
-         (1
-          (((instr_desc
-             (MImmediate
-              ((immediate_desc (MImmBinding (MLocalBind 3 GrainValue)))
-               (immediate_analyses ((last_usage Unknown))))))))))
         (((instr_desc
+           (MStore
+            (((MLocalBind 7 GrainValue)
+              ((instr_desc
+                (MAdtOp (MAdtGet 0)
+                 ((immediate_desc (MImmBinding (MLocalBind 2 GrainValue)))
+                  (immediate_analyses ((last_usage Unknown))))))))))))
+         ((instr_desc
+           (MStore
+            (((MLocalBind 8 GrainValue)
+              ((instr_desc
+                (MRecordOp (MRecordGet 0)
+                 ((immediate_desc (MImmBinding (MLocalBind 7 GrainValue)))
+                  (immediate_analyses ((last_usage Unknown))))))))))))
+         ((instr_desc
+           (MDrop
+            ((instr_desc
+              (MSet (MLocalBind 3 GrainValue)
+               ((instr_desc
+                 (MImmediate
+                  ((immediate_desc (MImmBinding (MLocalBind 8 GrainValue)))
+                   (immediate_analyses ((last_usage Unknown)))))))))))))
+         ((instr_desc
            (MImmediate
-            ((immediate_desc MImmTrap)
+            ((immediate_desc (MImmBinding (MLocalBind 3 GrainValue)))
              (immediate_analyses ((last_usage Unknown))))))))
-        GrainValue)))))
+        (((instr_desc
+           (MStore
+            (((MLocalBind 6 GrainValue)
+              ((instr_desc
+                (MPrim2 Is
+                 ((immediate_desc (MImmBinding (MLocalBind 4 GrainValue)))
+                  (immediate_analyses ((last_usage Unknown))))
+                 ((immediate_desc (MImmConst (MConstSimpleNumber 1)))
+                  (immediate_analyses ((last_usage Unknown))))))))))))
+         ((instr_desc
+           (MIf
+            ((immediate_desc (MImmBinding (MLocalBind 6 GrainValue)))
+             (immediate_analyses ((last_usage Unknown))))
+            (((instr_desc
+               (MImmediate
+                ((immediate_desc (MImmConst (MConstSimpleNumber 999)))
+                 (immediate_analyses ((last_usage Unknown))))))))
+            (((instr_desc
+               (MImmediate
+                ((immediate_desc MImmTrap)
+                 (immediate_analyses ((last_usage Unknown)))))))))))))))))
    (main_body_stack_size
-    ((stack_size_ref 10) (stack_size_i32 0) (stack_size_i64 0)
+    ((stack_size_ref 9) (stack_size_i32 0) (stack_size_i64 0)
      (stack_size_f32 0) (stack_size_f64 0) (stack_size_v128 0)))
    (globals ()) (compilation_mode Normal) (type_metadata <opaque>)))
  (signature <opaque>))

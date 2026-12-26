@@ -161,39 +161,6 @@ let lookup_symbol = (~env, ~allocation_type, ~repr, path) => {
   };
 };
 
-let convert_bind = (body, bind) =>
-  switch (bind) {
-  | BSeq(exp) => AExp.seq(~loc=exp.comp_loc, exp, body)
-  | BLet(name, exp, global) =>
-    AExp.let_(~loc=exp.comp_loc, ~global, Nonrecursive, [(name, exp)], body)
-  | BLetMut(name, exp, global) =>
-    AExp.let_(
-      ~loc=exp.comp_loc,
-      ~mut_flag=Mutable,
-      ~global,
-      Nonrecursive,
-      [(name, exp)],
-      body,
-    )
-  | BLetRec(names, global) =>
-    AExp.let_(
-      ~loc=snd(List.hd(names)).comp_loc,
-      ~global,
-      Recursive,
-      names,
-      body,
-    )
-  | BLetRecMut(names, global) =>
-    AExp.let_(
-      ~loc=snd(List.hd(names)).comp_loc,
-      ~mut_flag=Mutable,
-      ~global,
-      Recursive,
-      names,
-      body,
-    )
-  };
-
 let convert_binds = anf_binds => {
   let void_comp =
     Comp.imm(
@@ -1162,16 +1129,11 @@ let rec transl_imm =
         ),
       ],
     );
-  | TExpMatch(exp, branches, partial) =>
+  | TExpMatch(exp, branches, _) =>
     let tmp = gensym("match");
     let (exp_ans, exp_setup) = transl_imm(exp);
     let (ans, setup) =
-      MatchCompiler.compile_match(
-        ~allocation_type,
-        ~partial,
-        branches,
-        exp_ans,
-      );
+      MatchCompiler.compile_match(~allocation_type, branches, exp_ans);
     (
       Imm.id(~loc, ~env, tmp),
       (exp_setup @ setup) @ [BLet(tmp, ans, Nonglobal)],
@@ -1736,15 +1698,10 @@ and transl_comp_expression =
   | TExpArray(args) =>
     let (new_args, new_setup) = List.split(List.map(transl_imm, args));
     (Comp.array(~loc, ~attributes, ~env, new_args), List.concat(new_setup));
-  | TExpMatch(expr, branches, partial) =>
+  | TExpMatch(expr, branches, _) =>
     let (exp_ans, exp_setup) = transl_imm(expr);
     let (ans, setup) =
-      MatchCompiler.compile_match(
-        ~allocation_type,
-        ~partial,
-        branches,
-        exp_ans,
-      );
+      MatchCompiler.compile_match(~allocation_type, branches, exp_ans);
     (ans, exp_setup @ setup);
   | _ =>
     let (imm, setup) = transl_imm(e);
@@ -2345,4 +2302,5 @@ let transl_anf_module =
 let () = Matchcomp.compile_constructor_tag := compile_constructor_tag;
 let () = Matchcomp.transl_anf_expression := transl_anf_expression;
 let () = Matchcomp.transl_imm_expression := transl_imm;
+let () = Matchcomp.transl_comp_expression := (e => transl_comp_expression(e));
 let () = Matchcomp.transl_const := transl_const;

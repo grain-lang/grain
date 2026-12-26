@@ -2370,88 +2370,67 @@ and compile_set = (wasm_mod, env, b, i) => {
 }
 
 and compile_switch = (wasm_mod, env, arg, branches, default, ty) => {
-  /* Constructs the jump table. Assumes that branch 0 is the default */
   let switch_label = gensym_label("switch");
   let outer_label = switch_label ++ "_outer";
   let default_label = switch_label ++ "_default";
-  let switch_ty = wasm_type(ty);
-  let create_table = stack => {
-    let label_blocks =
-      stack |> List.sort(((l1, _), (l2, _)) => compare(l1, l2));
-    let matching = (i, (lbl, name)) => lbl == i;
-    let get_slot = i =>
-      switch (List.find_opt(matching(i), label_blocks)) {
-      | None => default_label
-      | Some((_, b)) => b
-      };
-    List.init(List.length(stack) + 1, get_slot);
-  };
-  let rec process_branches = (count, stack, bs) => {
-    let branch_name = Printf.sprintf("%s_branch_%d", switch_label, count);
-    let target_branch_name =
-      Printf.sprintf("%s_branch_%d", switch_label, count + 1);
-    switch (bs) {
-    | [] =>
-      let inner_block_body =
-        Expression.Switch.make(
-          wasm_mod,
-          create_table(stack),
-          default_label,
-          untag_number(wasm_mod, compile_imm(wasm_mod, env, arg)),
-          // This default value is never used, but is necessary to make the wasm types work out
-          default_value(wasm_mod, ty),
-        );
-      let default_block_body =
-        compile_block(~return_type=switch_ty, wasm_mod, env, default);
+  let labeled_branches =
+    List.mapi(
+      (i, (tag, body)) =>
+        (
+          Int32.to_int(tag),
+          Printf.sprintf("%s_branch_%d", switch_label, i + 1),
+          body,
+        ),
+      branches,
+    );
+  let largest_tag =
+    List.fold_left(
+      (largest, (tag, _, _)) => max(largest, tag),
+      0,
+      labeled_branches,
+    );
+  let table = Array.make(largest_tag + 1, default_label);
+  List.iter(((tag, label, _)) => table[tag] = label, labeled_branches);
+  let dispatch =
+    Expression.Switch.make(
+      wasm_mod,
+      Array.to_list(table),
+      default_label,
+      untag_number(wasm_mod, compile_imm(wasm_mod, env, arg)),
+      Expression.Null.make(),
+    );
+  let add_arm = ((label, body), children) => {
+    // Binaryen scans a whole block made with an unreachable child, so we append them afterwards
+    let block =
       Expression.Block.make(
-        ~return_type=switch_ty,
+        ~return_type=Type.none,
         wasm_mod,
-        Some(branch_name),
-        [
-          Expression.Drop.make(wasm_mod) @@
-          Expression.Block.make(
-            ~return_type=switch_ty,
-            wasm_mod,
-            Some(default_label),
-            [inner_block_body],
-          ),
-          Expression.Break.make(
-            wasm_mod,
-            outer_label,
-            Expression.Null.make(),
-            default_block_body,
-          ),
-        ],
+        Some(label),
+        [],
       );
-    | [(lbl, hd), ...tl] =>
-      Expression.Block.make(
-        ~return_type=switch_ty,
+    List.iter(
+      child => ignore(Expression.Block.append_child(block, child)),
+      children,
+    );
+    let exit =
+      Expression.Break.make(
         wasm_mod,
-        Some(branch_name),
-        [
-          Expression.Drop.make(
-            wasm_mod,
-            process_branches(
-              count + 1,
-              [(Int32.to_int(lbl), target_branch_name), ...stack],
-              tl,
-            ),
-          ),
-          Expression.Break.make(
-            wasm_mod,
-            outer_label,
-            Expression.Null.make(),
-            compile_block(wasm_mod, env, hd),
-          ),
-        ],
-      )
-    };
+        outer_label,
+        Expression.Null.make(),
+        compile_block(wasm_mod, env, body),
+      );
+    [block, exit];
   };
+  let arms =
+    List.append(
+      List.map(((_, label, body)) => (label, body), labeled_branches),
+      [(default_label, default)],
+    );
   Expression.Block.make(
-    ~return_type=switch_ty,
+    ~return_type=wasm_type(ty),
     wasm_mod,
     Some(outer_label),
-    [process_branches(0, [], branches)],
+    List.fold_right(add_arm, arms, [dispatch]),
   );
 }
 and compile_block = (~return_type=?, wasm_mod, env, block) => {

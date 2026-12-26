@@ -149,13 +149,13 @@ module Comp = {
   let return = (~loc, ~attributes=?, ~env=?, ret) =>
     mk(~loc, ~attributes?, ~allocation_type=GrainValue, ~env?, CReturn(ret));
   let switch_ =
-      (~loc, ~attributes=?, ~allocation_type, ~env=?, arg, branches, partial) =>
+      (~loc, ~attributes=?, ~allocation_type, ~env=?, arg, branches, default) =>
     mk(
       ~loc,
       ~attributes?,
       ~allocation_type,
       ~env?,
-      CSwitch(arg, branches, partial),
+      CSwitch(arg, branches, default),
     );
   let app =
       (~loc, ~attributes=?, ~allocation_type, ~env=?, ~tail=false, func, args) =>
@@ -220,3 +220,36 @@ module IncludeDeclaration = {
   let wasm_value = (~global=Nonglobal, a, md, name, s) =>
     mk(a, WasmValue(md, name), s, global);
 };
+
+let convert_bind = (body, bind) =>
+  switch (bind) {
+  | BSeq(exp) => AExp.seq(~loc=exp.comp_loc, exp, body)
+  | BLet(name, exp, global) =>
+    AExp.let_(~loc=exp.comp_loc, ~global, Nonrecursive, [(name, exp)], body)
+  | BLetMut(name, exp, global) =>
+    AExp.let_(
+      ~loc=exp.comp_loc,
+      ~mut_flag=Mutable,
+      ~global,
+      Nonrecursive,
+      [(name, exp)],
+      body,
+    )
+  | BLetRec(names, global) =>
+    AExp.let_(
+      ~loc=snd(List.hd(names)).comp_loc,
+      ~global,
+      Recursive,
+      names,
+      body,
+    )
+  | BLetRecMut(names, global) =>
+    AExp.let_(
+      ~loc=snd(List.hd(names)).comp_loc,
+      ~mut_flag=Mutable,
+      ~global,
+      Recursive,
+      names,
+      body,
+    )
+  };

@@ -287,7 +287,7 @@ module Comp: {
       ~env: env=?,
       imm_expression,
       list((int, anf_expression)),
-      partial
+      anf_expression
     ) =>
     comp_expression;
   let app:
@@ -356,3 +356,5 @@ module IncludeDeclaration: {
     (~global: global_flag=?, ident, string, string, import_shape) =>
     import_spec;
 };
+
+let convert_bind: (anf_expression, anf_bind) => anf_expression;

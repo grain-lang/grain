@@ -384,29 +384,8 @@ let get_global = (id, ty) => {
 let rec compile_comp = (~id=?, env, c) => {
   let desc =
     switch (c.comp_desc) {
-    | CSwitch(arg, branches, partial) =>
+    | CSwitch(arg, branches, default) =>
       let compiled_arg = compile_imm(env, arg);
-      let switch_type =
-        Option.fold(
-          ~none=Types.WasmValue(WasmI32),
-          ~some=((_, exp)) => exp.anf_allocation_type,
-          List.nth_opt(branches, 0),
-        );
-      let default =
-        switch (partial) {
-        | Partial => [
-            {
-              instr_desc: MError(Runtime_errors.MatchFailure, []),
-              instr_loc: c.comp_loc,
-            },
-          ]
-        | Total => [
-            {
-              instr_desc: MImmediate(imm(MImmTrap)),
-              instr_loc: c.comp_loc,
-            },
-          ]
-        };
       MSwitch(
         compiled_arg,
         List.map(
@@ -414,8 +393,8 @@ let rec compile_comp = (~id=?, env, c) => {
             (Int32.of_int(lbl), compile_anf_expr(env, body)),
           branches,
         ),
-        default,
-        switch_type,
+        compile_anf_expr(env, default),
+        c.comp_allocation_type,
       );
     | CIf(cond, thn, els) =>
       MIf(
