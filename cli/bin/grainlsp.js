@@ -1,1 +1,0 @@
-require("./grainlsp.bc.js");
