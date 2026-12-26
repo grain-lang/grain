@@ -4,8 +4,6 @@ type encoding =
   | Utf8
   | Utf16;
 
-let documents: Hashtbl.t(Protocol.uri, Document.t) = Hashtbl.create(128);
-
 let line_cache: Hashtbl.t(string, (string, array(string))) =
   Hashtbl.create(64);
 
@@ -31,20 +29,8 @@ let set_encoding = value => {
   encoding := value;
 };
 
-let set_document = (uri, source) => {
-  let doc = Document.of_string(source);
-  Hashtbl.replace(documents, uri, doc);
-  doc;
-};
-
-let get_document = uri => Hashtbl.find_opt(documents, uri);
-
-let remove_document = uri => {
-  Hashtbl.remove(documents, uri);
-};
-
 let source_for_uri = uri => {
-  switch (get_document(uri)) {
+  switch (Document.get_document(uri)) {
   | Some(_) as src => src
   | None =>
     Option.map(

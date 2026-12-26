@@ -4,6 +4,9 @@ type t = {
   mutable text: option(string),
 };
 
+/** Cache of documents by URI. */
+let documents: Hashtbl.t(Protocol.uri, t) = Hashtbl.create(128);
+
 /** Create a new document from a string. */
 let of_string = text => {
   zipper: String_zipper.of_string(text),
@@ -31,4 +34,19 @@ let replace = (doc, text) => {
 let apply_change = (doc, range, replacement) => {
   doc.zipper = String_zipper.apply_change(doc.zipper, range, ~replacement);
   doc.text = None;
+};
+
+/** Set a document in the cache. */
+let set_document = (uri, source) => {
+  let doc = of_string(source);
+  Hashtbl.replace(documents, uri, doc);
+  doc;
+};
+
+/** Get a document from the cache. */
+let get_document = uri => Hashtbl.find_opt(documents, uri);
+
+/** Remove a document from the cache. */
+let remove_document = uri => {
+  Hashtbl.remove(documents, uri);
 };

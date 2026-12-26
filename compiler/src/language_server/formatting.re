@@ -36,7 +36,7 @@ let process =
       ~compiled_code: Hashtbl.t(Protocol.uri, Lsp_types.code),
       params: RequestParams.t,
     ) => {
-  switch (Position_encoding.get_document(params.text_document.uri)) {
+  switch (Document.get_document(params.text_document.uri)) {
   | None =>
     Protocol.error(
       ~id,

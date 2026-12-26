@@ -220,7 +220,7 @@ module DidOpen = {
         ~compiled_code: Hashtbl.t(Protocol.uri, code),
         params: RequestParams.t,
       ) => {
-    ignore(Position_encoding.set_document(uri, params.text_document.text));
+    ignore(Document.set_document(uri, params.text_document.text));
 
     let compilerRes = compile_source(uri, params.text_document.text);
     switch (compilerRes) {
@@ -285,9 +285,9 @@ module DidChange = {
         params: RequestParams.t,
       ) => {
     let doc =
-      switch (Position_encoding.get_document(uri)) {
+      switch (Document.get_document(uri)) {
       | Some(doc) => doc
-      | None => Position_encoding.set_document(uri, "")
+      | None => Document.set_document(uri, "")
       };
     List.iter(
       (change: RequestParams.text_document_content_change_event) =>
@@ -357,7 +357,7 @@ module DidClose = {
         ~compiled_code: Hashtbl.t(Protocol.uri, code),
         _params: RequestParams.t,
       ) => {
-    Position_encoding.remove_document(uri);
+    Document.remove_document(uri);
     Hashtbl.remove(compiled_code, uri);
     clear_diagnostics(~uri, ());
   };
