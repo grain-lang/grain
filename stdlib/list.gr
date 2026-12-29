@@ -508,13 +508,17 @@ provide let rec flatten = list => {
 /**
  * Inserts a new value into a list at the specified index.
  *
- * @param index: The index to update
+ * @param index: The index to insert the value at
  * @param value: The value to insert
  * @param list: The list to update
  * @returns The new list
  *
  * @throws Failure(String): When `index` is negative
- * @throws Failure(String): When `index` is more than 0 and greater than the list size
+ * @throws Failure(String): When `index` is greater than the size of the list
+ *
+ * @example List.insert(0, 1, []) == [1]
+ * @example List.insert(1, 1.5, [1, 2, 3, 4]) == [1, 1.5, 2, 3, 4]
+ * @example List.insert(4, 5, [1, 2, 3, 4]) == [1, 2, 3, 4, 5]
  *
  * @since v0.1.0
  * @history v0.6.0: Swapped order of `index` and `value` parameters
@@ -722,7 +726,7 @@ provide let zipWith = (fn, list1, list2) => {
  * Produces two lists by splitting apart a list of tuples.
  *
  * @param list: The list of tuples to split
- * @returns An list containing all elements from the first tuple element, and a list containing all elements from the second tuple element
+ * @returns A list containing all elements from the first tuple element, and a list containing all elements from the second tuple element
  *
  * @since v0.5.3
  */
@@ -779,7 +783,7 @@ provide let rec dropWhile = (fn, list) => {
 }
 
 /**
- * Produces a new list with–at most—the specified amount elements from
+ * Produces a new list with at most the specified amount of elements from
  * the beginning of the input list.
  *
  * @param count: The amount of elements to keep
@@ -1049,7 +1053,7 @@ provide let sort = (compare=compare, list) => {
 }
 
 /**
- * Utilities for working with lists of key-key value pairs.
+ * Utilities for working with lists of key-value pairs.
  *
  * @example
  * let data = [
@@ -1121,7 +1125,7 @@ provide module Associative {
    * @param key: The key to search for
    * @param list: The list of key-value pairs
    *
-   * @returns An array of values matching the given key
+   * @returns A list of values matching the given key
    *
    * @example
    * let data = [
@@ -1227,7 +1231,7 @@ provide module Associative {
    * ]
    * assert List.Associative.remove("name", data) == [("name", "Bob"), ("age", "30")]
    *
-   * @example List.Associative.remove("age", [("name", "Alice")]) == []
+   * @example List.Associative.remove("age", [("name", "Alice")]) == [("name", "Alice")]
    *
    * @since v0.7.0
    */

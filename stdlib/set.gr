@@ -457,7 +457,7 @@ provide let intersection = (set1, set2) => {
 }
 
 /**
- * Provides data representing the internal state state of the set.
+ * Provides data representing the internal state of the set.
  *
  * @param set: The set to inspect
  * @returns The internal state of the set

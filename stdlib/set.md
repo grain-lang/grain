@@ -513,7 +513,7 @@ Returns:
 getInternalStats: (set: Set<a>) => InternalSetStats
 ```
 
-Provides data representing the internal state state of the set.
+Provides data representing the internal state of the set.
 
 Parameters:
 

@@ -183,7 +183,7 @@ Throws:
 Examples:
 
 ```grain
-Array.tryInit(5, n => Ok(n + 3)) == [> 3, 4, 5, 6, 7]
+Array.tryInit(5, n => Ok(n + 3)) == Ok([> 3, 4, 5, 6, 7])
 ```
 
 ```grain
@@ -871,7 +871,7 @@ Throws:
 `IndexOutOfBounds`
 
 * When the start index is out of bounds
-* When the start index is greater then the stop index
+* When the start index is greater than the stop index
 
 Examples:
 
@@ -1338,16 +1338,14 @@ Returns:
 | --------------- | -------------------------------------------------- |
 | `Array<(a, b)>` | The new array containing indexed pairs of `(a, b)` |
 
-Throws:
-
-`IndexOutOfBounds`
-
-* When the arrays have different sizes
-
 Examples:
 
 ```grain
 Array.zip([> 1, 2, 3], [> 4, 5, 6]) == [> (1, 4), (2, 5), (3, 6)]
+```
+
+```grain
+Array.zip([> 1, 2, 3], [> 4, 5, 6, 7]) == [> (1, 4), (2, 5), (3, 6)]
 ```
 
 ### Array.**zipWith**
@@ -1383,12 +1381,6 @@ Returns:
 | type       | description                                                                                           |
 | ---------- | ----------------------------------------------------------------------------------------------------- |
 | `Array<c>` | The new array containing elements derived from applying the function to pairs of input array elements |
-
-Throws:
-
-`IndexOutOfBounds`
-
-* When the arrays have different sizes
 
 Examples:
 
@@ -2541,7 +2533,7 @@ Examples:
 ```grain
 use Array.{ module Immutable }
 let arr = Immutable.fromList(['a', 'a', 'b', 'c'])
-assert Immutable.every(e => e == 'a', arr) == false
+assert Immutable.some(e => e == 'a', arr) == true
 ```
 
 ```grain

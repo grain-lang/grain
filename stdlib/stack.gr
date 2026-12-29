@@ -195,7 +195,7 @@ provide let toArray = stack => {
   let size = stack.size
   Array.init(size, i => match (stack.array[size - i - 1]) {
     Some(v) => v,
-    None => fail "Impossible: None in stack bounds on toList",
+    None => fail "Impossible: None in stack bounds on toArray",
   })
 }
 

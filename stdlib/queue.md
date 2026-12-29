@@ -501,13 +501,13 @@ No other changes yet.
 </details>
 
 ```grain
-let queue = Immutable.Queue.fromList([0, 1])
-let queue = Immutable.Queue.push(2, queue)
-assert Immutable.Queue.peek(queue) == Some(0)
-let queue = Immutable.Queue.pop(queue)
-assert Immutable.Queue.peek(queue) == Some(1)
+let queue = Queue.Immutable.fromList([0, 1])
+let queue = Queue.Immutable.push(2, queue)
+assert Queue.Immutable.peek(queue) == Some(0)
+let queue = Queue.Immutable.pop(queue)
+assert Queue.Immutable.peek(queue) == Some(1)
 ignore(Queue.Immutable.pop(queue)) // Does not affect the original queue
-assert Immutable.Queue.peek(queue) == Some(1)
+assert Queue.Immutable.peek(queue) == Some(1)
 ```
 
 ### Types
@@ -583,7 +583,7 @@ assert Queue.Immutable.isEmpty(queue)
 isEmpty: (queue: ImmutableQueue<a>) => Bool
 ```
 
-Checks if the given queue contains any values.
+Checks if the given queue contains no values.
 
 Parameters:
 

@@ -3,7 +3,7 @@
  *
  * An immutable priority queue implementation is available in the `Immutable` submodule.
  *
- * @example from "@std/priorityqueue" include Priorityqueue
+ * @example from "@std/priorityqueue" include PriorityQueue
  *
  * @since v0.5.3
  */
@@ -71,8 +71,8 @@ let rec siftUp = (i, pq) => {
  * Creates a new priority queue with a given internal storage size and a
  * comparator function, which is used to determine priority of elements. The
  * comparator function takes two elements and must return 0 if both share
- * priority, a positive number if the first has greater priority, and a
- * negative number if the first has less priority.
+ * priority, a negative number if the first has greater priority, and a
+ * positive number if the first has less priority.
  *
  * Generally, you won't need to care about the storage size of your priority
  * queue and can use the default size.
@@ -184,7 +184,7 @@ provide let pop = pq => {
  * queue in priority order.
  *
  * @param pq: The priority queue to drain
- * @returns A list of all elements in the priority in priority order
+ * @returns A list of all elements in the priority queue in priority order
  *
  * @since v0.5.3
  */
@@ -202,8 +202,8 @@ provide let drain = pq => {
  * Constructs a new priority queue initialized with the elements in the array
  * using a custom comparator function, which is used to determine priority of
  * elements. The comparator function takes two elements and must return 0 if
- * both share priority, a positive number if the first has greater priority,
- * and a negative number if the first has less priority.
+ * both share priority, a negative number if the first has greater priority,
+ * and a positive number if the first has less priority.
  *
  * @param array: An array of values used to initialize the priority queue
  * @param compare: A comparator function used to assign priority to elements
@@ -226,8 +226,8 @@ provide let fromArray = (array, compare=compare) => {
  * Constructs a new priority queue initialized with the elements in the list
  * using a custom comparator function, which is used to determine priority of
  * elements. The comparator function takes two elements and must return 0 if
- * both share priority, a positive number if the first has greater priority,
- * and a negative number if the first has less priority.
+ * both share priority, a negative number if the first has greater priority,
+ * and a positive number if the first has less priority.
  *
  * @param list: A list of values used to initialize the priority queue
  * @param compare: A comparator function used to assign priority to elements
@@ -289,8 +289,8 @@ provide module Immutable {
   /**
    * Creates a new priority queue with a comparator function, which is used to
    * determine priority of elements. The comparator function takes two elements
-   * and must return 0 if both share priority, a positive number if the first
-   * has greater priority, and a negative number if the first has less priority.
+   * and must return 0 if both share priority, a negative number if the first
+   * has greater priority, and a positive number if the first has less priority.
    *
    * @param compare: The comparator function used to indicate priority order
    * @returns An empty priority queue
@@ -416,7 +416,7 @@ provide module Immutable {
 
   let linkNodes = (comp, node1, node2) => {
     // make the node with higher priority the parent of the node with smaller
-    // priority to presere heap-ordering
+    // priority to preserve heap-ordering
     let (morePriority, lessPriority) = if (comp(node1.val, node2.val) <= 0)
       (node1, node2)
     else
@@ -567,7 +567,7 @@ provide module Immutable {
    * Produces a list of all elements in the priority queue in priority order.
    *
    * @param pq: The priority queue to drain
-   * @returns A list of all elements in the priority in priority order
+   * @returns A list of all elements in the priority queue in priority order
    *
    * @since v0.6.0
    * @history v0.5.3: Originally in `"immutablepriorityqueue"` module
@@ -586,8 +586,8 @@ provide module Immutable {
    * Constructs a new priority queue initialized with the elements in the list
    * using a custom comparator function, which is used to determine priority of
    * elements. The comparator function takes two elements and must return 0 if
-   * both share priority, a positive number if the first has greater priority,
-   * and a negative number if the first has less priority.
+   * both share priority, a negative number if the first has greater priority,
+   * and a positive number if the first has less priority.
    *
    * @param list: A list of values used to initialize the priority queue
    * @param compare: A comparator function used to assign priority to elements
@@ -604,8 +604,8 @@ provide module Immutable {
    * Constructs a new priority queue initialized with the elements in the array
    * using a custom comparator function, which is used to determine priority of
    * elements. The comparator function takes two elements and must return 0 if
-   * both share priority, a positive number if the first has greater priority,
-   * and a negative number if the first has less priority.
+   * both share priority, a negative number if the first has greater priority,
+   * and a positive number if the first has less priority.
    *
    * @param array: An array of values used to initialize the priority queue
    * @param compare: A comparator function used to assign priority to elements

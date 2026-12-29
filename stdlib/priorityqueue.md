@@ -12,7 +12,7 @@ No other changes yet.
 </details>
 
 ```grain
-from "@std/priorityqueue" include Priorityqueue
+from "@std/priorityqueue" include PriorityQueue
 ```
 
 ## Types
@@ -52,8 +52,8 @@ make: (?compare: ((a, a) => Number), ?size: Number) => PriorityQueue<a>
 Creates a new priority queue with a given internal storage size and a
 comparator function, which is used to determine priority of elements. The
 comparator function takes two elements and must return 0 if both share
-priority, a positive number if the first has greater priority, and a
-negative number if the first has less priority.
+priority, a negative number if the first has greater priority, and a
+positive number if the first has less priority.
 
 Generally, you won't need to care about the storage size of your priority
 queue and can use the default size.
@@ -228,9 +228,9 @@ Parameters:
 
 Returns:
 
-| type      | description                                              |
-| --------- | -------------------------------------------------------- |
-| `List<a>` | A list of all elements in the priority in priority order |
+| type      | description                                                    |
+| --------- | -------------------------------------------------------------- |
+| `List<a>` | A list of all elements in the priority queue in priority order |
 
 ### PriorityQueue.**fromArray**
 
@@ -254,8 +254,8 @@ fromArray:
 Constructs a new priority queue initialized with the elements in the array
 using a custom comparator function, which is used to determine priority of
 elements. The comparator function takes two elements and must return 0 if
-both share priority, a positive number if the first has greater priority,
-and a negative number if the first has less priority.
+both share priority, a negative number if the first has greater priority,
+and a positive number if the first has less priority.
 
 Parameters:
 
@@ -291,8 +291,8 @@ fromList: (list: List<a>, ?compare: ((a, a) => Number)) => PriorityQueue<a>
 Constructs a new priority queue initialized with the elements in the list
 using a custom comparator function, which is used to determine priority of
 elements. The comparator function takes two elements and must return 0 if
-both share priority, a positive number if the first has greater priority,
-and a negative number if the first has less priority.
+both share priority, a negative number if the first has greater priority,
+and a positive number if the first has less priority.
 
 Parameters:
 
@@ -379,8 +379,8 @@ make: (?compare: ((a, a) => Number)) => PriorityQueue<a>
 
 Creates a new priority queue with a comparator function, which is used to
 determine priority of elements. The comparator function takes two elements
-and must return 0 if both share priority, a positive number if the first
-has greater priority, and a negative number if the first has less priority.
+and must return 0 if both share priority, a negative number if the first
+has greater priority, and a positive number if the first has less priority.
 
 Parameters:
 
@@ -596,9 +596,9 @@ Parameters:
 
 Returns:
 
-| type      | description                                              |
-| --------- | -------------------------------------------------------- |
-| `List<a>` | A list of all elements in the priority in priority order |
+| type      | description                                                    |
+| --------- | -------------------------------------------------------------- |
+| `List<a>` | A list of all elements in the priority queue in priority order |
 
 #### PriorityQueue.Immutable.**fromList**
 
@@ -621,8 +621,8 @@ fromList: (list: List<a>, ?compare: ((a, a) => Number)) => PriorityQueue<a>
 Constructs a new priority queue initialized with the elements in the list
 using a custom comparator function, which is used to determine priority of
 elements. The comparator function takes two elements and must return 0 if
-both share priority, a positive number if the first has greater priority,
-and a negative number if the first has less priority.
+both share priority, a negative number if the first has greater priority,
+and a positive number if the first has less priority.
 
 Parameters:
 
@@ -659,8 +659,8 @@ fromArray:
 Constructs a new priority queue initialized with the elements in the array
 using a custom comparator function, which is used to determine priority of
 elements. The comparator function takes two elements and must return 0 if
-both share priority, a positive number if the first has greater priority,
-and a negative number if the first has less priority.
+both share priority, a negative number if the first has greater priority,
+and a positive number if the first has less priority.
 
 Parameters:
 

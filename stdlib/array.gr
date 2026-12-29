@@ -127,7 +127,7 @@ provide let init = (length: Number, fn: Number => a) => {
  * @throws InvalidArgument(String): When `length` is not an integer
  * @throws InvalidArgument(String): When `length` is negative
  *
- * @example Array.tryInit(5, n => Ok(n + 3)) == [> 3, 4, 5, 6, 7]
+ * @example Array.tryInit(5, n => Ok(n + 3)) == Ok([> 3, 4, 5, 6, 7])
  * @example Array.tryInit(5, n => if (n == 1) Err("stop") else Ok(n)) == Err("stop")
  *
  * @since v0.7.0
@@ -582,7 +582,7 @@ provide let fill = (value, array) => {
  * @param array: The array to update
  *
  * @throws IndexOutOfBounds: When the start index is out of bounds
- * @throws IndexOutOfBounds: When the start index is greater then the stop index
+ * @throws IndexOutOfBounds: When the start index is greater than the stop index
  *
  * @example
  * let arr = [> 2, 4, 6, 8]
@@ -905,9 +905,8 @@ provide let unique = array => {
  * @param array2: The array to provide values for the second tuple element
  * @returns The new array containing indexed pairs of `(a, b)`
  *
- * @throws IndexOutOfBounds: When the arrays have different sizes
- *
  * @example Array.zip([> 1, 2, 3], [> 4, 5, 6]) == [> (1, 4), (2, 5), (3, 6)]
+ * @example Array.zip([> 1, 2, 3], [> 4, 5, 6, 7]) == [> (1, 4), (2, 5), (3, 6)]
  *
  * @since v0.4.0
  * @history v0.6.0: Support zipping arrays of different sizes
@@ -935,8 +934,6 @@ provide let zip = (array1: Array<a>, array2: Array<b>) => {
  * @param array1: The array whose elements will each be passed to the function as the first argument
  * @param array2: The array whose elements will each be passed to the function as the second argument
  * @returns The new array containing elements derived from applying the function to pairs of input array elements
- *
- * @throws IndexOutOfBounds: When the arrays have different sizes
  *
  * @example Array.zipWith((a, b) => a + b, [> 1, 2, 3], [> 4, 5, 6]) == [> 5, 7, 9]
  * @example Array.zipWith((a, b) => a * b, [> 1, 2, 3], [> 4, 5]) == [> 4, 10]
@@ -1996,7 +1993,7 @@ provide module Immutable {
    * @example
    * use Array.{ module Immutable }
    * let arr = Immutable.fromList(['a', 'a', 'b', 'c'])
-   * assert Immutable.every(e => e == 'a', arr) == false
+   * assert Immutable.some(e => e == 'a', arr) == true
    * @example
    * use Array.{ module Immutable }
    * let arr = Immutable.fromList(['b', 'c'])
