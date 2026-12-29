@@ -13,6 +13,18 @@ No other changes yet.
 from "@std/uint32" include Uint32
 ```
 
+```grain
+1ul
+```
+
+```grain
+10ul
+```
+
+```grain
+4294967295ul
+```
+
 ## Values
 
 Functions and constants included in the Uint32 module.
@@ -42,6 +54,22 @@ Returns:
 | -------- | ---------------------------------- |
 | `Uint32` | The Number represented as a Uint32 |
 
+Throws:
+
+`Exception.NumberNotIntlike`
+
+* When the number is not an integer
+
+`Exception.Overflow`
+
+* When the number is outside the range of a Uint32
+
+Examples:
+
+```grain
+Uint32.fromNumber(1) == 1ul
+```
+
 ### Uint32.**toNumber**
 
 <details disabled>
@@ -66,6 +94,12 @@ Returns:
 | type     | description                        |
 | -------- | ---------------------------------- |
 | `Number` | The Uint32 represented as a Number |
+
+Examples:
+
+```grain
+Uint32.toNumber(1ul) == 1
+```
 
 ### Uint32.**fromInt32**
 
@@ -92,6 +126,12 @@ Returns:
 | -------- | --------------------------------- |
 | `Uint32` | The Int32 represented as a Uint32 |
 
+Examples:
+
+```grain
+Uint32.fromInt32(1l) == 1ul
+```
+
 ### Uint32.**reinterpretFloat32**
 
 <details disabled>
@@ -103,7 +143,7 @@ No other changes yet.
 reinterpretFloat32: (value: Float32) => Uint32
 ```
 
-Interprets a Float32 as an Uint32.
+Interprets a Float32 as a Uint32.
 
 Parameters:
 
@@ -113,9 +153,9 @@ Parameters:
 
 Returns:
 
-| type     | description                          |
-| -------- | ------------------------------------ |
-| `Uint32` | The Float32 interpreted as an Uint32 |
+| type     | description                         |
+| -------- | ----------------------------------- |
+| `Uint32` | The Float32 interpreted as a Uint32 |
 
 Examples:
 
@@ -152,6 +192,16 @@ Returns:
 | -------- | --------------------- |
 | `Uint32` | The incremented value |
 
+Examples:
+
+```grain
+Uint32.incr(1ul) == 2ul
+```
+
+```grain
+Uint32.incr(4294967295ul) == 0ul
+```
+
 ### Uint32.**decr**
 
 <details disabled>
@@ -176,6 +226,16 @@ Returns:
 | type     | description           |
 | -------- | --------------------- |
 | `Uint32` | The decremented value |
+
+Examples:
+
+```grain
+Uint32.decr(2ul) == 1ul
+```
+
+```grain
+Uint32.decr(0ul) == 4294967295ul
+```
 
 ### Uint32.**(+)**
 
@@ -203,6 +263,13 @@ Returns:
 | -------- | --------------------------- |
 | `Uint32` | The sum of the two operands |
 
+Examples:
+
+```grain
+use Uint32.{ (+) }
+assert 1ul + 1ul == 2ul
+```
+
 ### Uint32.**(-)**
 
 <details disabled>
@@ -228,6 +295,13 @@ Returns:
 | type     | description                        |
 | -------- | ---------------------------------- |
 | `Uint32` | The difference of the two operands |
+
+Examples:
+
+```grain
+use Uint32.{ (-) }
+assert 2ul - 1ul == 1ul
+```
 
 ### Uint32.**(*)**
 
@@ -255,6 +329,13 @@ Returns:
 | -------- | ------------------------------- |
 | `Uint32` | The product of the two operands |
 
+Examples:
+
+```grain
+use Uint32.{ (*) }
+assert 2ul * 2ul == 4ul
+```
+
 ### Uint32.**(/)**
 
 <details disabled>
@@ -280,6 +361,13 @@ Returns:
 | type     | description                  |
 | -------- | ---------------------------- |
 | `Uint32` | The quotient of its operands |
+
+Examples:
+
+```grain
+use Uint32.{ (/) }
+assert 8ul / 2ul == 4ul
+```
 
 ### Uint32.**rem**
 
@@ -307,6 +395,12 @@ Returns:
 | -------- | ----------------------------- |
 | `Uint32` | The remainder of its operands |
 
+Examples:
+
+```grain
+Uint32.rem(8ul, 3ul) == 2ul
+```
+
 ### Uint32.**rotl**
 
 <details disabled>
@@ -332,6 +426,16 @@ Returns:
 | type     | description       |
 | -------- | ----------------- |
 | `Uint32` | The rotated value |
+
+Examples:
+
+```grain
+Uint32.rotl(1ul, 1ul) == 2ul
+```
+
+```grain
+Uint32.rotl(1ul, 2ul) == 4ul
+```
 
 ### Uint32.**rotr**
 
@@ -359,6 +463,16 @@ Returns:
 | -------- | ----------------- |
 | `Uint32` | The rotated value |
 
+Examples:
+
+```grain
+Uint32.rotr(2ul, 1ul) == 1ul
+```
+
+```grain
+Uint32.rotr(4ul, 2ul) == 1ul
+```
+
 ### Uint32.**(<<)**
 
 <details disabled>
@@ -384,6 +498,13 @@ Returns:
 | type     | description       |
 | -------- | ----------------- |
 | `Uint32` | The shifted value |
+
+Examples:
+
+```grain
+use Uint32.{ (<<) }
+assert (5ul << 1ul) == 10ul
+```
 
 ### Uint32.**(>>>)**
 
@@ -411,6 +532,13 @@ Returns:
 | -------- | ----------------- |
 | `Uint32` | The shifted value |
 
+Examples:
+
+```grain
+use Uint32.{ (>>>) }
+assert (5ul >>> 1ul) == 2ul
+```
+
 ### Uint32.**(==)**
 
 <details disabled>
@@ -436,6 +564,13 @@ Returns:
 | type   | description                                                                 |
 | ------ | --------------------------------------------------------------------------- |
 | `Bool` | `true` if the first value is equal to the second value or `false` otherwise |
+
+Examples:
+
+```grain
+use Uint32.{ (==) }
+assert 1ul == 1ul
+```
 
 ### Uint32.**(!=)**
 
@@ -463,6 +598,13 @@ Returns:
 | ------ | ------------------------------------------------------------------------------- |
 | `Bool` | `true` if the first value is not equal to the second value or `false` otherwise |
 
+Examples:
+
+```grain
+use Uint32.{ (!=) }
+assert 1ul != 2ul
+```
+
 ### Uint32.**eqz**
 
 <details disabled>
@@ -487,6 +629,16 @@ Returns:
 | type   | description                                                     |
 | ------ | --------------------------------------------------------------- |
 | `Bool` | `true` if the first value is equal to zero or `false` otherwise |
+
+Examples:
+
+```grain
+Uint32.eqz(0ul) == true
+```
+
+```grain
+Uint32.eqz(1ul) == false
+```
 
 ### Uint32.**(<)**
 
@@ -514,6 +666,13 @@ Returns:
 | ------ | ---------------------------------------------------------------------------- |
 | `Bool` | `true` if the first value is less than the second value or `false` otherwise |
 
+Examples:
+
+```grain
+use Uint32.{ (<) }
+assert 1ul < 2ul
+```
+
 ### Uint32.**(>)**
 
 <details disabled>
@@ -539,6 +698,13 @@ Returns:
 | type   | description                                                                     |
 | ------ | ------------------------------------------------------------------------------- |
 | `Bool` | `true` if the first value is greater than the second value or `false` otherwise |
+
+Examples:
+
+```grain
+use Uint32.{ (>) }
+assert 2ul > 1ul
+```
 
 ### Uint32.**(<=)**
 
@@ -566,6 +732,18 @@ Returns:
 | ------ | ---------------------------------------------------------------------------------------- |
 | `Bool` | `true` if the first value is less than or equal to the second value or `false` otherwise |
 
+Examples:
+
+```grain
+use Uint32.{ (<=) }
+assert 1ul <= 2ul
+```
+
+```grain
+use Uint32.{ (<=) }
+assert 1ul <= 1ul
+```
+
 ### Uint32.**(>=)**
 
 <details disabled>
@@ -592,6 +770,18 @@ Returns:
 | ------ | ------------------------------------------------------------------------------------------- |
 | `Bool` | `true` if the first value is greater than or equal to the second value or `false` otherwise |
 
+Examples:
+
+```grain
+use Uint32.{ (>=) }
+assert 2ul >= 1ul
+```
+
+```grain
+use Uint32.{ (>=) }
+assert 1ul >= 1ul
+```
+
 ### Uint32.**lnot**
 
 <details disabled>
@@ -616,6 +806,12 @@ Returns:
 | type     | description                                     |
 | -------- | ----------------------------------------------- |
 | `Uint32` | Containing the inverted bits of the given value |
+
+Examples:
+
+```grain
+Uint32.lnot(5ul) == 4294967290ul
+```
 
 ### Uint32.**(&)**
 
@@ -643,6 +839,13 @@ Returns:
 | -------- | ----------------------------------------------------------------------------------------------- |
 | `Uint32` | Containing a `1` in each bit position for which the corresponding bits of both operands are `1` |
 
+Examples:
+
+```grain
+use Uint32.{ (&) }
+assert (3ul & 4ul) == 0ul
+```
+
 ### Uint32.**(|)**
 
 <details disabled>
@@ -668,6 +871,13 @@ Returns:
 | type     | description                                                                                               |
 | -------- | --------------------------------------------------------------------------------------------------------- |
 | `Uint32` | Containing a `1` in each bit position for which the corresponding bits of either or both operands are `1` |
+
+Examples:
+
+```grain
+use Uint32.{ (|) }
+assert (3ul | 4ul) == 7ul
+```
 
 ### Uint32.**(^)**
 
@@ -695,6 +905,13 @@ Returns:
 | -------- | -------------------------------------------------------------------------------------------------------------- |
 | `Uint32` | Containing a `1` in each bit position for which the corresponding bits of either but not both operands are `1` |
 
+Examples:
+
+```grain
+use Uint32.{ (^) }
+assert (3ul ^ 5ul) == 6ul
+```
+
 ### Uint32.**clz**
 
 <details disabled>
@@ -719,6 +936,16 @@ Returns:
 | type     | description                 |
 | -------- | --------------------------- |
 | `Uint32` | The amount of leading zeros |
+
+Examples:
+
+```grain
+Uint32.clz(1ul) == 31ul
+```
+
+```grain
+Uint32.clz(4ul) == 29ul
+```
 
 ### Uint32.**ctz**
 
@@ -745,6 +972,16 @@ Returns:
 | -------- | ---------------------------- |
 | `Uint32` | The amount of trailing zeros |
 
+Examples:
+
+```grain
+Uint32.ctz(1ul) == 0ul
+```
+
+```grain
+Uint32.ctz(4ul) == 2ul
+```
+
 ### Uint32.**popcnt**
 
 <details disabled>
@@ -769,4 +1006,14 @@ Returns:
 | type     | description                         |
 | -------- | ----------------------------------- |
 | `Uint32` | The amount of 1-bits in its operand |
+
+Examples:
+
+```grain
+Uint32.popcnt(1ul) == 1ul
+```
+
+```grain
+Uint32.popcnt(3ul) == 2ul
+```
 

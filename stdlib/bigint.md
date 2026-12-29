@@ -10,7 +10,7 @@ No other changes yet.
 </details>
 
 ```grain
-from "@std/bigint" include Bigint
+from "@std/bigint" include BigInt
 ```
 
 ```grain
@@ -442,7 +442,7 @@ Returns:
 Examples:
 
 ```grain
-BigInt.quotRem(7t, 2t) == (3t, 1t))
+BigInt.quotRem(7t, 2t) == (3t, 1t)
 ```
 
 ### BigInt.**gcd**
@@ -456,7 +456,7 @@ No other changes yet.
 gcd: (num1: BigInt, num2: BigInt) => BigInt
 ```
 
-Computes the greatest common divisior of the two operands.
+Computes the greatest common divisor of the two operands.
 
 Parameters:
 
@@ -578,9 +578,9 @@ Parameters:
 
 Returns:
 
-| type   | description                                                     |
-| ------ | --------------------------------------------------------------- |
-| `Bool` | `true` if the first value is equal to zero or `false` otherwise |
+| type   | description                                               |
+| ------ | --------------------------------------------------------- |
+| `Bool` | `true` if the value is equal to zero or `false` otherwise |
 
 Examples:
 
@@ -1052,7 +1052,7 @@ Returns:
 Examples:
 
 ```grain
-BigInt.clz(5t) == 2147483647t
+BigInt.clz(5t) == 2147483647l
 ```
 
 ### BigInt.**ctz**
@@ -1083,7 +1083,7 @@ Returns:
 Examples:
 
 ```grain
-BigInt.ctz(14t) == 1t
+BigInt.ctz(14t) == 1L
 ```
 
 ### BigInt.**popcnt**
@@ -1108,14 +1108,14 @@ Parameters:
 
 Returns:
 
-| type            | description                         |
-| --------------- | ----------------------------------- |
-| `Option<Int64>` | The amount of 1-bits in its operand |
+| type            | description                                                                                        |
+| --------------- | -------------------------------------------------------------------------------------------------- |
+| `Option<Int64>` | `Some(Int64)` containing the amount of 1-bits in its operand or `None` if given a negative integer |
 
 Examples:
 
 ```grain
-BigInt.popcnt(14t) == 1t
+BigInt.popcnt(14t) == Some(3L)
 ```
 
 ### BigInt.**toString**

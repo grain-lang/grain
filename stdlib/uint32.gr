@@ -2,6 +2,10 @@
  * Utilities for working with the Uint32 type.
  * @example from "@std/uint32" include Uint32
  *
+ * @example 1ul
+ * @example 10ul
+ * @example 4294967295ul
+ *
  * @since v0.6.0
  */
 module Uint32
@@ -37,6 +41,11 @@ use Numbers.{ reducedUnsignedInteger, coerceNumberToUnsignedWasmI32 }
  * @param number: The value to convert
  * @returns The Number represented as a Uint32
  *
+ * @throws Exception.NumberNotIntlike: When the number is not an integer
+ * @throws Exception.Overflow: When the number is outside the range of a Uint32
+ *
+ * @example Uint32.fromNumber(1) == 1ul
+ *
  * @since v0.6.0
  */
 @unsafe
@@ -50,6 +59,8 @@ provide let fromNumber = (number: Number) => {
  *
  * @param value: The value to convert
  * @returns The Uint32 represented as a Number
+ *
+ * @example Uint32.toNumber(1ul) == 1
  *
  * @since v0.6.0
  */
@@ -66,6 +77,8 @@ provide let toNumber = (value: Uint32) => {
  * @param number: The value to convert
  * @returns The Int32 represented as a Uint32
  *
+ * @example Uint32.fromInt32(1l) == 1ul
+ *
  * @since v0.6.0
  */
 @unsafe
@@ -75,10 +88,10 @@ provide let fromInt32 = (number: Int32) => {
 }
 
 /**
- * Interprets a Float32 as an Uint32.
+ * Interprets a Float32 as a Uint32.
  *
  * @param value: The value to convert
- * @returns The Float32 interpreted as an Uint32
+ * @returns The Float32 interpreted as a Uint32
  *
  * @example assert Uint32.reinterpretFloat32(1.0f) == 1065353216ul
  * @example assert Uint32.reinterpretFloat32(-1.0f) == 3212836864ul
@@ -98,6 +111,9 @@ provide let reinterpretFloat32 = (value: Float32) => {
  * @param value: The value to increment
  * @returns The incremented value
  *
+ * @example Uint32.incr(1ul) == 2ul
+ * @example Uint32.incr(4294967295ul) == 0ul
+ *
  * @since v0.6.0
  */
 @unsafe
@@ -111,6 +127,9 @@ provide let incr = (value: Uint32) => {
  *
  * @param value: The value to decrement
  * @returns The decremented value
+ *
+ * @example Uint32.decr(2ul) == 1ul
+ * @example Uint32.decr(0ul) == 4294967295ul
  *
  * @since v0.6.0
  */
@@ -126,6 +145,10 @@ provide let decr = (value: Uint32) => {
  * @param x: The first operand
  * @param y: The second operand
  * @returns The sum of the two operands
+ *
+ * @example
+ * use Uint32.{ (+) }
+ * assert 1ul + 1ul == 2ul
  *
  * @since v0.6.0
  */
@@ -143,6 +166,10 @@ provide let (+) = (x: Uint32, y: Uint32) => {
  * @param y: The second operand
  * @returns The difference of the two operands
  *
+ * @example
+ * use Uint32.{ (-) }
+ * assert 2ul - 1ul == 1ul
+ *
  * @since v0.6.0
  */
 @unsafe
@@ -158,6 +185,10 @@ provide let (-) = (x: Uint32, y: Uint32) => {
  * @param x: The first operand
  * @param y: The second operand
  * @returns The product of the two operands
+ *
+ * @example
+ * use Uint32.{ (*) }
+ * assert 2ul * 2ul == 4ul
  *
  * @since v0.6.0
  */
@@ -175,6 +206,10 @@ provide let (*) = (x: Uint32, y: Uint32) => {
  * @param y: The second operand
  * @returns The quotient of its operands
  *
+ * @example
+ * use Uint32.{ (/) }
+ * assert 8ul / 2ul == 4ul
+ *
  * @since v0.6.0
  */
 @unsafe
@@ -190,6 +225,8 @@ provide let (/) = (x: Uint32, y: Uint32) => {
  * @param x: The first operand
  * @param y: The second operand
  * @returns The remainder of its operands
+ *
+ * @example Uint32.rem(8ul, 3ul) == 2ul
  *
  * @since v0.6.0
  */
@@ -207,6 +244,9 @@ provide let rem = (x: Uint32, y: Uint32) => {
  * @param amount: The number of bits to rotate by
  * @returns The rotated value
  *
+ * @example Uint32.rotl(1ul, 1ul) == 2ul
+ * @example Uint32.rotl(1ul, 2ul) == 4ul
+ *
  * @since v0.6.0
  */
 @unsafe
@@ -222,6 +262,9 @@ provide let rotl = (value: Uint32, amount: Uint32) => {
  * @param value: The value to rotate
  * @param amount: The number of bits to rotate by
  * @returns The rotated value
+ *
+ * @example Uint32.rotr(2ul, 1ul) == 1ul
+ * @example Uint32.rotr(4ul, 2ul) == 1ul
  *
  * @since v0.6.0
  */
@@ -239,6 +282,10 @@ provide let rotr = (value: Uint32, amount: Uint32) => {
  * @param amount: The number of bits to shift by
  * @returns The shifted value
  *
+ * @example
+ * use Uint32.{ (<<) }
+ * assert (5ul << 1ul) == 10ul
+ *
  * @since v0.6.0
  */
 @unsafe
@@ -254,6 +301,10 @@ provide let (<<) = (value: Uint32, amount: Uint32) => {
  * @param value: The value to shift
  * @param amount: The amount to shift by
  * @returns The shifted value
+ *
+ * @example
+ * use Uint32.{ (>>>) }
+ * assert (5ul >>> 1ul) == 2ul
  *
  * @since v0.6.0
  */
@@ -271,6 +322,10 @@ provide let (>>>) = (value: Uint32, amount: Uint32) => {
  * @param y: The second value
  * @returns `true` if the first value is equal to the second value or `false` otherwise
  *
+ * @example
+ * use Uint32.{ (==) }
+ * assert 1ul == 1ul
+ *
  * @since v0.6.0
  */
 @unsafe
@@ -287,6 +342,10 @@ provide let (==) = (x: Uint32, y: Uint32) => {
  * @param y: The second value
  * @returns `true` if the first value is not equal to the second value or `false` otherwise
  *
+ * @example
+ * use Uint32.{ (!=) }
+ * assert 1ul != 2ul
+ *
  * @since v0.6.0
  */
 @unsafe
@@ -302,6 +361,9 @@ provide let (!=) = (x: Uint32, y: Uint32) => {
  * @param value: The value to inspect
  * @returns `true` if the first value is equal to zero or `false` otherwise
  *
+ * @example Uint32.eqz(0ul) == true
+ * @example Uint32.eqz(1ul) == false
+ *
  * @since v0.6.0
  */
 @unsafe
@@ -316,6 +378,10 @@ provide let eqz = (value: Uint32) => {
  * @param x: The first value
  * @param y: The second value
  * @returns `true` if the first value is less than the second value or `false` otherwise
+ *
+ * @example
+ * use Uint32.{ (<) }
+ * assert 1ul < 2ul
  *
  * @since v0.6.0
  */
@@ -333,6 +399,10 @@ provide let (<) = (x: Uint32, y: Uint32) => {
  * @param y: The second value
  * @returns `true` if the first value is greater than the second value or `false` otherwise
  *
+ * @example
+ * use Uint32.{ (>) }
+ * assert 2ul > 1ul
+ *
  * @since v0.6.0
  */
 @unsafe
@@ -348,6 +418,13 @@ provide let (>) = (x: Uint32, y: Uint32) => {
  * @param x: The first value
  * @param y: The second value
  * @returns `true` if the first value is less than or equal to the second value or `false` otherwise
+ *
+ * @example
+ * use Uint32.{ (<=) }
+ * assert 1ul <= 2ul
+ * @example
+ * use Uint32.{ (<=) }
+ * assert 1ul <= 1ul
  *
  * @since v0.6.0
  */
@@ -365,6 +442,13 @@ provide let (<=) = (x: Uint32, y: Uint32) => {
  * @param y: The second value
  * @returns `true` if the first value is greater than or equal to the second value or `false` otherwise
  *
+ * @example
+ * use Uint32.{ (>=) }
+ * assert 2ul >= 1ul
+ * @example
+ * use Uint32.{ (>=) }
+ * assert 1ul >= 1ul
+ *
  * @since v0.6.0
  */
 @unsafe
@@ -380,6 +464,8 @@ provide let (>=) = (x: Uint32, y: Uint32) => {
  * @param value: The given value
  * @returns Containing the inverted bits of the given value
  *
+ * @example Uint32.lnot(5ul) == 4294967290ul
+ *
  * @since v0.6.0
  */
 @unsafe
@@ -394,6 +480,10 @@ provide let lnot = (value: Uint32) => {
  * @param x: The first operand
  * @param y: The second operand
  * @returns Containing a `1` in each bit position for which the corresponding bits of both operands are `1`
+ *
+ * @example
+ * use Uint32.{ (&) }
+ * assert (3ul & 4ul) == 0ul
  *
  * @since v0.6.0
  */
@@ -411,6 +501,10 @@ provide let (&) = (x: Uint32, y: Uint32) => {
  * @param y: The second operand
  * @returns Containing a `1` in each bit position for which the corresponding bits of either or both operands are `1`
  *
+ * @example
+ * use Uint32.{ (|) }
+ * assert (3ul | 4ul) == 7ul
+ *
  * @since v0.6.0
  */
 @unsafe
@@ -427,6 +521,10 @@ provide let (|) = (x: Uint32, y: Uint32) => {
  * @param y: The second operand
  * @returns Containing a `1` in each bit position for which the corresponding bits of either but not both operands are `1`
  *
+ * @example
+ * use Uint32.{ (^) }
+ * assert (3ul ^ 5ul) == 6ul
+ *
  * @since v0.6.0
  */
 @unsafe
@@ -442,6 +540,9 @@ provide let (^) = (x: Uint32, y: Uint32) => {
  * @param value: The value to inspect
  * @returns The amount of leading zeros
  *
+ * @example Uint32.clz(1ul) == 31ul
+ * @example Uint32.clz(4ul) == 29ul
+ *
  * @since v0.6.0
  */
 @unsafe
@@ -456,6 +557,9 @@ provide let clz = (value: Uint32) => {
  * @param value: The value to inspect
  * @returns The amount of trailing zeros
  *
+ * @example Uint32.ctz(1ul) == 0ul
+ * @example Uint32.ctz(4ul) == 2ul
+ *
  * @since v0.6.0
  */
 @unsafe
@@ -469,6 +573,9 @@ provide let ctz = (value: Uint32) => {
  *
  * @param value: The value to inspect
  * @returns The amount of 1-bits in its operand
+ *
+ * @example Uint32.popcnt(1ul) == 1ul
+ * @example Uint32.popcnt(3ul) == 2ul
  *
  * @since v0.6.0
  */

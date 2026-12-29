@@ -50,6 +50,16 @@ Returns:
 | -------- | ---------------------------------- |
 | `Uint16` | The Number represented as a Uint16 |
 
+Throws:
+
+`Exception.NumberNotIntlike`
+
+* When the number is not an integer
+
+`Exception.Overflow`
+
+* When the number is outside the range of a Uint16
+
 ### Uint16.**toNumber**
 
 <details disabled>
@@ -103,11 +113,11 @@ Returns:
 Examples:
 
 ```grain
-Uint16.fromInt16(1uS) == 1uS
+Uint16.fromInt16(1S) == 1uS
 ```
 
 ```grain
-Uint16.fromInt16(-1uS) == 65535uS
+Uint16.fromInt16(-1S) == 65535uS
 ```
 
 ### Uint16.**incr**

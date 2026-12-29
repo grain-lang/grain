@@ -160,7 +160,7 @@ provide let (-) = (x: Int64, y: Int64) => {
  * assert 2L * 2L == 4L
  *
  * @since v0.6.0
- * @history v0.2.0: Originally named `*`
+ * @history v0.2.0: Originally named `mul`
  */
 @unsafe
 provide let (*) = (x: Int64, y: Int64) => {

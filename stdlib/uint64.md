@@ -13,6 +13,18 @@ No other changes yet.
 from "@std/uint64" include Uint64
 ```
 
+```grain
+1uL
+```
+
+```grain
+10uL
+```
+
+```grain
+18446744073709551615uL
+```
+
 ## Values
 
 Functions and constants included in the Uint64 module.
@@ -42,6 +54,22 @@ Returns:
 | -------- | ---------------------------------- |
 | `Uint64` | The Number represented as a Uint64 |
 
+Throws:
+
+`Exception.NumberNotIntlike`
+
+* When the number is not an integer
+
+`Exception.Overflow`
+
+* When the number is outside the range of a Uint64
+
+Examples:
+
+```grain
+Uint64.fromNumber(1) == 1uL
+```
+
 ### Uint64.**toNumber**
 
 <details disabled>
@@ -66,6 +94,12 @@ Returns:
 | type     | description                        |
 | -------- | ---------------------------------- |
 | `Number` | The Uint64 represented as a Number |
+
+Examples:
+
+```grain
+Uint64.toNumber(1uL) == 1
+```
 
 ### Uint64.**fromInt64**
 
@@ -92,6 +126,12 @@ Returns:
 | -------- | --------------------------------- |
 | `Uint64` | The Int64 represented as a Uint64 |
 
+Examples:
+
+```grain
+Uint64.fromInt64(1L) == 1uL
+```
+
 ### Uint64.**reinterpretFloat64**
 
 <details disabled>
@@ -103,7 +143,7 @@ No other changes yet.
 reinterpretFloat64: (value: Float64) => Uint64
 ```
 
-Interprets a Float64 as an Uint64.
+Interprets a Float64 as a Uint64.
 
 Parameters:
 
@@ -113,9 +153,9 @@ Parameters:
 
 Returns:
 
-| type     | description                          |
-| -------- | ------------------------------------ |
-| `Uint64` | The Float64 interpreted as an Uint64 |
+| type     | description                         |
+| -------- | ----------------------------------- |
+| `Uint64` | The Float64 interpreted as a Uint64 |
 
 Examples:
 
@@ -152,6 +192,16 @@ Returns:
 | -------- | --------------------- |
 | `Uint64` | The incremented value |
 
+Examples:
+
+```grain
+Uint64.incr(1uL) == 2uL
+```
+
+```grain
+Uint64.incr(18446744073709551615uL) == 0uL
+```
+
 ### Uint64.**decr**
 
 <details disabled>
@@ -176,6 +226,16 @@ Returns:
 | type     | description           |
 | -------- | --------------------- |
 | `Uint64` | The decremented value |
+
+Examples:
+
+```grain
+Uint64.decr(2uL) == 1uL
+```
+
+```grain
+Uint64.decr(0uL) == 18446744073709551615uL
+```
 
 ### Uint64.**(+)**
 
@@ -203,6 +263,13 @@ Returns:
 | -------- | --------------------------- |
 | `Uint64` | The sum of the two operands |
 
+Examples:
+
+```grain
+use Uint64.{ (+) }
+assert 1uL + 1uL == 2uL
+```
+
 ### Uint64.**(-)**
 
 <details disabled>
@@ -228,6 +295,13 @@ Returns:
 | type     | description                        |
 | -------- | ---------------------------------- |
 | `Uint64` | The difference of the two operands |
+
+Examples:
+
+```grain
+use Uint64.{ (-) }
+assert 2uL - 1uL == 1uL
+```
 
 ### Uint64.**(*)**
 
@@ -255,6 +329,13 @@ Returns:
 | -------- | ------------------------------- |
 | `Uint64` | The product of the two operands |
 
+Examples:
+
+```grain
+use Uint64.{ (*) }
+assert 2uL * 2uL == 4uL
+```
+
 ### Uint64.**(/)**
 
 <details disabled>
@@ -280,6 +361,13 @@ Returns:
 | type     | description                  |
 | -------- | ---------------------------- |
 | `Uint64` | The quotient of its operands |
+
+Examples:
+
+```grain
+use Uint64.{ (/) }
+assert 8uL / 2uL == 4uL
+```
 
 ### Uint64.**rem**
 
@@ -307,6 +395,12 @@ Returns:
 | -------- | ----------------------------- |
 | `Uint64` | The remainder of its operands |
 
+Examples:
+
+```grain
+Uint64.rem(8uL, 3uL) == 2uL
+```
+
 ### Uint64.**rotl**
 
 <details disabled>
@@ -332,6 +426,16 @@ Returns:
 | type     | description       |
 | -------- | ----------------- |
 | `Uint64` | The rotated value |
+
+Examples:
+
+```grain
+Uint64.rotl(1uL, 1uL) == 2uL
+```
+
+```grain
+Uint64.rotl(1uL, 2uL) == 4uL
+```
 
 ### Uint64.**rotr**
 
@@ -359,6 +463,16 @@ Returns:
 | -------- | ----------------- |
 | `Uint64` | The rotated value |
 
+Examples:
+
+```grain
+Uint64.rotr(2uL, 1uL) == 1uL
+```
+
+```grain
+Uint64.rotr(4uL, 2uL) == 1uL
+```
+
 ### Uint64.**(<<)**
 
 <details disabled>
@@ -384,6 +498,13 @@ Returns:
 | type     | description       |
 | -------- | ----------------- |
 | `Uint64` | The shifted value |
+
+Examples:
+
+```grain
+use Uint64.{ (<<) }
+assert (5uL << 1uL) == 10uL
+```
 
 ### Uint64.**(>>>)**
 
@@ -411,6 +532,13 @@ Returns:
 | -------- | ----------------- |
 | `Uint64` | The shifted value |
 
+Examples:
+
+```grain
+use Uint64.{ (>>>) }
+assert (5uL >>> 1uL) == 2uL
+```
+
 ### Uint64.**(==)**
 
 <details disabled>
@@ -436,6 +564,13 @@ Returns:
 | type   | description                                                                 |
 | ------ | --------------------------------------------------------------------------- |
 | `Bool` | `true` if the first value is equal to the second value or `false` otherwise |
+
+Examples:
+
+```grain
+use Uint64.{ (==) }
+assert 1uL == 1uL
+```
 
 ### Uint64.**(!=)**
 
@@ -463,6 +598,13 @@ Returns:
 | ------ | ------------------------------------------------------------------------------- |
 | `Bool` | `true` if the first value is not equal to the second value or `false` otherwise |
 
+Examples:
+
+```grain
+use Uint64.{ (!=) }
+assert 1uL != 2uL
+```
+
 ### Uint64.**eqz**
 
 <details disabled>
@@ -487,6 +629,16 @@ Returns:
 | type   | description                                                     |
 | ------ | --------------------------------------------------------------- |
 | `Bool` | `true` if the first value is equal to zero or `false` otherwise |
+
+Examples:
+
+```grain
+Uint64.eqz(0uL) == true
+```
+
+```grain
+Uint64.eqz(1uL) == false
+```
 
 ### Uint64.**(<)**
 
@@ -514,6 +666,13 @@ Returns:
 | ------ | ---------------------------------------------------------------------------- |
 | `Bool` | `true` if the first value is less than the second value or `false` otherwise |
 
+Examples:
+
+```grain
+use Uint64.{ (<) }
+assert 1uL < 2uL
+```
+
 ### Uint64.**(>)**
 
 <details disabled>
@@ -539,6 +698,13 @@ Returns:
 | type   | description                                                                     |
 | ------ | ------------------------------------------------------------------------------- |
 | `Bool` | `true` if the first value is greater than the second value or `false` otherwise |
+
+Examples:
+
+```grain
+use Uint64.{ (>) }
+assert 2uL > 1uL
+```
 
 ### Uint64.**(<=)**
 
@@ -566,6 +732,18 @@ Returns:
 | ------ | ---------------------------------------------------------------------------------------- |
 | `Bool` | `true` if the first value is less than or equal to the second value or `false` otherwise |
 
+Examples:
+
+```grain
+use Uint64.{ (<=) }
+assert 1uL <= 2uL
+```
+
+```grain
+use Uint64.{ (<=) }
+assert 1uL <= 1uL
+```
+
 ### Uint64.**(>=)**
 
 <details disabled>
@@ -592,6 +770,18 @@ Returns:
 | ------ | ------------------------------------------------------------------------------------------- |
 | `Bool` | `true` if the first value is greater than or equal to the second value or `false` otherwise |
 
+Examples:
+
+```grain
+use Uint64.{ (>=) }
+assert 2uL >= 1uL
+```
+
+```grain
+use Uint64.{ (>=) }
+assert 1uL >= 1uL
+```
+
 ### Uint64.**lnot**
 
 <details disabled>
@@ -616,6 +806,12 @@ Returns:
 | type     | description                                     |
 | -------- | ----------------------------------------------- |
 | `Uint64` | Containing the inverted bits of the given value |
+
+Examples:
+
+```grain
+Uint64.lnot(5uL) == 18446744073709551610uL
+```
 
 ### Uint64.**(&)**
 
@@ -643,6 +839,13 @@ Returns:
 | -------- | ----------------------------------------------------------------------------------------------- |
 | `Uint64` | Containing a `1` in each bit position for which the corresponding bits of both operands are `1` |
 
+Examples:
+
+```grain
+use Uint64.{ (&) }
+assert (3uL & 4uL) == 0uL
+```
+
 ### Uint64.**(|)**
 
 <details disabled>
@@ -668,6 +871,13 @@ Returns:
 | type     | description                                                                                               |
 | -------- | --------------------------------------------------------------------------------------------------------- |
 | `Uint64` | Containing a `1` in each bit position for which the corresponding bits of either or both operands are `1` |
+
+Examples:
+
+```grain
+use Uint64.{ (|) }
+assert (3uL | 4uL) == 7uL
+```
 
 ### Uint64.**(^)**
 
@@ -695,6 +905,13 @@ Returns:
 | -------- | -------------------------------------------------------------------------------------------------------------- |
 | `Uint64` | Containing a `1` in each bit position for which the corresponding bits of either but not both operands are `1` |
 
+Examples:
+
+```grain
+use Uint64.{ (^) }
+assert (3uL ^ 5uL) == 6uL
+```
+
 ### Uint64.**clz**
 
 <details disabled>
@@ -719,6 +936,16 @@ Returns:
 | type     | description                 |
 | -------- | --------------------------- |
 | `Uint64` | The amount of leading zeros |
+
+Examples:
+
+```grain
+Uint64.clz(1uL) == 63uL
+```
+
+```grain
+Uint64.clz(4uL) == 61uL
+```
 
 ### Uint64.**ctz**
 
@@ -745,6 +972,16 @@ Returns:
 | -------- | ---------------------------- |
 | `Uint64` | The amount of trailing zeros |
 
+Examples:
+
+```grain
+Uint64.ctz(1uL) == 0uL
+```
+
+```grain
+Uint64.ctz(4uL) == 2uL
+```
+
 ### Uint64.**popcnt**
 
 <details disabled>
@@ -769,4 +1006,14 @@ Returns:
 | type     | description                         |
 | -------- | ----------------------------------- |
 | `Uint64` | The amount of 1-bits in its operand |
+
+Examples:
+
+```grain
+Uint64.popcnt(1uL) == 1uL
+```
+
+```grain
+Uint64.popcnt(3uL) == 2uL
+```
 

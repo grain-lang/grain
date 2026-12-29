@@ -171,9 +171,9 @@ Parameters:
 
 Returns:
 
-| type      | description                         |
-| --------- | ----------------------------------- |
-| `Float32` | The Int32 interpreted as an Float32 |
+| type      | description                        |
+| --------- | ---------------------------------- |
+| `Float32` | The Int32 interpreted as a Float32 |
 
 Examples:
 
@@ -196,7 +196,7 @@ No other changes yet.
 reinterpretUint32: (value: Uint32) => Float32
 ```
 
-Interprets an Uint32 as a Float32.
+Interprets a Uint32 as a Float32.
 
 Parameters:
 
@@ -206,9 +206,9 @@ Parameters:
 
 Returns:
 
-| type      | description                          |
-| --------- | ------------------------------------ |
-| `Float32` | The Uint32 interpreted as an Float32 |
+| type      | description                         |
+| --------- | ----------------------------------- |
+| `Float32` | The Uint32 interpreted as a Float32 |
 
 Examples:
 
@@ -409,7 +409,7 @@ Returns:
 Examples:
 
 ```grain
-use Float64.{ (**) }
+use Float32.{ (**) }
 assert 2.0f ** 2.0f == 4.0f
 ```
 
@@ -661,7 +661,7 @@ isFinite: (x: Float32) => Bool
 ```
 
 Checks if a float is finite.
-All values are finite exept for NaN, infinity or negative infinity.
+All values are finite except for NaN, infinity or negative infinity.
 
 Parameters:
 
@@ -1111,7 +1111,7 @@ No other changes yet.
 copySign: (x: Float32, y: Float32) => Float32
 ```
 
-Copys the sign of the second operand to the first operand.
+Copies the sign of the second operand to the first operand.
 
 Parameters:
 

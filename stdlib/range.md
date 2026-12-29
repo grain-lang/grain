@@ -217,6 +217,20 @@ Range.map(val => val * 2, { rangeStart: 0, rangeEnd: 3 }) == [0, 2, 4]
 
 ## Range.Inclusive
 
+Utilities for working with inclusive ranges.
+
+An inclusive range represents an interval—a set of values with a beginning and an end.
+
+<details disabled>
+<summary tabindex="-1">Added in <code>0.6.0</code></summary>
+No other changes yet.
+</details>
+
+```grain
+from "@std/range" include Range
+use Range.{ Inclusive }
+```
+
 ### Values
 
 Functions and constants included in the Range.Inclusive module.

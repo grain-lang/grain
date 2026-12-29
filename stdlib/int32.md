@@ -50,6 +50,16 @@ Returns:
 | ------- | ---------------------------------- |
 | `Int32` | The Number represented as an Int32 |
 
+Throws:
+
+`Exception.NumberNotIntlike`
+
+* When the number is not an integer
+
+`Exception.Overflow`
+
+* When the number is outside the range of a Uint32
+
 ### Int32.**toNumber**
 
 <details disabled>

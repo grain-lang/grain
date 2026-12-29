@@ -2,7 +2,7 @@
 module Bigint
 
 /**
- * Arbitary-precision integers.
+ * Arbitrary-precision integers.
  */
 
 // Useful reading:

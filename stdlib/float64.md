@@ -161,7 +161,7 @@ No other changes yet.
 reinterpretInt64: (value: Int64) => Float64
 ```
 
-Interprets an Int64 as a Float64.
+Interprets a Int64 as a Float64.
 
 Parameters:
 
@@ -171,9 +171,9 @@ Parameters:
 
 Returns:
 
-| type      | description                         |
-| --------- | ----------------------------------- |
-| `Float64` | The Int64 interpreted as an Float64 |
+| type      | description                        |
+| --------- | ---------------------------------- |
+| `Float64` | The Int64 interpreted as a Float64 |
 
 Examples:
 
@@ -196,7 +196,7 @@ No other changes yet.
 reinterpretUint64: (value: Uint64) => Float64
 ```
 
-Interprets an Uint64 as a Float64.
+Interprets a Uint64 as a Float64.
 
 Parameters:
 
@@ -206,9 +206,9 @@ Parameters:
 
 Returns:
 
-| type      | description                          |
-| --------- | ------------------------------------ |
-| `Float64` | The Uint64 interpreted as an Float64 |
+| type      | description                         |
+| --------- | ----------------------------------- |
+| `Float64` | The Uint64 interpreted as a Float64 |
 
 Examples:
 
@@ -443,7 +443,7 @@ Examples:
 
 ```grain
 use Float64.{ (==) }
-assert 1.0F == 1.0F
+assert 1.0d == 1.0d
 ```
 
 ### Float64.**(!=)**
@@ -661,7 +661,7 @@ isFinite: (x: Float64) => Bool
 ```
 
 Checks if a float is finite.
-All values are finite exept for NaN, infinity or negative infinity.
+All values are finite except for NaN, infinity or negative infinity.
 
 Parameters:
 
@@ -1111,7 +1111,7 @@ No other changes yet.
 copySign: (x: Float64, y: Float64) => Float64
 ```
 
-Copys the sign of the second operand to the first operand.
+Copies the sign of the second operand to the first operand.
 
 Parameters:
 
