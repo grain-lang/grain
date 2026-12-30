@@ -2,7 +2,15 @@
  * A Map holds key-value pairs. Any value may be used as a key or value. Operations on a Map mutate the internal state, so it never needs to be re-assigned.
  *
  * An immutable map implementation is available in the `Immutable` submodule.
+ *
  * @example from "@std/map" include Map
+ * @example
+ * let map = Map.make()
+ * Map.set('a', 1, map)
+ * Map.set('b', 2, map)
+ * assert Map.get('a', map) == Some(1)
+ * assert Map.get('b', map) == Some(2)
+ * assert Map.get('c', map) == None
  *
  * @since v0.2.0
  */
@@ -46,6 +54,9 @@ provide record InternalMapStats {
  * @returns An empty map with the given initial storage size
  *
  * @throws Failure(String): If WASI random_get fails
+ *
+ * @example let map = Map.make()
+ * @example let map = Map.make(32)
  *
  * @since v0.2.0
  * @history v0.6.0: Merged with `makeSized`; modified signature to accept size
@@ -130,6 +141,10 @@ let rec replaceInBucket = (key, value, node) => {
  * @param value: The value to store
  * @param map: The map to modify
  *
+ * @example Map.set("foo", "bar", map)
+ * @example Map.set("2", 2, map)
+ * @example Map.set(2, "two", map)
+ *
  * @since v0.2.0
  */
 provide let set = (key, value, map) => {
@@ -175,6 +190,12 @@ let rec valueFromBucket = (key, node) => {
  * @param map: The map to access
  * @returns `Some(value)` if the key exists in the map or `None` otherwise
  *
+ * @example
+ * let map = Map.make()
+ * Map.set("foo", "bar", map)
+ * assert Map.get("foo", map) == Some("bar")
+ * assert Map.get("bar", map) == None
+ *
  * @since v0.2.0
  */
 provide let get = (key, map) => {
@@ -206,6 +227,12 @@ let rec nodeInBucket = (key, node) => {
  * @param map: The map to search
  * @returns `true` if the map contains the given key or `false` otherwise
  *
+ * @example
+ * let map = Map.make()
+ * Map.set("foo", "bar", map)
+ * assert Map.contains("foo", map) == true
+ * assert Map.contains("bar", map) == false
+ *
  * @since v0.2.0
  */
 provide let contains = (key, map) => {
@@ -234,10 +261,17 @@ let rec removeInBucket = (key, node) => {
 }
 
 /**
- * Removes the given key from the map, which also removes the value. If the key pair doesn't exist, nothing happens.
+ * Removes the given key from the map, which also removes the value. If the key doesn't exist, nothing happens.
  *
  * @param key: The key to remove
  * @param map: The map to update
+ *
+ * @example
+ * let map = Map.make()
+ * Map.set("foo", "bar", map)
+ * assert Map.contains("foo", map) == true
+ * Map.remove("foo", map)
+ * assert Map.contains("foo", map) == false
  *
  * @since v0.2.0
  */
@@ -263,11 +297,21 @@ provide let remove = (key, map) => {
 }
 
 /**
- * Updates a value in the map by calling an updater function that receives the previously stored value as an `Option` and returns the new value to be stored as an `Option`. If the key didn't exist previously, the value will be `None`. If `None` is returned from the updater function, the key-value pair is removed.
+ * Updates a value in the map by calling an updater function that receives the previously stored value as an `Option` and returns the new value to be stored as an `Option`. If the key didn't exist previously, it will be set to the value returned from the updater function. If `None` is returned from the updater function, the key-value pair is removed.
  *
  * @param key: The unique key in the map
  * @param fn: The updater function
  * @param map: The map to modify
+ *
+ * @example
+ * let map = Map.make()
+ * Map.set("foo", "bar", map)
+ * Map.update("foo", _prev => Some("baz"), map)
+ * assert Map.get("foo", map) == Some("baz")
+ * Map.update("foo", _prev => None, map)
+ * assert Map.get("foo", map) == None
+ * Map.update("bar", _prev => Some("baz"), map)
+ * assert Map.get("bar", map) == Some("baz")
  *
  * @since v0.3.0
  */
@@ -285,6 +329,13 @@ provide let update = (key, fn, map) => {
  * @param map: The map to inspect
  * @returns The count of key-value pairs in the map
  *
+ * @example
+ * let map = Map.make()
+ * Map.set("foo", "bar", map)
+ * assert Map.size(map) == 1
+ * Map.set("bar", "baz", map)
+ * assert Map.size(map) == 2
+ *
  * @since v0.2.0
  */
 provide let size = map => {
@@ -297,6 +348,12 @@ provide let size = map => {
  * @param map: The map to inspect
  * @returns `true` if the given map is empty or `false` otherwise
  *
+ * @example
+ * let map = Map.make()
+ * assert Map.isEmpty(map) == true
+ * Map.set("foo", "bar", map)
+ * assert Map.isEmpty(map) == false
+ *
  * @since v0.2.0
  */
 provide let isEmpty = map => {
@@ -307,6 +364,13 @@ provide let isEmpty = map => {
  * Resets the map by removing all key-value pairs.
  *
  * @param map: The map to reset
+ *
+ * @example
+ * let map = Map.make()
+ * Map.set("foo", "bar", map)
+ * assert Map.isEmpty(map) == false
+ * Map.clear(map)
+ * assert Map.isEmpty(map) == true
  *
  * @since v0.2.0
  */
@@ -334,6 +398,18 @@ let rec forEachBucket = (fn, node) => {
  * @param fn: The iterator function to call with each key and value
  * @param map: The map to iterate
  *
+ * @example
+ * let map = Map.make()
+ * Map.set("foo", 1, map)
+ * Map.set("bar", 2, map)
+ * Map.set("baz", 3, map)
+ * Map.forEach(
+ *   (key, value) => {
+ *     print(key ++ ": " ++ toString(value))
+ *   },
+ *   map
+ * ) // prints "foo: 1", "bar: 2", "baz: 3"
+ *
  * @since v0.2.0
  * @history v0.5.0: Ensured the iterator function return type is always `Void`
  */
@@ -360,6 +436,10 @@ let rec reduceEachBucket = (fn, node, acc) => {
  * @param map: The map to iterate
  * @returns The final accumulator returned from `fn`
  *
+ * @example
+ * let map = Map.fromList([("a", 1), ("b", 2), ("c", 3)])
+ * assert Map.reduce((acc, _key, value) => acc + value, 0, map) == 6
+ *
  * @since v0.2.0
  */
 provide let reduce = (fn, init, map) => {
@@ -377,6 +457,13 @@ provide let reduce = (fn, init, map) => {
  * @param map: The map to enumerate
  * @returns A list containing all keys from the given map
  *
+ * @example
+ * from "@std/list" include List
+ * let map = Map.fromList([("foo", 1), ("bar", 2)])
+ * assert List.length(Map.keys(map)) == 2
+ * assert List.contains("foo", Map.keys(map))
+ * assert List.contains("bar", Map.keys(map))
+ *
  * @since v0.2.0
  */
 provide let keys = map => {
@@ -388,6 +475,13 @@ provide let keys = map => {
  *
  * @param map: The map to enumerate
  * @returns A list containing all values from the given map
+ *
+ * @example
+ * from "@std/list" include List
+ * let map = Map.fromList([("foo", 1), ("bar", 2)])
+ * assert List.length(Map.values(map)) == 2
+ * assert List.contains(1, Map.values(map))
+ * assert List.contains(2, Map.values(map))
  *
  * @since v0.2.0
  */
@@ -401,6 +495,13 @@ provide let values = map => {
  * @param map: The map to enumerate
  * @returns A list containing all key-value pairs from the given map
  *
+ * @example
+ * from "@std/list" include List
+ * let map = Map.fromList([("foo", 1), ("bar", 2)])
+ * assert List.length(Map.toList(map)) == 2
+ * assert List.contains(("foo", 1), Map.toList(map))
+ * assert List.contains(("bar", 2), Map.toList(map))
+ *
  * @since v0.2.0
  */
 provide let toList = map => {
@@ -412,6 +513,11 @@ provide let toList = map => {
  *
  * @param list: The list to convert
  * @returns A map containing all key-value pairs from the list
+ *
+ * @example
+ * let map = Map.fromList([("foo", 1), ("bar", 2)])
+ * assert Map.get("foo", map) == Some(1)
+ * assert Map.get("bar", map) == Some(2)
  *
  * @since v0.2.0
  */
@@ -429,6 +535,11 @@ provide let fromList = list => {
  *
  * @param map: The map to convert
  * @returns An array containing all key-value pairs from the given map
+ *
+ * @example
+ * from "@std/array" include Array
+ * let map = Map.fromList([("foo", 1), ("bar", 2)])
+ * assert Array.length(Map.toArray(map)) == 2
  *
  * @since v0.2.0
  */
@@ -453,6 +564,11 @@ provide let toArray = (map: Map<a, b>) => {
  * @param array: The array to convert
  * @returns A map containing all key-value pairs from the array
  *
+ * @example
+ * let map = Map.fromArray([> ("foo", 1), ("bar", 2)])
+ * assert Map.get("foo", map) == Some(1)
+ * assert Map.get("bar", map) == Some(2)
+ *
  * @since v0.2.0
  */
 provide let fromArray = array => {
@@ -469,6 +585,12 @@ provide let fromArray = array => {
  *
  * @param fn: The predicate function to indicate which key-value pairs to remove from the map, where returning `false` indicates the key-value pair should be removed
  * @param map: The map to iterate
+ *
+ * @example
+ * let map = Map.fromList([("a", 1), ("b", 2), ("c", 3)])
+ * Map.filter((_key, value) => value > 1, map)
+ * assert Map.contains("a", map) == false
+ * assert Map.size(map) == 2
  *
  * @since v0.2.0
  */
@@ -493,6 +615,12 @@ provide let filter = (fn, map) => {
  * @param fn: The predicate function to indicate which key-value pairs to remove from the map, where returning `true` indicates the key-value pair should be removed
  * @param map: The map to iterate
  *
+ * @example
+ * let map = Map.fromList([("a", 1), ("b", 2), ("c", 3)])
+ * Map.reject((_key, value) => value > 1, map)
+ * assert Map.contains("a", map) == true
+ * assert Map.size(map) == 1
+ *
  * @since v0.2.0
  */
 provide let reject = (fn, map) => {
@@ -505,6 +633,11 @@ provide let reject = (fn, map) => {
  * @param map: The map to inspect
  * @returns The internal state of the map
  *
+ * @example
+ * let map = Map.make()
+ * Map.set("foo", "bar", map)
+ * assert Map.getInternalStats(map).currentSize == 1
+ *
  * @since v0.2.0
  * @history v0.6.0: Return `InternalMapStats` record instead of a tuple
  */
@@ -514,6 +647,11 @@ provide let getInternalStats = map => {
 
 /**
  * An immutable map implementation.
+ *
+ * @example
+ * let map = Map.Immutable.fromList([("foo", 1), ("bar", 2)])
+ * let map = Map.Immutable.set("baz", 3, map)
+ * assert Map.Immutable.get("baz", map) == Some(3)
  *
  * @since v0.6.0
  * @history v0.5.4: Originally in `"immutablemap"` module
@@ -541,6 +679,8 @@ provide module Immutable {
   /**
    * An empty map
    *
+   * @example assert Map.Immutable.isEmpty(Map.Immutable.empty) == true
+   *
    * @since v0.6.0
    * @history v0.5.4: Originally in `"immutablemap"` module
    */
@@ -561,6 +701,10 @@ provide module Immutable {
    * @param map: The map to inspect
    * @returns The count of key-value pairs in the map
    *
+   * @example
+   * let map = Map.Immutable.fromList([("foo", 1), ("bar", 2)])
+   * assert Map.Immutable.size(map) == 2
+   *
    * @since v0.6.0
    * @history v0.5.4: Originally in `"immutablemap"` module
    */
@@ -576,6 +720,11 @@ provide module Immutable {
    *
    * @param map: The map to inspect
    * @returns `true` if the given map is empty or `false` otherwise
+   *
+   * @example
+   * assert Map.Immutable.isEmpty(Map.Immutable.empty) == true
+   * let map = Map.Immutable.set("foo", 1, Map.Immutable.empty)
+   * assert Map.Immutable.isEmpty(map) == false
    *
    * @since v0.6.0
    * @history v0.5.4: Originally in `"immutablemap"` module
@@ -672,6 +821,10 @@ provide module Immutable {
    * @param map: The base map
    * @returns A new map containing the new key-value pair
    *
+   * @example
+   * let map = Map.Immutable.set("foo", "bar", Map.Immutable.empty)
+   * assert Map.Immutable.get("foo", map) == Some("bar")
+   *
    * @since v0.6.0
    * @history v0.5.4: Originally in `"immutablemap"` module
    */
@@ -697,6 +850,11 @@ provide module Immutable {
    * @param map: The map to access
    * @returns `Some(value)` if the key exists in the map or `None` otherwise
    *
+   * @example
+   * let map = Map.Immutable.fromList([("foo", "bar")])
+   * assert Map.Immutable.get("foo", map) == Some("bar")
+   * assert Map.Immutable.get("bar", map) == None
+   *
    * @since v0.6.0
    * @history v0.5.4: Originally in `"immutablemap"` module
    */
@@ -719,6 +877,11 @@ provide module Immutable {
    * @param key: The key to search for
    * @param map: The map to search
    * @returns `true` if the map contains the given key or `false` otherwise
+   *
+   * @example
+   * let map = Map.Immutable.fromList([("foo", "bar")])
+   * assert Map.Immutable.contains("foo", map) == true
+   * assert Map.Immutable.contains("bar", map) == false
    *
    * @since v0.6.0
    * @history v0.5.4: Originally in `"immutablemap"` module
@@ -757,6 +920,12 @@ provide module Immutable {
    * @param map: The map to exclude from
    * @returns A new map without the given key
    *
+   * @example
+   * let map = Map.Immutable.fromList([("foo", "bar")])
+   * let next = Map.Immutable.remove("foo", map)
+   * assert Map.Immutable.contains("foo", map) == true
+   * assert Map.Immutable.contains("foo", next) == false
+   *
    * @since v0.6.0
    * @history v0.5.4: Originally in `"immutablemap"` module
    */
@@ -787,6 +956,13 @@ provide module Immutable {
    * @param map: The base map
    * @returns A new map with the value at the given key modified according to the function's output
    *
+   * @example
+   * let map = Map.Immutable.fromList([("foo", "bar")])
+   * let updated = Map.Immutable.update("foo", _prev => Some("baz"), map)
+   * assert Map.Immutable.get("foo", updated) == Some("baz")
+   * let removed = Map.Immutable.update("foo", _prev => None, map)
+   * assert Map.Immutable.get("foo", removed) == None
+   *
    * @since v0.6.0
    * @history v0.5.4: Originally in `"immutablemap"` module
    */
@@ -803,6 +979,15 @@ provide module Immutable {
    *
    * @param fn: The iterator function to call with each key and value
    * @param map: The map to iterate
+   *
+   * @example
+   * let map = Map.Immutable.fromList([("foo", 1), ("bar", 2)])
+   * Map.Immutable.forEach(
+   *   (key, value) => {
+   *     print(key ++ ": " ++ toString(value))
+   *   },
+   *   map
+   * ) // prints "foo: 1", "bar: 2"
    *
    * @since v0.6.0
    * @history v0.5.4: Originally in `"immutablemap"` module
@@ -828,6 +1013,10 @@ provide module Immutable {
    * @param init: The initial value to use for the accumulator on the first iteration
    * @param map: The map to iterate
    * @returns The final accumulator returned from `fn`
+   *
+   * @example
+   * let map = Map.Immutable.fromList([("a", 1), ("b", 2), ("c", 3)])
+   * assert Map.Immutable.reduce((acc, _key, value) => acc + value, 0, map) == 6
    *
    * @since v0.6.0
    * @history v0.5.4: Originally in `"immutablemap"` module
@@ -896,6 +1085,13 @@ provide module Immutable {
    * @param map: The map to enumerate
    * @returns A list containing all keys from the given map
    *
+   * @example
+   * from "@std/list" include List
+   * let map = Map.Immutable.fromList([("foo", 1), ("bar", 2)])
+   * assert List.length(Map.Immutable.keys(map)) == 2
+   * assert List.contains("foo", Map.Immutable.keys(map))
+   *
+   *
    * @since v0.6.0
    * @history v0.5.4: Originally in `"immutablemap"` module
    */
@@ -908,6 +1104,12 @@ provide module Immutable {
    *
    * @param map: The map to enumerate
    * @returns A list containing all values from the given map
+   *
+   * @example
+   * from "@std/list" include List
+   * let map = Map.Immutable.fromList([("foo", 1), ("bar", 2)])
+   * assert List.length(Map.Immutable.values(map)) == 2
+   * assert List.contains(1, Map.Immutable.values(map))
    *
    * @since v0.6.0
    * @history v0.5.4: Originally in `"immutablemap"` module
@@ -922,6 +1124,12 @@ provide module Immutable {
    * @param fn: The predicate function to indicate which key-value pairs to exclude from the map, where returning `false` indicates the key-value pair should be excluded
    * @param map: The map to iterate
    * @returns A new map excluding the key-value pairs not fulfilling the predicate
+   *
+   * @example
+   * let map = Map.Immutable.fromList([("a", 1), ("b", 2), ("c", 3)])
+   * let filtered = Map.Immutable.filter((_key, value) => value > 1, map)
+   * assert Map.Immutable.contains("a", filtered) == false
+   * assert Map.Immutable.size(filtered) == 2
    *
    * @since v0.6.0
    * @history v0.5.4: Originally in `"immutablemap"` module
@@ -949,6 +1157,12 @@ provide module Immutable {
    * @param map: The map to iterate
    * @returns A new map excluding the key-value pairs fulfilling the predicate
    *
+   * @example
+   * let map = Map.Immutable.fromList([("a", 1), ("b", 2), ("c", 3)])
+   * let rejected = Map.Immutable.reject((_key, value) => value > 1, map)
+   * assert Map.Immutable.contains("a", rejected) == true
+   * assert Map.Immutable.size(rejected) == 1
+   *
    * @since v0.6.0
    * @history v0.5.4: Originally in `"immutablemap"` module
    */
@@ -961,6 +1175,10 @@ provide module Immutable {
    *
    * @param list: The list to convert
    * @returns A map containing all key-value pairs from the list
+   *
+   * @example
+   * let map = Map.Immutable.fromList([("foo", 1), ("bar", 2)])
+   * assert Map.Immutable.get("foo", map) == Some(1)
    *
    * @since v0.6.0
    * @history v0.5.4: Originally in `"immutablemap"` module
@@ -975,6 +1193,12 @@ provide module Immutable {
    * @param map: The map to enumerate
    * @returns A list containing all key-value pairs from the given map
    *
+   * @example
+   * from "@std/list" include List
+   * let map = Map.Immutable.fromList([("foo", 1), ("bar", 2)])
+   * assert List.length(Map.Immutable.toList(map)) == 2
+   * assert List.contains(("foo", 1), Map.Immutable.toList(map))
+   *
    * @since v0.6.0
    * @history v0.5.4: Originally in `"immutablemap"` module
    */
@@ -988,6 +1212,10 @@ provide module Immutable {
    * @param array: The array to convert
    * @returns A map containing all key-value pairs from the array
    *
+   * @example
+   * let map = Map.Immutable.fromArray([> ("foo", 1), ("bar", 2)])
+   * assert Map.Immutable.get("bar", map) == Some(2)
+   *
    * @since v0.6.0
    * @history v0.5.4: Originally in `"immutablemap"` module
    */
@@ -1000,6 +1228,11 @@ provide module Immutable {
    *
    * @param map: The map to convert
    * @returns An array containing all key-value pairs from the given map
+   *
+   * @example
+   * from "@std/array" include Array
+   * let map = Map.Immutable.fromList([("foo", 1), ("bar", 2)])
+   * assert Array.length(Map.Immutable.toArray(map)) == 2
    *
    * @since v0.6.0
    * @history v0.5.4: Originally in `"immutablemap"` module
