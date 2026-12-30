@@ -256,23 +256,10 @@ let constructor_meta = (~loc, ~env, typ, cstr_tag) => {
     | _ => get_type_hash(tydecl)
     };
   let imm_type_hash =
-    Imm.const(
-      ~loc,
-      ~env,
-      Const_number(Const_number_int(Int64.of_int(type_hash))),
-    );
-  let imm_tytag =
-    Imm.const(
-      ~loc,
-      ~env,
-      Const_number(Const_number_int(Int64.of_int(ty_id))),
-    );
+    Imm.const(~loc, ~env, Const_wasmi32(Int32.of_int(type_hash)));
+  let imm_tytag = Imm.const(~loc, ~env, Const_wasmi32(Int32.of_int(ty_id)));
   let imm_tag =
-    Imm.const(
-      ~loc,
-      ~env,
-      Const_number(Const_number_int(Int64.of_int(compiled_tag))),
-    );
+    Imm.const(~loc, ~env, Const_wasmi32(Int32.of_int(compiled_tag)));
   {
     imm_type_hash,
     imm_tytag,
@@ -424,11 +411,7 @@ let rec transl_imm =
     | TExpConstant(Const_string(builtin)) =>
       switch (Hashtbl.find_opt(Builtin_types.builtin_idents, builtin)) {
       | Some(id) => (
-          Imm.const(
-            ~loc,
-            ~env,
-            Const_number(Const_number_int(Int64.of_int(id.stamp))),
-          ),
+          Imm.const(~loc, ~env, Const_wasmi32(Int32.of_int(id.stamp))),
           [],
         )
       | None => failwith(Printf.sprintf("Unknown builtin `%s`", builtin))
@@ -1070,16 +1053,8 @@ let rec transl_imm =
           Comp.record(
             ~loc,
             ~env,
-            Imm.const(
-              ~loc,
-              ~env,
-              Const_number(Const_number_int(Int64.of_int(type_hash))),
-            ),
-            Imm.const(
-              ~loc,
-              ~env,
-              Const_number(Const_number_int(Int64.of_int(ty_id))),
-            ),
+            Imm.const(~loc, ~env, Const_wasmi32(Int32.of_int(type_hash))),
+            Imm.const(~loc, ~env, Const_wasmi32(Int32.of_int(ty_id))),
             new_args,
           ),
           Nonglobal,
@@ -1195,11 +1170,7 @@ and transl_comp_expression =
           Comp.imm(
             ~loc,
             ~allocation_type,
-            Imm.const(
-              ~loc,
-              ~env,
-              Const_number(Const_number_int(Int64.of_int(id.stamp))),
-            ),
+            Imm.const(~loc, ~env, Const_wasmi32(Int32.of_int(id.stamp))),
           ),
           [],
         )

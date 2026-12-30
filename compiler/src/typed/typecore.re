@@ -140,7 +140,7 @@ let prim1_type =
   | LoadAdtVariant =>
     prim_type(
       [("ref", Builtin_types.type_wasmref)],
-      Builtin_types.type_number,
+      Builtin_types.type_wasmi32,
     )
   | LoadValueTag
   | LoadCycleMarker =>
@@ -181,7 +181,7 @@ let prim1_type =
   | BuiltinId =>
     prim_type(
       [("str", Builtin_types.type_string)],
-      Builtin_types.type_number,
+      Builtin_types.type_wasmi32,
     )
   | TagSimpleNumber =>
     prim_type(
@@ -316,7 +316,7 @@ let prim1_type =
       let var = newgenvar(~name="a", ());
       prim_type(
         [("array", Builtin_types.type_array(var))],
-        Builtin_types.type_number,
+        Builtin_types.type_wasmi32,
       );
     }
   | Assert =>
@@ -724,9 +724,9 @@ let primn_type =
     prim_type(
       [
         ("valuesArray", Builtin_types.type_wasmref),
-        ("typeHash", Builtin_types.type_wasmref),
-        ("typeId", Builtin_types.type_wasmref),
-        ("variantId", Builtin_types.type_wasmref),
+        ("typeHash", Builtin_types.type_wasmi32),
+        ("typeId", Builtin_types.type_wasmi32),
+        ("variantId", Builtin_types.type_wasmi32),
       ],
       Builtin_types.type_wasmref,
     )
@@ -734,8 +734,8 @@ let primn_type =
     prim_type(
       [
         ("valuesArray", Builtin_types.type_wasmref),
-        ("typeHash", Builtin_types.type_wasmref),
-        ("typeId", Builtin_types.type_wasmref),
+        ("typeHash", Builtin_types.type_wasmi32),
+        ("typeId", Builtin_types.type_wasmi32),
       ],
       Builtin_types.type_wasmref,
     );

@@ -281,7 +281,7 @@ provide let exit = (code: Number) => {
 @unsafe
 provide let sigRaise = (signal: Signal) => {
   let signal = WasmRef.fromGrain(signal)
-  let signal = DS.untagSimpleNumber(DS.ADT.getVariantId(signal))
+  let signal = DS.ADT.getVariantId(signal)
   let err = Wasi.proc_raise(signal)
   if (err != Wasi._ESUCCESS) {
     return Err(Wasi.SystemError(DS.tagSimpleNumber(err)))

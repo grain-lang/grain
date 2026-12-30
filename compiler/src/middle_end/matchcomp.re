@@ -889,6 +889,15 @@ module MatchTreeCompiler = {
     [],
   );
 
+  let label_leaf_wasmi32 = (loc, action) => (
+    Comp.imm(
+      ~loc,
+      ~allocation_type=WasmValue(WasmI32),
+      Imm.const(~loc, Const_wasmi32(Int32.of_int(action))),
+    ),
+    [],
+  );
+
   let rec compile_tree_help =
           (
             ~loc,
@@ -1158,7 +1167,7 @@ module MatchTreeCompiler = {
         | ArraySwitch =>
           Comp.prim1(
             ~loc,
-            ~allocation_type=GrainValue,
+            ~allocation_type=WasmValue(WasmI32),
             ArrayLength,
             cur_value,
           )
@@ -1196,12 +1205,13 @@ module MatchTreeCompiler = {
                   Comp.prim2(
                     ~loc,
                     ~allocation_type=GrainValue,
-                    Is,
+                    WasmBinaryI32({
+                      wasm_op: Op_eq_int32,
+                      arg_types: (Wasm_int32, Wasm_int32),
+                      ret_type: Grain_bool,
+                    }),
                     value_constr_id,
-                    Imm.const(
-                      ~loc,
-                      Const_number(Const_number_int(Int64.of_int(tag))),
-                    ),
+                    Imm.const(~loc, Const_wasmi32(Int32.of_int(tag))),
                   ),
                   Nonglobal,
                 ),
@@ -1350,7 +1360,10 @@ module MatchTreeCompiler = {
       (ans, bind_setup @ setup);
     } else {
       let (ans, setup) =
-        compile_tree(~allocation_type=GrainValue, label_leaf(loc));
+        compile_tree(
+          ~allocation_type=WasmValue(WasmI32),
+          label_leaf_wasmi32(loc),
+        );
       let jmp_name = Ident.create("match_dest");
       let setup = bind_setup @ setup @ [BLet(jmp_name, ans, Nonglobal)];
       let switch_branches =

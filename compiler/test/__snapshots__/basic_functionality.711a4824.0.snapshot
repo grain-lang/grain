@@ -94,12 +94,11 @@ basic functionality › pattern_match_unsafe_wasm
                  ((instr_desc
                    (MAllocate
                     (MADT
-                     ((immediate_desc
-                       (MImmConst (MConstSimpleNumber 250551095)))
+                     ((immediate_desc (MImmConst (MConstWasmI32 250551095)))
                       (immediate_analyses ((last_usage Unknown))))
-                     ((immediate_desc (MImmConst (MConstSimpleNumber 3)))
+                     ((immediate_desc (MImmConst (MConstWasmI32 3)))
                       (immediate_analyses ((last_usage Unknown))))
-                     ((immediate_desc (MImmConst (MConstSimpleNumber 1)))
+                     ((immediate_desc (MImmConst (MConstWasmI32 1)))
                       (immediate_analyses ((last_usage Unknown))))
                      ())))))))))
             ((instr_desc
@@ -138,11 +137,11 @@ basic functionality › pattern_match_unsafe_wasm
                        (MAllocate
                         (MADT
                          ((immediate_desc
-                           (MImmConst (MConstSimpleNumber 250551095)))
+                           (MImmConst (MConstWasmI32 250551095)))
                           (immediate_analyses ((last_usage Unknown))))
-                         ((immediate_desc (MImmConst (MConstSimpleNumber 3)))
+                         ((immediate_desc (MImmConst (MConstWasmI32 3)))
                           (immediate_analyses ((last_usage Unknown))))
-                         ((immediate_desc (MImmConst (MConstSimpleNumber 1)))
+                         ((immediate_desc (MImmConst (MConstWasmI32 1)))
                           (immediate_analyses ((last_usage Unknown))))
                          ())))))))))
                 ((instr_desc
@@ -182,13 +181,11 @@ basic functionality › pattern_match_unsafe_wasm
                            (MAllocate
                             (MADT
                              ((immediate_desc
-                               (MImmConst (MConstSimpleNumber 250551095)))
+                               (MImmConst (MConstWasmI32 250551095)))
                               (immediate_analyses ((last_usage Unknown))))
-                             ((immediate_desc
-                               (MImmConst (MConstSimpleNumber 3)))
+                             ((immediate_desc (MImmConst (MConstWasmI32 3)))
                               (immediate_analyses ((last_usage Unknown))))
-                             ((immediate_desc
-                               (MImmConst (MConstSimpleNumber 1)))
+                             ((immediate_desc (MImmConst (MConstWasmI32 1)))
                               (immediate_analyses ((last_usage Unknown))))
                              ())))))))))
                     ((instr_desc
@@ -229,13 +226,13 @@ basic functionality › pattern_match_unsafe_wasm
                                (MAllocate
                                 (MADT
                                  ((immediate_desc
-                                   (MImmConst (MConstSimpleNumber 250551095)))
+                                   (MImmConst (MConstWasmI32 250551095)))
                                   (immediate_analyses ((last_usage Unknown))))
                                  ((immediate_desc
-                                   (MImmConst (MConstSimpleNumber 3)))
+                                   (MImmConst (MConstWasmI32 3)))
                                   (immediate_analyses ((last_usage Unknown))))
                                  ((immediate_desc
-                                   (MImmConst (MConstSimpleNumber 1)))
+                                   (MImmConst (MConstWasmI32 1)))
                                   (immediate_analyses ((last_usage Unknown))))
                                  ())))))))))
                         ((instr_desc
@@ -280,16 +277,15 @@ basic functionality › pattern_match_unsafe_wasm
                                    (MAllocate
                                     (MADT
                                      ((immediate_desc
-                                       (MImmConst
-                                        (MConstSimpleNumber 250551095)))
+                                       (MImmConst (MConstWasmI32 250551095)))
                                       (immediate_analyses
                                        ((last_usage Unknown))))
                                      ((immediate_desc
-                                       (MImmConst (MConstSimpleNumber 3)))
+                                       (MImmConst (MConstWasmI32 3)))
                                       (immediate_analyses
                                        ((last_usage Unknown))))
                                      ((immediate_desc
-                                       (MImmConst (MConstSimpleNumber 1)))
+                                       (MImmConst (MConstWasmI32 1)))
                                       (immediate_analyses
                                        ((last_usage Unknown))))
                                      ())))))))))
@@ -339,15 +335,15 @@ basic functionality › pattern_match_unsafe_wasm
                                         (MADT
                                          ((immediate_desc
                                            (MImmConst
-                                            (MConstSimpleNumber 250551095)))
+                                            (MConstWasmI32 250551095)))
                                           (immediate_analyses
                                            ((last_usage Unknown))))
                                          ((immediate_desc
-                                           (MImmConst (MConstSimpleNumber 3)))
+                                           (MImmConst (MConstWasmI32 3)))
                                           (immediate_analyses
                                            ((last_usage Unknown))))
                                          ((immediate_desc
-                                           (MImmConst (MConstSimpleNumber 1)))
+                                           (MImmConst (MConstWasmI32 1)))
                                           (immediate_analyses
                                            ((last_usage Unknown))))
                                          ())))))))))
@@ -379,15 +375,15 @@ basic functionality › pattern_match_unsafe_wasm
                                         (MADT
                                          ((immediate_desc
                                            (MImmConst
-                                            (MConstSimpleNumber 250551095)))
+                                            (MConstWasmI32 250551095)))
                                           (immediate_analyses
                                            ((last_usage Unknown))))
                                          ((immediate_desc
-                                           (MImmConst (MConstSimpleNumber 3)))
+                                           (MImmConst (MConstWasmI32 3)))
                                           (immediate_analyses
                                            ((last_usage Unknown))))
                                          ((immediate_desc
-                                           (MImmConst (MConstSimpleNumber 1)))
+                                           (MImmConst (MConstWasmI32 1)))
                                           (immediate_analyses
                                            ((last_usage Unknown))))
                                          ())))))))))

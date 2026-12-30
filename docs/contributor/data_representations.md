@@ -116,12 +116,12 @@ Records store a little more information to enable printing.
   (field $valueTag i32)
   (field $cycleMarker (mut i8))
   (field $data (array (mut ref any)))
-  (field $typeHash (ref i31)) ; SimpleNumber
-  (field $typeId (ref i31)) ; SimpleNumber
+  (field $typeHash i32)
+  (field $typeId i32)
 ))
 ```
 
-The type hash is a unique value for the record type, and the type tag tells us which type in the module this record corresponds to. Both the type hash and the type tag are stored as simple numbers.
+The type hash is a unique value for the record type, and the type tag tells us which type in the module this record corresponds to.
 
 ### Algebraic Data Types (ADTs)
 
@@ -132,13 +132,13 @@ ADTs also store a little more information to enable printing. All user-defined t
   (field $valueTag i32)
   (field $cycleMarker (mut i8))
   (field $data (array (mut ref any)))
-  (field $typeHash (ref i31)) ; SimpleNumber
-  (field $typeId (ref i31)) ; SimpleNumber
-  (field $variantTag (ref i31)) ; SimpleNumber
+  (field $typeHash i32)
+  (field $typeId i32)
+  (field $variantTag i32)
 ))
 ```
 
-The type hash is a unique value for the enum type, the type tag tells us which type in the module this ADT corresponds to, and the variant tag tells us which ADT variant is allocated here. These are all stored as simple numbers.
+The type hash is a unique value for the enum type, the type tag tells us which type in the module this ADT corresponds to, and the variant tag tells us which ADT variant is allocated here.
 
 ### Closures (Lambdas)
 

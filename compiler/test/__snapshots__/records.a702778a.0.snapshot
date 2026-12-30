@@ -8,9 +8,9 @@ records › record_get_multilevel
           ((instr_desc
             (MAllocate
              (MRecord
-              ((immediate_desc (MImmConst (MConstSimpleNumber 223962023)))
+              ((immediate_desc (MImmConst (MConstWasmI32 223962023)))
                (immediate_analyses ((last_usage Unknown))))
-              ((immediate_desc (MImmConst (MConstSimpleNumber 1113)))
+              ((immediate_desc (MImmConst (MConstWasmI32 1113)))
                (immediate_analyses ((last_usage Unknown))))
               (((foo)
                 ((immediate_desc (MImmConst (MConstSimpleNumber 4)))
@@ -24,9 +24,9 @@ records › record_get_multilevel
           ((instr_desc
             (MAllocate
              (MRecord
-              ((immediate_desc (MImmConst (MConstSimpleNumber 441302512)))
+              ((immediate_desc (MImmConst (MConstWasmI32 441302512)))
                (immediate_analyses ((last_usage Unknown))))
-              ((immediate_desc (MImmConst (MConstSimpleNumber 1114)))
+              ((immediate_desc (MImmConst (MConstWasmI32 1114)))
                (immediate_analyses ((last_usage Unknown))))
               (((baz)
                 ((immediate_desc (MImmBinding (MLocalBind 0 GrainValue)))

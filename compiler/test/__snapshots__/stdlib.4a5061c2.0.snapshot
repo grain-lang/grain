@@ -22,9 +22,9 @@ stdlib › stdlib_equal_19
           ((instr_desc
             (MAllocate
              (MRecord
-              ((immediate_desc (MImmConst (MConstSimpleNumber 328294693)))
+              ((immediate_desc (MImmConst (MConstWasmI32 328294693)))
                (immediate_analyses ((last_usage Unknown))))
-              ((immediate_desc (MImmConst (MConstSimpleNumber 1113)))
+              ((immediate_desc (MImmConst (MConstWasmI32 1113)))
                (immediate_analyses ((last_usage Unknown))))
               (((foo)
                 ((immediate_desc (MImmConst (MConstSimpleNumber 4)))
@@ -44,9 +44,9 @@ stdlib › stdlib_equal_19
           ((instr_desc
             (MAllocate
              (MRecord
-              ((immediate_desc (MImmConst (MConstSimpleNumber 328294693)))
+              ((immediate_desc (MImmConst (MConstWasmI32 328294693)))
                (immediate_analyses ((last_usage Unknown))))
-              ((immediate_desc (MImmConst (MConstSimpleNumber 1113)))
+              ((immediate_desc (MImmConst (MConstWasmI32 1113)))
                (immediate_analyses ((last_usage Unknown))))
               (((foo)
                 ((immediate_desc (MImmConst (MConstSimpleNumber 4)))

@@ -630,8 +630,8 @@ Functions and constants included in the DataStructures.Record module.
 
 ```grain
 make:
-  (valuesArray: WasmRef.WasmArrayRef.WasmArrayRef, typeHash: WasmRef,
-   typeId: WasmRef) => WasmRef
+  (valuesArray: WasmRef.WasmArrayRef.WasmArrayRef, typeHash: WasmI32,
+   typeId: WasmI32) => WasmRef
 ```
 
 Creates a new record of the specified size, with all fields initialized to `(ref i31 0)`.
@@ -641,8 +641,8 @@ Parameters:
 | param         | type                                | description                                  |
 | ------------- | ----------------------------------- | -------------------------------------------- |
 | `valuesArray` | `WasmRef.WasmArrayRef.WasmArrayRef` | The WasmArrayRef backing the record's fields |
-| `typeHash`    | `WasmRef`                           | The records type hash                        |
-| `typeId`      | `WasmRef`                           | The records type id                          |
+| `typeHash`    | `WasmI32`                           | The records type hash                        |
+| `typeId`      | `WasmI32`                           | The records type id                          |
 
 Returns:
 
@@ -653,7 +653,7 @@ Returns:
 #### DataStructures.Record.**getTypeHash**
 
 ```grain
-getTypeHash: (ref: WasmRef) => Number
+getTypeHash: (ref: WasmRef) => WasmI32
 ```
 
 Gets a record's type hash.
@@ -668,14 +668,14 @@ Parameters:
 
 Returns:
 
-| type     | description     |
-| -------- | --------------- |
-| `Number` | : The type hash |
+| type      | description     |
+| --------- | --------------- |
+| `WasmI32` | : The type hash |
 
 #### DataStructures.Record.**getTypeId**
 
 ```grain
-getTypeId: (ref: WasmRef) => Number
+getTypeId: (ref: WasmRef) => WasmI32
 ```
 
 Gets a record's type id.
@@ -690,9 +690,9 @@ Parameters:
 
 Returns:
 
-| type     | description   |
-| -------- | ------------- |
-| `Number` | : The type id |
+| type      | description   |
+| --------- | ------------- |
+| `WasmI32` | : The type id |
 
 #### DataStructures.Record.**getSize**
 
@@ -750,8 +750,8 @@ Functions and constants included in the DataStructures.ADT module.
 
 ```grain
 make:
-  (valuesArray: WasmRef.WasmArrayRef.WasmArrayRef, typeHash: WasmRef,
-   typeId: WasmRef, variantId: WasmRef) => WasmRef
+  (valuesArray: WasmRef.WasmArrayRef.WasmArrayRef, typeHash: WasmI32,
+   typeId: WasmI32, variantId: WasmI32) => WasmRef
 ```
 
 Creates a new ADT value (enum variant) with the specified type and variant information,
@@ -762,9 +762,9 @@ Parameters:
 | param         | type                                | description                                   |
 | ------------- | ----------------------------------- | --------------------------------------------- |
 | `valuesArray` | `WasmRef.WasmArrayRef.WasmArrayRef` | The `WasmArrayRef` backing the ADT's contents |
-| `typeHash`    | `WasmRef`                           | The ADT's type hash                           |
-| `typeId`      | `WasmRef`                           | The ADT's type id                             |
-| `variantId`   | `WasmRef`                           | The ADT variant id                            |
+| `typeHash`    | `WasmI32`                           | The ADT's type hash                           |
+| `typeId`      | `WasmI32`                           | The ADT's type id                             |
+| `variantId`   | `WasmI32`                           | The ADT variant id                            |
 
 Returns:
 
@@ -775,7 +775,7 @@ Returns:
 #### DataStructures.ADT.**getTypeHash**
 
 ```grain
-getTypeHash: (ref: WasmRef) => Number
+getTypeHash: (ref: WasmRef) => WasmI32
 ```
 
 Gets a variant's type hash.
@@ -790,14 +790,14 @@ Parameters:
 
 Returns:
 
-| type     | description     |
-| -------- | --------------- |
-| `Number` | : The type hash |
+| type      | description     |
+| --------- | --------------- |
+| `WasmI32` | : The type hash |
 
 #### DataStructures.ADT.**getTypeId**
 
 ```grain
-getTypeId: (ref: WasmRef) => Number
+getTypeId: (ref: WasmRef) => WasmI32
 ```
 
 Gets a variant's type id.
@@ -812,14 +812,14 @@ Parameters:
 
 Returns:
 
-| type     | description   |
-| -------- | ------------- |
-| `Number` | : The type id |
+| type      | description   |
+| --------- | ------------- |
+| `WasmI32` | : The type id |
 
 #### DataStructures.ADT.**getVariantId**
 
 ```grain
-getVariantId: (ref: WasmRef) => Number
+getVariantId: (ref: WasmRef) => WasmI32
 ```
 
 Gets the variant id of an ADT value.
@@ -832,9 +832,9 @@ Parameters:
 
 Returns:
 
-| type     | description                     |
-| -------- | ------------------------------- |
-| `Number` | The variant id of the ADT value |
+| type      | description                     |
+| --------- | ------------------------------- |
+| `WasmI32` | The variant id of the ADT value |
 
 #### DataStructures.ADT.**getSize**
 

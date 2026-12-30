@@ -5,11 +5,11 @@ exceptions › exception_4
     (((instr_desc
        (MAllocate
         (MADT
-         ((immediate_desc (MImmConst (MConstSimpleNumber 0)))
+         ((immediate_desc (MImmConst (MConstWasmI32 0)))
           (immediate_analyses ((last_usage Unknown))))
-         ((immediate_desc (MImmConst (MConstSimpleNumber 2)))
+         ((immediate_desc (MImmConst (MConstWasmI32 2)))
           (immediate_analyses ((last_usage Unknown))))
-         ((immediate_desc (MImmConst (MConstSimpleNumber 1114)))
+         ((immediate_desc (MImmConst (MConstWasmI32 1114)))
           (immediate_analyses ((last_usage Unknown))))
          ()))))))
    (main_body_stack_size

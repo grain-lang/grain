@@ -42,8 +42,8 @@ let rec heapCompareHelp = (heapTag, xRef: WasmRef, yRef: WasmRef) => {
   match (heapTag) {
     t when t == Tags._GRAIN_ADT_HEAP_TAG => {
       // Check if the same constructor variant
-      let xvariant = DS.untagSimpleNumber(DS.ADT.getVariantId(xRef))
-      let yvariant = DS.untagSimpleNumber(DS.ADT.getVariantId(yRef))
+      let xvariant = DS.ADT.getVariantId(xRef)
+      let yvariant = DS.ADT.getVariantId(yRef)
       if (xvariant != yvariant) {
         return DS.tagSimpleNumber(xvariant - yvariant)
       }

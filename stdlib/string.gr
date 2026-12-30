@@ -372,7 +372,10 @@ provide let implode = (arr: Array<Char>) => {
 }
 
 // Helper to get the length in constant time without depending on Array
+@unsafe
 primitive arrayLength = "@array.length"
+@unsafe
+let arrayLength = arr => DS.tagSimpleNumber(arrayLength(arr))
 
 /**
  * Create a string that is the given string reversed.

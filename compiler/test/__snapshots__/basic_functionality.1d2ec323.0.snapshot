@@ -27,11 +27,11 @@ basic functionality › comp22
           ((instr_desc
             (MAllocate
              (MADT
-              ((immediate_desc (MImmConst (MConstSimpleNumber 282430892)))
+              ((immediate_desc (MImmConst (MConstWasmI32 282430892)))
                (immediate_analyses ((last_usage Unknown))))
-              ((immediate_desc (MImmConst (MConstSimpleNumber 5)))
+              ((immediate_desc (MImmConst (MConstWasmI32 5)))
                (immediate_analyses ((last_usage Unknown))))
-              ((immediate_desc (MImmConst (MConstSimpleNumber 1)))
+              ((immediate_desc (MImmConst (MConstWasmI32 1)))
                (immediate_analyses ((last_usage Unknown))))
               ())))))))))
      ((instr_desc
@@ -40,11 +40,11 @@ basic functionality › comp22
           ((instr_desc
             (MAllocate
              (MADT
-              ((immediate_desc (MImmConst (MConstSimpleNumber 282430892)))
+              ((immediate_desc (MImmConst (MConstWasmI32 282430892)))
                (immediate_analyses ((last_usage Unknown))))
-              ((immediate_desc (MImmConst (MConstSimpleNumber 5)))
+              ((immediate_desc (MImmConst (MConstWasmI32 5)))
                (immediate_analyses ((last_usage Unknown))))
-              ((immediate_desc (MImmConst (MConstSimpleNumber 0)))
+              ((immediate_desc (MImmConst (MConstWasmI32 0)))
                (immediate_analyses ((last_usage Unknown))))
               (((immediate_desc (MImmBinding (MLocalBind 0 GrainValue)))
                 (immediate_analyses ((last_usage Unknown))))
@@ -64,11 +64,11 @@ basic functionality › comp22
           ((instr_desc
             (MAllocate
              (MADT
-              ((immediate_desc (MImmConst (MConstSimpleNumber 282430892)))
+              ((immediate_desc (MImmConst (MConstWasmI32 282430892)))
                (immediate_analyses ((last_usage Unknown))))
-              ((immediate_desc (MImmConst (MConstSimpleNumber 5)))
+              ((immediate_desc (MImmConst (MConstWasmI32 5)))
                (immediate_analyses ((last_usage Unknown))))
-              ((immediate_desc (MImmConst (MConstSimpleNumber 1)))
+              ((immediate_desc (MImmConst (MConstWasmI32 1)))
                (immediate_analyses ((last_usage Unknown))))
               ())))))))))
      ((instr_desc
@@ -77,11 +77,11 @@ basic functionality › comp22
           ((instr_desc
             (MAllocate
              (MADT
-              ((immediate_desc (MImmConst (MConstSimpleNumber 282430892)))
+              ((immediate_desc (MImmConst (MConstWasmI32 282430892)))
                (immediate_analyses ((last_usage Unknown))))
-              ((immediate_desc (MImmConst (MConstSimpleNumber 5)))
+              ((immediate_desc (MImmConst (MConstWasmI32 5)))
                (immediate_analyses ((last_usage Unknown))))
-              ((immediate_desc (MImmConst (MConstSimpleNumber 0)))
+              ((immediate_desc (MImmConst (MConstWasmI32 0)))
                (immediate_analyses ((last_usage Unknown))))
               (((immediate_desc (MImmBinding (MLocalBind 3 GrainValue)))
                 (immediate_analyses ((last_usage Unknown))))
