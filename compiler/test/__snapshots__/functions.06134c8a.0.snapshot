@@ -1,7 +1,7 @@
 functions › dup_func
 ((mash_code
   ((functions
-    (((id ((stamp 1117) (name foo))) (name (foo)) (args (GrainValue))
+    (((id ((stamp 1120) (name foo))) (name (foo)) (args (GrainValue))
       (return_type (GrainValue)) (closure ())
       (body
        (((instr_desc
@@ -16,22 +16,22 @@ functions › dup_func
    (main_body
     (((instr_desc
        (MStore
-        (((MGlobalBind foo_1117 GrainValue)
+        (((MGlobalBind foo_1120 GrainValue)
           ((instr_desc
             (MImmediate
              ((immediate_desc (MImmConst MConstVoid))
               (immediate_analyses ((last_usage Unknown))))))))))))
      ((instr_desc
-       (MReturnCallKnown (func foo_1117)
+       (MReturnCallKnown (func foo_1120)
         (closure
-         ((immediate_desc (MImmBinding (MGlobalBind foo_1117 GrainValue)))
+         ((immediate_desc (MImmBinding (MGlobalBind foo_1120 GrainValue)))
           (immediate_analyses ((last_usage Unknown)))))
         (func_type (() (GrainValue))) (args ()))))))
    (main_body_stack_size
     ((stack_size_ref 0) (stack_size_i32 0) (stack_size_i64 0)
      (stack_size_f32 0) (stack_size_f64 0) (stack_size_v128 0)))
    (globals
-    (((id ((stamp 1117) (name foo))) (mutable_ true)
+    (((id ((stamp 1120) (name foo))) (mutable_ true)
       (allocation_type GrainValue) (initial_value ()))))
    (compilation_mode Normal) (type_metadata <opaque>)))
  (signature <opaque>))

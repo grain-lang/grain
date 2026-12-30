@@ -36,7 +36,7 @@ use Numbers.{
   (>>),
 }
 from "@runtime/string" include String
-use String.{ toString, print, concat as (++) }
+use String.{ toString, print, printString, concat as (++) }
 
 /**
  * Computes the logical NOT (`!`) of the given operand.
@@ -148,7 +148,7 @@ provide {
 // foreign wasm convertExactToInexact : Number => Number as inexact from "stdlib-external/runtime"
 // foreign wasm convertInexactToExact : Number => Number as exact from "stdlib-external/runtime"
 
-provide { toString, print }
+provide { toString, print, printString }
 
 /**
  * Accepts any value and always returns `void`.

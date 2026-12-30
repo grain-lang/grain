@@ -240,6 +240,57 @@ let reorder_arguments = (args, order) => {
   List.rev(reorder([], args, order));
 };
 
+let stdlib_pervasives_filepath =
+  Grain_utils.Config.get_implicit_filepath(Grain_utils.Config.Pervasives_mod);
+
+let is_stdlib_pervasives = (module_path, env) =>
+  try(
+    Env.find_module(module_path, None, env).md_filepath
+    == Some(stdlib_pervasives_filepath)
+  ) {
+  | _ => false
+  };
+
+let specialize_pervasives_print = (func, args, order) =>
+  switch (func.exp_desc) {
+  | TExpIdent(
+      Path.PExternal(
+        Path.PIdent({name: "Pervasives"}) as pervasives_module,
+        "print",
+      ),
+      id_loc,
+      _,
+    )
+      when is_stdlib_pervasives(pervasives_module, func.exp_env) =>
+    let ordered_args =
+      reorder_arguments(
+        List.map(({arg_label, arg_expr}) => (arg_label, arg_expr), args),
+        order,
+      );
+    switch (ordered_args) {
+    | [arg_expr, ..._]
+        when
+          Ctype.equal(
+            arg_expr.exp_env,
+            false,
+            [arg_expr.exp_type],
+            [Builtin_types.type_string],
+          ) =>
+      let print_string_path =
+        Path.PExternal(pervasives_module, "printString");
+      switch (Env.find_value(print_string_path, func.exp_env)) {
+      | print_string_desc => {
+          ...func,
+          exp_type: print_string_desc.val_type,
+          exp_desc: TExpIdent(print_string_path, id_loc, print_string_desc),
+        }
+      | exception Not_found => func
+      };
+    | _ => func
+    };
+  | _ => func
+  };
+
 type constuctor_meta = {
   imm_type_hash: imm_expression,
   imm_tytag: imm_expression,
@@ -713,6 +764,7 @@ let rec transl_imm =
       (imm, setup);
     };
   | TExpApp(func, order, args) =>
+    let func = specialize_pervasives_print(func, args, order);
     let tmp = gensym("app");
     let (new_func, func_setup) = transl_imm(func);
     let (new_args, new_setup) =
@@ -1668,6 +1720,7 @@ and transl_comp_expression =
       );
     }
   | TExpApp(func, order, args) =>
+    let func = specialize_pervasives_print(func, args, order);
     let (new_func, func_setup) = transl_imm(func);
     let (new_args, new_setup) =
       List.split(

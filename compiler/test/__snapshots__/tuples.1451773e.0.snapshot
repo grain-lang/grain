@@ -34,14 +34,14 @@ tuples › nested_tup_3
                 (immediate_analyses ((last_usage Unknown))))))))))))))
      ((instr_desc
        (MStore
-        (((MGlobalBind x_1113 GrainValue)
+        (((MGlobalBind x_1116 GrainValue)
           ((instr_desc
             (MImmediate
              ((immediate_desc (MImmConst MConstVoid))
               (immediate_analyses ((last_usage Unknown))))))))))))
      ((instr_desc
        (MStore
-        (((MGlobalBind y_1114 GrainValue)
+        (((MGlobalBind y_1117 GrainValue)
           ((instr_desc
             (MImmediate
              ((immediate_desc (MImmConst MConstVoid))
@@ -63,7 +63,7 @@ tuples › nested_tup_3
      ((instr_desc
        (MDrop
         ((instr_desc
-          (MSet (MGlobalBind y_1114 GrainValue)
+          (MSet (MGlobalBind y_1117 GrainValue)
            ((instr_desc
              (MImmediate
               ((immediate_desc (MImmBinding (MLocalBind 4 GrainValue)))
@@ -71,7 +71,7 @@ tuples › nested_tup_3
      ((instr_desc
        (MDrop
         ((instr_desc
-          (MSet (MGlobalBind x_1113 GrainValue)
+          (MSet (MGlobalBind x_1116 GrainValue)
            ((instr_desc
              (MImmediate
               ((immediate_desc (MImmBinding (MLocalBind 3 GrainValue)))
@@ -81,18 +81,18 @@ tuples › nested_tup_3
         (((MLocalBind 5 GrainValue)
           ((instr_desc
             (MImmediate
-             ((immediate_desc (MImmBinding (MGlobalBind y_1114 GrainValue)))
+             ((immediate_desc (MImmBinding (MGlobalBind y_1117 GrainValue)))
               (immediate_analyses ((last_usage Unknown))))))))))))
      ((instr_desc
        (MStore
-        (((MGlobalBind a_1115 GrainValue)
+        (((MGlobalBind a_1118 GrainValue)
           ((instr_desc
             (MImmediate
              ((immediate_desc (MImmConst MConstVoid))
               (immediate_analyses ((last_usage Unknown))))))))))))
      ((instr_desc
        (MStore
-        (((MGlobalBind b_1116 GrainValue)
+        (((MGlobalBind b_1119 GrainValue)
           ((instr_desc
             (MImmediate
              ((immediate_desc (MImmConst MConstVoid))
@@ -114,7 +114,7 @@ tuples › nested_tup_3
      ((instr_desc
        (MDrop
         ((instr_desc
-          (MSet (MGlobalBind b_1116 GrainValue)
+          (MSet (MGlobalBind b_1119 GrainValue)
            ((instr_desc
              (MImmediate
               ((immediate_desc (MImmBinding (MLocalBind 7 GrainValue)))
@@ -122,26 +122,26 @@ tuples › nested_tup_3
      ((instr_desc
        (MDrop
         ((instr_desc
-          (MSet (MGlobalBind a_1115 GrainValue)
+          (MSet (MGlobalBind a_1118 GrainValue)
            ((instr_desc
              (MImmediate
               ((immediate_desc (MImmBinding (MLocalBind 6 GrainValue)))
                (immediate_analyses ((last_usage Unknown)))))))))))))
      ((instr_desc
        (MImmediate
-        ((immediate_desc (MImmBinding (MGlobalBind a_1115 GrainValue)))
+        ((immediate_desc (MImmBinding (MGlobalBind a_1118 GrainValue)))
          (immediate_analyses ((last_usage Unknown)))))))))
    (main_body_stack_size
     ((stack_size_ref 8) (stack_size_i32 0) (stack_size_i64 0)
      (stack_size_f32 0) (stack_size_f64 0) (stack_size_v128 0)))
    (globals
-    (((id ((stamp 1116) (name b))) (mutable_ true)
+    (((id ((stamp 1119) (name b))) (mutable_ true)
       (allocation_type GrainValue) (initial_value ()))
-     ((id ((stamp 1115) (name a))) (mutable_ true)
+     ((id ((stamp 1118) (name a))) (mutable_ true)
       (allocation_type GrainValue) (initial_value ()))
-     ((id ((stamp 1114) (name y))) (mutable_ true)
+     ((id ((stamp 1117) (name y))) (mutable_ true)
       (allocation_type GrainValue) (initial_value ()))
-     ((id ((stamp 1113) (name x))) (mutable_ true)
+     ((id ((stamp 1116) (name x))) (mutable_ true)
       (allocation_type GrainValue) (initial_value ()))))
    (compilation_mode Normal) (type_metadata <opaque>)))
  (signature <opaque>))

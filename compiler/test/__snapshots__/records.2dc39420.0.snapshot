@@ -7,7 +7,7 @@ records › record_pun
         (MRecord
          ((immediate_desc (MImmConst (MConstSimpleNumber 523616810)))
           (immediate_analyses ((last_usage Unknown))))
-         ((immediate_desc (MImmConst (MConstSimpleNumber 1113)))
+         ((immediate_desc (MImmConst (MConstSimpleNumber 1116)))
           (immediate_analyses ((last_usage Unknown))))
          (((foo)
            ((immediate_desc (MImmConst (MConstSimpleNumber 4)))

@@ -1,17 +1,17 @@
 early return › early_return3
 ((mash_code
   ((functions
-    (((id ((stamp 1113) (name foo))) (name (foo)) (args (GrainValue))
+    (((id ((stamp 1116) (name foo))) (name (foo)) (args (GrainValue))
       (return_type (GrainValue)) (closure ())
       (body
        (((instr_desc
           (MStore
            (((MLocalBind 0 GrainValue)
              ((instr_desc
-               (MCallKnown (func ==_1116)
+               (MCallKnown (func ==_1119)
                 (closure
                  ((immediate_desc
-                   (MImmBinding (MGlobalBind ==_1116 GrainValue)))
+                   (MImmBinding (MGlobalBind ==_1119 GrainValue)))
                   (immediate_analyses ((last_usage Unknown)))))
                 (func_type ((GrainValue GrainValue) (GrainValue)))
                 (args
@@ -42,24 +42,24 @@ early return › early_return3
         (stack_size_f32 0) (stack_size_f64 0) (stack_size_v128 0)))
       (attrs ()))))
    (imports
-    (((mimp_id ((stamp 1116) (name ==))) (mimp_mod @std/pervasives.gr)
+    (((mimp_id ((stamp 1119) (name ==))) (mimp_mod @std/pervasives.gr)
       (mimp_name ==)
       (mimp_type
        (MFuncImport (GrainValue (WasmValue WasmRef) (WasmValue WasmRef))
         ((WasmValue WasmRef))))
       (mimp_kind MImportGrain) (mimp_setup MSetupNone) (mimp_used true))
-     ((mimp_id ((stamp 1116) (name ==))) (mimp_mod @std/pervasives.gr)
+     ((mimp_id ((stamp 1119) (name ==))) (mimp_mod @std/pervasives.gr)
       (mimp_name ==) (mimp_type (MGlobalImport GrainValue true))
       (mimp_kind MImportGrain) (mimp_setup MCallGetter) (mimp_used true))))
    (exports
     ((WasmFunctionExport (ex_function_name foo)
-      (ex_function_internal_name foo_1113))
+      (ex_function_internal_name foo_1116))
      (WasmGlobalExport (ex_global_name foo)
-      (ex_global_internal_name foo_1113))))
+      (ex_global_internal_name foo_1116))))
    (main_body
     (((instr_desc
        (MStore
-        (((MGlobalBind foo_1113 GrainValue)
+        (((MGlobalBind foo_1116 GrainValue)
           ((instr_desc
             (MImmediate
              ((immediate_desc (MImmConst MConstVoid))
@@ -72,7 +72,7 @@ early return › early_return3
     ((stack_size_ref 0) (stack_size_i32 0) (stack_size_i64 0)
      (stack_size_f32 0) (stack_size_f64 0) (stack_size_v128 0)))
    (globals
-    (((id ((stamp 1113) (name foo))) (mutable_ true)
+    (((id ((stamp 1116) (name foo))) (mutable_ true)
       (allocation_type GrainValue) (initial_value ()))))
    (compilation_mode Normal) (type_metadata <opaque>)))
  (signature <opaque>))

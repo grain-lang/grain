@@ -1,7 +1,7 @@
 basic functionality › pattern_match_unsafe_wasm
 ((mash_code
   ((functions
-    (((id ((stamp 1113) (name test))) (name (test)) (args (GrainValue))
+    (((id ((stamp 1116) (name test))) (name (test)) (args (GrainValue))
       (return_type (GrainValue)) (closure ())
       (body
        (((instr_desc
@@ -14,7 +14,7 @@ basic functionality › pattern_match_unsafe_wasm
         ((instr_desc
           (MDrop
            ((instr_desc
-             (MCallKnown (func foo_1114)
+             (MCallKnown (func foo_1117)
               (closure
                ((immediate_desc (MImmBinding (MLocalBind 0 GrainValue)))
                 (immediate_analyses ((last_usage Unknown)))))
@@ -25,7 +25,7 @@ basic functionality › pattern_match_unsafe_wasm
         ((instr_desc
           (MDrop
            ((instr_desc
-             (MCallKnown (func foo_1114)
+             (MCallKnown (func foo_1117)
               (closure
                ((immediate_desc (MImmBinding (MLocalBind 0 GrainValue)))
                 (immediate_analyses ((last_usage Unknown)))))
@@ -36,7 +36,7 @@ basic functionality › pattern_match_unsafe_wasm
         ((instr_desc
           (MDrop
            ((instr_desc
-             (MCallKnown (func foo_1114)
+             (MCallKnown (func foo_1117)
               (closure
                ((immediate_desc (MImmBinding (MLocalBind 0 GrainValue)))
                 (immediate_analyses ((last_usage Unknown)))))
@@ -47,7 +47,7 @@ basic functionality › pattern_match_unsafe_wasm
         ((instr_desc
           (MDrop
            ((instr_desc
-             (MCallKnown (func foo_1114)
+             (MCallKnown (func foo_1117)
               (closure
                ((immediate_desc (MImmBinding (MLocalBind 0 GrainValue)))
                 (immediate_analyses ((last_usage Unknown)))))
@@ -56,7 +56,7 @@ basic functionality › pattern_match_unsafe_wasm
                (((immediate_desc (MImmConst (MConstWasmI32 8)))
                  (immediate_analyses ((last_usage Unknown))))))))))))
         ((instr_desc
-          (MReturnCallKnown (func foo_1114)
+          (MReturnCallKnown (func foo_1117)
            (closure
             ((immediate_desc (MImmBinding (MLocalBind 0 GrainValue)))
              (immediate_analyses ((last_usage Unknown)))))
@@ -68,7 +68,7 @@ basic functionality › pattern_match_unsafe_wasm
        ((stack_size_ref 1) (stack_size_i32 0) (stack_size_i64 0)
         (stack_size_f32 0) (stack_size_f64 0) (stack_size_v128 0)))
       (attrs (((txt Unsafe)))))
-     ((id ((stamp 1114) (name foo))) (name ())
+     ((id ((stamp 1117) (name foo))) (name ())
       (args (GrainValue (WasmValue WasmI32))) (return_type (GrainValue))
       (closure ())
       (body
@@ -103,10 +103,10 @@ basic functionality › pattern_match_unsafe_wasm
                       (immediate_analyses ((last_usage Unknown))))
                      ())))))))))
             ((instr_desc
-              (MReturnCallKnown (func print_1119)
+              (MReturnCallKnown (func print_1122)
                (closure
                 ((immediate_desc
-                  (MImmBinding (MGlobalBind print_1119 GrainValue)))
+                  (MImmBinding (MGlobalBind print_1122 GrainValue)))
                  (immediate_analyses ((last_usage Unknown)))))
                (func_type ((GrainValue GrainValue) (GrainValue)))
                (args
@@ -146,10 +146,10 @@ basic functionality › pattern_match_unsafe_wasm
                           (immediate_analyses ((last_usage Unknown))))
                          ())))))))))
                 ((instr_desc
-                  (MReturnCallKnown (func print_1119)
+                  (MReturnCallKnown (func print_1122)
                    (closure
                     ((immediate_desc
-                      (MImmBinding (MGlobalBind print_1119 GrainValue)))
+                      (MImmBinding (MGlobalBind print_1122 GrainValue)))
                      (immediate_analyses ((last_usage Unknown)))))
                    (func_type ((GrainValue GrainValue) (GrainValue)))
                    (args
@@ -192,10 +192,10 @@ basic functionality › pattern_match_unsafe_wasm
                               (immediate_analyses ((last_usage Unknown))))
                              ())))))))))
                     ((instr_desc
-                      (MReturnCallKnown (func print_1119)
+                      (MReturnCallKnown (func print_1122)
                        (closure
                         ((immediate_desc
-                          (MImmBinding (MGlobalBind print_1119 GrainValue)))
+                          (MImmBinding (MGlobalBind print_1122 GrainValue)))
                          (immediate_analyses ((last_usage Unknown)))))
                        (func_type ((GrainValue GrainValue) (GrainValue)))
                        (args
@@ -239,11 +239,11 @@ basic functionality › pattern_match_unsafe_wasm
                                   (immediate_analyses ((last_usage Unknown))))
                                  ())))))))))
                         ((instr_desc
-                          (MReturnCallKnown (func print_1119)
+                          (MReturnCallKnown (func print_1122)
                            (closure
                             ((immediate_desc
                               (MImmBinding
-                               (MGlobalBind print_1119 GrainValue)))
+                               (MGlobalBind print_1122 GrainValue)))
                              (immediate_analyses ((last_usage Unknown)))))
                            (func_type ((GrainValue GrainValue) (GrainValue)))
                            (args
@@ -294,11 +294,11 @@ basic functionality › pattern_match_unsafe_wasm
                                        ((last_usage Unknown))))
                                      ())))))))))
                             ((instr_desc
-                              (MReturnCallKnown (func print_1119)
+                              (MReturnCallKnown (func print_1122)
                                (closure
                                 ((immediate_desc
                                   (MImmBinding
-                                   (MGlobalBind print_1119 GrainValue)))
+                                   (MGlobalBind print_1122 GrainValue)))
                                  (immediate_analyses ((last_usage Unknown)))))
                                (func_type
                                 ((GrainValue GrainValue) (GrainValue)))
@@ -352,11 +352,11 @@ basic functionality › pattern_match_unsafe_wasm
                                            ((last_usage Unknown))))
                                          ())))))))))
                                 ((instr_desc
-                                  (MReturnCallKnown (func print_1119)
+                                  (MReturnCallKnown (func print_1122)
                                    (closure
                                     ((immediate_desc
                                       (MImmBinding
-                                       (MGlobalBind print_1119 GrainValue)))
+                                       (MGlobalBind print_1122 GrainValue)))
                                      (immediate_analyses
                                       ((last_usage Unknown)))))
                                    (func_type
@@ -397,11 +397,12 @@ basic functionality › pattern_match_unsafe_wasm
                                      ((instr_desc
                                        (MAllocate (MString other)))))))))
                                 ((instr_desc
-                                  (MReturnCallKnown (func print_1119)
+                                  (MReturnCallKnown (func printString_1140)
                                    (closure
                                     ((immediate_desc
                                       (MImmBinding
-                                       (MGlobalBind print_1119 GrainValue)))
+                                       (MGlobalBind printString_1140
+                                        GrainValue)))
                                      (immediate_analyses
                                       ((last_usage Unknown)))))
                                    (func_type
@@ -422,35 +423,45 @@ basic functionality › pattern_match_unsafe_wasm
         (stack_size_f32 0) (stack_size_f64 0) (stack_size_v128 0)))
       (attrs (((txt Unsafe)))))))
    (imports
-    (((mimp_id ((stamp 1119) (name print))) (mimp_mod @std/pervasives.gr)
+    (((mimp_id ((stamp 1140) (name printString)))
+      (mimp_mod @std/pervasives.gr) (mimp_name printString)
+      (mimp_type
+       (MFuncImport (GrainValue (WasmValue WasmRef) (WasmValue WasmRef))
+        (GrainValue)))
+      (mimp_kind MImportGrain) (mimp_setup MSetupNone) (mimp_used true))
+     ((mimp_id ((stamp 1140) (name printString)))
+      (mimp_mod @std/pervasives.gr) (mimp_name printString)
+      (mimp_type (MGlobalImport GrainValue true)) (mimp_kind MImportGrain)
+      (mimp_setup MCallGetter) (mimp_used true))
+     ((mimp_id ((stamp 1122) (name print))) (mimp_mod @std/pervasives.gr)
       (mimp_name print)
       (mimp_type
        (MFuncImport (GrainValue (WasmValue WasmRef) (WasmValue WasmRef))
         (GrainValue)))
       (mimp_kind MImportGrain) (mimp_setup MSetupNone) (mimp_used true))
-     ((mimp_id ((stamp 1119) (name print))) (mimp_mod @std/pervasives.gr)
+     ((mimp_id ((stamp 1122) (name print))) (mimp_mod @std/pervasives.gr)
       (mimp_name print) (mimp_type (MGlobalImport GrainValue true))
       (mimp_kind MImportGrain) (mimp_setup MCallGetter) (mimp_used true))))
    (exports ())
    (main_body
     (((instr_desc
        (MStore
-        (((MGlobalBind test_1113 GrainValue)
+        (((MGlobalBind test_1116 GrainValue)
           ((instr_desc
             (MImmediate
              ((immediate_desc (MImmConst MConstVoid))
               (immediate_analyses ((last_usage Unknown))))))))))))
      ((instr_desc
-       (MReturnCallKnown (func test_1113)
+       (MReturnCallKnown (func test_1116)
         (closure
-         ((immediate_desc (MImmBinding (MGlobalBind test_1113 GrainValue)))
+         ((immediate_desc (MImmBinding (MGlobalBind test_1116 GrainValue)))
           (immediate_analyses ((last_usage Unknown)))))
         (func_type (() (GrainValue))) (args ()))))))
    (main_body_stack_size
     ((stack_size_ref 0) (stack_size_i32 0) (stack_size_i64 0)
      (stack_size_f32 0) (stack_size_f64 0) (stack_size_v128 0)))
    (globals
-    (((id ((stamp 1113) (name test))) (mutable_ true)
+    (((id ((stamp 1116) (name test))) (mutable_ true)
       (allocation_type GrainValue) (initial_value ()))))
    (compilation_mode Normal) (type_metadata <opaque>)))
  (signature <opaque>))

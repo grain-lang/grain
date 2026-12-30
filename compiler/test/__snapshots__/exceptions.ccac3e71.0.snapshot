@@ -9,7 +9,7 @@ exceptions › exception_2
           (immediate_analyses ((last_usage Unknown))))
          ((immediate_desc (MImmConst (MConstSimpleNumber 2)))
           (immediate_analyses ((last_usage Unknown))))
-         ((immediate_desc (MImmConst (MConstSimpleNumber 1113)))
+         ((immediate_desc (MImmConst (MConstSimpleNumber 1116)))
           (immediate_analyses ((last_usage Unknown))))
          ()))))))
    (main_body_stack_size

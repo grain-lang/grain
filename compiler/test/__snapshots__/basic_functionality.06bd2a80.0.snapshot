@@ -4,13 +4,13 @@ basic functionality › assignment1
    (main_body
     (((instr_desc
        (MStore
-        (((MGlobalBind t_1113 GrainValue)
+        (((MGlobalBind t_1116 GrainValue)
           ((instr_desc
             (MImmediate
              ((immediate_desc (MImmConst (MConstSimpleNumber 2)))
               (immediate_analyses ((last_usage Unknown))))))))))))
      ((instr_desc
-       (MSet (MGlobalBind t_1113 GrainValue)
+       (MSet (MGlobalBind t_1116 GrainValue)
         ((instr_desc
           (MImmediate
            ((immediate_desc (MImmConst (MConstSimpleNumber 1)))
@@ -19,7 +19,7 @@ basic functionality › assignment1
     ((stack_size_ref 0) (stack_size_i32 0) (stack_size_i64 0)
      (stack_size_f32 0) (stack_size_f64 0) (stack_size_v128 0)))
    (globals
-    (((id ((stamp 1113) (name t))) (mutable_ true)
+    (((id ((stamp 1116) (name t))) (mutable_ true)
       (allocation_type GrainValue) (initial_value ()))))
    (compilation_mode Normal) (type_metadata <opaque>)))
  (signature <opaque>))
