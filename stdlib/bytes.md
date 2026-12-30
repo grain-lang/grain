@@ -180,6 +180,54 @@ Bytes.length(b"") == 0
 Bytes.length(b"\x48") == 1
 ```
 
+### Bytes.**compare**
+
+<details disabled>
+<summary tabindex="-1">Added in <code>next</code></summary>
+No other changes yet.
+</details>
+
+```grain
+compare:
+  (size: Number, ?start1: Number, ?start2: Number, first: Bytes,
+   second: Bytes) => Number
+```
+
+Compares `size` bytes from two byte sequences, treating
+each byte as an unsigned integer.
+
+Parameters:
+
+| param     | type     | description                                    |
+| --------- | -------- | ---------------------------------------------- |
+| `size`    | `Number` | The number of bytes to compare                 |
+| `?start1` | `Number` | The starting index in the first byte sequence  |
+| `?start2` | `Number` | The starting index in the second byte sequence |
+| `first`   | `Bytes`  | The first byte sequence                        |
+| `second`  | `Bytes`  | The second byte sequence                       |
+
+Returns:
+
+| type     | description                                                                                                                                                                     |
+| -------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `Number` | `0` if the byte sequences are equal, a negative value if the byte sequence is less than the second, and a positive value if the first byte sequence is greater than the second. |
+
+Throws:
+
+`InvalidArgument(String)`
+
+* When either region is out of bounds
+
+Examples:
+
+```grain
+Bytes.compare(3, b"abc", b"abd") < 0
+```
+
+```grain
+Bytes.compare(1, b"\\xff", b"\\x00") > 0
+```
+
 ### Bytes.**copy**
 
 <details disabled>

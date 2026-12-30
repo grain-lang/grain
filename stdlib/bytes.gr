@@ -145,6 +145,58 @@ provide let length = (bytes: Bytes) => {
 }
 
 /**
+ * Compares `size` bytes from two byte sequences, treating
+ * each byte as an unsigned integer.
+ *
+ * @param size: The number of bytes to compare
+ * @param start1: The starting index in the first byte sequence
+ * @param start2: The starting index in the second byte sequence
+ * @param first: The first byte sequence
+ * @param second: The second byte sequence
+ * @returns `0` if the byte sequences are equal, a negative value if the byte sequence is less than the second, and a positive value if the first byte sequence is greater than the second.
+ *
+ * @throws InvalidArgument(String): When either region is out of bounds
+ *
+ * @example Bytes.compare(3, b"abc", b"abd") < 0
+ * @example Bytes.compare(1, b"\\xff", b"\\x00") > 0
+ *
+ * @since v0.8.0
+ */
+@unsafe
+provide let compare = (size, start1=0, start2=0, first, second) => {
+  use WasmI32.{ (+), (!=), (<), (>) }
+  let firstArray = DS.Bytes.fromGrain(first)
+  let secondArray = DS.Bytes.fromGrain(second)
+  let firstSize = DS.Bytes.getSize(firstArray)
+  let secondSize = DS.Bytes.getSize(secondArray)
+  let size = coerceNumberToWasmI32(size)
+  let start1 = coerceNumberToWasmI32(start1)
+  let start2 = coerceNumberToWasmI32(start2)
+  if (
+    size < 0n
+    || start1 < 0n
+    || start2 < 0n
+    || start1 + size > firstSize
+    || start2 + size > secondSize
+  ) {
+    throw Exception.InvalidArgument(
+      "The given index and length do not specify a valid range of bytes",
+    )
+  }
+  let byteComparison = WasmArrayRef.compareI8(
+    DS.Bytes.getData(firstArray),
+    start1,
+    DS.Bytes.getData(secondArray),
+    start2,
+    size
+  )
+  if (byteComparison != 0n) {
+    return DS.wasmI32ToNumber(byteComparison)
+  }
+  return 0
+}
+
+/**
  * Creates a new byte sequence that contains the same bytes as the input byte sequence.
  *
  * @param bytes: The byte sequence to copy

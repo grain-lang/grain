@@ -11,6 +11,17 @@ assert Bytes.empty == Bytes.empty
 // Bytes.length
 assert Bytes.length(Bytes.empty) == 0
 
+// Bytes.compare
+assert Bytes.compare(0, Bytes.empty, Bytes.empty) == 0
+assert Bytes.compare(1, b"a", b"a") == 0
+assert Bytes.compare(3, b"abc", b"abd") < 0
+assert Bytes.compare(3, b"abd", b"abc") > 0
+assert Bytes.compare(2, b"ab", b"abc") == 0
+assert Bytes.compare(1, b"\xff", b"\x00") > 0
+assert Bytes.compare(1, b"\x80", b"\x7f") > 0
+assert Bytes.compare(2, start1=1, start2=2, b"xabc", b"yzab") == 0
+assert Bytes.compare(2, start1=1, start2=0, b"xabz", b"aa") > 0
+
 // Bytes.make
 let bytes = Bytes.make(64)
 assert Bytes.length(bytes) == 64
