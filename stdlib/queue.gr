@@ -50,10 +50,10 @@ provide let make = (size=16) => {
 }
 
 /**
- * Checks if the given queue contains no items.
+ * Determines if the queue contains no elements.
  *
- * @param queue: The queue to check
- * @returns `true` if the queue has no items or `false` otherwise
+ * @param queue: The queue to inspect
+ * @returns `true` if the queue is empty and `false` otherwise
  *
  * @example Queue.isEmpty(Queue.make()) == true
  * @example Queue.isEmpty(Queue.fromList([1, 2])) == false
@@ -400,10 +400,10 @@ provide module Immutable {
   }
 
   /**
-   * Checks if the given queue contains no values.
+   * Determines if the queue contains no elements.
    *
-   * @param queue: The queue to check
-   * @returns `true` if the given queue is empty or `false` otherwise
+   * @param queue: The queue to inspect
+   * @returns `true` if the queue is empty and `false` otherwise
    *
    * @example Queue.Immutable.isEmpty(Queue.Immutable.empty) == true
    *

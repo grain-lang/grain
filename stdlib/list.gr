@@ -506,12 +506,12 @@ provide let rec flatten = list => {
 }
 
 /**
- * Inserts a new value into a list at the specified index.
+ * Produces a new list with the value inserted at the given index.
  *
  * @param index: The index to insert the value at
  * @param value: The value to insert
- * @param list: The list to update
- * @returns The new list
+ * @param list: The list to insert the value into
+ * @returns A new list with the value inserted at the given index
  *
  * @throws Failure(String): When `index` is negative
  * @throws Failure(String): When `index` is greater than the size of the list
@@ -726,7 +726,7 @@ provide let zipWith = (fn, list1, list2) => {
  * Produces two lists by splitting apart a list of tuples.
  *
  * @param list: The list of tuples to split
- * @returns A list containing all elements from the first tuple element, and a list containing all elements from the second tuple element
+ * @returns `(a, b)` where `a` is a list containing the first tuple elements, and `b` is a list containing the second tuple elements
  *
  * @since v0.5.3
  */
@@ -783,10 +783,10 @@ provide let rec dropWhile = (fn, list) => {
 }
 
 /**
- * Produces a new list with at most the specified amount of elements from
+ * Produces a new list with at most the given number of elements from
  * the beginning of the input list.
  *
- * @param count: The amount of elements to keep
+ * @param count: The number of elements to keep
  * @param list: The input list
  * @returns The new list containing the taken elements
  *

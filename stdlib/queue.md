@@ -90,19 +90,19 @@ No other changes yet.
 isEmpty: (queue: Queue<a>) => Bool
 ```
 
-Checks if the given queue contains no items.
+Determines if the queue contains no elements.
 
 Parameters:
 
-| param   | type       | description        |
-| ------- | ---------- | ------------------ |
-| `queue` | `Queue<a>` | The queue to check |
+| param   | type       | description          |
+| ------- | ---------- | -------------------- |
+| `queue` | `Queue<a>` | The queue to inspect |
 
 Returns:
 
-| type   | description                                           |
-| ------ | ----------------------------------------------------- |
-| `Bool` | `true` if the queue has no items or `false` otherwise |
+| type   | description                                        |
+| ------ | -------------------------------------------------- |
+| `Bool` | `true` if the queue is empty and `false` otherwise |
 
 Examples:
 
@@ -583,19 +583,19 @@ assert Queue.Immutable.isEmpty(queue)
 isEmpty: (queue: ImmutableQueue<a>) => Bool
 ```
 
-Checks if the given queue contains no values.
+Determines if the queue contains no elements.
 
 Parameters:
 
-| param   | type                | description        |
-| ------- | ------------------- | ------------------ |
-| `queue` | `ImmutableQueue<a>` | The queue to check |
+| param   | type                | description          |
+| ------- | ------------------- | -------------------- |
+| `queue` | `ImmutableQueue<a>` | The queue to inspect |
 
 Returns:
 
-| type   | description                                             |
-| ------ | ------------------------------------------------------- |
-| `Bool` | `true` if the given queue is empty or `false` otherwise |
+| type   | description                                        |
+| ------ | -------------------------------------------------- |
+| `Bool` | `true` if the queue is empty and `false` otherwise |
 
 Examples:
 

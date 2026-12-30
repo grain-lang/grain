@@ -68,14 +68,13 @@ let rec siftUp = (i, pq) => {
 }
 
 /**
- * Creates a new priority queue with a given internal storage size and a
- * comparator function, which is used to determine priority of elements. The
- * comparator function takes two elements and must return 0 if both share
- * priority, a negative number if the first has greater priority, and a
- * positive number if the first has less priority.
- *
+ * Creates a new priority queue of a given size.
  * Generally, you won't need to care about the storage size of your priority
  * queue and can use the default size.
+ *
+ * Ordering is calculated using a comparator function which takes two priority
+ * queue elements and must return 0 if both are equal, a positive number if the
+ * first is greater, and a negative number if the first is smaller.
  *
  * @param compare: The comparator function used to indicate priority order
  * @param size: The initial storage size of the priority queue
@@ -184,7 +183,7 @@ provide let pop = pq => {
  * queue in priority order.
  *
  * @param pq: The priority queue to drain
- * @returns A list of all elements in the priority queue in priority order
+ * @returns The elements in the priority queue in priority order.
  *
  * @since v0.5.3
  */
@@ -199,11 +198,11 @@ provide let drain = pq => {
 }
 
 /**
- * Constructs a new priority queue initialized with the elements in the array
- * using a custom comparator function, which is used to determine priority of
- * elements. The comparator function takes two elements and must return 0 if
- * both share priority, a negative number if the first has greater priority,
- * and a positive number if the first has less priority.
+ * Constructs a new priority queue initialized with the elements in the array.
+ *
+ * Ordering is calculated using a comparator function which takes two priority
+ * queue elements and must return 0 if both are equal, a positive number if the
+ * first is greater, and a negative number if the first is smaller.
  *
  * @param array: An array of values used to initialize the priority queue
  * @param compare: A comparator function used to assign priority to elements
@@ -223,11 +222,11 @@ provide let fromArray = (array, compare=compare) => {
 }
 
 /**
- * Constructs a new priority queue initialized with the elements in the list
- * using a custom comparator function, which is used to determine priority of
- * elements. The comparator function takes two elements and must return 0 if
- * both share priority, a negative number if the first has greater priority,
- * and a positive number if the first has less priority.
+ * Constructs a new priority queue initialized with the elements in the list.
+ *
+ * Ordering is calculated using a comparator function which takes two priority
+ * queue elements and must return 0 if both are equal, a positive number if the
+ * first is greater, and a negative number if the first is smaller.
  *
  * @param list: A list of values used to initialize the priority queue
  * @param compare: A comparator function used to assign priority to elements
@@ -287,10 +286,11 @@ provide module Immutable {
   }
 
   /**
-   * Creates a new priority queue with a comparator function, which is used to
-   * determine priority of elements. The comparator function takes two elements
-   * and must return 0 if both share priority, a negative number if the first
-   * has greater priority, and a positive number if the first has less priority.
+   * Creates a new empty priority queue.
+   *
+   * Ordering is calculated using a comparator function which takes two priority
+   * queue elements and must return 0 if both are equal, a positive number if the
+   * first is greater, and a negative number if the first is smaller.
    *
    * @param compare: The comparator function used to indicate priority order
    * @returns An empty priority queue
@@ -567,7 +567,7 @@ provide module Immutable {
    * Produces a list of all elements in the priority queue in priority order.
    *
    * @param pq: The priority queue to drain
-   * @returns A list of all elements in the priority queue in priority order
+   * @returns The elements in the priority queue in priority order.
    *
    * @since v0.6.0
    * @history v0.5.3: Originally in `"immutablepriorityqueue"` module
@@ -583,11 +583,11 @@ provide module Immutable {
   }
 
   /**
-   * Constructs a new priority queue initialized with the elements in the list
-   * using a custom comparator function, which is used to determine priority of
-   * elements. The comparator function takes two elements and must return 0 if
-   * both share priority, a negative number if the first has greater priority,
-   * and a positive number if the first has less priority.
+   * Constructs a new priority queue initialized with the elements in the list.
+   *
+   * Ordering is calculated using a comparator function which takes two priority
+   * queue elements and must return 0 if both are equal, a positive number if the
+   * first is greater, and a negative number if the first is smaller.
    *
    * @param list: A list of values used to initialize the priority queue
    * @param compare: A comparator function used to assign priority to elements
@@ -601,11 +601,11 @@ provide module Immutable {
   }
 
   /**
-   * Constructs a new priority queue initialized with the elements in the array
-   * using a custom comparator function, which is used to determine priority of
-   * elements. The comparator function takes two elements and must return 0 if
-   * both share priority, a negative number if the first has greater priority,
-   * and a positive number if the first has less priority.
+   * Constructs a new priority queue initialized with the elements in the array.
+   *
+   * Ordering is calculated using a comparator function which takes two priority
+   * queue elements and must return 0 if both are equal, a positive number if the
+   * first is greater, and a negative number if the first is smaller.
    *
    * @param array: An array of values used to initialize the priority queue
    * @param compare: A comparator function used to assign priority to elements

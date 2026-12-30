@@ -49,14 +49,13 @@ Functions and constants included in the PriorityQueue module.
 make: (?compare: ((a, a) => Number), ?size: Number) => PriorityQueue<a>
 ```
 
-Creates a new priority queue with a given internal storage size and a
-comparator function, which is used to determine priority of elements. The
-comparator function takes two elements and must return 0 if both share
-priority, a negative number if the first has greater priority, and a
-positive number if the first has less priority.
-
+Creates a new priority queue of a given size.
 Generally, you won't need to care about the storage size of your priority
 queue and can use the default size.
+
+Ordering is calculated using a comparator function which takes two priority
+queue elements and must return 0 if both are equal, a positive number if the
+first is greater, and a negative number if the first is smaller.
 
 Parameters:
 
@@ -228,9 +227,9 @@ Parameters:
 
 Returns:
 
-| type      | description                                                    |
-| --------- | -------------------------------------------------------------- |
-| `List<a>` | A list of all elements in the priority queue in priority order |
+| type      | description                                           |
+| --------- | ----------------------------------------------------- |
+| `List<a>` | The elements in the priority queue in priority order. |
 
 ### PriorityQueue.**fromArray**
 
@@ -251,11 +250,11 @@ fromArray:
   (array: Array<a>, ?compare: ((a, a) => Number)) => PriorityQueue<a>
 ```
 
-Constructs a new priority queue initialized with the elements in the array
-using a custom comparator function, which is used to determine priority of
-elements. The comparator function takes two elements and must return 0 if
-both share priority, a negative number if the first has greater priority,
-and a positive number if the first has less priority.
+Constructs a new priority queue initialized with the elements in the array.
+
+Ordering is calculated using a comparator function which takes two priority
+queue elements and must return 0 if both are equal, a positive number if the
+first is greater, and a negative number if the first is smaller.
 
 Parameters:
 
@@ -288,11 +287,11 @@ Returns:
 fromList: (list: List<a>, ?compare: ((a, a) => Number)) => PriorityQueue<a>
 ```
 
-Constructs a new priority queue initialized with the elements in the list
-using a custom comparator function, which is used to determine priority of
-elements. The comparator function takes two elements and must return 0 if
-both share priority, a negative number if the first has greater priority,
-and a positive number if the first has less priority.
+Constructs a new priority queue initialized with the elements in the list.
+
+Ordering is calculated using a comparator function which takes two priority
+queue elements and must return 0 if both are equal, a positive number if the
+first is greater, and a negative number if the first is smaller.
 
 Parameters:
 
@@ -377,10 +376,11 @@ An empty priority queue with the default `compare` comparator.
 make: (?compare: ((a, a) => Number)) => PriorityQueue<a>
 ```
 
-Creates a new priority queue with a comparator function, which is used to
-determine priority of elements. The comparator function takes two elements
-and must return 0 if both share priority, a negative number if the first
-has greater priority, and a positive number if the first has less priority.
+Creates a new empty priority queue.
+
+Ordering is calculated using a comparator function which takes two priority
+queue elements and must return 0 if both are equal, a positive number if the
+first is greater, and a negative number if the first is smaller.
 
 Parameters:
 
@@ -596,9 +596,9 @@ Parameters:
 
 Returns:
 
-| type      | description                                                    |
-| --------- | -------------------------------------------------------------- |
-| `List<a>` | A list of all elements in the priority queue in priority order |
+| type      | description                                           |
+| --------- | ----------------------------------------------------- |
+| `List<a>` | The elements in the priority queue in priority order. |
 
 #### PriorityQueue.Immutable.**fromList**
 
@@ -618,11 +618,11 @@ Returns:
 fromList: (list: List<a>, ?compare: ((a, a) => Number)) => PriorityQueue<a>
 ```
 
-Constructs a new priority queue initialized with the elements in the list
-using a custom comparator function, which is used to determine priority of
-elements. The comparator function takes two elements and must return 0 if
-both share priority, a negative number if the first has greater priority,
-and a positive number if the first has less priority.
+Constructs a new priority queue initialized with the elements in the list.
+
+Ordering is calculated using a comparator function which takes two priority
+queue elements and must return 0 if both are equal, a positive number if the
+first is greater, and a negative number if the first is smaller.
 
 Parameters:
 
@@ -656,11 +656,11 @@ fromArray:
   (array: Array<a>, ?compare: ((a, a) => Number)) => PriorityQueue<a>
 ```
 
-Constructs a new priority queue initialized with the elements in the array
-using a custom comparator function, which is used to determine priority of
-elements. The comparator function takes two elements and must return 0 if
-both share priority, a negative number if the first has greater priority,
-and a positive number if the first has less priority.
+Constructs a new priority queue initialized with the elements in the array.
+
+Ordering is calculated using a comparator function which takes two priority
+queue elements and must return 0 if both are equal, a positive number if the
+first is greater, and a negative number if the first is smaller.
 
 Parameters:
 

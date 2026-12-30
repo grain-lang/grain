@@ -777,21 +777,21 @@ List.flatten([[1, 2], [3, 4]]) // [1, 2, 3, 4]
 insert: (index: Number, value: a, list: List<a>) => List<a>
 ```
 
-Inserts a new value into a list at the specified index.
+Produces a new list with the value inserted at the given index.
 
 Parameters:
 
-| param   | type      | description                      |
-| ------- | --------- | -------------------------------- |
-| `index` | `Number`  | The index to insert the value at |
-| `value` | `a`       | The value to insert              |
-| `list`  | `List<a>` | The list to update               |
+| param   | type      | description                       |
+| ------- | --------- | --------------------------------- |
+| `index` | `Number`  | The index to insert the value at  |
+| `value` | `a`       | The value to insert               |
+| `list`  | `List<a>` | The list to insert the value into |
 
 Returns:
 
-| type      | description  |
-| --------- | ------------ |
-| `List<a>` | The new list |
+| type      | description                                           |
+| --------- | ----------------------------------------------------- |
+| `List<a>` | A new list with the value inserted at the given index |
 
 Throws:
 
@@ -1065,9 +1065,9 @@ Parameters:
 
 Returns:
 
-| type                 | description                                                                                                                   |
-| -------------------- | ----------------------------------------------------------------------------------------------------------------------------- |
-| `(List<a>, List<b>)` | A list containing all elements from the first tuple element, and a list containing all elements from the second tuple element |
+| type                 | description                                                                                                              |
+| -------------------- | ------------------------------------------------------------------------------------------------------------------------ |
+| `(List<a>, List<b>)` | `(a, b)` where `a` is a list containing the first tuple elements, and `b` is a list containing the second tuple elements |
 
 ### List.**drop**
 
@@ -1141,14 +1141,14 @@ No other changes yet.
 take: (count: Number, list: List<a>) => List<a>
 ```
 
-Produces a new list with at most the specified amount of elements from
+Produces a new list with at most the given number of elements from
 the beginning of the input list.
 
 Parameters:
 
 | param   | type      | description                    |
 | ------- | --------- | ------------------------------ |
-| `count` | `Number`  | The amount of elements to keep |
+| `count` | `Number`  | The number of elements to keep |
 | `list`  | `List<a>` | The input list                 |
 
 Returns:

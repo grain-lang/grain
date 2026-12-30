@@ -1325,6 +1325,9 @@ Produces a new array filled with tuples of elements from both given arrays.
 The first tuple will contain the first item of each array, the second tuple
 will contain the second item of each array, and so on.
 
+Calling this function with arrays of different sizes will cause the returned
+array to have the length of the smaller array.
+
 Parameters:
 
 | param    | type       | description                                              |
