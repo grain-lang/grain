@@ -1,0 +1,11 @@
+module ReProvides
+
+from "./provides.input.gr" include Test
+
+/**
+ * Re-provide the documented module through a second module.
+ *
+ * @example <module>.Test.Documented.answer
+ * @example \\<module>.Test.Documented.answer
+ */
+provide { module Test }

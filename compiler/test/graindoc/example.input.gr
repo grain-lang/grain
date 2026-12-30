@@ -4,6 +4,8 @@ module ExampleDoc
  * SingleLineExample
  *
  * @example singleLineExample(1, [1, 2, 3])
+ * @example <module>.singleLineExample(1, [1, 2, 3])
+ * @example \<module>.singleLineExample(1, [1, 2, 3]) // escaped module placeholder
  */
 provide let singleLineExample = (index, array) => 1
 
@@ -15,7 +17,6 @@ provide let singleLineExample = (index, array) => 1
  * print(x) // 1
  */
 provide let multiLineExample = (index, array) => 1
-
 
 /**
  * SingleLineExample
@@ -43,7 +44,6 @@ provide let multipleSingleLineExamples = (index, array) => 1
  */
 provide let multipleMultiLineExample = (index, array) => 1
 
-
 /**
  * MultiLineExample
  *
@@ -64,3 +64,30 @@ provide let multipleMultiLineExample = (index, array) => 1
  * @example print(singleLineExample(1, [1, 2, 3]))
  */
 provide let mixedLineExample = (index, array) => 1
+
+// <module> placeholder
+/**
+ * Submodule Testing, in description <module> placeholder (doesn't apply).
+ *
+ * @example <module>.test
+ * @example \<module>.test // escaped module placeholder
+ */
+provide module SubmoduleTesting {
+  /**
+   * In description <module> placeholder (doesn't apply).
+   *
+   * @example <module>.test
+   * @example \<module>.test // escaped module placeholder
+   */
+  provide let test = 1
+
+  /**
+   * In description <module> placeholder (doesn't apply).
+   *
+   * @example <module>.Test
+   * @example \<module>.Test // escaped module placeholder
+   */
+  provide record Test {
+    test: Int32,
+  }
+}
