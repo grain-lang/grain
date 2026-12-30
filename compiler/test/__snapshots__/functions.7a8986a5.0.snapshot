@@ -1,7 +1,7 @@
 functions › app_1
 ((mash_code
   ((functions
-    (((id ((stamp 1114) (name lam_lambda))) (name ())
+    (((id ((stamp 1117) (name lam_lambda))) (name ())
       (args (GrainValue GrainValue)) (return_type (GrainValue)) (closure ())
       (body
        (((instr_desc
@@ -22,7 +22,7 @@ functions › app_1
              ((immediate_desc (MImmConst MConstVoid))
               (immediate_analyses ((last_usage Unknown))))))))))))
      ((instr_desc
-       (MReturnCallKnown (func lam_lambda_1114)
+       (MReturnCallKnown (func lam_lambda_1117)
         (closure
          ((immediate_desc (MImmBinding (MLocalBind 0 GrainValue)))
           (immediate_analyses ((last_usage Unknown)))))

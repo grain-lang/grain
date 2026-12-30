@@ -1,14 +1,14 @@
 basic functionality › func_shadow
 ((mash_code
   ((functions
-    (((id ((stamp 1113) (name foo))) (name (foo)) (args (GrainValue))
+    (((id ((stamp 1116) (name foo))) (name (foo)) (args (GrainValue))
       (return_type (GrainValue)) (closure ())
       (body (((instr_desc (MAllocate (MString bar))))))
       (stack_size
        ((stack_size_ref 0) (stack_size_i32 0) (stack_size_i64 0)
         (stack_size_f32 0) (stack_size_f64 0) (stack_size_v128 0)))
       (attrs ()))
-     ((id ((stamp 1115) (name foo))) (name (foo)) (args (GrainValue))
+     ((id ((stamp 1118) (name foo))) (name (foo)) (args (GrainValue))
       (return_type (GrainValue)) (closure ())
       (body (((instr_desc (MAllocate (MString baz))))))
       (stack_size
@@ -16,20 +16,21 @@ basic functionality › func_shadow
         (stack_size_f32 0) (stack_size_f64 0) (stack_size_v128 0)))
       (attrs ()))))
    (imports
-    (((mimp_id ((stamp 1118) (name print))) (mimp_mod @std/pervasives.gr)
-      (mimp_name print)
+    (((mimp_id ((stamp 1121) (name printString)))
+      (mimp_mod @std/pervasives.gr) (mimp_name printString)
       (mimp_type
        (MFuncImport (GrainValue (WasmValue WasmRef) (WasmValue WasmRef))
         (GrainValue)))
       (mimp_kind MImportGrain) (mimp_setup MSetupNone) (mimp_used true))
-     ((mimp_id ((stamp 1118) (name print))) (mimp_mod @std/pervasives.gr)
-      (mimp_name print) (mimp_type (MGlobalImport GrainValue true))
-      (mimp_kind MImportGrain) (mimp_setup MCallGetter) (mimp_used true))))
+     ((mimp_id ((stamp 1121) (name printString)))
+      (mimp_mod @std/pervasives.gr) (mimp_name printString)
+      (mimp_type (MGlobalImport GrainValue true)) (mimp_kind MImportGrain)
+      (mimp_setup MCallGetter) (mimp_used true))))
    (exports ())
    (main_body
     (((instr_desc
        (MStore
-        (((MGlobalBind foo_1113 GrainValue)
+        (((MGlobalBind foo_1116 GrainValue)
           ((instr_desc
             (MImmediate
              ((immediate_desc (MImmConst MConstVoid))
@@ -51,19 +52,19 @@ basic functionality › func_shadow
        (MStore
         (((MLocalBind 1 GrainValue)
           ((instr_desc
-            (MCallKnown (func foo_1113)
+            (MCallKnown (func foo_1116)
              (closure
               ((immediate_desc
-                (MImmBinding (MGlobalBind foo_1113 GrainValue)))
+                (MImmBinding (MGlobalBind foo_1116 GrainValue)))
                (immediate_analyses ((last_usage Unknown)))))
              (func_type (() (GrainValue))) (args ())))))))))
      ((instr_desc
        (MDrop
         ((instr_desc
-          (MCallKnown (func print_1118)
+          (MCallKnown (func printString_1121)
            (closure
             ((immediate_desc
-              (MImmBinding (MGlobalBind print_1118 GrainValue)))
+              (MImmBinding (MGlobalBind printString_1121 GrainValue)))
              (immediate_analyses ((last_usage Unknown)))))
            (func_type ((GrainValue GrainValue) (GrainValue)))
            (args
@@ -73,7 +74,7 @@ basic functionality › func_shadow
               (immediate_analyses ((last_usage Unknown))))))))))))
      ((instr_desc
        (MStore
-        (((MGlobalBind foo_1115 GrainValue)
+        (((MGlobalBind foo_1118 GrainValue)
           ((instr_desc
             (MImmediate
              ((immediate_desc (MImmConst MConstVoid))
@@ -95,16 +96,17 @@ basic functionality › func_shadow
        (MStore
         (((MLocalBind 3 GrainValue)
           ((instr_desc
-            (MCallKnown (func foo_1115)
+            (MCallKnown (func foo_1118)
              (closure
               ((immediate_desc
-                (MImmBinding (MGlobalBind foo_1115 GrainValue)))
+                (MImmBinding (MGlobalBind foo_1118 GrainValue)))
                (immediate_analyses ((last_usage Unknown)))))
              (func_type (() (GrainValue))) (args ())))))))))
      ((instr_desc
-       (MReturnCallKnown (func print_1118)
+       (MReturnCallKnown (func printString_1121)
         (closure
-         ((immediate_desc (MImmBinding (MGlobalBind print_1118 GrainValue)))
+         ((immediate_desc
+           (MImmBinding (MGlobalBind printString_1121 GrainValue)))
           (immediate_analyses ((last_usage Unknown)))))
         (func_type ((GrainValue GrainValue) (GrainValue)))
         (args
@@ -116,9 +118,9 @@ basic functionality › func_shadow
     ((stack_size_ref 4) (stack_size_i32 0) (stack_size_i64 0)
      (stack_size_f32 0) (stack_size_f64 0) (stack_size_v128 0)))
    (globals
-    (((id ((stamp 1115) (name foo))) (mutable_ true)
+    (((id ((stamp 1118) (name foo))) (mutable_ true)
       (allocation_type GrainValue) (initial_value ()))
-     ((id ((stamp 1113) (name foo))) (mutable_ true)
+     ((id ((stamp 1116) (name foo))) (mutable_ true)
       (allocation_type GrainValue) (initial_value ()))))
    (compilation_mode Normal) (type_metadata <opaque>)))
  (signature <opaque>))

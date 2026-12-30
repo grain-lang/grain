@@ -2,7 +2,7 @@ includes › include_muliple_modules
 ((mash_code
   ((functions ())
    (imports
-    (((mimp_id ((stamp 1136) (name x))) (mimp_mod test-libs/provideAll.gr)
+    (((mimp_id ((stamp 1139) (name x))) (mimp_mod test-libs/provideAll.gr)
       (mimp_name x) (mimp_type (MGlobalImport GrainValue true))
       (mimp_kind MImportGrain) (mimp_setup MCallGetter) (mimp_used true))))
    (exports ())
@@ -15,7 +15,7 @@ includes › include_muliple_modules
              (MADT
               ((immediate_desc (MImmConst (MConstSimpleNumber 72322404)))
                (immediate_analyses ((last_usage Unknown))))
-              ((immediate_desc (MImmConst (MConstSimpleNumber 1121)))
+              ((immediate_desc (MImmConst (MConstSimpleNumber 1124)))
                (immediate_analyses ((last_usage Unknown))))
               ((immediate_desc (MImmConst (MConstSimpleNumber 0)))
                (immediate_analyses ((last_usage Unknown))))
@@ -25,11 +25,11 @@ includes › include_muliple_modules
         (MADT
          ((immediate_desc (MImmConst (MConstSimpleNumber 72322404)))
           (immediate_analyses ((last_usage Unknown))))
-         ((immediate_desc (MImmConst (MConstSimpleNumber 1121)))
+         ((immediate_desc (MImmConst (MConstSimpleNumber 1124)))
           (immediate_analyses ((last_usage Unknown))))
          ((immediate_desc (MImmConst (MConstSimpleNumber 1)))
           (immediate_analyses ((last_usage Unknown))))
-         (((immediate_desc (MImmBinding (MGlobalBind x_1136 GrainValue)))
+         (((immediate_desc (MImmBinding (MGlobalBind x_1139 GrainValue)))
            (immediate_analyses ((last_usage Unknown))))
           ((immediate_desc (MImmBinding (MLocalBind 0 GrainValue)))
            (immediate_analyses ((last_usage Unknown)))))))))))

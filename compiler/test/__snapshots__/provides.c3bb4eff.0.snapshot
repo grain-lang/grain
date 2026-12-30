@@ -2,24 +2,24 @@ provides › provide8
 ((mash_code
   ((functions ())
    (imports
-    (((mimp_id ((stamp 1125) (name y))) (mimp_mod test-libs/provideAll.gr)
+    (((mimp_id ((stamp 1128) (name y))) (mimp_mod test-libs/provideAll.gr)
       (mimp_name y)
       (mimp_type
        (MFuncImport (GrainValue (WasmValue WasmRef)) ((WasmValue WasmRef))))
       (mimp_kind MImportGrain) (mimp_setup MSetupNone) (mimp_used true))
-     ((mimp_id ((stamp 1125) (name y))) (mimp_mod test-libs/provideAll.gr)
+     ((mimp_id ((stamp 1128) (name y))) (mimp_mod test-libs/provideAll.gr)
       (mimp_name y) (mimp_type (MGlobalImport GrainValue true))
       (mimp_kind MImportGrain) (mimp_setup MCallGetter) (mimp_used true))
-     ((mimp_id ((stamp 1123) (name x))) (mimp_mod test-libs/provideAll.gr)
+     ((mimp_id ((stamp 1126) (name x))) (mimp_mod test-libs/provideAll.gr)
       (mimp_name x) (mimp_type (MGlobalImport GrainValue true))
       (mimp_kind MImportGrain) (mimp_setup MCallGetter) (mimp_used true))
-     ((mimp_id ((stamp 1122) (name +))) (mimp_mod @std/pervasives.gr)
+     ((mimp_id ((stamp 1125) (name +))) (mimp_mod @std/pervasives.gr)
       (mimp_name +)
       (mimp_type
        (MFuncImport (GrainValue (WasmValue WasmRef) (WasmValue WasmRef))
         ((WasmValue WasmRef))))
       (mimp_kind MImportGrain) (mimp_setup MSetupNone) (mimp_used true))
-     ((mimp_id ((stamp 1122) (name +))) (mimp_mod @std/pervasives.gr)
+     ((mimp_id ((stamp 1125) (name +))) (mimp_mod @std/pervasives.gr)
       (mimp_name +) (mimp_type (MGlobalImport GrainValue true))
       (mimp_kind MImportGrain) (mimp_setup MCallGetter) (mimp_used true))))
    (exports ())
@@ -28,22 +28,22 @@ provides › provide8
        (MStore
         (((MLocalBind 0 GrainValue)
           ((instr_desc
-            (MCallKnown (func y_1125)
+            (MCallKnown (func y_1128)
              (closure
-              ((immediate_desc (MImmBinding (MGlobalBind y_1125 GrainValue)))
+              ((immediate_desc (MImmBinding (MGlobalBind y_1128 GrainValue)))
                (immediate_analyses ((last_usage Unknown)))))
              (func_type ((GrainValue) (GrainValue)))
              (args
               (((immediate_desc (MImmConst (MConstSimpleNumber 4)))
                 (immediate_analyses ((last_usage Unknown))))))))))))))
      ((instr_desc
-       (MReturnCallKnown (func +_1122)
+       (MReturnCallKnown (func +_1125)
         (closure
-         ((immediate_desc (MImmBinding (MGlobalBind +_1122 GrainValue)))
+         ((immediate_desc (MImmBinding (MGlobalBind +_1125 GrainValue)))
           (immediate_analyses ((last_usage Unknown)))))
         (func_type ((GrainValue GrainValue) (GrainValue)))
         (args
-         (((immediate_desc (MImmBinding (MGlobalBind x_1123 GrainValue)))
+         (((immediate_desc (MImmBinding (MGlobalBind x_1126 GrainValue)))
            (immediate_analyses ((last_usage Unknown))))
           ((immediate_desc (MImmBinding (MLocalBind 0 GrainValue)))
            (immediate_analyses ((last_usage Unknown)))))))))))

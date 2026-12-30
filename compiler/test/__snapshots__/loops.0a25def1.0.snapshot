@@ -2,38 +2,38 @@ loops › loop2
 ((mash_code
   ((functions ())
    (imports
-    (((mimp_id ((stamp 1128) (name >))) (mimp_mod @std/pervasives.gr)
+    (((mimp_id ((stamp 1131) (name >))) (mimp_mod @std/pervasives.gr)
       (mimp_name >)
       (mimp_type
        (MFuncImport (GrainValue (WasmValue WasmRef) (WasmValue WasmRef))
         ((WasmValue WasmRef))))
       (mimp_kind MImportGrain) (mimp_setup MSetupNone) (mimp_used true))
-     ((mimp_id ((stamp 1128) (name >))) (mimp_mod @std/pervasives.gr)
+     ((mimp_id ((stamp 1131) (name >))) (mimp_mod @std/pervasives.gr)
       (mimp_name >) (mimp_type (MGlobalImport GrainValue true))
       (mimp_kind MImportGrain) (mimp_setup MCallGetter) (mimp_used true))
-     ((mimp_id ((stamp 1125) (name +))) (mimp_mod @std/pervasives.gr)
+     ((mimp_id ((stamp 1128) (name +))) (mimp_mod @std/pervasives.gr)
       (mimp_name +)
       (mimp_type
        (MFuncImport (GrainValue (WasmValue WasmRef) (WasmValue WasmRef))
         ((WasmValue WasmRef))))
       (mimp_kind MImportGrain) (mimp_setup MSetupNone) (mimp_used true))
-     ((mimp_id ((stamp 1125) (name +))) (mimp_mod @std/pervasives.gr)
+     ((mimp_id ((stamp 1128) (name +))) (mimp_mod @std/pervasives.gr)
       (mimp_name +) (mimp_type (MGlobalImport GrainValue true))
       (mimp_kind MImportGrain) (mimp_setup MCallGetter) (mimp_used true))
-     ((mimp_id ((stamp 1120) (name -))) (mimp_mod @std/pervasives.gr)
+     ((mimp_id ((stamp 1123) (name -))) (mimp_mod @std/pervasives.gr)
       (mimp_name -)
       (mimp_type
        (MFuncImport (GrainValue (WasmValue WasmRef) (WasmValue WasmRef))
         ((WasmValue WasmRef))))
       (mimp_kind MImportGrain) (mimp_setup MSetupNone) (mimp_used true))
-     ((mimp_id ((stamp 1120) (name -))) (mimp_mod @std/pervasives.gr)
+     ((mimp_id ((stamp 1123) (name -))) (mimp_mod @std/pervasives.gr)
       (mimp_name -) (mimp_type (MGlobalImport GrainValue true))
       (mimp_kind MImportGrain) (mimp_setup MCallGetter) (mimp_used true))))
    (exports ())
    (main_body
     (((instr_desc
        (MStore
-        (((MGlobalBind b_1113 GrainValue)
+        (((MGlobalBind b_1116 GrainValue)
           ((instr_desc
             (MAllocate
              (MBox
@@ -41,7 +41,7 @@ loops › loop2
                (immediate_analyses ((last_usage Unknown)))))))))))))
      ((instr_desc
        (MStore
-        (((MGlobalBind count_1114 GrainValue)
+        (((MGlobalBind count_1117 GrainValue)
           ((instr_desc
             (MAllocate
              (MBox
@@ -58,13 +58,13 @@ loops › loop2
                     ((instr_desc
                       (MBoxOp MBoxUnbox
                        ((immediate_desc
-                         (MImmBinding (MGlobalBind b_1113 GrainValue)))
+                         (MImmBinding (MGlobalBind b_1116 GrainValue)))
                         (immediate_analyses ((last_usage Unknown))))))))))))
                ((instr_desc
-                 (MCallKnown (func >_1128)
+                 (MCallKnown (func >_1131)
                   (closure
                    ((immediate_desc
-                     (MImmBinding (MGlobalBind >_1128 GrainValue)))
+                     (MImmBinding (MGlobalBind >_1131 GrainValue)))
                     (immediate_analyses ((last_usage Unknown)))))
                   (func_type ((GrainValue GrainValue) (GrainValue)))
                   (args
@@ -79,16 +79,16 @@ loops › loop2
                    ((instr_desc
                      (MBoxOp MBoxUnbox
                       ((immediate_desc
-                        (MImmBinding (MGlobalBind b_1113 GrainValue)))
+                        (MImmBinding (MGlobalBind b_1116 GrainValue)))
                        (immediate_analyses ((last_usage Unknown))))))))))))
               ((instr_desc
                 (MStore
                  (((MLocalBind 2 GrainValue)
                    ((instr_desc
-                     (MCallKnown (func -_1120)
+                     (MCallKnown (func -_1123)
                       (closure
                        ((immediate_desc
-                         (MImmBinding (MGlobalBind -_1120 GrainValue)))
+                         (MImmBinding (MGlobalBind -_1123 GrainValue)))
                         (immediate_analyses ((last_usage Unknown)))))
                       (func_type ((GrainValue GrainValue) (GrainValue)))
                       (args
@@ -107,7 +107,7 @@ loops › loop2
                          (MImmBinding (MLocalBind 2 GrainValue)))
                         (immediate_analyses ((last_usage Unknown)))))
                       ((immediate_desc
-                        (MImmBinding (MGlobalBind b_1113 GrainValue)))
+                        (MImmBinding (MGlobalBind b_1116 GrainValue)))
                        (immediate_analyses ((last_usage Unknown))))))))))))
               ((instr_desc
                 (MStore
@@ -115,16 +115,16 @@ loops › loop2
                    ((instr_desc
                      (MBoxOp MBoxUnbox
                       ((immediate_desc
-                        (MImmBinding (MGlobalBind count_1114 GrainValue)))
+                        (MImmBinding (MGlobalBind count_1117 GrainValue)))
                        (immediate_analyses ((last_usage Unknown))))))))))))
               ((instr_desc
                 (MStore
                  (((MLocalBind 5 GrainValue)
                    ((instr_desc
-                     (MCallKnown (func +_1125)
+                     (MCallKnown (func +_1128)
                       (closure
                        ((immediate_desc
-                         (MImmBinding (MGlobalBind +_1125 GrainValue)))
+                         (MImmBinding (MGlobalBind +_1128 GrainValue)))
                         (immediate_analyses ((last_usage Unknown)))))
                       (func_type ((GrainValue GrainValue) (GrainValue)))
                       (args
@@ -139,19 +139,19 @@ loops › loop2
                   ((immediate_desc (MImmBinding (MLocalBind 5 GrainValue)))
                    (immediate_analyses ((last_usage Unknown)))))
                  ((immediate_desc
-                   (MImmBinding (MGlobalBind count_1114 GrainValue)))
+                   (MImmBinding (MGlobalBind count_1117 GrainValue)))
                   (immediate_analyses ((last_usage Unknown))))))))))))))))
      ((instr_desc
        (MBoxOp MBoxUnbox
-        ((immediate_desc (MImmBinding (MGlobalBind count_1114 GrainValue)))
+        ((immediate_desc (MImmBinding (MGlobalBind count_1117 GrainValue)))
          (immediate_analyses ((last_usage Unknown)))))))))
    (main_body_stack_size
     ((stack_size_ref 7) (stack_size_i32 0) (stack_size_i64 0)
      (stack_size_f32 0) (stack_size_f64 0) (stack_size_v128 0)))
    (globals
-    (((id ((stamp 1114) (name count))) (mutable_ true)
+    (((id ((stamp 1117) (name count))) (mutable_ true)
       (allocation_type GrainValue) (initial_value ()))
-     ((id ((stamp 1113) (name b))) (mutable_ true)
+     ((id ((stamp 1116) (name b))) (mutable_ true)
       (allocation_type GrainValue) (initial_value ()))))
    (compilation_mode Normal) (type_metadata <opaque>)))
  (signature <opaque>))

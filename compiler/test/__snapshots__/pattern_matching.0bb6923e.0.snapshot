@@ -2,13 +2,13 @@ pattern matching › adt_match_4
 ((mash_code
   ((functions ())
    (imports
-    (((mimp_id ((stamp 1143) (name +))) (mimp_mod @std/pervasives.gr)
+    (((mimp_id ((stamp 1146) (name +))) (mimp_mod @std/pervasives.gr)
       (mimp_name +)
       (mimp_type
        (MFuncImport (GrainValue (WasmValue WasmRef) (WasmValue WasmRef))
         ((WasmValue WasmRef))))
       (mimp_kind MImportGrain) (mimp_setup MSetupNone) (mimp_used true))
-     ((mimp_id ((stamp 1143) (name +))) (mimp_mod @std/pervasives.gr)
+     ((mimp_id ((stamp 1146) (name +))) (mimp_mod @std/pervasives.gr)
       (mimp_name +) (mimp_type (MGlobalImport GrainValue true))
       (mimp_kind MImportGrain) (mimp_setup MCallGetter) (mimp_used true))))
    (exports ())
@@ -278,10 +278,10 @@ pattern matching › adt_match_4
                        (MStore
                         (((MLocalBind 27 GrainValue)
                           ((instr_desc
-                            (MCallKnown (func +_1143)
+                            (MCallKnown (func +_1146)
                              (closure
                               ((immediate_desc
-                                (MImmBinding (MGlobalBind +_1143 GrainValue)))
+                                (MImmBinding (MGlobalBind +_1146 GrainValue)))
                                (immediate_analyses ((last_usage Unknown)))))
                              (func_type
                               ((GrainValue GrainValue) (GrainValue)))
@@ -293,10 +293,10 @@ pattern matching › adt_match_4
                                  (MImmBinding (MLocalBind 8 GrainValue)))
                                 (immediate_analyses ((last_usage Unknown))))))))))))))
                      ((instr_desc
-                       (MReturnCallKnown (func +_1143)
+                       (MReturnCallKnown (func +_1146)
                         (closure
                          ((immediate_desc
-                           (MImmBinding (MGlobalBind +_1143 GrainValue)))
+                           (MImmBinding (MGlobalBind +_1146 GrainValue)))
                           (immediate_analyses ((last_usage Unknown)))))
                         (func_type ((GrainValue GrainValue) (GrainValue)))
                         (args
@@ -345,10 +345,10 @@ pattern matching › adt_match_4
                                 (MImmBinding (MLocalBind 18 GrainValue)))
                                (immediate_analyses ((last_usage Unknown)))))))))))))
                      ((instr_desc
-                       (MReturnCallKnown (func +_1143)
+                       (MReturnCallKnown (func +_1146)
                         (closure
                          ((immediate_desc
-                           (MImmBinding (MGlobalBind +_1143 GrainValue)))
+                           (MImmBinding (MGlobalBind +_1146 GrainValue)))
                           (immediate_analyses ((last_usage Unknown)))))
                         (func_type ((GrainValue GrainValue) (GrainValue)))
                         (args

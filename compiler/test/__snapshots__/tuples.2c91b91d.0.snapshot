@@ -16,21 +16,21 @@ tuples › tup1_destruct_trailing
                 (immediate_analyses ((last_usage Unknown))))))))))))))
      ((instr_desc
        (MStore
-        (((MGlobalBind a_1113 GrainValue)
+        (((MGlobalBind a_1116 GrainValue)
           ((instr_desc
             (MImmediate
              ((immediate_desc (MImmConst MConstVoid))
               (immediate_analyses ((last_usage Unknown))))))))))))
      ((instr_desc
        (MStore
-        (((MGlobalBind b_1114 GrainValue)
+        (((MGlobalBind b_1117 GrainValue)
           ((instr_desc
             (MImmediate
              ((immediate_desc (MImmConst MConstVoid))
               (immediate_analyses ((last_usage Unknown))))))))))))
      ((instr_desc
        (MStore
-        (((MGlobalBind c_1115 GrainValue)
+        (((MGlobalBind c_1118 GrainValue)
           ((instr_desc
             (MImmediate
              ((immediate_desc (MImmConst MConstVoid))
@@ -59,7 +59,7 @@ tuples › tup1_destruct_trailing
      ((instr_desc
        (MDrop
         ((instr_desc
-          (MSet (MGlobalBind c_1115 GrainValue)
+          (MSet (MGlobalBind c_1118 GrainValue)
            ((instr_desc
              (MImmediate
               ((immediate_desc (MImmBinding (MLocalBind 3 GrainValue)))
@@ -67,7 +67,7 @@ tuples › tup1_destruct_trailing
      ((instr_desc
        (MDrop
         ((instr_desc
-          (MSet (MGlobalBind b_1114 GrainValue)
+          (MSet (MGlobalBind b_1117 GrainValue)
            ((instr_desc
              (MImmediate
               ((immediate_desc (MImmBinding (MLocalBind 2 GrainValue)))
@@ -75,7 +75,7 @@ tuples › tup1_destruct_trailing
      ((instr_desc
        (MDrop
         ((instr_desc
-          (MSet (MGlobalBind a_1113 GrainValue)
+          (MSet (MGlobalBind a_1116 GrainValue)
            ((instr_desc
              (MImmediate
               ((immediate_desc (MImmBinding (MLocalBind 1 GrainValue)))
@@ -88,11 +88,11 @@ tuples › tup1_destruct_trailing
     ((stack_size_ref 4) (stack_size_i32 0) (stack_size_i64 0)
      (stack_size_f32 0) (stack_size_f64 0) (stack_size_v128 0)))
    (globals
-    (((id ((stamp 1113) (name a))) (mutable_ true)
+    (((id ((stamp 1116) (name a))) (mutable_ true)
       (allocation_type GrainValue) (initial_value ()))
-     ((id ((stamp 1115) (name c))) (mutable_ true)
+     ((id ((stamp 1118) (name c))) (mutable_ true)
       (allocation_type GrainValue) (initial_value ()))
-     ((id ((stamp 1114) (name b))) (mutable_ true)
+     ((id ((stamp 1117) (name b))) (mutable_ true)
       (allocation_type GrainValue) (initial_value ()))))
    (compilation_mode Normal) (type_metadata <opaque>)))
  (signature <opaque>))

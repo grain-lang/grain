@@ -7,7 +7,7 @@ enums › adt_trailing
         (MADT
          ((immediate_desc (MImmConst (MConstSimpleNumber 496428475)))
           (immediate_analyses ((last_usage Unknown))))
-         ((immediate_desc (MImmConst (MConstSimpleNumber 1113)))
+         ((immediate_desc (MImmConst (MConstSimpleNumber 1116)))
           (immediate_analyses ((last_usage Unknown))))
          ((immediate_desc (MImmConst (MConstSimpleNumber 1)))
           (immediate_analyses ((last_usage Unknown))))

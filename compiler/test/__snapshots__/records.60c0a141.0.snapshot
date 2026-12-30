@@ -23,7 +23,7 @@ records › record_recursive_data_definition
              (MRecord
               ((immediate_desc (MImmConst (MConstSimpleNumber 305098605)))
                (immediate_analyses ((last_usage Unknown))))
-              ((immediate_desc (MImmConst (MConstSimpleNumber 1114)))
+              ((immediate_desc (MImmConst (MConstSimpleNumber 1117)))
                (immediate_analyses ((last_usage Unknown))))
               (((bar)
                 ((immediate_desc (MImmBinding (MLocalBind 0 GrainValue)))
@@ -49,7 +49,7 @@ records › record_recursive_data_definition
              (MRecord
               ((immediate_desc (MImmConst (MConstSimpleNumber 523616810)))
                (immediate_analyses ((last_usage Unknown))))
-              ((immediate_desc (MImmConst (MConstSimpleNumber 1113)))
+              ((immediate_desc (MImmConst (MConstSimpleNumber 1116)))
                (immediate_analyses ((last_usage Unknown))))
               (((foo)
                 ((immediate_desc (MImmBinding (MLocalBind 2 GrainValue)))

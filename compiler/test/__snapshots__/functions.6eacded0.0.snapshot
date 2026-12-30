@@ -1,13 +1,13 @@
 functions › func_recursive_closure
 ((mash_code
   ((functions
-    (((id ((stamp 1113) (name makeAdder))) (name (makeAdder))
+    (((id ((stamp 1116) (name makeAdder))) (name (makeAdder))
       (args (GrainValue GrainValue)) (return_type (GrainValue)) (closure ())
       (body
        (((instr_desc
           (MAllocate
            (MClosure
-            ((func_id (((stamp 1145) (name func))))
+            ((func_id (((stamp 1148) (name func))))
              (arg_types (GrainValue GrainValue)) (ret_types (GrainValue))
              (variables
               (((immediate_desc (MImmBinding (MArgBind 1 GrainValue)))
@@ -16,7 +16,7 @@ functions › func_recursive_closure
        ((stack_size_ref 0) (stack_size_i32 0) (stack_size_i64 0)
         (stack_size_f32 0) (stack_size_f64 0) (stack_size_v128 0)))
       (attrs ()))
-     ((id ((stamp 1116) (name truc))) (name (truc)) (args (GrainValue))
+     ((id ((stamp 1119) (name truc))) (name (truc)) (args (GrainValue))
       (return_type (GrainValue)) (closure ())
       (body
        (((instr_desc
@@ -27,7 +27,7 @@ functions › func_recursive_closure
                 ((immediate_desc (MImmConst MConstVoid))
                  (immediate_analyses ((last_usage Unknown))))))))))))
         ((instr_desc
-          (MReturnCallKnown (func foo_1117)
+          (MReturnCallKnown (func foo_1120)
            (closure
             ((immediate_desc (MImmBinding (MLocalBind 0 GrainValue)))
              (immediate_analyses ((last_usage Unknown)))))
@@ -39,13 +39,13 @@ functions › func_recursive_closure
        ((stack_size_ref 1) (stack_size_i32 0) (stack_size_i64 0)
         (stack_size_f32 0) (stack_size_f64 0) (stack_size_v128 0)))
       (attrs ()))
-     ((id ((stamp 1145) (name func))) (name ())
+     ((id ((stamp 1148) (name func))) (name ())
       (args (GrainValue GrainValue)) (return_type (GrainValue)) (closure (1))
       (body
        (((instr_desc
-          (MReturnCallKnown (func +_1122)
+          (MReturnCallKnown (func +_1125)
            (closure
-            ((immediate_desc (MImmBinding (MGlobalBind +_1122 GrainValue)))
+            ((immediate_desc (MImmBinding (MGlobalBind +_1125 GrainValue)))
              (immediate_analyses ((last_usage Unknown)))))
            (func_type ((GrainValue GrainValue) (GrainValue)))
            (args
@@ -57,17 +57,17 @@ functions › func_recursive_closure
        ((stack_size_ref 0) (stack_size_i32 0) (stack_size_i64 0)
         (stack_size_f32 0) (stack_size_f64 0) (stack_size_v128 0)))
       (attrs ()))
-     ((id ((stamp 1117) (name foo))) (name ()) (args (GrainValue GrainValue))
+     ((id ((stamp 1120) (name foo))) (name ()) (args (GrainValue GrainValue))
       (return_type (GrainValue)) (closure ())
       (body
        (((instr_desc
           (MStore
            (((MLocalBind 0 GrainValue)
              ((instr_desc
-               (MCallKnown (func makeAdder_1113)
+               (MCallKnown (func makeAdder_1116)
                 (closure
                  ((immediate_desc
-                   (MImmBinding (MGlobalBind makeAdder_1113 GrainValue)))
+                   (MImmBinding (MGlobalBind makeAdder_1116 GrainValue)))
                   (immediate_analyses ((last_usage Unknown)))))
                 (func_type ((GrainValue) (GrainValue)))
                 (args
@@ -79,7 +79,7 @@ functions › func_recursive_closure
              ((instr_desc
                (MAllocate
                 (MClosure
-                 ((func_id (((stamp 1120) (name bar))))
+                 ((func_id (((stamp 1123) (name bar))))
                   (arg_types (GrainValue GrainValue))
                   (ret_types (GrainValue))
                   (variables
@@ -91,10 +91,10 @@ functions › func_recursive_closure
           (MStore
            (((MLocalBind 2 GrainValue)
              ((instr_desc
-               (MCallKnown (func ==_1132)
+               (MCallKnown (func ==_1135)
                 (closure
                  ((immediate_desc
-                   (MImmBinding (MGlobalBind ==_1132 GrainValue)))
+                   (MImmBinding (MGlobalBind ==_1135 GrainValue)))
                   (immediate_analyses ((last_usage Unknown)))))
                 (func_type ((GrainValue GrainValue) (GrainValue)))
                 (args
@@ -114,10 +114,10 @@ functions › func_recursive_closure
               (MStore
                (((MLocalBind 3 GrainValue)
                  ((instr_desc
-                   (MCallKnown (func ==_1132)
+                   (MCallKnown (func ==_1135)
                     (closure
                      ((immediate_desc
-                       (MImmBinding (MGlobalBind ==_1132 GrainValue)))
+                       (MImmBinding (MGlobalBind ==_1135 GrainValue)))
                       (immediate_analyses ((last_usage Unknown)))))
                     (func_type ((GrainValue GrainValue) (GrainValue)))
                     (args
@@ -130,7 +130,7 @@ functions › func_recursive_closure
                ((immediate_desc (MImmBinding (MLocalBind 3 GrainValue)))
                 (immediate_analyses ((last_usage Unknown))))
                (((instr_desc
-                  (MReturnCallKnown (func bar_1120)
+                  (MReturnCallKnown (func bar_1123)
                    (closure
                     ((immediate_desc (MImmBinding (MLocalBind 1 GrainValue)))
                      (immediate_analyses ((last_usage Unknown)))))
@@ -142,10 +142,10 @@ functions › func_recursive_closure
                   (MStore
                    (((MLocalBind 4 GrainValue)
                      ((instr_desc
-                       (MCallKnown (func -_1137)
+                       (MCallKnown (func -_1140)
                         (closure
                          ((immediate_desc
-                           (MImmBinding (MGlobalBind -_1137 GrainValue)))
+                           (MImmBinding (MGlobalBind -_1140 GrainValue)))
                           (immediate_analyses ((last_usage Unknown)))))
                         (func_type ((GrainValue GrainValue) (GrainValue)))
                         (args
@@ -156,7 +156,7 @@ functions › func_recursive_closure
                             (MImmConst (MConstSimpleNumber 1)))
                            (immediate_analyses ((last_usage Unknown))))))))))))))
                 ((instr_desc
-                  (MReturnCallKnown (func foo_1117)
+                  (MReturnCallKnown (func foo_1120)
                    (closure
                     ((immediate_desc (MImmBinding (MArgBind 0 GrainValue)))
                      (immediate_analyses ((last_usage Unknown)))))
@@ -169,14 +169,14 @@ functions › func_recursive_closure
        ((stack_size_ref 5) (stack_size_i32 0) (stack_size_i64 0)
         (stack_size_f32 0) (stack_size_f64 0) (stack_size_v128 0)))
       (attrs ()))
-     ((id ((stamp 1120) (name bar))) (name ()) (args (GrainValue GrainValue))
+     ((id ((stamp 1123) (name bar))) (name ()) (args (GrainValue GrainValue))
       (return_type (GrainValue)) (closure (2))
       (body
        (((instr_desc
           (MStore
            (((MLocalBind 0 GrainValue)
              ((instr_desc
-               (MCallKnown (func foo_1117)
+               (MCallKnown (func foo_1120)
                 (closure
                  ((immediate_desc (MImmBinding (MClosureBind 0)))
                   (immediate_analyses ((last_usage Unknown)))))
@@ -197,9 +197,9 @@ functions › func_recursive_closure
                  (((immediate_desc (MImmConst (MConstSimpleNumber 1)))
                    (immediate_analyses ((last_usage Unknown))))))))))))))
         ((instr_desc
-          (MReturnCallKnown (func +_1122)
+          (MReturnCallKnown (func +_1125)
            (closure
-            ((immediate_desc (MImmBinding (MGlobalBind +_1122 GrainValue)))
+            ((immediate_desc (MImmBinding (MGlobalBind +_1125 GrainValue)))
              (immediate_analyses ((last_usage Unknown)))))
            (func_type ((GrainValue GrainValue) (GrainValue)))
            (args
@@ -212,66 +212,66 @@ functions › func_recursive_closure
         (stack_size_f32 0) (stack_size_f64 0) (stack_size_v128 0)))
       (attrs ()))))
    (imports
-    (((mimp_id ((stamp 1137) (name -))) (mimp_mod @std/pervasives.gr)
+    (((mimp_id ((stamp 1140) (name -))) (mimp_mod @std/pervasives.gr)
       (mimp_name -)
       (mimp_type
        (MFuncImport (GrainValue (WasmValue WasmRef) (WasmValue WasmRef))
         ((WasmValue WasmRef))))
       (mimp_kind MImportGrain) (mimp_setup MSetupNone) (mimp_used true))
-     ((mimp_id ((stamp 1137) (name -))) (mimp_mod @std/pervasives.gr)
+     ((mimp_id ((stamp 1140) (name -))) (mimp_mod @std/pervasives.gr)
       (mimp_name -) (mimp_type (MGlobalImport GrainValue true))
       (mimp_kind MImportGrain) (mimp_setup MCallGetter) (mimp_used true))
-     ((mimp_id ((stamp 1132) (name ==))) (mimp_mod @std/pervasives.gr)
+     ((mimp_id ((stamp 1135) (name ==))) (mimp_mod @std/pervasives.gr)
       (mimp_name ==)
       (mimp_type
        (MFuncImport (GrainValue (WasmValue WasmRef) (WasmValue WasmRef))
         ((WasmValue WasmRef))))
       (mimp_kind MImportGrain) (mimp_setup MSetupNone) (mimp_used true))
-     ((mimp_id ((stamp 1132) (name ==))) (mimp_mod @std/pervasives.gr)
+     ((mimp_id ((stamp 1135) (name ==))) (mimp_mod @std/pervasives.gr)
       (mimp_name ==) (mimp_type (MGlobalImport GrainValue true))
       (mimp_kind MImportGrain) (mimp_setup MCallGetter) (mimp_used true))
-     ((mimp_id ((stamp 1122) (name +))) (mimp_mod @std/pervasives.gr)
+     ((mimp_id ((stamp 1125) (name +))) (mimp_mod @std/pervasives.gr)
       (mimp_name +)
       (mimp_type
        (MFuncImport (GrainValue (WasmValue WasmRef) (WasmValue WasmRef))
         ((WasmValue WasmRef))))
       (mimp_kind MImportGrain) (mimp_setup MSetupNone) (mimp_used true))
-     ((mimp_id ((stamp 1122) (name +))) (mimp_mod @std/pervasives.gr)
+     ((mimp_id ((stamp 1125) (name +))) (mimp_mod @std/pervasives.gr)
       (mimp_name +) (mimp_type (MGlobalImport GrainValue true))
       (mimp_kind MImportGrain) (mimp_setup MCallGetter) (mimp_used true))))
    (exports
     ((WasmFunctionExport (ex_function_name truc)
-      (ex_function_internal_name truc_1116))
+      (ex_function_internal_name truc_1119))
      (WasmGlobalExport (ex_global_name truc)
-      (ex_global_internal_name truc_1116))))
+      (ex_global_internal_name truc_1119))))
    (main_body
     (((instr_desc
        (MStore
-        (((MGlobalBind makeAdder_1113 GrainValue)
+        (((MGlobalBind makeAdder_1116 GrainValue)
           ((instr_desc
             (MImmediate
              ((immediate_desc (MImmConst MConstVoid))
               (immediate_analyses ((last_usage Unknown))))))))))))
      ((instr_desc
        (MStore
-        (((MGlobalBind truc_1116 GrainValue)
+        (((MGlobalBind truc_1119 GrainValue)
           ((instr_desc
             (MImmediate
              ((immediate_desc (MImmConst MConstVoid))
               (immediate_analyses ((last_usage Unknown))))))))))))
      ((instr_desc
-       (MReturnCallKnown (func truc_1116)
+       (MReturnCallKnown (func truc_1119)
         (closure
-         ((immediate_desc (MImmBinding (MGlobalBind truc_1116 GrainValue)))
+         ((immediate_desc (MImmBinding (MGlobalBind truc_1119 GrainValue)))
           (immediate_analyses ((last_usage Unknown)))))
         (func_type (() (GrainValue))) (args ()))))))
    (main_body_stack_size
     ((stack_size_ref 0) (stack_size_i32 0) (stack_size_i64 0)
      (stack_size_f32 0) (stack_size_f64 0) (stack_size_v128 0)))
    (globals
-    (((id ((stamp 1116) (name truc))) (mutable_ true)
+    (((id ((stamp 1119) (name truc))) (mutable_ true)
       (allocation_type GrainValue) (initial_value ()))
-     ((id ((stamp 1113) (name makeAdder))) (mutable_ true)
+     ((id ((stamp 1116) (name makeAdder))) (mutable_ true)
       (allocation_type GrainValue) (initial_value ()))))
    (compilation_mode Normal) (type_metadata <opaque>)))
  (signature <opaque>))

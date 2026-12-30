@@ -55,7 +55,14 @@ provide let concat = (str1: String, str2: String) => {
 
 provide { toString }
 
-/** Prints a raw string to the console. */
+/**
+ * Prints the given string to the console.
+ *
+ * @param str: The string to print
+ * @param suffix: The string to print after the argument
+ *
+ * @since v0.8.0
+ */
 @unsafe
 provide let printString = (str: String, suffix="\n") => {
   use WasmI32.{ (+) }

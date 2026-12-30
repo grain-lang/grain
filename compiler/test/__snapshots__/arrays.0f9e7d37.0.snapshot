@@ -4,7 +4,7 @@ arrays › array_access
    (main_body
     (((instr_desc
        (MStore
-        (((MGlobalBind x_1113 GrainValue)
+        (((MGlobalBind x_1116 GrainValue)
           ((instr_desc
             (MAllocate
              (MArray
@@ -19,13 +19,13 @@ arrays › array_access
         (MArrayGet
          ((immediate_desc (MImmConst (MConstSimpleNumber 0)))
           (immediate_analyses ((last_usage Unknown)))))
-        ((immediate_desc (MImmBinding (MGlobalBind x_1113 GrainValue)))
+        ((immediate_desc (MImmBinding (MGlobalBind x_1116 GrainValue)))
          (immediate_analyses ((last_usage Unknown)))))))))
    (main_body_stack_size
     ((stack_size_ref 0) (stack_size_i32 0) (stack_size_i64 0)
      (stack_size_f32 0) (stack_size_f64 0) (stack_size_v128 0)))
    (globals
-    (((id ((stamp 1113) (name x))) (mutable_ true)
+    (((id ((stamp 1116) (name x))) (mutable_ true)
       (allocation_type GrainValue) (initial_value ()))))
    (compilation_mode Normal) (type_metadata <opaque>)))
  (signature <opaque>))

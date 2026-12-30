@@ -1,7 +1,7 @@
 functions › lam_destructure_1
 ((mash_code
   ((functions
-    (((id ((stamp 1113) (name lam_lambda))) (name ())
+    (((id ((stamp 1116) (name lam_lambda))) (name ())
       (args (GrainValue GrainValue)) (return_type (GrainValue)) (closure ())
       (body
        (((instr_desc
@@ -25,7 +25,7 @@ functions › lam_destructure_1
        (MStore
         (((MLocalBind 1 GrainValue) ((instr_desc (MAllocate (MString foo)))))))))
      ((instr_desc
-       (MReturnCallKnown (func lam_lambda_1113)
+       (MReturnCallKnown (func lam_lambda_1116)
         (closure
          ((immediate_desc (MImmBinding (MLocalBind 0 GrainValue)))
           (immediate_analyses ((last_usage Unknown)))))

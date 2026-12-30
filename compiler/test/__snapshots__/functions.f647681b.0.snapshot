@@ -1,7 +1,7 @@
 functions › func_record_associativity1
 ((mash_code
   ((functions
-    (((id ((stamp 1118) (name lam_lambda))) (name ()) (args (GrainValue))
+    (((id ((stamp 1121) (name lam_lambda))) (name ()) (args (GrainValue))
       (return_type (GrainValue)) (closure (0))
       (body
        (((instr_desc
@@ -20,7 +20,7 @@ functions › func_record_associativity1
           ((instr_desc
             (MAllocate
              (MClosure
-              ((func_id (((stamp 1118) (name lam_lambda))))
+              ((func_id (((stamp 1121) (name lam_lambda))))
                (arg_types (GrainValue)) (ret_types (GrainValue))
                (variables ())))))))))))
      ((instr_desc
@@ -31,7 +31,7 @@ functions › func_record_associativity1
              (MRecord
               ((immediate_desc (MImmConst (MConstSimpleNumber 242946859)))
                (immediate_analyses ((last_usage Unknown))))
-              ((immediate_desc (MImmConst (MConstSimpleNumber 1113)))
+              ((immediate_desc (MImmConst (MConstSimpleNumber 1116)))
                (immediate_analyses ((last_usage Unknown))))
               (((f)
                 ((immediate_desc (MImmBinding (MLocalBind 0 GrainValue)))

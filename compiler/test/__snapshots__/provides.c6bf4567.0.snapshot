@@ -1,7 +1,7 @@
 provides › let_rec_provide
 ((mash_code
   ((functions
-    (((id ((stamp 1113) (name foo))) (name (foo)) (args (GrainValue))
+    (((id ((stamp 1116) (name foo))) (name (foo)) (args (GrainValue))
       (return_type (GrainValue)) (closure ())
       (body
        (((instr_desc
@@ -15,13 +15,13 @@ provides › let_rec_provide
    (imports ())
    (exports
     ((WasmFunctionExport (ex_function_name foo)
-      (ex_function_internal_name foo_1113))
+      (ex_function_internal_name foo_1116))
      (WasmGlobalExport (ex_global_name foo)
-      (ex_global_internal_name foo_1113))))
+      (ex_global_internal_name foo_1116))))
    (main_body
     (((instr_desc
        (MStore
-        (((MGlobalBind foo_1113 GrainValue)
+        (((MGlobalBind foo_1116 GrainValue)
           ((instr_desc
             (MImmediate
              ((immediate_desc (MImmConst MConstVoid))
@@ -34,7 +34,7 @@ provides › let_rec_provide
     ((stack_size_ref 0) (stack_size_i32 0) (stack_size_i64 0)
      (stack_size_f32 0) (stack_size_f64 0) (stack_size_v128 0)))
    (globals
-    (((id ((stamp 1113) (name foo))) (mutable_ true)
+    (((id ((stamp 1116) (name foo))) (mutable_ true)
       (allocation_type GrainValue) (initial_value ()))))
    (compilation_mode Normal) (type_metadata <opaque>)))
  (signature <opaque>))

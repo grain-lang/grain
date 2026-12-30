@@ -1,7 +1,7 @@
 functions › lam_destructure_7
 ((mash_code
   ((functions
-    (((id ((stamp 1117) (name lam_lambda))) (name ())
+    (((id ((stamp 1120) (name lam_lambda))) (name ())
       (args (GrainValue GrainValue)) (return_type (GrainValue)) (closure ())
       (body
        (((instr_desc
@@ -103,10 +103,10 @@ functions › lam_destructure_7
           (MStore
            (((MLocalBind 9 GrainValue)
              ((instr_desc
-               (MCallKnown (func +_1118)
+               (MCallKnown (func +_1121)
                 (closure
                  ((immediate_desc
-                   (MImmBinding (MGlobalBind +_1118 GrainValue)))
+                   (MImmBinding (MGlobalBind +_1121 GrainValue)))
                   (immediate_analyses ((last_usage Unknown)))))
                 (func_type ((GrainValue GrainValue) (GrainValue)))
                 (args
@@ -118,10 +118,10 @@ functions › lam_destructure_7
           (MStore
            (((MLocalBind 10 GrainValue)
              ((instr_desc
-               (MCallKnown (func +_1118)
+               (MCallKnown (func +_1121)
                 (closure
                  ((immediate_desc
-                   (MImmBinding (MGlobalBind +_1118 GrainValue)))
+                   (MImmBinding (MGlobalBind +_1121 GrainValue)))
                   (immediate_analyses ((last_usage Unknown)))))
                 (func_type ((GrainValue GrainValue) (GrainValue)))
                 (args
@@ -130,9 +130,9 @@ functions › lam_destructure_7
                   ((immediate_desc (MImmBinding (MLocalBind 2 GrainValue)))
                    (immediate_analyses ((last_usage Unknown))))))))))))))
         ((instr_desc
-          (MReturnCallKnown (func +_1118)
+          (MReturnCallKnown (func +_1121)
            (closure
-            ((immediate_desc (MImmBinding (MGlobalBind +_1118 GrainValue)))
+            ((immediate_desc (MImmBinding (MGlobalBind +_1121 GrainValue)))
              (immediate_analyses ((last_usage Unknown)))))
            (func_type ((GrainValue GrainValue) (GrainValue)))
            (args
@@ -145,13 +145,13 @@ functions › lam_destructure_7
         (stack_size_f32 0) (stack_size_f64 0) (stack_size_v128 0)))
       (attrs ()))))
    (imports
-    (((mimp_id ((stamp 1118) (name +))) (mimp_mod @std/pervasives.gr)
+    (((mimp_id ((stamp 1121) (name +))) (mimp_mod @std/pervasives.gr)
       (mimp_name +)
       (mimp_type
        (MFuncImport (GrainValue (WasmValue WasmRef) (WasmValue WasmRef))
         ((WasmValue WasmRef))))
       (mimp_kind MImportGrain) (mimp_setup MSetupNone) (mimp_used true))
-     ((mimp_id ((stamp 1118) (name +))) (mimp_mod @std/pervasives.gr)
+     ((mimp_id ((stamp 1121) (name +))) (mimp_mod @std/pervasives.gr)
       (mimp_name +) (mimp_type (MGlobalImport GrainValue true))
       (mimp_kind MImportGrain) (mimp_setup MCallGetter) (mimp_used true))))
    (exports ())
@@ -186,7 +186,7 @@ functions › lam_destructure_7
                ((immediate_desc (MImmBinding (MLocalBind 1 GrainValue)))
                 (immediate_analyses ((last_usage Unknown))))))))))))))
      ((instr_desc
-       (MReturnCallKnown (func lam_lambda_1117)
+       (MReturnCallKnown (func lam_lambda_1120)
         (closure
          ((immediate_desc (MImmBinding (MLocalBind 0 GrainValue)))
           (immediate_analyses ((last_usage Unknown)))))
