@@ -408,6 +408,8 @@ provide let reverse = string => {
  * @throws MalformedUnicode: When the `string` is malformed
  *
  * @example String.split(" ", "Hello world") == [> "Hello", "world"]
+ *
+ * @since v0.6.0
  */
 @unsafe
 provide let split = (separator: String, string: String) => {
@@ -1346,7 +1348,7 @@ let decodedLength = (
         let codeWord = WasmArrayRef.getI8U(data, i) << 8n
           | WasmArrayRef.getI8U(data, i + 1n)
         let codeWord = if (codeWord >= 0xD800n && codeWord <= 0xDBFFn) {
-          // high surrogate. need to check that next character is low srurrogate
+          // high surrogate. need to check that next character is low surrogate
           let ret = if (i + 2n >= end) {
             throw MalformedUnicode
           } else {
@@ -1379,7 +1381,7 @@ let decodedLength = (
         let codeWord = WasmArrayRef.getI8U(data, i + 1n) << 8n
           | WasmArrayRef.getI8U(data, i)
         let codeWord = if (codeWord >= 0xD800n && codeWord <= 0xDBFFn) {
-          // high surrogate. need to check that next character is low srurrogate
+          // high surrogate. need to check that next character is low surrogate
           let ret = if (i + 2n >= end) {
             throw MalformedUnicode
           } else {
@@ -1505,7 +1507,7 @@ let decodeRangeHelp = (
           let w1 = WasmArrayRef.getI8U(bytesData, bytesIndex) << 8n
             | WasmArrayRef.getI8U(bytesData, bytesIndex + 1n)
           let codeWord = if (w1 >= 0xD800n && w1 <= 0xDBFFn) {
-            // high surrogate. next character is low srurrogate
+            // high surrogate. next character is low surrogate
             let w1 = (w1 & 0x03FFn) << 10n
             let w2 = (
               WasmArrayRef.getI8U(bytesData, bytesIndex + 2n) << 8n
@@ -1529,7 +1531,7 @@ let decodeRangeHelp = (
           let w1 = WasmArrayRef.getI8U(bytesData, bytesIndex + 1n) << 8n
             | WasmArrayRef.getI8U(bytesData, bytesIndex)
           let codeWord = if (w1 >= 0xD800n && w1 <= 0xDBFFn) {
-            // high surrogate. next character is low srurrogate
+            // high surrogate. next character is low surrogate
             let w1 = (w1 & 0x03FFn) << 10n
             let w2 = (
               WasmArrayRef.getI8U(bytesData, bytesIndex + 3n) << 8n
@@ -1745,7 +1747,7 @@ provide let forEachChar = (fn: Char => Void, str: String) => {
 
 /**
  * Iterates over Unicode characters in a string. This is the same as
- * `forEachChar`, but provides the characters's index in the string
+ * `forEachChar`, but provides the character's index in the string
  * as the second argument to the iterator function.
  *
  * @param fn: The iterator function
@@ -1806,7 +1808,7 @@ provide let map = (fn: Char => Char, str: String) => {
 
 /**
  * Builds a new string by mapping Unicode characters. This is the same as
- * `mapChar`, but provides the characters's index in the string
+ * `map`, but provides the characters's index in the string
  * as the second argument to the mapping function.
  *
  * @param fn: The mapping function

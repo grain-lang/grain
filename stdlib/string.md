@@ -411,6 +411,11 @@ String.reverse("olleH") == "Hello"
 
 ### String.**split**
 
+<details disabled>
+<summary tabindex="-1">Added in <code>0.6.0</code></summary>
+No other changes yet.
+</details>
+
 ```grain
 split: (separator: String, string: String) => Array<String>
 ```
@@ -949,7 +954,7 @@ forEachChari: (fn: ((Char, Number) => Void), str: String) => Void
 ```
 
 Iterates over Unicode characters in a string. This is the same as
-`forEachChar`, but provides the characters's index in the string
+`forEachChar`, but provides the character's index in the string
 as the second argument to the iterator function.
 
 Parameters:
@@ -1003,7 +1008,7 @@ mapi: (fn: ((Char, Number) => Char), str: String) => String
 ```
 
 Builds a new string by mapping Unicode characters. This is the same as
-`mapChar`, but provides the characters's index in the string
+`map`, but provides the characters's index in the string
 as the second argument to the mapping function.
 
 Parameters:
