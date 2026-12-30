@@ -25,6 +25,17 @@ describe("graindoc", ({test, testSkip}) => {
     [|"--current-version=v0.2.0"|],
   );
   assertGrainDocOutput("types", "types", [|"--current-version=v0.2.0"|]);
+  assertGrainDocOutput(
+    "provides",
+    "provides",
+    [|"--current-version=v0.2.0"|],
+  );
+  assertGrainDocOutput(
+    "reprovides",
+    "reprovides",
+    [|"--current-version=v0.2.0"|],
+  );
+
   assertGrainDocError(
     "singleSince",
     "singleSince",

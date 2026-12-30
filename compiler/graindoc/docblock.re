@@ -64,7 +64,7 @@ let get_comment_for_loc =
  * @return `(base_info, comment_info)` where `base_info` is the extracted base information and `comment_info` is the remaining comment info after extraction
  */
 let extract_base_info =
-    (comment_info: comment_info): (base_info, comment_info) => {
+    (~namespace=None, comment_info: comment_info): (base_info, comment_info) => {
   let (description, attributes: Comments.attributes) = comment_info;
   let base_info: base_info = {
     description,
@@ -126,7 +126,17 @@ let extract_base_info =
               ...base_info,
               examples: [
                 {
-                  txt: attr_desc,
+                  txt:
+                    attr_desc
+                    |> Str.global_substitute(
+                         Str.regexp("\\\\<module>\\|<module>"), input =>
+                         switch (Str.matched_string(input)) {
+                         | "\\<module>" => "<module>"
+                         | "<module>" =>
+                           Option.value(~default="<module>", namespace)
+                         | _ => assert(false)
+                         }
+                       ),
                   loc: attr_loc,
                 },
                 ...base_info.examples,
@@ -375,7 +385,8 @@ let from_type_description =
   let comment = get_comment_for_loc(type_desc.type_loc);
   let comment_info = Option.value(comment, ~default=(None, []));
 
-  let (base_info, comment_info) = extract_base_info(comment_info);
+  let (base_info, comment_info) =
+    extract_base_info(~namespace, comment_info);
 
   let type_content =
     switch (type_desc.type_kind) {
@@ -415,7 +426,8 @@ let from_value_description =
 
   let type_sig = Printtyp.string_of_value_description(~ident, value_desc);
 
-  let (base_info, comment_info) = extract_base_info(comment_info);
+  let (base_info, comment_info) =
+    extract_base_info(~namespace, comment_info);
   let (function_info, comment_info) =
     extract_function_info(value_desc, comment_info);
 
@@ -450,10 +462,11 @@ let rec from_module_signature =
   let comment = get_comment_for_loc(loc);
   let comment_info = Option.value(comment, ~default=(None, []));
 
-  let (base_info, comment_info) = extract_base_info(comment_info);
-
   let new_namespace =
     Some(Option.fold(~none=name, ~some=ns => ns ++ "." ++ name, namespace));
+
+  let (base_info, comment_info) =
+    extract_base_info(~namespace=new_namespace, comment_info);
 
   let module_content = {
     provided_types: [],

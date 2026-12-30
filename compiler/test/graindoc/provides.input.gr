@@ -1,0 +1,56 @@
+module Test
+
+/** A documented top-level alias type. */
+provide type TopLevelAlias = Number
+
+/** A documented top-level record type. */
+provide record TopLevelEntry {
+  /** The value stored in the top-level entry. */
+  value: Number,
+}
+
+/** A documented top-level enum type. */
+provide enum TopLevelChoice {
+  First,
+  Second,
+}
+
+/** A documented top-level value. */
+provide let topLevelAnswer = 41
+
+/**
+ * Documentation for the provided module.
+ *
+ * @example <module>.answer
+ * @example \<module>.answer
+ */
+provide module Documented {
+  /** A documented alias type. */
+  provide type Alias = Number
+
+  /** A documented record type. */
+  provide record Entry {
+    /** The value stored in the entry. */
+    value: Number,
+  }
+
+  /** A documented enum type. */
+  provide enum Choice {
+    First,
+    Second,
+  }
+
+  /** A documented value. */
+  provide let answer = 42
+
+  /**
+   * A documented nested module.
+   *
+   * @example <module>.Nested.answer
+   * @example \<module>.Nested.answer
+   */
+  provide module Nested {
+    /** A value documented through the nested module. */
+    provide let answer = 43
+  }
+}
