@@ -806,10 +806,10 @@ let rf = z => {
 }
 
 /**
- * Computes the inverse sine of the given trigonometric ratio.
+ * Computes the inverse sine (in radians) of a number between -1 and 1.
  *
- * @param ratio: A number between -1 and 1, representing the trigonometric ratio
- * @returns The inverse sine (angle in radians between `-pi/2` and `pi/2`) of the given `ratio` or `NaN` if the given `ratio` is not between`-1` and `1`
+ * @param ratio: A number between -1 and 1 inclusive, representing the angle's sine value.
+ * @returns The inverse sine (angle in radians between `-pi/2` and `pi/2`) of the given `ratio` or `NaN` if the given `ratio` is not between `-1` and `1`
  *
  * @example Number.asin(0) == 0
  * @example Number.asin(1) == 1.5707963267948966
@@ -871,10 +871,10 @@ provide let asin = ratio => {
 }
 
 /**
- * Computes the inverse cosine of the given trigonometric ratio.
+ * Computes the inverse cosine (in radians) of a number between -1 and 1.
  *
- * @param ratio: A number between -1 and 1, representing the trigonometric ratio
- * @returns The inverse cosine (angle in radians between `0` and `pi`) of the given `ratio` or `NaN` if the given `ratio` is not between`-1` and `1`
+ * @param ratio: A number between -1 and 1 inclusive, representing the angle's cosine value.
+ * @returns The inverse cosine (angle in radians between `0` and `pi`) of the given `ratio` or `NaN` if the given `ratio` is not between `-1` and `1`
  *
  * @example Number.acos(1) == 0
  * @example Number.acos(0) == 1.5707963267948966
@@ -941,9 +941,9 @@ provide let acos = ratio => {
 }
 
 /**
- * Computes the inverse tangent of the given trigonometric ratio.
+ * Computes the inverse tangent (in radians) of a number.
  *
- * @param ratio: A number between -1 and 1, representing the trigonometric ratio
+ * @param ratio: A number, representing the angle's tangent value.
  * @returns The inverse tangent (angle in radians between `-pi/2` and `pi/2`) of the given `ratio` or `NaN` if the input is `NaN` or `-NaN`
  *
  * @example Number.atan(0) == 0
@@ -1273,7 +1273,7 @@ provide let tan = (radians: Number) => {
 /**
  * Computes the gamma function of a value using the Lanczos approximation.
  *
- * @param z: The value to compute the gamma function of
+ * @param z: The value to apply the gamma function to
  * @returns The gamma of the given value
  *
  * @example Number.gamma(1) == 1

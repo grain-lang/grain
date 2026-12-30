@@ -8,6 +8,15 @@
  *
  * @example from "@std/range" include Range
  *
+ * @example { rangeStart: 0, rangeEnd: 10 }
+ * @example { rangeStart: 10, rangeEnd: 0 }
+ * @example { rangeStart: 'a', rangeEnd: 'z' }
+ * 
+ * @example Range.inRange(1, { rangeStart: 0, rangeEnd: 10 }) == true
+ * @example Range.inRange('c', { rangeStart: 'a', rangeEnd: 'z' }) == true
+ * @example Range.inRange(10, { rangeStart: 0, rangeEnd: 10 }) == false
+ * @example Range.Inclusive.inRange(10, { rangeStart: 0, rangeEnd: 10 }) == true
+ *
  * @since v0.3.0
  * @history v0.6.0: Treats all ranges as exclusive
  */
@@ -154,7 +163,8 @@ provide let map = (fn, range) => {
  *
  * @example
  * from "@std/range" include Range
- * use Range.{ Inclusive }
+ * use Range.{ module Inclusive }
+ * Inclusive.inRange(1, { rangeStart: 0, rangeEnd: 1 }) == true
  *
  * @since v0.6.0
  */

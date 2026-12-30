@@ -141,7 +141,7 @@ provide let is8Digits = (value: WasmI64) => {
   c == 0N
 }
 
-// From Rust (slightly modified):
+// From Rust:
 // Calculate a base 2 exponent from a decimal exponent.
 // This uses a pre-computed integer approximation for
 // log2(10), where 217706 / 2^16 is accurate for the

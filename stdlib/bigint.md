@@ -1098,7 +1098,7 @@ popcnt: (num: BigInt) => Option<Int64>
 ```
 
 Counts the number of bits set to `1` in the value, also known as a population count.
-Will return the `None` if given a negative integer
+Will return the `None` if the value is negative
 
 Parameters:
 
@@ -1108,9 +1108,9 @@ Parameters:
 
 Returns:
 
-| type            | description                                                                                        |
-| --------------- | -------------------------------------------------------------------------------------------------- |
-| `Option<Int64>` | `Some(Int64)` containing the amount of 1-bits in its operand or `None` if given a negative integer |
+| type            | description                                                                      |
+| --------------- | -------------------------------------------------------------------------------- |
+| `Option<Int64>` | `Some(result)` containing a count of set bits or `None` if the value is negative |
 
 Examples:
 

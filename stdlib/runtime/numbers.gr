@@ -453,7 +453,7 @@ provide let coerceNumberToWasmI32 = (x: Number) => {
  * @param x: The value to convert
  * @returns The Number represented as an unsigned Int64
  *
- * @throws Exception.Overflow: When the number is negative
+ * @throws Exception.Overflow: When the number is outside the range of a Uint64
  * @throws Exception.NumberNotIntlike: When the number is not an integer
  *
  * @since v0.6.0
@@ -496,7 +496,7 @@ provide let coerceNumberToUnsignedWasmI64 = (x: Number) => {
  * @param x: The value to convert
  * @returns The Number represented as an unsigned Int32
  *
- * @throws Exception.Overflow: When the number is negative
+ * @throws Exception.Overflow: When the number is outside the range of a Uint32
  * @throws Exception.NumberNotIntlike: When the number is not an integer
  *
  * @since v0.6.0

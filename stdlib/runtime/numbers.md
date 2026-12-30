@@ -141,7 +141,7 @@ Throws:
 
 `Exception.Overflow`
 
-* When the number is negative
+* When the number is outside the range of a Uint64
 
 ### Numbers.**coerceNumberToUnsignedWasmI32**
 
@@ -176,7 +176,7 @@ Throws:
 
 `Exception.Overflow`
 
-* When the number is negative
+* When the number is outside the range of a Uint32
 
 ### Numbers.**numberEqual**
 

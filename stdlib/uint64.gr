@@ -40,8 +40,8 @@ use Numbers.{ reducedUnsignedInteger, coerceNumberToUnsignedWasmI64 }
  * @param number: The value to convert
  * @returns The Number represented as a Uint64
  *
- * @throws Exception.NumberNotIntlike: When the number is not an integer
  * @throws Exception.Overflow: When the number is outside the range of a Uint64
+ * @throws Exception.NumberNotIntlike: When the number is not an integer
  *
  * @example Uint64.fromNumber(1) == 1uL
  *
@@ -358,7 +358,7 @@ provide let (!=) = (x: Uint64, y: Uint64) => {
  * Checks if the given value is equal to zero.
  *
  * @param value: The value to inspect
- * @returns `true` if the first value is equal to zero or `false` otherwise
+ * @returns `true` if the value is equal to zero or `false` otherwise
  *
  * @example Uint64.eqz(0uL) == true
  * @example Uint64.eqz(1uL) == false

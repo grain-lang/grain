@@ -971,7 +971,7 @@ No other changes yet.
 floor: (x: Float32) => Float32
 ```
 
-Rounds its operand down to the largest whole value less than the operand.
+Rounds its operand down to the largest whole value less than or equal to the operand.
 
 Parameters:
 
@@ -981,9 +981,9 @@ Parameters:
 
 Returns:
 
-| type      | description                             |
-| --------- | --------------------------------------- |
-| `Float32` | The previous whole value of the operand |
+| type      | description                                               |
+| --------- | --------------------------------------------------------- |
+| `Float32` | The largest whole value less than or equal to the operand |
 
 Examples:
 

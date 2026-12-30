@@ -484,10 +484,10 @@ provide let ceil = (x: Float32) => {
 }
 
 /**
- * Rounds its operand down to the largest whole value less than the operand.
+ * Rounds its operand down to the largest whole value less than or equal to the operand.
  *
  * @param x: The operand to floor
- * @returns The previous whole value of the operand
+ * @returns The largest whole value less than or equal to the operand
  *
  * @example Float32.floor(5.5f) == 5.0f
  * @example Float32.floor(-5.5f) == -6.0f

@@ -721,9 +721,9 @@ Parameters:
 
 Returns:
 
-| type   | description                                                     |
-| ------ | --------------------------------------------------------------- |
-| `Bool` | `true` if the first value is equal to zero or `false` otherwise |
+| type   | description                                               |
+| ------ | --------------------------------------------------------- |
+| `Bool` | `true` if the value is equal to zero or `false` otherwise |
 
 Examples:
 

@@ -1521,19 +1521,19 @@ No other changes yet.
 asin: (ratio: Number) => Number
 ```
 
-Computes the inverse sine of the given trigonometric ratio.
+Computes the inverse sine (in radians) of a number between -1 and 1.
 
 Parameters:
 
-| param   | type     | description                                                     |
-| ------- | -------- | --------------------------------------------------------------- |
-| `ratio` | `Number` | A number between -1 and 1, representing the trigonometric ratio |
+| param   | type     | description                                                               |
+| ------- | -------- | ------------------------------------------------------------------------- |
+| `ratio` | `Number` | A number between -1 and 1 inclusive, representing the angle's sine value. |
 
 Returns:
 
-| type     | description                                                                                                                                  |
-| -------- | -------------------------------------------------------------------------------------------------------------------------------------------- |
-| `Number` | The inverse sine (angle in radians between `-pi/2` and `pi/2`) of the given `ratio` or `NaN` if the given `ratio` is not between`-1` and `1` |
+| type     | description                                                                                                                                   |
+| -------- | --------------------------------------------------------------------------------------------------------------------------------------------- |
+| `Number` | The inverse sine (angle in radians between `-pi/2` and `pi/2`) of the given `ratio` or `NaN` if the given `ratio` is not between `-1` and `1` |
 
 Examples:
 
@@ -1556,19 +1556,19 @@ No other changes yet.
 acos: (ratio: Number) => Number
 ```
 
-Computes the inverse cosine of the given trigonometric ratio.
+Computes the inverse cosine (in radians) of a number between -1 and 1.
 
 Parameters:
 
-| param   | type     | description                                                     |
-| ------- | -------- | --------------------------------------------------------------- |
-| `ratio` | `Number` | A number between -1 and 1, representing the trigonometric ratio |
+| param   | type     | description                                                                 |
+| ------- | -------- | --------------------------------------------------------------------------- |
+| `ratio` | `Number` | A number between -1 and 1 inclusive, representing the angle's cosine value. |
 
 Returns:
 
-| type     | description                                                                                                                              |
-| -------- | ---------------------------------------------------------------------------------------------------------------------------------------- |
-| `Number` | The inverse cosine (angle in radians between `0` and `pi`) of the given `ratio` or `NaN` if the given `ratio` is not between`-1` and `1` |
+| type     | description                                                                                                                               |
+| -------- | ----------------------------------------------------------------------------------------------------------------------------------------- |
+| `Number` | The inverse cosine (angle in radians between `0` and `pi`) of the given `ratio` or `NaN` if the given `ratio` is not between `-1` and `1` |
 
 Examples:
 
@@ -1591,13 +1591,13 @@ No other changes yet.
 atan: (ratio: Number) => Number
 ```
 
-Computes the inverse tangent of the given trigonometric ratio.
+Computes the inverse tangent (in radians) of a number.
 
 Parameters:
 
-| param   | type     | description                                                     |
-| ------- | -------- | --------------------------------------------------------------- |
-| `ratio` | `Number` | A number between -1 and 1, representing the trigonometric ratio |
+| param   | type     | description                                       |
+| ------- | -------- | ------------------------------------------------- |
+| `ratio` | `Number` | A number, representing the angle's tangent value. |
 
 Returns:
 
@@ -1974,9 +1974,9 @@ Computes the gamma function of a value using the Lanczos approximation.
 
 Parameters:
 
-| param | type     | description                                |
-| ----- | -------- | ------------------------------------------ |
-| `z`   | `Number` | The value to compute the gamma function of |
+| param | type     | description                              |
+| ----- | -------- | ---------------------------------------- |
+| `z`   | `Number` | The value to apply the gamma function to |
 
 Returns:
 

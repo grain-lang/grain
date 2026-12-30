@@ -161,7 +161,7 @@ No other changes yet.
 reinterpretInt64: (value: Int64) => Float64
 ```
 
-Interprets a Int64 as a Float64.
+Interprets an Int64 as a Float64.
 
 Parameters:
 
@@ -971,7 +971,7 @@ No other changes yet.
 floor: (x: Float64) => Float64
 ```
 
-Rounds its operand down to the largest whole value less than the operand.
+Rounds its operand down to the largest whole value less than or equal to the operand.
 
 Parameters:
 
@@ -981,9 +981,9 @@ Parameters:
 
 Returns:
 
-| type      | description                             |
-| --------- | --------------------------------------- |
-| `Float64` | The previous whole value of the operand |
+| type      | description                                               |
+| --------- | --------------------------------------------------------- |
+| `Float64` | The largest whole value less than or equal to the operand |
 
 Examples:
 
