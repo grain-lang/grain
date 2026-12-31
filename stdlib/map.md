@@ -97,7 +97,7 @@ let map = Map.make()
 ```
 
 ```grain
-let map = Map.make(32)
+let map = Map.make(size=32)
 ```
 
 ### Map.**set**
@@ -439,8 +439,12 @@ Returns:
 Examples:
 
 ```grain
-let map = Map.fromList([("a", 1), ("b", 2), ("c", 3)])
-assert Map.reduce((acc, _key, value) => acc + value, 0, map) == 6
+from "@std/string" include String
+let map = Map.fromList([("foo", "1"), ("bar", "2")])
+let result = Map.reduce((acc, key, value) => acc ++ key ++ value, "", map)
+assert String.contains("foo1", result)
+assert String.contains("bar2", result)
+assert result == "foo1bar2"
 ```
 
 ### Map.**keys**
@@ -736,14 +740,6 @@ Returns:
 | type               | description                   |
 | ------------------ | ----------------------------- |
 | `InternalMapStats` | The internal state of the map |
-
-Examples:
-
-```grain
-let map = Map.make()
-Map.set("foo", "bar", map)
-assert Map.getInternalStats(map).currentSize == 1
-```
 
 ## Map.Immutable
 
@@ -1176,8 +1172,11 @@ Returns:
 Examples:
 
 ```grain
-let map = Map.Immutable.fromList([("a", 1), ("b", 2), ("c", 3)])
-assert Map.Immutable.reduce((acc, _key, value) => acc + value, 0, map) == 6
+let map = Map.Immutable.fromList([("foo", "1"), ("bar", "2")])
+let result = Map.Immutable.reduce((acc, key, value) => acc ++ key ++ value, "", map)
+assert String.contains("foo1", result)
+assert String.contains("bar2", result)
+assert result == "foo1bar2"
 ```
 
 #### Map.Immutable.**keys**

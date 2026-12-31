@@ -56,7 +56,7 @@ provide record InternalMapStats {
  * @throws Failure(String): If WASI random_get fails
  *
  * @example let map = Map.make()
- * @example let map = Map.make(32)
+ * @example let map = Map.make(size=32)
  *
  * @since v0.2.0
  * @history v0.6.0: Merged with `makeSized`; modified signature to accept size
@@ -437,8 +437,12 @@ let rec reduceEachBucket = (fn, node, acc) => {
  * @returns The final accumulator returned from `fn`
  *
  * @example
- * let map = Map.fromList([("a", 1), ("b", 2), ("c", 3)])
- * assert Map.reduce((acc, _key, value) => acc + value, 0, map) == 6
+ * from "@std/string" include String
+ * let map = Map.fromList([("foo", "1"), ("bar", "2")])
+ * let result = Map.reduce((acc, key, value) => acc ++ key ++ value, "", map)
+ * assert String.contains("foo1", result)
+ * assert String.contains("bar2", result)
+ * assert result == "foo1bar2"
  *
  * @since v0.2.0
  */
@@ -632,11 +636,6 @@ provide let reject = (fn, map) => {
  *
  * @param map: The map to inspect
  * @returns The internal state of the map
- *
- * @example
- * let map = Map.make()
- * Map.set("foo", "bar", map)
- * assert Map.getInternalStats(map).currentSize == 1
  *
  * @since v0.2.0
  * @history v0.6.0: Return `InternalMapStats` record instead of a tuple
@@ -1015,8 +1014,11 @@ provide module Immutable {
    * @returns The final accumulator returned from `fn`
    *
    * @example
-   * let map = Map.Immutable.fromList([("a", 1), ("b", 2), ("c", 3)])
-   * assert Map.Immutable.reduce((acc, _key, value) => acc + value, 0, map) == 6
+   * let map = Map.Immutable.fromList([("foo", "1"), ("bar", "2")])
+   * let result = Map.Immutable.reduce((acc, key, value) => acc ++ key ++ value, "", map)
+   * assert String.contains("foo1", result)
+   * assert String.contains("bar2", result)
+   * assert result == "foo1bar2"
    *
    * @since v0.6.0
    * @history v0.5.4: Originally in `"immutablemap"` module
