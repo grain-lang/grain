@@ -14,8 +14,10 @@ from "@std/random" include Random
 ```
 
 ```grain
-let rng = Random.make(0xf00uL)
-assert Random.nextUint32(rng) == 833494444ul
+from "@std/result" include Result
+let rand = Random.makeUnseeded()
+let rand = Result.unwrap(rand)
+print(Random.nextUint32(rand)) // A random uint32 value
 ```
 
 ## Types
@@ -60,9 +62,20 @@ Returns:
 Examples:
 
 ```grain
-let rng1 = Random.make(0xf00uL)
-let rng2 = Random.make(0xf00uL)
-assert Random.nextUint32(rng1) == Random.nextUint32(rng2)
+let rand = Random.make(1uL)
+assert Random.nextUint32(rand) == 1188576842ul
+```
+
+```grain
+let rand1 = Random.make(1uL)
+let rand2 = Random.make(1uL)
+assert Random.nextUint32(rand1) == Random.nextUint32(rand2)
+```
+
+```grain
+let rand1 = Random.make(1uL)
+let rand2 = Random.make(2uL)
+assert Random.nextUint32(rand1) != Random.nextUint32(rand2)
 ```
 
 ### Random.**makeUnseeded**
@@ -87,10 +100,9 @@ Returns:
 Examples:
 
 ```grain
-match (Random.makeUnseeded()) {
-  Ok(rng) => print(Random.nextUint32(rng)),
-  Err(_) => void,
-}
+from "@std/result" include Result
+let rand = Result.unwrap(Random.makeUnseeded())
+print(Random.nextUint32(rand)) // A random uint32 value
 ```
 
 ### Random.**nextUint32**
@@ -128,9 +140,9 @@ Returns:
 Examples:
 
 ```grain
-let rng = Random.make(0xf00uL)
-assert Random.nextUint32(rng) == 833494444ul
-assert Random.nextUint32(rng) == 2548774292ul
+let rand = Random.make(1uL)
+assert Random.nextUint32(rand) == 1188576842ul
+assert Random.nextUint32(rand) == 3635458407ul
 ```
 
 ### Random.**nextUint64**
@@ -168,9 +180,9 @@ Returns:
 Examples:
 
 ```grain
-let rng1 = Random.make(0xf00uL)
-let rng2 = Random.make(0xf00uL)
-assert Random.nextUint64(rng1) == Random.nextUint64(rng2)
+let rand = Random.make(1uL)
+assert Random.nextUint64(rand) == 5104898668808417639uL
+assert Random.nextUint64(rand) == 14746039556119759764uL
 ```
 
 ### Random.**nextUint32InRange**
@@ -216,7 +228,7 @@ assert Random.nextUint32InRange(rng, 7ul, 8ul) == 7ul
 ```
 
 ```grain
-let rng = Random.make(0xf00uL)
+let rand = Random.make(1uL)
 let n = Random.nextUint32InRange(rng, 5ul, 20ul)
 use Uint32.{ (>=), (<) }
 assert n >= 5ul && n < 20ul
@@ -260,13 +272,13 @@ Returns:
 Examples:
 
 ```grain
-let rng = Random.make(1uL)
-assert Random.nextUint64InRange(rng, 7uL, 8uL) == 7uL
+let rand = Random.make(1uL)
+assert Random.nextUint64InRange(rand, 7uL, 8uL) == 7uL
 ```
 
 ```grain
-let rng = Random.make(0xf00uL)
-let n = Random.nextUint64InRange(rng, 5uL, 20uL)
+let rand = Random.make(1uL)
+let n = Random.nextUint64InRange(rand, 5uL, 20uL)
 use Uint64.{ (>=), (<) }
 assert n >= 5uL && n < 20uL
 ```
