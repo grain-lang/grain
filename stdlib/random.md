@@ -13,6 +13,11 @@ No other changes yet.
 from "@std/random" include Random
 ```
 
+```grain
+let rng = Random.make(0xf00uL)
+assert Random.nextUint32(rng) == 833494444ul
+```
+
 ## Types
 
 Type declarations included in the Random module.
@@ -52,6 +57,14 @@ Returns:
 | -------- | ---------------------------------- |
 | `Random` | The pseudo-random number generator |
 
+Examples:
+
+```grain
+let rng1 = Random.make(0xf00uL)
+let rng2 = Random.make(0xf00uL)
+assert Random.nextUint32(rng1) == Random.nextUint32(rng2)
+```
+
 ### Random.**makeUnseeded**
 
 <details disabled>
@@ -70,6 +83,15 @@ Returns:
 | type                        | description                                                                                     |
 | --------------------------- | ----------------------------------------------------------------------------------------------- |
 | `Result<Random, Exception>` | `Ok(generator)` of a pseudo-random number generator if successful or `Err(exception)` otherwise |
+
+Examples:
+
+```grain
+match (Random.makeUnseeded()) {
+  Ok(rng) => print(Random.nextUint32(rng)),
+  Err(_) => void,
+}
+```
 
 ### Random.**nextUint32**
 
@@ -103,6 +125,14 @@ Returns:
 | -------- | ----------------------------- |
 | `Uint32` | The randomly generated number |
 
+Examples:
+
+```grain
+let rng = Random.make(0xf00uL)
+assert Random.nextUint32(rng) == 833494444ul
+assert Random.nextUint32(rng) == 2548774292ul
+```
+
 ### Random.**nextUint64**
 
 <details>
@@ -134,6 +164,14 @@ Returns:
 | type     | description                   |
 | -------- | ----------------------------- |
 | `Uint64` | The randomly generated number |
+
+Examples:
+
+```grain
+let rng1 = Random.make(0xf00uL)
+let rng2 = Random.make(0xf00uL)
+assert Random.nextUint64(rng1) == Random.nextUint64(rng2)
+```
 
 ### Random.**nextUint32InRange**
 
@@ -170,6 +208,20 @@ Returns:
 | -------- | ----------------------------- |
 | `Uint32` | The randomly generated number |
 
+Examples:
+
+```grain
+let rng = Random.make(1uL)
+assert Random.nextUint32InRange(rng, 7ul, 8ul) == 7ul
+```
+
+```grain
+let rng = Random.make(0xf00uL)
+let n = Random.nextUint32InRange(rng, 5ul, 20ul)
+use Uint32.{ (>=), (<) }
+assert n >= 5ul && n < 20ul
+```
+
 ### Random.**nextUint64InRange**
 
 <details>
@@ -204,4 +256,18 @@ Returns:
 | type     | description                   |
 | -------- | ----------------------------- |
 | `Uint64` | The randomly generated number |
+
+Examples:
+
+```grain
+let rng = Random.make(1uL)
+assert Random.nextUint64InRange(rng, 7uL, 8uL) == 7uL
+```
+
+```grain
+let rng = Random.make(0xf00uL)
+let n = Random.nextUint64InRange(rng, 5uL, 20uL)
+use Uint64.{ (>=), (<) }
+assert n >= 5uL && n < 20uL
+```
 
