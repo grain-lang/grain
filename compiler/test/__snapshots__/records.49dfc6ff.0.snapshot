@@ -13,7 +13,7 @@ records › record_destruct_1
              (MRecord
               ((immediate_desc (MImmConst (MConstSimpleNumber 328294693)))
                (immediate_analyses ((last_usage Unknown))))
-              ((immediate_desc (MImmConst (MConstSimpleNumber 1113)))
+              ((immediate_desc (MImmConst (MConstSimpleNumber 1116)))
                (immediate_analyses ((last_usage Unknown))))
               (((foo)
                 ((immediate_desc (MImmConst (MConstSimpleNumber 4)))
@@ -26,7 +26,7 @@ records › record_destruct_1
                  (immediate_analyses ((last_usage Unknown)))))))))))))))
      ((instr_desc
        (MStore
-        (((MGlobalBind foo_1114 GrainValue)
+        (((MGlobalBind foo_1117 GrainValue)
           ((instr_desc
             (MImmediate
              ((immediate_desc (MImmConst MConstVoid))
@@ -41,20 +41,20 @@ records › record_destruct_1
      ((instr_desc
        (MDrop
         ((instr_desc
-          (MSet (MGlobalBind foo_1114 GrainValue)
+          (MSet (MGlobalBind foo_1117 GrainValue)
            ((instr_desc
              (MImmediate
               ((immediate_desc (MImmBinding (MLocalBind 2 GrainValue)))
                (immediate_analyses ((last_usage Unknown)))))))))))))
      ((instr_desc
        (MImmediate
-        ((immediate_desc (MImmBinding (MGlobalBind foo_1114 GrainValue)))
+        ((immediate_desc (MImmBinding (MGlobalBind foo_1117 GrainValue)))
          (immediate_analyses ((last_usage Unknown)))))))))
    (main_body_stack_size
     ((stack_size_ref 3) (stack_size_i32 0) (stack_size_i64 0)
      (stack_size_f32 0) (stack_size_f64 0) (stack_size_v128 0)))
    (globals
-    (((id ((stamp 1114) (name foo))) (mutable_ true)
+    (((id ((stamp 1117) (name foo))) (mutable_ true)
       (allocation_type GrainValue) (initial_value ()))))
    (compilation_mode Normal) (type_metadata <opaque>)))
  (signature <opaque>))

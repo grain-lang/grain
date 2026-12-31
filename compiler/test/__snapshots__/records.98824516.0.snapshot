@@ -10,7 +10,7 @@ records › record_destruct_deep
              (MRecord
               ((immediate_desc (MImmConst (MConstSimpleNumber 523616810)))
                (immediate_analyses ((last_usage Unknown))))
-              ((immediate_desc (MImmConst (MConstSimpleNumber 1113)))
+              ((immediate_desc (MImmConst (MConstSimpleNumber 1116)))
                (immediate_analyses ((last_usage Unknown))))
               (((foo)
                 ((immediate_desc (MImmConst (MConstSimpleNumber 4)))
@@ -23,14 +23,14 @@ records › record_destruct_deep
              (MRecord
               ((immediate_desc (MImmConst (MConstSimpleNumber 305098605)))
                (immediate_analyses ((last_usage Unknown))))
-              ((immediate_desc (MImmConst (MConstSimpleNumber 1114)))
+              ((immediate_desc (MImmConst (MConstSimpleNumber 1117)))
                (immediate_analyses ((last_usage Unknown))))
               (((bar)
                 ((immediate_desc (MImmBinding (MLocalBind 0 GrainValue)))
                  (immediate_analyses ((last_usage Unknown)))))))))))))))
      ((instr_desc
        (MStore
-        (((MGlobalBind foo_1115 GrainValue)
+        (((MGlobalBind foo_1118 GrainValue)
           ((instr_desc
             (MImmediate
              ((immediate_desc (MImmConst MConstVoid))
@@ -52,20 +52,20 @@ records › record_destruct_deep
      ((instr_desc
        (MDrop
         ((instr_desc
-          (MSet (MGlobalBind foo_1115 GrainValue)
+          (MSet (MGlobalBind foo_1118 GrainValue)
            ((instr_desc
              (MImmediate
               ((immediate_desc (MImmBinding (MLocalBind 3 GrainValue)))
                (immediate_analyses ((last_usage Unknown)))))))))))))
      ((instr_desc
        (MImmediate
-        ((immediate_desc (MImmBinding (MGlobalBind foo_1115 GrainValue)))
+        ((immediate_desc (MImmBinding (MGlobalBind foo_1118 GrainValue)))
          (immediate_analyses ((last_usage Unknown)))))))))
    (main_body_stack_size
     ((stack_size_ref 4) (stack_size_i32 0) (stack_size_i64 0)
      (stack_size_f32 0) (stack_size_f64 0) (stack_size_v128 0)))
    (globals
-    (((id ((stamp 1115) (name foo))) (mutable_ true)
+    (((id ((stamp 1118) (name foo))) (mutable_ true)
       (allocation_type GrainValue) (initial_value ()))))
    (compilation_mode Normal) (type_metadata <opaque>)))
  (signature <opaque>))

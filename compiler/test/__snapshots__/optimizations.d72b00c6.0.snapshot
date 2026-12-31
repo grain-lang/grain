@@ -1,7 +1,7 @@
 optimizations › trs1
 ((mash_code
   ((functions
-    (((id ((stamp 1113) (name f1))) (name (f1))
+    (((id ((stamp 1116) (name f1))) (name (f1))
       (args (GrainValue GrainValue GrainValue)) (return_type (GrainValue))
       (closure ())
       (body
@@ -17,15 +17,15 @@ optimizations › trs1
    (main_body
     (((instr_desc
        (MStore
-        (((MGlobalBind f1_1113 GrainValue)
+        (((MGlobalBind f1_1116 GrainValue)
           ((instr_desc
             (MImmediate
              ((immediate_desc (MImmConst MConstVoid))
               (immediate_analyses ((last_usage Unknown))))))))))))
      ((instr_desc
-       (MReturnCallKnown (func f1_1113)
+       (MReturnCallKnown (func f1_1116)
         (closure
-         ((immediate_desc (MImmBinding (MGlobalBind f1_1113 GrainValue)))
+         ((immediate_desc (MImmBinding (MGlobalBind f1_1116 GrainValue)))
           (immediate_analyses ((last_usage Unknown)))))
         (func_type ((GrainValue GrainValue) (GrainValue)))
         (args
@@ -37,7 +37,7 @@ optimizations › trs1
     ((stack_size_ref 0) (stack_size_i32 0) (stack_size_i64 0)
      (stack_size_f32 0) (stack_size_f64 0) (stack_size_v128 0)))
    (globals
-    (((id ((stamp 1113) (name f1))) (mutable_ true)
+    (((id ((stamp 1116) (name f1))) (mutable_ true)
       (allocation_type GrainValue) (initial_value ()))))
    (compilation_mode Normal) (type_metadata <opaque>)))
  (signature <opaque>))

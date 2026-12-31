@@ -14,7 +14,7 @@ let mut › let-mut2
                 (immediate_analyses ((last_usage Unknown))))))))))))))
      ((instr_desc
        (MStore
-        (((MGlobalBind b_1113 GrainValue)
+        (((MGlobalBind b_1116 GrainValue)
           ((instr_desc
             (MAllocate
              (MTuple
@@ -24,13 +24,13 @@ let mut › let-mut2
                 (immediate_analyses ((last_usage Unknown))))))))))))))
      ((instr_desc
        (MImmediate
-        ((immediate_desc (MImmBinding (MGlobalBind b_1113 GrainValue)))
+        ((immediate_desc (MImmBinding (MGlobalBind b_1116 GrainValue)))
          (immediate_analyses ((last_usage Unknown)))))))))
    (main_body_stack_size
     ((stack_size_ref 1) (stack_size_i32 0) (stack_size_i64 0)
      (stack_size_f32 0) (stack_size_f64 0) (stack_size_v128 0)))
    (globals
-    (((id ((stamp 1113) (name b))) (mutable_ true)
+    (((id ((stamp 1116) (name b))) (mutable_ true)
       (allocation_type GrainValue) (initial_value ()))))
    (compilation_mode Normal) (type_metadata <opaque>)))
  (signature <opaque>))

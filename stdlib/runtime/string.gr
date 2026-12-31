@@ -55,7 +55,14 @@ provide let concat = (str1: String, str2: String) => {
 
 provide { toString }
 
-/** Prints a raw string to the console. */
+/**
+ * Prints the given string to the console.
+ *
+ * @param str: The string to print
+ * @param suffix: The string to print after the argument
+ *
+ * @since v0.8.0
+ */
 @unsafe
 provide let printString = (str: String, suffix="\n") => {
   use WasmI32.{ (+) }
@@ -65,22 +72,20 @@ provide let printString = (str: String, suffix="\n") => {
   let strLength = WasmArrayRef.length(strRef)
   let suffixLength = WasmArrayRef.length(suffixRef)
   let length = strLength + suffixLength
-  let ptr = Malloc.malloc(length)
+  let ptr = Malloc.malloc(length + 12n)
   Memory.copyRefArrayToLinearMemory(ptr, strRef, strLength)
   Memory.copyRefArrayToLinearMemory(ptr + strLength, suffixRef, suffixLength)
 
   // iov: [<ptr to string> <nbytes of string>]
   // buf: <iov> <written>
   // fd_write(STDOUT (1), iov, len(iov), written)
-  let buf = Malloc.malloc(12n)
-  let iov = buf
-  let written = buf + 8n
+  let iov = ptr + length
+  let written = iov + 8n
   WasmI32.store(iov, ptr, 0n)
   WasmI32.store(iov, length, 4n)
 
   fd_write(1n, iov, 1n, written)
 
-  Malloc.free(buf)
   Malloc.free(ptr)
 
   void

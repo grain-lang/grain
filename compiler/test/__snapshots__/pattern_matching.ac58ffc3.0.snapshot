@@ -2,13 +2,13 @@ pattern matching › guarded_match_1
 ((mash_code
   ((functions ())
    (imports
-    (((mimp_id ((stamp 1125) (name ==))) (mimp_mod @std/pervasives.gr)
+    (((mimp_id ((stamp 1128) (name ==))) (mimp_mod @std/pervasives.gr)
       (mimp_name ==)
       (mimp_type
        (MFuncImport (GrainValue (WasmValue WasmRef) (WasmValue WasmRef))
         ((WasmValue WasmRef))))
       (mimp_kind MImportGrain) (mimp_setup MSetupNone) (mimp_used true))
-     ((mimp_id ((stamp 1125) (name ==))) (mimp_mod @std/pervasives.gr)
+     ((mimp_id ((stamp 1128) (name ==))) (mimp_mod @std/pervasives.gr)
       (mimp_name ==) (mimp_type (MGlobalImport GrainValue true))
       (mimp_kind MImportGrain) (mimp_setup MCallGetter) (mimp_used true))))
    (exports ())
@@ -95,10 +95,10 @@ pattern matching › guarded_match_1
        (MStore
         (((MLocalBind 7 GrainValue)
           ((instr_desc
-            (MCallKnown (func ==_1125)
+            (MCallKnown (func ==_1128)
              (closure
               ((immediate_desc
-                (MImmBinding (MGlobalBind ==_1125 GrainValue)))
+                (MImmBinding (MGlobalBind ==_1128 GrainValue)))
                (immediate_analyses ((last_usage Unknown)))))
              (func_type ((GrainValue GrainValue) (GrainValue)))
              (args

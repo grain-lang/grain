@@ -65,11 +65,23 @@ Returns:
 
 ### String.**printString**
 
+<details disabled>
+<summary tabindex="-1">Added in <code>next</code></summary>
+No other changes yet.
+</details>
+
 ```grain
 printString: (str: String, ?suffix: String) => Void
 ```
 
-Prints a raw string to the console.
+Prints the given string to the console.
+
+Parameters:
+
+| param     | type     | description                            |
+| --------- | -------- | -------------------------------------- |
+| `str`     | `String` | The string to print                    |
+| `?suffix` | `String` | The string to print after the argument |
 
 ### String.**print**
 

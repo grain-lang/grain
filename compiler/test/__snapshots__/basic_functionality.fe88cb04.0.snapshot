@@ -1,33 +1,33 @@
 basic functionality › func_shadow_and_indirect_call
 ((mash_code
   ((functions
-    (((id ((stamp 1113) (name foo))) (name (foo)) (args (GrainValue))
+    (((id ((stamp 1116) (name foo))) (name (foo)) (args (GrainValue))
       (return_type (GrainValue)) (closure ())
       (body (((instr_desc (MAllocate (MString bar))))))
       (stack_size
        ((stack_size_ref 0) (stack_size_i32 0) (stack_size_i64 0)
         (stack_size_f32 0) (stack_size_f64 0) (stack_size_v128 0)))
       (attrs ()))
-     ((id ((stamp 1115) (name foo))) (name (foo)) (args (GrainValue))
+     ((id ((stamp 1118) (name foo))) (name (foo)) (args (GrainValue))
       (return_type (GrainValue)) (closure ())
       (body (((instr_desc (MAllocate (MString baz))))))
       (stack_size
        ((stack_size_ref 0) (stack_size_i32 0) (stack_size_i64 0)
         (stack_size_f32 0) (stack_size_f64 0) (stack_size_v128 0)))
       (attrs ()))
-     ((id ((stamp 1117) (name foo))) (name (foo)) (args (GrainValue))
+     ((id ((stamp 1120) (name foo))) (name (foo)) (args (GrainValue))
       (return_type (GrainValue)) (closure ())
       (body
        (((instr_desc
           (MAllocate
            (MClosure
-            ((func_id (((stamp 1133) (name func)))) (arg_types (GrainValue))
+            ((func_id (((stamp 1136) (name func)))) (arg_types (GrainValue))
              (ret_types (GrainValue)) (variables ()))))))))
       (stack_size
        ((stack_size_ref 0) (stack_size_i32 0) (stack_size_i64 0)
         (stack_size_f32 0) (stack_size_f64 0) (stack_size_v128 0)))
       (attrs ()))
-     ((id ((stamp 1133) (name func))) (name ()) (args (GrainValue))
+     ((id ((stamp 1136) (name func))) (name ()) (args (GrainValue))
       (return_type (GrainValue)) (closure (0))
       (body (((instr_desc (MAllocate (MString qux))))))
       (stack_size
@@ -35,20 +35,21 @@ basic functionality › func_shadow_and_indirect_call
         (stack_size_f32 0) (stack_size_f64 0) (stack_size_v128 0)))
       (attrs ()))))
    (imports
-    (((mimp_id ((stamp 1121) (name print))) (mimp_mod @std/pervasives.gr)
-      (mimp_name print)
+    (((mimp_id ((stamp 1124) (name printString)))
+      (mimp_mod @std/pervasives.gr) (mimp_name printString)
       (mimp_type
        (MFuncImport (GrainValue (WasmValue WasmRef) (WasmValue WasmRef))
         (GrainValue)))
       (mimp_kind MImportGrain) (mimp_setup MSetupNone) (mimp_used true))
-     ((mimp_id ((stamp 1121) (name print))) (mimp_mod @std/pervasives.gr)
-      (mimp_name print) (mimp_type (MGlobalImport GrainValue true))
-      (mimp_kind MImportGrain) (mimp_setup MCallGetter) (mimp_used true))))
+     ((mimp_id ((stamp 1124) (name printString)))
+      (mimp_mod @std/pervasives.gr) (mimp_name printString)
+      (mimp_type (MGlobalImport GrainValue true)) (mimp_kind MImportGrain)
+      (mimp_setup MCallGetter) (mimp_used true))))
    (exports ())
    (main_body
     (((instr_desc
        (MStore
-        (((MGlobalBind foo_1113 GrainValue)
+        (((MGlobalBind foo_1116 GrainValue)
           ((instr_desc
             (MImmediate
              ((immediate_desc (MImmConst MConstVoid))
@@ -70,19 +71,19 @@ basic functionality › func_shadow_and_indirect_call
        (MStore
         (((MLocalBind 1 GrainValue)
           ((instr_desc
-            (MCallKnown (func foo_1113)
+            (MCallKnown (func foo_1116)
              (closure
               ((immediate_desc
-                (MImmBinding (MGlobalBind foo_1113 GrainValue)))
+                (MImmBinding (MGlobalBind foo_1116 GrainValue)))
                (immediate_analyses ((last_usage Unknown)))))
              (func_type (() (GrainValue))) (args ())))))))))
      ((instr_desc
        (MDrop
         ((instr_desc
-          (MCallKnown (func print_1121)
+          (MCallKnown (func printString_1124)
            (closure
             ((immediate_desc
-              (MImmBinding (MGlobalBind print_1121 GrainValue)))
+              (MImmBinding (MGlobalBind printString_1124 GrainValue)))
              (immediate_analyses ((last_usage Unknown)))))
            (func_type ((GrainValue GrainValue) (GrainValue)))
            (args
@@ -92,7 +93,7 @@ basic functionality › func_shadow_and_indirect_call
               (immediate_analyses ((last_usage Unknown))))))))))))
      ((instr_desc
        (MStore
-        (((MGlobalBind foo_1115 GrainValue)
+        (((MGlobalBind foo_1118 GrainValue)
           ((instr_desc
             (MImmediate
              ((immediate_desc (MImmConst MConstVoid))
@@ -114,19 +115,19 @@ basic functionality › func_shadow_and_indirect_call
        (MStore
         (((MLocalBind 3 GrainValue)
           ((instr_desc
-            (MCallKnown (func foo_1115)
+            (MCallKnown (func foo_1118)
              (closure
               ((immediate_desc
-                (MImmBinding (MGlobalBind foo_1115 GrainValue)))
+                (MImmBinding (MGlobalBind foo_1118 GrainValue)))
                (immediate_analyses ((last_usage Unknown)))))
              (func_type (() (GrainValue))) (args ())))))))))
      ((instr_desc
        (MDrop
         ((instr_desc
-          (MCallKnown (func print_1121)
+          (MCallKnown (func printString_1124)
            (closure
             ((immediate_desc
-              (MImmBinding (MGlobalBind print_1121 GrainValue)))
+              (MImmBinding (MGlobalBind printString_1124 GrainValue)))
              (immediate_analyses ((last_usage Unknown)))))
            (func_type ((GrainValue GrainValue) (GrainValue)))
            (args
@@ -136,19 +137,19 @@ basic functionality › func_shadow_and_indirect_call
               (immediate_analyses ((last_usage Unknown))))))))))))
      ((instr_desc
        (MStore
-        (((MGlobalBind foo_1117 GrainValue)
+        (((MGlobalBind foo_1120 GrainValue)
           ((instr_desc
             (MImmediate
              ((immediate_desc (MImmConst MConstVoid))
               (immediate_analyses ((last_usage Unknown))))))))))))
      ((instr_desc
        (MStore
-        (((MGlobalBind foo_1119 GrainValue)
+        (((MGlobalBind foo_1122 GrainValue)
           ((instr_desc
-            (MCallKnown (func foo_1117)
+            (MCallKnown (func foo_1120)
              (closure
               ((immediate_desc
-                (MImmBinding (MGlobalBind foo_1117 GrainValue)))
+                (MImmBinding (MGlobalBind foo_1120 GrainValue)))
                (immediate_analyses ((last_usage Unknown)))))
              (func_type (() (GrainValue))) (args ())))))))))
      ((instr_desc
@@ -171,13 +172,14 @@ basic functionality › func_shadow_and_indirect_call
             (MCallIndirect
              (func
               ((immediate_desc
-                (MImmBinding (MGlobalBind foo_1119 GrainValue)))
+                (MImmBinding (MGlobalBind foo_1122 GrainValue)))
                (immediate_analyses ((last_usage Unknown)))))
              (func_type (() (GrainValue))) (args ())))))))))
      ((instr_desc
-       (MReturnCallKnown (func print_1121)
+       (MReturnCallKnown (func printString_1124)
         (closure
-         ((immediate_desc (MImmBinding (MGlobalBind print_1121 GrainValue)))
+         ((immediate_desc
+           (MImmBinding (MGlobalBind printString_1124 GrainValue)))
           (immediate_analyses ((last_usage Unknown)))))
         (func_type ((GrainValue GrainValue) (GrainValue)))
         (args
@@ -189,13 +191,13 @@ basic functionality › func_shadow_and_indirect_call
     ((stack_size_ref 6) (stack_size_i32 0) (stack_size_i64 0)
      (stack_size_f32 0) (stack_size_f64 0) (stack_size_v128 0)))
    (globals
-    (((id ((stamp 1119) (name foo))) (mutable_ true)
+    (((id ((stamp 1122) (name foo))) (mutable_ true)
       (allocation_type GrainValue) (initial_value ()))
-     ((id ((stamp 1117) (name foo))) (mutable_ true)
+     ((id ((stamp 1120) (name foo))) (mutable_ true)
       (allocation_type GrainValue) (initial_value ()))
-     ((id ((stamp 1115) (name foo))) (mutable_ true)
+     ((id ((stamp 1118) (name foo))) (mutable_ true)
       (allocation_type GrainValue) (initial_value ()))
-     ((id ((stamp 1113) (name foo))) (mutable_ true)
+     ((id ((stamp 1116) (name foo))) (mutable_ true)
       (allocation_type GrainValue) (initial_value ()))))
    (compilation_mode Normal) (type_metadata <opaque>)))
  (signature <opaque>))

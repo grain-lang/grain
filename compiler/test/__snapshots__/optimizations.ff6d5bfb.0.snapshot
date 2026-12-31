@@ -2,20 +2,20 @@ optimizations › test_dead_branch_elimination_5
 ((mash_code
   ((functions ())
    (imports
-    (((mimp_id ((stamp 1126) (name +))) (mimp_mod @std/pervasives.gr)
+    (((mimp_id ((stamp 1129) (name +))) (mimp_mod @std/pervasives.gr)
       (mimp_name +)
       (mimp_type
        (MFuncImport (GrainValue (WasmValue WasmRef) (WasmValue WasmRef))
         ((WasmValue WasmRef))))
       (mimp_kind MImportGrain) (mimp_setup MSetupNone) (mimp_used true))
-     ((mimp_id ((stamp 1126) (name +))) (mimp_mod @std/pervasives.gr)
+     ((mimp_id ((stamp 1129) (name +))) (mimp_mod @std/pervasives.gr)
       (mimp_name +) (mimp_type (MGlobalImport GrainValue true))
       (mimp_kind MImportGrain) (mimp_setup MCallGetter) (mimp_used true))))
    (exports ())
    (main_body
     (((instr_desc
        (MStore
-        (((MGlobalBind x_1113 GrainValue)
+        (((MGlobalBind x_1116 GrainValue)
           ((instr_desc
             (MAllocate
              (MBox
@@ -23,7 +23,7 @@ optimizations › test_dead_branch_elimination_5
                (immediate_analyses ((last_usage Unknown)))))))))))))
      ((instr_desc
        (MStore
-        (((MGlobalBind y_1114 GrainValue)
+        (((MGlobalBind y_1117 GrainValue)
           ((instr_desc
             (MAllocate
              (MBox
@@ -37,36 +37,36 @@ optimizations › test_dead_branch_elimination_5
              (MBoxUpdate
               ((immediate_desc (MImmConst (MConstSimpleNumber 3)))
                (immediate_analyses ((last_usage Unknown)))))
-             ((immediate_desc (MImmBinding (MGlobalBind x_1113 GrainValue)))
+             ((immediate_desc (MImmBinding (MGlobalBind x_1116 GrainValue)))
               (immediate_analyses ((last_usage Unknown))))))))))))
      ((instr_desc
        (MStore
-        (((MGlobalBind z_1115 GrainValue)
+        (((MGlobalBind z_1118 GrainValue)
           ((instr_desc
             (MBoxOp
              (MBoxUpdate
               ((immediate_desc (MImmConst (MConstSimpleNumber 4)))
                (immediate_analyses ((last_usage Unknown)))))
-             ((immediate_desc (MImmBinding (MGlobalBind y_1114 GrainValue)))
+             ((immediate_desc (MImmBinding (MGlobalBind y_1117 GrainValue)))
               (immediate_analyses ((last_usage Unknown))))))))))))
      ((instr_desc
        (MStore
         (((MLocalBind 1 GrainValue)
           ((instr_desc
             (MBoxOp MBoxUnbox
-             ((immediate_desc (MImmBinding (MGlobalBind x_1113 GrainValue)))
+             ((immediate_desc (MImmBinding (MGlobalBind x_1116 GrainValue)))
               (immediate_analyses ((last_usage Unknown))))))))))))
      ((instr_desc
        (MStore
         (((MLocalBind 2 GrainValue)
           ((instr_desc
             (MBoxOp MBoxUnbox
-             ((immediate_desc (MImmBinding (MGlobalBind y_1114 GrainValue)))
+             ((immediate_desc (MImmBinding (MGlobalBind y_1117 GrainValue)))
               (immediate_analyses ((last_usage Unknown))))))))))))
      ((instr_desc
-       (MReturnCallKnown (func +_1126)
+       (MReturnCallKnown (func +_1129)
         (closure
-         ((immediate_desc (MImmBinding (MGlobalBind +_1126 GrainValue)))
+         ((immediate_desc (MImmBinding (MGlobalBind +_1129 GrainValue)))
           (immediate_analyses ((last_usage Unknown)))))
         (func_type ((GrainValue GrainValue) (GrainValue)))
         (args
@@ -78,11 +78,11 @@ optimizations › test_dead_branch_elimination_5
     ((stack_size_ref 3) (stack_size_i32 0) (stack_size_i64 0)
      (stack_size_f32 0) (stack_size_f64 0) (stack_size_v128 0)))
    (globals
-    (((id ((stamp 1113) (name x))) (mutable_ true)
+    (((id ((stamp 1116) (name x))) (mutable_ true)
       (allocation_type GrainValue) (initial_value ()))
-     ((id ((stamp 1115) (name z))) (mutable_ true)
+     ((id ((stamp 1118) (name z))) (mutable_ true)
       (allocation_type GrainValue) (initial_value ()))
-     ((id ((stamp 1114) (name y))) (mutable_ true)
+     ((id ((stamp 1117) (name y))) (mutable_ true)
       (allocation_type GrainValue) (initial_value ()))))
    (compilation_mode Normal) (type_metadata <opaque>)))
  (signature <opaque>))

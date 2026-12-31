@@ -2,21 +2,21 @@ basic functionality › comp17
 ((mash_code
   ((functions ())
    (imports
-    (((mimp_id ((stamp 1113) (name isnt))) (mimp_mod @std/pervasives.gr)
+    (((mimp_id ((stamp 1116) (name isnt))) (mimp_mod @std/pervasives.gr)
       (mimp_name isnt)
       (mimp_type
        (MFuncImport (GrainValue (WasmValue WasmRef) (WasmValue WasmRef))
         ((WasmValue WasmRef))))
       (mimp_kind MImportGrain) (mimp_setup MSetupNone) (mimp_used true))
-     ((mimp_id ((stamp 1113) (name isnt))) (mimp_mod @std/pervasives.gr)
+     ((mimp_id ((stamp 1116) (name isnt))) (mimp_mod @std/pervasives.gr)
       (mimp_name isnt) (mimp_type (MGlobalImport GrainValue true))
       (mimp_kind MImportGrain) (mimp_setup MCallGetter) (mimp_used true))))
    (exports ())
    (main_body
     (((instr_desc
-       (MReturnCallKnown (func isnt_1113)
+       (MReturnCallKnown (func isnt_1116)
         (closure
-         ((immediate_desc (MImmBinding (MGlobalBind isnt_1113 GrainValue)))
+         ((immediate_desc (MImmBinding (MGlobalBind isnt_1116 GrainValue)))
           (immediate_analyses ((last_usage Unknown)))))
         (func_type ((GrainValue GrainValue) (GrainValue)))
         (args
