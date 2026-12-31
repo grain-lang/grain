@@ -289,7 +289,7 @@ Path.fromString("/bin/", Path.Posix) // an absolute Path referencing the directo
 ```
 
 ```grain
-Path.fromString("C:\\file.txt", Path.Windows) // a relative Path referencing the file C:\file.txt
+Path.fromString("C:\\file.txt", Path.Windows) // an absolute Path referencing the file C:\file.txt
 ```
 
 ### Path.**toString**
@@ -461,7 +461,7 @@ Attempts to construct a new relative path which will lead to the destination
 path from the source path.
 
 If the source and destination are incompatible in their bases, the result
-will be `Err(Path.IncompatibilityError)`.
+will be `Err(Path.Incompatible(Path.DifferentBases))`.
 
 If the route to the destination cannot be concretely determined from the
 source, the result will be `Err(Path.ImpossibleRelativization)`.
@@ -494,7 +494,7 @@ Path.relativeTo(Path.fromString("/file.txt"), Path.fromString("/etc/")) == Ok(Pa
 ```
 
 ```grain
-Path.relativeTo(Path.fromString(".."), Path.fromString("../../thing")) Ok(Path.fromString("../thing"))
+Path.relativeTo(Path.fromString(".."), Path.fromString("../../thing")) == Ok(Path.fromString("../thing"))
 ```
 
 ```grain
@@ -543,7 +543,7 @@ Path.ancestry(Path.fromString("/Users/me"), Path.fromString("/Users")) == Ok(Pat
 ```
 
 ```grain
-Path.ancestry(Path.fromString("/usr"), Path.fromString("/etc")) == Ok(Path.Neither)
+Path.ancestry(Path.fromString("/usr"), Path.fromString("/etc")) == Ok(Path.NoLineage)
 ```
 
 ```grain
@@ -606,9 +606,9 @@ Parameters:
 
 Returns:
 
-| type             | description                                                                              |
-| ---------------- | ---------------------------------------------------------------------------------------- |
-| `Option<String>` | `Some(path)` containing the basename of the path or `None` if the path does not have one |
+| type             | description                                                                         |
+| ---------------- | ----------------------------------------------------------------------------------- |
+| `Option<String>` | `Some(basename)` if the path has a basename or `None` if the path does not have one |
 
 Examples:
 
@@ -617,7 +617,7 @@ Path.basename(Path.fromString("./dir/file.txt")) == Some("file.txt")
 ```
 
 ```grain
-Path.basename(Path.fromString(".."))) == None
+Path.basename(Path.fromString("..")) == None
 ```
 
 ### Path.**stem**
@@ -641,9 +641,9 @@ Parameters:
 
 Returns:
 
-| type                                 | description                                                                                   |
-| ------------------------------------ | --------------------------------------------------------------------------------------------- |
-| `Result<String, PathOperationError>` | `Ok(path)` containing the stem of the file path or `Err(err)` if the path is a directory path |
+| type                                 | description                                                                     |
+| ------------------------------------ | ------------------------------------------------------------------------------- |
+| `Result<String, PathOperationError>` | `Ok(stem)` if the path has a stem or `Err(err)` if the path is a directory path |
 
 Examples:
 
@@ -684,9 +684,9 @@ Parameters:
 
 Returns:
 
-| type                                 | description                                                                                        |
-| ------------------------------------ | -------------------------------------------------------------------------------------------------- |
-| `Result<String, PathOperationError>` | `Ok(path)` containing the extension of the file path or `Err(err)` if the path is a directory path |
+| type                                 | description                                                                                             |
+| ------------------------------------ | ------------------------------------------------------------------------------------------------------- |
+| `Result<String, PathOperationError>` | `Ok(extension)` containing the extension of the file path or `Err(err)` if the path is a directory path |
 
 Examples:
 
@@ -709,7 +709,7 @@ Path.extension(Path.fromString("/dir/")) == Err(Path.IncompatiblePathType) // ca
 ### Path.**removeExtension**
 
 <details disabled>
-<summary tabindex="-1">Added in <code>next</code></summary>
+<summary tabindex="-1">Added in <code>0.7.0</code></summary>
 No other changes yet.
 </details>
 
@@ -752,7 +752,7 @@ Path.removeExtension(Path.fromString("./dir/")) == Path.fromString("dir/")
 ### Path.**updateExtension**
 
 <details disabled>
-<summary tabindex="-1">Added in <code>next</code></summary>
+<summary tabindex="-1">Added in <code>0.7.0</code></summary>
 No other changes yet.
 </details>
 
@@ -818,9 +818,9 @@ Parameters:
 
 Returns:
 
-| type                                       | description                                                                             |
-| ------------------------------------------ | --------------------------------------------------------------------------------------- |
-| `Result<AbsoluteRoot, PathOperationError>` | `Ok(root)` containing the root of the path or `Err(err)` if the path is a relative path |
+| type                                       | description                                                                    |
+| ------------------------------------------ | ------------------------------------------------------------------------------ |
+| `Result<AbsoluteRoot, PathOperationError>` | `Ok(root)` if the path has a root or `Err(err)` if the path is a relative path |
 
 Examples:
 

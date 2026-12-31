@@ -25,7 +25,7 @@ provide enum Signal {
    */
   HUP,
   /**
-   * Terminate interrupt signal.
+   * Terminal interrupt signal.
    */
   INT,
   /**
@@ -120,9 +120,21 @@ provide enum Signal {
    * Virtual timer expired.
    */
   VTALRM,
+  /**
+   * Profiling timer expired.
+   */
   PROF,
+  /**
+   * Window size changed.
+   */
   WINCH,
+  /**
+   * An event occurs on an explicitly watched file descriptor.
+   */
   POLL,
+  /**
+   * Power failure.
+   */
   PWR,
   /**
    * Bad system call.
@@ -290,7 +302,7 @@ provide let sigRaise = (signal: Signal) => {
 }
 
 /**
- * Yield execution to the calling thread.
+ * Yield execution of the calling thread.
  *
  * @returns `Ok(void)` if successful or `Err(exception)` otherwise
  */
