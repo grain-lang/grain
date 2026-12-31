@@ -231,7 +231,7 @@ provide let peekErr = (fn, result) => {
 }
 
 /**
- * Extracts the value inside an `Ok` result, otherwise throw an
+ * Extracts the value inside an `Ok` result, otherwise throws an
  * exception containing the message and contents of the `Err`.
  *
  * @param msg: The message to prepend if the result contains an `Err`

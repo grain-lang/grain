@@ -38,7 +38,7 @@ MIT
 
 If you want to contribute to the `stdlib`, please consider the guidelines [here](https://github.com/grain-lang/grain/blob/main/docs/contributor/standard_library.md), if you want something to work on you can find open issues [here](https://github.com/grain-lang/grain/issues?q=is%3Aopen+is%3Aissue+label%3Astdlib).
 
-To regenerate the `stdlib`` documentation you can run:
+To regenerate the `stdlib` documentation you can run:
 
 ```sh
 npm run stdlib doc

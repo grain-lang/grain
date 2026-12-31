@@ -112,9 +112,9 @@ Parameters:
 
 Returns:
 
-| type                | description        |
-| ------------------- | ------------------ |
-| `Result<a, String>` | An in-memory value |
+| type                | description                                                                            |
+| ------------------- | -------------------------------------------------------------------------------------- |
+| `Result<a, String>` | `Ok(value)` containing the unmarshaled value or `Err(error)` if the input is malformed |
 
 Examples:
 

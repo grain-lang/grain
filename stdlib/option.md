@@ -316,7 +316,7 @@ filter: (fn: (a => Bool), option: Option<a>) => Option<a>
 ```
 
 Converts `Some(value)` variants to `None` variants where the predicate function returns `false`.
-if the `fn` return `true` returns `Some(value)`, otherwise returns `None`.
+If the `fn` returns `true`, returns `Some(value)`, otherwise returns `None`.
 
 Parameters:
 
@@ -590,7 +590,7 @@ Returns:
 (&&): (optionA: Option<a>, optionB: Option<a>) => Option<a>
 ```
 
-Behaves like a logical AND (`&&`) where the first Option is only returned if it is the `None` variant and falling back to the second Option Result in all other cases.
+Behaves like a logical AND (`&&`) where the first Option is only returned if it is the `None` variant and the second Option is returned if it is the `Some` variant.
 
 Parameters:
 

@@ -1,8 +1,8 @@
 /**
- * Low-level utilties for working with Grain's built-in data structures, such as,
+ * Low-level utilities for working with Grain's built-in data structures, such as,
  * tuples, arrays, records, ADTs, strings, bytes, numbers, etc.
  *
- * This modules provides unsafe functions and should be used with extreme caution;
+ * This module provides unsafe functions and should be used with extreme caution;
  * incorrect usage will lead to runtime errors or undefined behavior, the core team
  * does not guarantee the stability of these APIs, and they may change without a
  * major version bump, use at your own risk.

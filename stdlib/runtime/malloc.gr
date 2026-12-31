@@ -344,7 +344,7 @@ provide let free = (ap: WasmI32) => {
 
 /**
  * Asks the runtime for more heap memory.
- * (if you can't tell from the fact that the name is reminiscient
+ * (if you can't tell from the fact that the name is reminiscent
  *  of the 1970s, the name of this function is taken from K&R).
  *
  * @param nbytes: The number of bytes to try to grow the heap by

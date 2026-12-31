@@ -1,4 +1,4 @@
-/** A low level resizeable array implementation. */
+/** A low level resizable array implementation. */
 @noPervasives
 module Vector
 
@@ -9,7 +9,7 @@ from "@runtime/unsafe/dataStructures" include DataStructures as DS
 
 primitive (is) = "@is"
 
-/** A resizeable array. */
+/** A resizable array. */
 abstract record Vector<a> {
   mut size: Number,
   mut data: WasmArrayRef.WasmArrayRef,

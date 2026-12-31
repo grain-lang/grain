@@ -405,7 +405,7 @@ No other changes yet.
 expect: (msg: String, result: Result<a, b>) => a
 ```
 
-Extracts the value inside an `Ok` result, otherwise throw an
+Extracts the value inside an `Ok` result, otherwise throws an
 exception containing the message and contents of the `Err`.
 
 Parameters:

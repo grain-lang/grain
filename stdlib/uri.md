@@ -178,7 +178,7 @@ encodeQuery:
   (urlVals: List<(String, String)>, ?encodeSet: EncodeSet) => String
 ```
 
-Encodes a list of key-value pairs into an query string.
+Encodes a list of key-value pairs into a query string.
 
 Parameters:
 
@@ -292,7 +292,7 @@ resolveReference(unwrap(parse("https://grain-lang.org/docs")), unwrap(parse("?ke
 ```
 
 ```grain
-resolveReference(unwrap(parse("https://grain-lang.org/docs")), unwrap(parse("google.com/search"))) // https://google.com/search
+resolveReference(unwrap(parse("https://grain-lang.org/docs")), unwrap(parse("google.com/search"))) // https://grain-lang.org/google.com/search
 ```
 
 ### Uri.**make**
