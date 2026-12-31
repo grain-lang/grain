@@ -310,13 +310,60 @@ let default_global_optimization_post_passes =
   ]);
 };
 
+// Lightweight global passes repeated after the initial full pass until fixed point.
+// These converge hidden opportunities (e.g. directize -> inlining -> dead
+// globals/types) without re-running expensive per-function passes on every iteration.
+let global_convergence_passes = (~optimize_level, ~shrink_level, wasm_mod) => {
+  let can_inline = optimize_level >= 2 || shrink_level >= 2;
+  let can_gc_opt =
+    has_gc(wasm_mod) && optimize_level >= 2 && Settings.get_closed_world();
+  List.concat([
+    // Recompute call-effect info so vacuum/dce can drop newly pure calls.
+    [Passes.generate_global_effects],
+    if (optimize_level >= 2 || shrink_level >= 1) {
+      [Passes.dae_optimizing];
+    } else {
+      [];
+    },
+    if (can_inline) {
+      [Passes.inlining_optimizing];
+    } else {
+      [];
+    },
+    [
+      Passes.directize,
+      Passes.duplicate_function_elimination,
+      Passes.simplify_globals_optimizing,
+      Passes.remove_unused_module_elements,
+    ],
+    if (can_gc_opt) {
+      [
+        Passes.gto,
+        Passes.remove_unused_types,
+        Passes.type_merging,
+        if (optimize_level >= 3) {
+          Passes.cfp_reftest;
+        } else {
+          Passes.cfp;
+        },
+      ];
+    } else {
+      [];
+    },
+  ]);
+};
+
 let optimize =
     (
       ~optimize_level=default_optimize_level,
       ~shrink_level=default_shrink_level,
       wasm_mod,
     ) => {
-  // Translation of https://github.com/WebAssembly/binaryen/blob/version_134/src/passes/pass.cpp#L661-L665
+  let is_gc = has_gc(wasm_mod);
+
+  // Stage 1: Initial full pass (Translation of Binaryen pass.cpp#L661-L665).
+  // generate_global_effects is placed before function passes so vacuum/dce can
+  // eliminate calls to pure functions whose results are dropped.
   let default_optimizations_passes =
     List.concat([
       default_global_optimization_pre_passes(
@@ -324,6 +371,7 @@ let optimize =
         ~shrink_level,
         wasm_mod,
       ),
+      [Passes.generate_global_effects],
       default_function_optimization_passes(
         ~optimize_level,
         ~shrink_level,
@@ -335,6 +383,56 @@ let optimize =
         wasm_mod,
       ),
     ]);
-
   Module.run_passes(wasm_mod, default_optimizations_passes);
+
+  // Stage 2: Converge global passes (directize/inlining/dae/gto/globals) up to 4
+  // iterations, stopping early once function and global counts stabilize.
+  let convergence_passes =
+    global_convergence_passes(~optimize_level, ~shrink_level, wasm_mod);
+  let get_counts = () => (
+    Function.get_num_functions(wasm_mod),
+    Global.get_num_globals(wasm_mod),
+  );
+  let rec converge = (remaining, prev_counts) =>
+    if (remaining > 0) {
+      Module.run_passes(wasm_mod, convergence_passes);
+      let next_counts = get_counts();
+      if (next_counts != prev_counts) {
+        converge(remaining - 1, next_counts);
+      };
+    };
+  converge(4, get_counts());
+
+  // Stage 3: Run function-level passes once more to coalesce locals, fold blocks,
+  // and clean up code exposed by Stage 2's inlining/devirtualization, then pack
+  // constant arrays, reorder indices for smaller LEB128 encodings, and discard
+  // temporary global effect metadata.
+  Module.run_passes(
+    wasm_mod,
+    List.concat([
+      default_function_optimization_passes(
+        ~optimize_level,
+        ~shrink_level,
+        wasm_mod,
+      ),
+      if (is_gc
+          && has_bulk_memory(wasm_mod)
+          && (optimize_level >= 2 || shrink_level >= 1)) {
+        [Passes.constant_arrays_to_data];
+      } else {
+        [];
+      },
+      if (is_gc) {
+        [Passes.reorder_functions, Passes.reorder_types];
+      } else {
+        [Passes.reorder_functions];
+      },
+      [Passes.discard_global_effects],
+      [Passes.tail_call],
+    ]),
+  );
+
+  // Enable StackIR optimization for the final Module.write.
+  Settings.set_generate_stack_ir(true);
+  Settings.set_optimize_stack_ir(true);
 };

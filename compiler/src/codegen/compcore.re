@@ -2576,7 +2576,6 @@ and compile_instr = (wasm_mod, env, instr) => {
     let compiled_cond =
       switch (cond) {
       | Some(cond) => [
-          Expression.Drop.make(wasm_mod) @@
           Expression.Break.make(
             wasm_mod,
             block_label,
@@ -2585,7 +2584,7 @@ and compile_instr = (wasm_mod, env, instr) => {
               Op.eq_z_int32,
               decode_bool(wasm_mod, compile_block(wasm_mod, env, cond)),
             ),
-            const_void(wasm_mod),
+            Expression.Null.make(),
           ),
         ]
       | None => []
@@ -2605,7 +2604,6 @@ and compile_instr = (wasm_mod, env, instr) => {
         wasm_mod,
         Some(block_label),
         [
-          Expression.Drop.make(wasm_mod) @@
           Expression.Loop.make(
             wasm_mod,
             loop_label,
@@ -2633,9 +2631,9 @@ and compile_instr = (wasm_mod, env, instr) => {
               ]),
             ),
           ),
-          const_void(wasm_mod),
         ],
       ),
+      const_void(wasm_mod),
     ];
   | MContinue =>
     let (continue_label, _) = List.hd(loop_stack^);
@@ -2654,7 +2652,7 @@ and compile_instr = (wasm_mod, env, instr) => {
         wasm_mod,
         block_label,
         Expression.Null.make(),
-        const_void(wasm_mod),
+        Expression.Null.make(),
       ),
     ];
   | MError(err, args) => [call_error_handler(wasm_mod, env, err, args)]
