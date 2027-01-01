@@ -110,7 +110,7 @@ provide let fromCode = (usv: Number) => {
 provide let succ = char => {
   let codePoint = code(char)
   if (codePoint == max) {
-    fail "no valid Unicode scalar value past U+10FFF"
+    fail "no valid Unicode scalar value past U+10FFFF"
   } else if (codePoint == 0xD7FF) {
     fromCode(0xE000)
   } else {
@@ -174,15 +174,20 @@ provide enum Encoding {
 }
 
 /**
- * Returns the byte count of a character if encoded in the given encoding.
+ * Returns the encoded length of a character in the given encoding.
+ *
+ * UTF-8 length is the number of bytes (1 to 4). UTF-16 length is the number of
+ * 16-bit code units (1 or 2). UTF-32 length is 4 bytes.
  *
  * @param encoding: The encoding to check
  * @param char: The character
- * @returns The byte count of the character in the given encoding
+ * @returns The encoded length of the character in the given encoding
  *
  * @example Char.encodedLength(Char.UTF8, 'a') == 1
  * @example Char.encodedLength(Char.UTF8, '🌾') == 4
  * @example Char.encodedLength(Char.UTF16, '©') == 1
+ * @example Char.encodedLength(Char.UTF16, '🌾') == 2
+ * @example Char.encodedLength(Char.UTF32, 'a') == 4
  *
  * @since v0.7.0
  */
@@ -386,10 +391,10 @@ provide module Ascii {
    * @param char: The character to check
    * @returns `true` if the character is an ASCII whitespace character or `false` otherwise
    *
-   * @example assert Char.isWhitespace('\t')
-   * @example assert Char.isWhitespace('\n')
-   * @example assert !Char.isWhitespace('1')
-   * @example assert !Char.isWhitespace('a')
+   * @example assert Char.Ascii.isWhitespace('\t')
+   * @example assert Char.Ascii.isWhitespace('\n')
+   * @example assert !Char.Ascii.isWhitespace('1')
+   * @example assert !Char.Ascii.isWhitespace('a')
    *
    * @since v0.7.0
    */

@@ -317,7 +317,10 @@ No other changes yet.
 encodedLength: (encoding: Encoding, char: Char) => Number
 ```
 
-Returns the byte count of a character if encoded in the given encoding.
+Returns the encoded length of a character in the given encoding.
+
+UTF-8 length is the number of bytes (1 to 4). UTF-16 length is the number of
+16-bit code units (1 or 2). UTF-32 length is 4 bytes.
 
 Parameters:
 
@@ -328,9 +331,9 @@ Parameters:
 
 Returns:
 
-| type     | description                                           |
-| -------- | ----------------------------------------------------- |
-| `Number` | The byte count of the character in the given encoding |
+| type     | description                                               |
+| -------- | --------------------------------------------------------- |
+| `Number` | The encoded length of the character in the given encoding |
 
 Examples:
 
@@ -344,6 +347,14 @@ Char.encodedLength(Char.UTF8, '🌾') == 4
 
 ```grain
 Char.encodedLength(Char.UTF16, '©') == 1
+```
+
+```grain
+Char.encodedLength(Char.UTF16, '🌾') == 2
+```
+
+```grain
+Char.encodedLength(Char.UTF32, 'a') == 4
 ```
 
 ### Char.**(<)**
@@ -745,19 +756,19 @@ Returns:
 Examples:
 
 ```grain
-assert Char.isWhitespace('\t')
+assert Char.Ascii.isWhitespace('\t')
 ```
 
 ```grain
-assert Char.isWhitespace('\n')
+assert Char.Ascii.isWhitespace('\n')
 ```
 
 ```grain
-assert !Char.isWhitespace('1')
+assert !Char.Ascii.isWhitespace('1')
 ```
 
 ```grain
-assert !Char.isWhitespace('a')
+assert !Char.Ascii.isWhitespace('a')
 ```
 
 #### Char.Ascii.**isPunctuation**
