@@ -29,7 +29,8 @@
   "scripts": {
     "clean": "del-cli \"**/*.wasm\" \"**/*.wat\" \"**/*.gro\" \"**/*.modsig\"",
     "doc": "grain doc ./ -o ./ --current-version=$(grain -v)",
-    "format": "grain format ./ -o ./"
+    "format": "grain format ./ -o ./",
+    "test": "cd .. && npm run compiler test -- --suite stdlib"
   },
   "dependencies": {},
   "devDependencies": {
