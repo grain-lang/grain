@@ -1,0 +1,5 @@
+module AliasedTypeAliasUser
+
+from "./aliasedType.gr" include AliasedType as Renamed
+
+provide let getField = (value: Renamed.Type) => value.field
