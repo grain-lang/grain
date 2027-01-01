@@ -1,8 +1,13 @@
 # This workflow exists so a dependency cache can be built for a
-# single OS and then its native & js builds can be run in parallel.
+# single OS alongside its native & js builds.
 #
 # If we instead built the dependency cache with a matrix in `ci.yml`,
 # it'd block every build until all caches were built for all our targets.
+#
+# The builds don't wait for the `dependencies` job: the cache is warmed
+# from main, so it's almost always a hit and the job only checks for it.
+# On a miss (a lockfile change), the builds compile dependencies themselves
+# while this job builds and saves the cache for later runs on the same ref.
 name: Build and test
 
 on:
@@ -21,14 +26,12 @@ jobs:
 
   build-native:
     name: Native
-    needs: [dependencies]
     uses: ./.github/workflows/build-native.yml
     with:
       os: ${{ inputs.os }}
 
   build-js:
     name: JS
-    needs: [dependencies]
     uses: ./.github/workflows/build-js.yml
     with:
       os: ${{ inputs.os }}
