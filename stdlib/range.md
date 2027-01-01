@@ -25,6 +25,34 @@ of all APIs are available in the `Inclusive` submodule.
 from "@std/range" include Range
 ```
 
+```grain
+{ rangeStart: 0, rangeEnd: 10 }
+```
+
+```grain
+{ rangeStart: 10, rangeEnd: 0 }
+```
+
+```grain
+{ rangeStart: 'a', rangeEnd: 'z' }
+```
+
+```grain
+Range.inRange(1, { rangeStart: 0, rangeEnd: 10 }) == true
+```
+
+```grain
+Range.inRange('c', { rangeStart: 'a', rangeEnd: 'z' }) == true
+```
+
+```grain
+Range.inRange(10, { rangeStart: 0, rangeEnd: 10 }) == false
+```
+
+```grain
+Range.Inclusive.inRange(10, { rangeStart: 0, rangeEnd: 10 }) == true
+```
+
 ## Values
 
 Functions and constants included in the Range module.
@@ -216,6 +244,21 @@ Range.map(val => val * 2, { rangeStart: 0, rangeEnd: 3 }) == [0, 2, 4]
 ```
 
 ## Range.Inclusive
+
+Utilities for working with inclusive ranges.
+
+An inclusive range represents an interval—a set of values with a beginning and an end.
+
+<details disabled>
+<summary tabindex="-1">Added in <code>0.6.0</code></summary>
+No other changes yet.
+</details>
+
+```grain
+from "@std/range" include Range
+use Range.{ module Inclusive }
+Inclusive.inRange(1, { rangeStart: 0, rangeEnd: 1 }) == true
+```
 
 ### Values
 

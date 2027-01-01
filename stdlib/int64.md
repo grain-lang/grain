@@ -50,6 +50,16 @@ Returns:
 | ------- | ---------------------------------- |
 | `Int64` | The Number represented as an Int64 |
 
+Throws:
+
+`Exception.NumberNotIntlike`
+
+* When the number is not an integer
+
+`Exception.Overflow`
+
+* When the number is outside the range of a Uint64
+
 ### Int64.**toNumber**
 
 <details disabled>
@@ -300,7 +310,7 @@ assert 2L - 1L == 1L
 <tr><th>version</th><th>changes</th></tr>
 </thead>
 <tbody>
-<tr><td><code>0.2.0</code></td><td>Originally named `*`</td></tr>
+<tr><td><code>0.2.0</code></td><td>Originally named `mul`</td></tr>
 </tbody>
 </table>
 </details>
@@ -711,9 +721,9 @@ Parameters:
 
 Returns:
 
-| type   | description                                                     |
-| ------ | --------------------------------------------------------------- |
-| `Bool` | `true` if the first value is equal to zero or `false` otherwise |
+| type   | description                                               |
+| ------ | --------------------------------------------------------- |
+| `Bool` | `true` if the value is equal to zero or `false` otherwise |
 
 Examples:
 

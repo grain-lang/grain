@@ -8,6 +8,15 @@
  *
  * @example from "@std/range" include Range
  *
+ * @example { rangeStart: 0, rangeEnd: 10 }
+ * @example { rangeStart: 10, rangeEnd: 0 }
+ * @example { rangeStart: 'a', rangeEnd: 'z' }
+ * 
+ * @example Range.inRange(1, { rangeStart: 0, rangeEnd: 10 }) == true
+ * @example Range.inRange('c', { rangeStart: 'a', rangeEnd: 'z' }) == true
+ * @example Range.inRange(10, { rangeStart: 0, rangeEnd: 10 }) == false
+ * @example Range.Inclusive.inRange(10, { rangeStart: 0, rangeEnd: 10 }) == true
+ *
  * @since v0.3.0
  * @history v0.6.0: Treats all ranges as exclusive
  */
@@ -25,7 +34,7 @@ module Range
  * @example Range.inRange(10, { rangeStart: 0, rangeEnd: 2 }) == false
  * @example Range.inRange('b', { rangeStart: 'a', rangeEnd: 'c' }) == true
  * @example Range.inRange(compare=(a, b) => b - a, 5, { rangeStart: 5, rangeEnd: 1 }) == true
- * @example 
+ * @example
  * let compare = ((a1, b1), (a2, b2)) => {
  *   let c = a1 - a2
  *   if (c != 0) c else b1 - b2
@@ -147,6 +156,18 @@ provide let map = (fn, range) => {
   result
 }
 
+/**
+ * Utilities for working with inclusive ranges.
+ *
+ * An inclusive range represents an interval—a set of values with a beginning and an end.
+ *
+ * @example
+ * from "@std/range" include Range
+ * use Range.{ module Inclusive }
+ * Inclusive.inRange(1, { rangeStart: 0, rangeEnd: 1 }) == true
+ *
+ * @since v0.6.0
+ */
 provide module Inclusive {
   /**
    * Checks if the given value is within the range.

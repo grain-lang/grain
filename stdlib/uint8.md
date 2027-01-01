@@ -50,6 +50,16 @@ Returns:
 | ------- | --------------------------------- |
 | `Uint8` | The Number represented as a Uint8 |
 
+Throws:
+
+`Exception.NumberNotIntlike`
+
+* When the number is not an integer
+
+`Exception.Overflow`
+
+* When the number is outside the range of a Uint8
+
 ### Uint8.**toNumber**
 
 <details disabled>

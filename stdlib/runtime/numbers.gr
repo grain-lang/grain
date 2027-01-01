@@ -447,6 +447,17 @@ provide let coerceNumberToWasmI32 = (x: Number) => {
   }
 }
 
+/**
+ * Converts a Number to an unsigned Int64.
+ *
+ * @param x: The value to convert
+ * @returns The Number represented as an unsigned Int64
+ *
+ * @throws Exception.Overflow: When the number is outside the range of a Uint64
+ * @throws Exception.NumberNotIntlike: When the number is not an integer
+ *
+ * @since v0.6.0
+ */
 @unsafe
 provide let coerceNumberToUnsignedWasmI64 = (x: Number) => {
   use WasmI32.{ (<) }
@@ -479,6 +490,17 @@ provide let coerceNumberToUnsignedWasmI64 = (x: Number) => {
   }
 }
 
+/**
+ * Converts a Number to an unsigned Int32.
+ *
+ * @param x: The value to convert
+ * @returns The Number represented as an unsigned Int32
+ *
+ * @throws Exception.Overflow: When the number is outside the range of a Uint32
+ * @throws Exception.NumberNotIntlike: When the number is not an integer
+ *
+ * @since v0.6.0
+ */
 @unsafe
 provide let coerceNumberToUnsignedWasmI32 = (x: Number) => {
   use WasmI32.{ (<) }
@@ -1848,7 +1870,7 @@ provide let (<<) = (value: Number, amount: Number) => {
 }
 
 /**
- * Shifts the bits of the value right by the given number of bits, preserving the sign bit.
+ * Shifts the bits of the value right by the given number of bits.
  *
  * @param value: The value to shift
  * @param amount: The amount to shift by
@@ -1957,7 +1979,7 @@ provide let (^) = (value1: Number, value2: Number) => {
 }
 
 /**
- * Shifts the bits of the value right by the given number of bits.
+ * Shifts the bits of the value right by the given number of bits, preserving the sign bit.
  *
  * @param value: The value to shift
  * @param amount: The amount to shift by
@@ -2100,6 +2122,9 @@ provide let coerceNumberToInt16 = (number: Number) => {
  * @param number: The value to convert
  * @returns The Number represented as a Uint8
  *
+ * @throws Exception.Overflow: When the number is outside the range of a Uint8
+ * @throws Exception.NumberNotIntlike: When the number is not an integer
+ *
  * @since v0.6.0
  */
 @unsafe
@@ -2113,6 +2138,9 @@ provide let coerceNumberToUint8 = (number: Number) => {
  *
  * @param number: The value to convert
  * @returns The Number represented as a Uint16
+ *
+ * @throws Exception.Overflow: When the number is outside the range of a Uint16
+ * @throws Exception.NumberNotIntlike: When the number is not an integer
  *
  * @since v0.6.0
  */
@@ -2128,6 +2156,9 @@ provide let coerceNumberToUint16 = (number: Number) => {
  * @param number: The value to convert
  * @returns The Number represented as an Int32
  *
+ * @throws Exception.Overflow: When the number is outside the range of a Uint32
+ * @throws Exception.NumberNotIntlike: When the number is not an integer
+ *
  * @since v0.2.0
  */
 @unsafe
@@ -2141,6 +2172,9 @@ provide let coerceNumberToInt32 = (number: Number) => {
  *
  * @param number: The value to convert
  * @returns The Number represented as an Int64
+ *
+ * @throws Exception.Overflow: When the number is outside the range of a Uint64
+ * @throws Exception.NumberNotIntlike: When the number is not an integer
  *
  * @since v0.2.0
  */

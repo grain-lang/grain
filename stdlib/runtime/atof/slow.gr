@@ -86,7 +86,7 @@ let getShift = n => {
  * of the float, and therefore is considerably slower than faster
  * approximations. However, it will always determine how to round
  * the significant digits to the nearest machine float, allowing
- * use to handle near half-way cases.
+ * us to handle near half-way cases correctly.
  *
  * Near half-way cases are halfway between two consecutive machine floats.
  * For example, the float `16777217.0` has a bitwise representation of

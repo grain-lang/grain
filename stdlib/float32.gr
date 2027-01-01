@@ -70,7 +70,7 @@ provide { fromNumber, toNumber }
  * Interprets an Int32 as a Float32.
  *
  * @param value: The value to convert
- * @returns The Int32 interpreted as an Float32
+ * @returns The Int32 interpreted as a Float32
  *
  * @example assert Float32.reinterpretInt32(1065353216l) == 1.0f
  * @example assert Float32.reinterpretInt32(-1082130432l) == -1.0f
@@ -84,10 +84,10 @@ provide let reinterpretInt32 = (value: Int32) => {
 }
 
 /**
- * Interprets an Uint32 as a Float32.
+ * Interprets a Uint32 as a Float32.
  *
  * @param value: The value to convert
- * @returns The Uint32 interpreted as an Float32
+ * @returns The Uint32 interpreted as a Float32
  *
  * @example assert Float32.reinterpretUint32(1065353216ul) == 1.0f
  * @example assert Float32.reinterpretUint32(3212836864ul) == -1.0f
@@ -193,7 +193,7 @@ provide let (/) = (x: Float32, y: Float32) => {
  * @returns The base raised to the given power
  *
  * @example
- * use Float64.{ (**) }
+ * use Float32.{ (**) }
  * assert 2.0f ** 2.0f == 4.0f
  *
  * @since v0.7.0
@@ -343,7 +343,7 @@ provide let (>=) = (x: Float32, y: Float32) => {
 
 /**
  * Checks if a float is finite.
- * All values are finite exept for NaN, infinity or negative infinity.
+ * All values are finite except for NaN, infinity or negative infinity.
  *
  * @param x: The number to check
  * @returns `true` if the value is finite or `false` otherwise
@@ -484,10 +484,10 @@ provide let ceil = (x: Float32) => {
 }
 
 /**
- * Rounds its operand down to the largest whole value less than the operand.
+ * Rounds its operand down to the largest whole value less than or equal to the operand.
  *
  * @param x: The operand to floor
- * @returns The previous whole value of the operand
+ * @returns The largest whole value less than or equal to the operand
  *
  * @example Float32.floor(5.5f) == 5.0f
  * @example Float32.floor(-5.5f) == -6.0f
@@ -552,7 +552,7 @@ provide let sqrt = (x: Float32) => {
 }
 
 /**
- * Copys the sign of the second operand to the first operand.
+ * Copies the sign of the second operand to the first operand.
  *
  * @param x: The operand to modify
  * @param y: The operand to copy the sign from

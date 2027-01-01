@@ -1,7 +1,7 @@
 /**
  * Utilities for working with the BigInt type.
  *
- * @example from "@std/bigint" include Bigint
+ * @example from "@std/bigint" include BigInt
  *
  * @example 9223372036854775809t
  * @example 0t
@@ -195,7 +195,7 @@ provide let rem = (num1: BigInt, num2: BigInt) => {
  * @param num2: The second operand
  * @returns The quotient and remainder of its operands
  *
- * @example BigInt.quotRem(7t, 2t) == (3t, 1t))
+ * @example BigInt.quotRem(7t, 2t) == (3t, 1t)
  *
  * @since v0.5.0
  */
@@ -208,7 +208,7 @@ provide let quotRem = (num1: BigInt, num2: BigInt) => {
 }
 
 /**
- * Computes the greatest common divisior of the two operands.
+ * Computes the greatest common divisor of the two operands.
  *
  * @param num1: The first operand
  * @param num2: The second operand
@@ -270,7 +270,7 @@ provide let (>>) = (num: BigInt, places: Int32) => {
  * Checks if the given value is equal to zero.
  *
  * @param num: The value to inspect
- * @returns `true` if the first value is equal to zero or `false` otherwise
+ * @returns `true` if the value is equal to zero or `false` otherwise
  *
  * @example assert BigInt.eqz(0t) == true
  * @example assert BigInt.eqz(1t) == false
@@ -505,7 +505,7 @@ provide let (^) = (num1: BigInt, num2: BigInt) => {
  * @param num: The value to inspect
  * @returns The amount of leading zeros
  *
- * @example BigInt.clz(5t) == 2147483647t
+ * @example BigInt.clz(5t) == 2147483647l
  *
  * @since v0.5.0
  */
@@ -520,7 +520,7 @@ provide let clz = (num: BigInt) => {
  * @param num: The value to inspect
  * @returns The amount of trailing zeros
  *
- * @example BigInt.ctz(14t) == 1t
+ * @example BigInt.ctz(14t) == 1L
  *
  * @since v0.5.0
  */
@@ -531,12 +531,12 @@ provide let ctz = (num: BigInt) => {
 
 /**
  * Counts the number of bits set to `1` in the value, also known as a population count.
- * Will return the `None` if given a negative integer
+ * Will return the `None` if the value is negative
  *
  * @param num: The value to inspect
- * @returns The amount of 1-bits in its operand
+ * @returns `Some(result)` containing a count of set bits or `None` if the value is negative
  *
- * @example BigInt.popcnt(14t) == 1t
+ * @example BigInt.popcnt(14t) == Some(3L)
  *
  * @since v0.5.0
  */

@@ -46,8 +46,8 @@ provide { fromNumber, toNumber }
  * @param number: The value to convert
  * @returns The Int16 represented as a Uint16
  *
- * @example Uint16.fromInt16(1uS) == 1uS
- * @example Uint16.fromInt16(-1uS) == 65535uS
+ * @example Uint16.fromInt16(1S) == 1uS
+ * @example Uint16.fromInt16(-1S) == 65535uS
  *
  * @since v0.6.0
  */

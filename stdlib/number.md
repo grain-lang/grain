@@ -399,7 +399,7 @@ No other changes yet.
 (!=): (x: Number, y: Number) => Bool
 ```
 
-Checks if the first value is equal to the second value.
+Checks if the first value is not equal to the second value.
 
 Parameters:
 
@@ -410,15 +410,15 @@ Parameters:
 
 Returns:
 
-| type   | description                                                                 |
-| ------ | --------------------------------------------------------------------------- |
-| `Bool` | `true` if the first value is equal to the second value or `false` otherwise |
+| type   | description                                                                     |
+| ------ | ------------------------------------------------------------------------------- |
+| `Bool` | `true` if the first value is not equal to the second value or `false` otherwise |
 
 Examples:
 
 ```grain
-use Number.{ (==) }
-assert 1 == 1
+use Number.{ (!=) }
+assert 1 != 2
 ```
 
 ### Number.**(<)**
@@ -806,7 +806,7 @@ Number.ceil(-5.5) == -5
 floor: (x: Number) => Number
 ```
 
-Rounds its operand down to the largest integer less than the operand.
+Rounds its operand down to the largest integer less than or equal to the operand.
 
 Parameters:
 
@@ -816,9 +816,9 @@ Parameters:
 
 Returns:
 
-| type     | description                         |
-| -------- | ----------------------------------- |
-| `Number` | The previous integer of the operand |
+| type     | description                                           |
+| -------- | ----------------------------------------------------- |
+| `Number` | The largest integer less than or equal to the operand |
 
 Examples:
 
@@ -1153,7 +1153,7 @@ isFinite: (x: Number) => Bool
 ```
 
 Checks if a number is finite.
-All values are finite exept for floating point NaN, infinity or negative infinity.
+All values are finite except for NaN, infinity or negative infinity.
 
 Parameters:
 
@@ -1518,22 +1518,22 @@ No other changes yet.
 </details>
 
 ```grain
-asin: (angle: Number) => Number
+asin: (ratio: Number) => Number
 ```
 
-Computes the inverse sine of the given angle.
+Computes the inverse sine (in radians) of a number between -1 and 1.
 
 Parameters:
 
-| param   | type     | description                                                    |
-| ------- | -------- | -------------------------------------------------------------- |
-| `angle` | `Number` | A number between -1 and 1, representing the angle's sine value |
+| param   | type     | description                                                               |
+| ------- | -------- | ------------------------------------------------------------------------- |
+| `ratio` | `Number` | A number between -1 and 1 inclusive, representing the angle's sine value. |
 
 Returns:
 
-| type     | description                                                                                                                                  |
-| -------- | -------------------------------------------------------------------------------------------------------------------------------------------- |
-| `Number` | The inverse sine (angle in radians between `-pi/2` and `pi/2`) of the given `angle` or `NaN` if the given `angle` is not between`-1` and `1` |
+| type     | description                                                                                                                                   |
+| -------- | --------------------------------------------------------------------------------------------------------------------------------------------- |
+| `Number` | The inverse sine (angle in radians between `-pi/2` and `pi/2`) of the given `ratio` or `NaN` if the given `ratio` is not between `-1` and `1` |
 
 Examples:
 
@@ -1553,22 +1553,22 @@ No other changes yet.
 </details>
 
 ```grain
-acos: (angle: Number) => Number
+acos: (ratio: Number) => Number
 ```
 
-Computes the inverse cosine of the given angle.
+Computes the inverse cosine (in radians) of a number between -1 and 1.
 
 Parameters:
 
-| param   | type     | description                                                      |
-| ------- | -------- | ---------------------------------------------------------------- |
-| `angle` | `Number` | A number between -1 and 1, representing the angle's cosine value |
+| param   | type     | description                                                                 |
+| ------- | -------- | --------------------------------------------------------------------------- |
+| `ratio` | `Number` | A number between -1 and 1 inclusive, representing the angle's cosine value. |
 
 Returns:
 
-| type     | description                                                                                                                                    |
-| -------- | ---------------------------------------------------------------------------------------------------------------------------------------------- |
-| `Number` | The inverse cosine (angle in radians between `-pi/2` and `pi/2`) of the given `angle` or `NaN` if the given `angle` is not between`-1` and `1` |
+| type     | description                                                                                                                               |
+| -------- | ----------------------------------------------------------------------------------------------------------------------------------------- |
+| `Number` | The inverse cosine (angle in radians between `0` and `pi`) of the given `ratio` or `NaN` if the given `ratio` is not between `-1` and `1` |
 
 Examples:
 
@@ -1588,22 +1588,22 @@ No other changes yet.
 </details>
 
 ```grain
-atan: (angle: Number) => Number
+atan: (ratio: Number) => Number
 ```
 
-Computes the inverse tangent of the given angle.
+Computes the inverse tangent (in radians) of a number.
 
 Parameters:
 
-| param   | type     | description                                                       |
-| ------- | -------- | ----------------------------------------------------------------- |
-| `angle` | `Number` | A number between -1 and 1, representing the angle's tangent value |
+| param   | type     | description                                       |
+| ------- | -------- | ------------------------------------------------- |
+| `ratio` | `Number` | A number, representing the angle's tangent value. |
 
 Returns:
 
-| type     | description                                                                                                                                     |
-| -------- | ----------------------------------------------------------------------------------------------------------------------------------------------- |
-| `Number` | The inverse tangent (angle in radians between `-pi/2` and `pi/2`) of the given `angle` or `NaN` if the given `angle` is not between`-1` and `1` |
+| type     | description                                                                                                                     |
+| -------- | ------------------------------------------------------------------------------------------------------------------------------- |
+| `Number` | The inverse tangent (angle in radians between `-pi/2` and `pi/2`) of the given `ratio` or `NaN` if the input is `NaN` or `-NaN` |
 
 Examples:
 
@@ -1644,7 +1644,7 @@ Returns:
 Examples:
 
 ```grain
-Number.atan2(0, 1) == Number.pi
+Number.atan2(0, 1) == 0
 ```
 
 ### Number.**toRadians**
@@ -1706,7 +1706,7 @@ Returns:
 Examples:
 
 ```grain
-Number.toRadians(Number.pi) == 180
+Number.toDegrees(Number.pi) == 180
 ```
 
 ### Number.**clamp**
@@ -1734,6 +1734,24 @@ Returns:
 | type     | description            |
 | -------- | ---------------------- |
 | `Number` | The constrained number |
+
+Examples:
+
+```grain
+Number.clamp( { rangeStart: 0, rangeEnd: 10 }, 15 ) == 10
+```
+
+```grain
+Number.clamp( { rangeStart: -10, rangeEnd: 10 }, -100 ) == -10
+```
+
+```grain
+Number.clamp( { rangeStart: 0, rangeEnd: 10 }, 5 ) == 5
+```
+
+```grain
+Number.clamp( { rangeStart: 0, rangeEnd: 10 }, -5 ) == 0
+```
 
 ### Number.**linearInterpolate**
 
@@ -1768,6 +1786,20 @@ Throws:
 * When `weight` is not between 0 and 1
 * When `range` is not finite
 * When `range` includes NaN
+
+Examples:
+
+```grain
+Number.linearInterpolate({ rangeStart: 0, rangeEnd: 100 }, 0.5) == 50.0
+```
+
+```grain
+Number.linearInterpolate({ rangeStart: 0, rangeEnd: 100 }, 0.0) == 0.0
+```
+
+```grain
+Number.linearInterpolate({ rangeStart: 0, rangeEnd: 100 }, 1.0) == 100.0
+```
 
 ### Number.**linearMap**
 
@@ -1807,6 +1839,32 @@ Throws:
 * When `inputRange` includes NaN
 * When `outputRange` is not finite
 * When `outputRange` includes NaN
+
+Examples:
+
+```grain
+Number.linearMap(
+  { rangeStart: 0, rangeEnd: 1 },
+  { rangeStart: -100, rangeEnd: 100 },
+  0.5,
+) == 0.0
+```
+
+```grain
+Number.linearMap(
+  { rangeStart: 0, rangeEnd: 1 },
+  { rangeStart: -100, rangeEnd: 100 },
+  0.75,
+) == 50.0
+```
+
+```grain
+Number.linearMap(
+  { rangeStart: 3.0, rangeEnd: 7.0 },
+  { rangeStart: 1.0, rangeEnd: 2.0 },
+  5.4,
+) == 1.6
+```
 
 ### Number.**sin**
 
@@ -1916,9 +1974,9 @@ Computes the gamma function of a value using the Lanczos approximation.
 
 Parameters:
 
-| param | type     | description              |
-| ----- | -------- | ------------------------ |
-| `z`   | `Number` | The value to interpolate |
+| param | type     | description                              |
+| ----- | -------- | ---------------------------------------- |
+| `z`   | `Number` | The value to apply the gamma function to |
 
 Returns:
 
@@ -1969,7 +2027,7 @@ Throws:
 
 `InvalidArgument(String)`
 
-* When `n` is a negative integer
+* When `n` is a negative non-integer
 
 Examples:
 

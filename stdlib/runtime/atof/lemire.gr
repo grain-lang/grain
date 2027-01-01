@@ -98,7 +98,7 @@ let computeProductApprox = (q: WasmI64, w: WasmI64, precision: WasmI64) => {
     // Need to do a second multiplication to get better precision
     // for the lower product. This will always be exact
     // where q is < 55, since 5^55 < 2^128. If this wraps,
-    // then we need to need to round up the hi product.
+    // then we need to round up the hi product.
     let (_, secondHi) = fullMultiplication(w, hi5)
     let secondHi = DS.Int64.fromInt64(secondHi)
     firstLo += secondHi
@@ -185,7 +185,7 @@ provide let computeFloat = (exponent: WasmI64, mantissa: WasmI64) => {
         } else {
           use WasmI64.{ (<=) }
           // Need to handle rounding ties. Normally, we need to round up,
-          // but if we fall right in between and and we have an even basis, we
+          // but if we fall right in between and we have an even basis, we
           // need to round down.
           //
           // This will only occur if:

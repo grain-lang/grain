@@ -187,15 +187,15 @@ provide let (**) = (**)
 provide let (==) = Numbers.numberEq
 
 /**
- * Checks if the first value is equal to the second value.
+ * Checks if the first value is not equal to the second value.
  *
  * @param x: The first value
  * @param y: The second value
- * @returns `true` if the first value is equal to the second value or `false` otherwise
+ * @returns `true` if the first value is not equal to the second value or `false` otherwise
  *
  * @example
- * use Number.{ (==) }
- * assert 1 == 1
+ * use Number.{ (!=) }
+ * assert 1 != 2
  *
  * @since v0.7.1
  */
@@ -381,10 +381,10 @@ provide let ceil = (x: Number) => {
 }
 
 /**
- * Rounds its operand down to the largest integer less than the operand.
+ * Rounds its operand down to the largest integer less than or equal to the operand.
  *
  * @param x: The number to round
- * @returns The previous integer of the operand
+ * @returns The largest integer less than or equal to the operand
  *
  * @example Number.floor(5.5) == 5
  * @example Number.floor(-5.5) == -6
@@ -544,7 +544,7 @@ provide let isRational = (x: Number) => {
 
 /**
  * Checks if a number is finite.
- * All values are finite exept for floating point NaN, infinity or negative infinity.
+ * All values are finite except for NaN, infinity or negative infinity.
  *
  * @param x: The number to check
  * @returns `true` if the value is finite or `false` otherwise
@@ -806,10 +806,10 @@ let rf = z => {
 }
 
 /**
- * Computes the inverse sine of the given angle.
+ * Computes the inverse sine (in radians) of a number between -1 and 1.
  *
- * @param angle: A number between -1 and 1, representing the angle's sine value
- * @returns The inverse sine (angle in radians between `-pi/2` and `pi/2`) of the given `angle` or `NaN` if the given `angle` is not between`-1` and `1`
+ * @param ratio: A number between -1 and 1 inclusive, representing the angle's sine value.
+ * @returns The inverse sine (angle in radians between `-pi/2` and `pi/2`) of the given `ratio` or `NaN` if the given `ratio` is not between `-1` and `1`
  *
  * @example Number.asin(0) == 0
  * @example Number.asin(1) == 1.5707963267948966
@@ -817,10 +817,10 @@ let rf = z => {
  * @since v0.6.0
  */
 @unsafe
-provide let asin = angle => {
+provide let asin = ratio => {
   // see: musl/src/math/asin.c and SUN COPYRIGHT NOTICE at top of file
-  let origAngle = Numbers.coerceNumberToWasmF64(angle)
-  let mut x = origAngle
+  let origRatio = Numbers.coerceNumberToWasmF64(ratio)
+  let mut x = origRatio
 
   let pio2_hi = 1.57079632679489655800e+00W /* 0x3FF921FB, 0x54442D18 */
   let pio2_lo = 6.12323399573676603587e-17W /* 0x3C91A626, 0x33145C07 */
@@ -866,15 +866,15 @@ provide let asin = angle => {
     x = 0.5W * pio2_hi
       - (2.0W * s * r - (pio2_lo - 2.0W * c) - (0.5W * pio2_hi - 2.0W * f))
   }
-  x = WasmF64.copySign(x, origAngle)
+  x = WasmF64.copySign(x, origRatio)
   return WasmRef.toGrain(DS.Float64.make(x)): Number
 }
 
 /**
- * Computes the inverse cosine of the given angle.
+ * Computes the inverse cosine (in radians) of a number between -1 and 1.
  *
- * @param angle: A number between -1 and 1, representing the angle's cosine value
- * @returns The inverse cosine (angle in radians between `-pi/2` and `pi/2`) of the given `angle` or `NaN` if the given `angle` is not between`-1` and `1`
+ * @param ratio: A number between -1 and 1 inclusive, representing the angle's cosine value.
+ * @returns The inverse cosine (angle in radians between `0` and `pi`) of the given `ratio` or `NaN` if the given `ratio` is not between `-1` and `1`
  *
  * @example Number.acos(1) == 0
  * @example Number.acos(0) == 1.5707963267948966
@@ -882,10 +882,10 @@ provide let asin = angle => {
  * @since v0.6.0
  */
 @unsafe
-provide let acos = angle => {
+provide let acos = ratio => {
   // see: musl/src/math/acos.c and SUN COPYRIGHT NOTICE at top of file
-  let origAngle = Numbers.coerceNumberToWasmF64(angle)
-  let mut x = origAngle
+  let origRatio = Numbers.coerceNumberToWasmF64(ratio)
+  let mut x = origRatio
 
   let pio2_hi = 1.57079632679489655800e+00W /* 0x3FF921FB, 0x54442D18 */
   let pio2_lo = 6.12323399573676603587e-17W /* 0x3C91A626, 0x33145C07 */
@@ -941,10 +941,10 @@ provide let acos = angle => {
 }
 
 /**
- * Computes the inverse tangent of the given angle.
+ * Computes the inverse tangent (in radians) of a number.
  *
- * @param angle: A number between -1 and 1, representing the angle's tangent value
- * @returns The inverse tangent (angle in radians between `-pi/2` and `pi/2`) of the given `angle` or `NaN` if the given `angle` is not between`-1` and `1`
+ * @param ratio: A number, representing the angle's tangent value.
+ * @returns The inverse tangent (angle in radians between `-pi/2` and `pi/2`) of the given `ratio` or `NaN` if the input is `NaN` or `-NaN`
  *
  * @example Number.atan(0) == 0
  * @example Number.atan(1) == 0.7853981633974483
@@ -952,10 +952,10 @@ provide let acos = angle => {
  * @since v0.6.0
  */
 @unsafe
-provide let atan = angle => {
-  // see: musl/src/math/asin.c and SUN COPYRIGHT NOTICE at top of file
-  let origAngle = Numbers.coerceNumberToWasmF64(angle)
-  let mut x = origAngle
+provide let atan = ratio => {
+  // see: musl/src/math/atan.c and SUN COPYRIGHT NOTICE at top of file
+  let origRatio = Numbers.coerceNumberToWasmF64(ratio)
+  let mut x = origRatio
   // Constants
   let atanhi0 = 4.63647609000806093515e-01W // atan(0.5)hi 0x3FDDAC67, 0x0561BB4F
   let atanhi1 = 7.85398163397448278999e-01W // atan(1.0)hi 0x3FE921FB, 0x54442D18
@@ -986,7 +986,7 @@ provide let atan = angle => {
   let ix = ix & 0x7FFFFFFFn
   /* if |x| >= 2^66 */
   if (ix >= 0x44100000n) {
-    if (isNaN(angle)) return NaN
+    if (isNaN(ratio)) return NaN
     let z = atanhi3 + 0x1p-120W
     return WasmRef.toGrain(DS.Float64.make(WasmF64.copySign(z, sx))): Number
   }
@@ -994,7 +994,7 @@ provide let atan = angle => {
   /* |x| < 0.4375 */
   if (ix < 0x3FDC0000n) {
     /* |x| < 2^-27 */
-    if (ix < 0x3E400000n) return angle
+    if (ix < 0x3E400000n) return ratio
     id = -1n
   } else {
     x = WasmF64.abs(x)
@@ -1045,7 +1045,7 @@ provide let atan = angle => {
  * @param x: The given x coordinate
  * @returns The angle in radians between the positive x-axis and the point (x, y)
  *
- * @example Number.atan2(0, 1) == Number.pi
+ * @example Number.atan2(0, 1) == 0
  *
  * @since v0.6.0
  */
@@ -1083,19 +1083,23 @@ provide let toRadians = degrees => degrees * (pi / 180)
  * @param radians: The value to convert
  * @returns The value in degrees
  *
- * @example Number.toRadians(Number.pi) == 180
+ * @example Number.toDegrees(Number.pi) == 180
  *
  * @since v0.5.4
  */
 provide let toDegrees = radians => radians * (180 / pi)
 
-// TODO(#471): Add examples for clamp
 /**
  * Constrains a number within the given inclusive range.
  *
  * @param range: The inclusive range to clamp within
  * @param input: The number to clamp
  * @returns The constrained number
+ *
+ * @example Number.clamp( { rangeStart: 0, rangeEnd: 10 }, 15 ) == 10
+ * @example Number.clamp( { rangeStart: -10, rangeEnd: 10 }, -100 ) == -10
+ * @example Number.clamp( { rangeStart: 0, rangeEnd: 10 }, 5 ) == 5
+ * @example Number.clamp( { rangeStart: 0, rangeEnd: 10 }, -5 ) == 0
  *
  * @since v0.6.0
  */
@@ -1116,7 +1120,6 @@ provide let clamp = (range, input) => {
   }
 }
 
-// TODO(#471): Add examples for linearInterpolate
 /**
  * Maps a weight between 0 and 1 within the given inclusive range.
  *
@@ -1127,6 +1130,10 @@ provide let clamp = (range, input) => {
  * @throws InvalidArgument(String): When `weight` is not between 0 and 1
  * @throws InvalidArgument(String): When `range` is not finite
  * @throws InvalidArgument(String): When `range` includes NaN
+ *
+ * @example Number.linearInterpolate({ rangeStart: 0, rangeEnd: 100 }, 0.5) == 50.0
+ * @example Number.linearInterpolate({ rangeStart: 0, rangeEnd: 100 }, 0.0) == 0.0
+ * @example Number.linearInterpolate({ rangeStart: 0, rangeEnd: 100 }, 1.0) == 100.0
  *
  * @since v0.6.0
  */
@@ -1140,7 +1147,6 @@ provide let linearInterpolate = (range, weight) => {
   (range.rangeEnd - range.rangeStart) * weight + range.rangeStart
 }
 
-// TODO(#471): Add examples for linearMap
 /**
  * Scales a number from one inclusive range to another inclusive range.
  * If the number is outside the input range, it will be clamped.
@@ -1154,6 +1160,25 @@ provide let linearInterpolate = (range, weight) => {
  * @throws InvalidArgument(String): When `inputRange` includes NaN
  * @throws InvalidArgument(String): When `outputRange` is not finite
  * @throws InvalidArgument(String): When `outputRange` includes NaN
+ *
+ * @example
+ * Number.linearMap(
+ *   { rangeStart: 0, rangeEnd: 1 },
+ *   { rangeStart: -100, rangeEnd: 100 },
+ *   0.5,
+ * ) == 0.0
+ * @example
+ * Number.linearMap(
+ *   { rangeStart: 0, rangeEnd: 1 },
+ *   { rangeStart: -100, rangeEnd: 100 },
+ *   0.75,
+ * ) == 50.0
+ * @example
+ * Number.linearMap(
+ *   { rangeStart: 3.0, rangeEnd: 7.0 },
+ *   { rangeStart: 1.0, rangeEnd: 2.0 },
+ *   5.4,
+ * ) == 1.6
  *
  * @since v0.6.0
  */
@@ -1248,7 +1273,7 @@ provide let tan = (radians: Number) => {
 /**
  * Computes the gamma function of a value using the Lanczos approximation.
  *
- * @param z: The value to interpolate
+ * @param z: The value to apply the gamma function to
  * @returns The gamma of the given value
  *
  * @example Number.gamma(1) == 1
@@ -1306,7 +1331,7 @@ provide let rec gamma = z => {
  * @param n: The value to factorialize
  * @returns The factorial of the given value
  *
- * @throws InvalidArgument(String): When `n` is a negative integer
+ * @throws InvalidArgument(String): When `n` is a negative non-integer
  *
  * @example Number.factorial(0) == 1
  * @example Number.factorial(3) == 6

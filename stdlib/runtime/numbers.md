@@ -110,15 +110,73 @@ coerceNumberToWasmI32: (x: Number) => WasmI32
 
 ### Numbers.**coerceNumberToUnsignedWasmI64**
 
+<details disabled>
+<summary tabindex="-1">Added in <code>0.6.0</code></summary>
+No other changes yet.
+</details>
+
 ```grain
 coerceNumberToUnsignedWasmI64: (x: Number) => WasmI64
 ```
 
+Converts a Number to an unsigned Int64.
+
+Parameters:
+
+| param | type     | description          |
+| ----- | -------- | -------------------- |
+| `x`   | `Number` | The value to convert |
+
+Returns:
+
+| type      | description                                 |
+| --------- | ------------------------------------------- |
+| `WasmI64` | The Number represented as an unsigned Int64 |
+
+Throws:
+
+`Exception.NumberNotIntlike`
+
+* When the number is not an integer
+
+`Exception.Overflow`
+
+* When the number is outside the range of a Uint64
+
 ### Numbers.**coerceNumberToUnsignedWasmI32**
+
+<details disabled>
+<summary tabindex="-1">Added in <code>0.6.0</code></summary>
+No other changes yet.
+</details>
 
 ```grain
 coerceNumberToUnsignedWasmI32: (x: Number) => WasmI32
 ```
+
+Converts a Number to an unsigned Int32.
+
+Parameters:
+
+| param | type     | description          |
+| ----- | -------- | -------------------- |
+| `x`   | `Number` | The value to convert |
+
+Returns:
+
+| type      | description                                 |
+| --------- | ------------------------------------------- |
+| `WasmI32` | The Number represented as an unsigned Int32 |
+
+Throws:
+
+`Exception.NumberNotIntlike`
+
+* When the number is not an integer
+
+`Exception.Overflow`
+
+* When the number is outside the range of a Uint32
 
 ### Numbers.**numberEqual**
 
@@ -402,7 +460,7 @@ Returns:
 (>>>): (value: Number, amount: Number) => Number
 ```
 
-Shifts the bits of the value right by the given number of bits, preserving the sign bit.
+Shifts the bits of the value right by the given number of bits.
 
 Parameters:
 
@@ -539,7 +597,7 @@ Returns:
 (>>): (value: Number, amount: Number) => Number
 ```
 
-Shifts the bits of the value right by the given number of bits.
+Shifts the bits of the value right by the given number of bits, preserving the sign bit.
 
 Parameters:
 
@@ -629,6 +687,16 @@ Returns:
 | ------- | --------------------------------- |
 | `Uint8` | The Number represented as a Uint8 |
 
+Throws:
+
+`Exception.NumberNotIntlike`
+
+* When the number is not an integer
+
+`Exception.Overflow`
+
+* When the number is outside the range of a Uint8
+
 ### Numbers.**coerceNumberToUint16**
 
 <details disabled>
@@ -653,6 +721,16 @@ Returns:
 | type     | description                        |
 | -------- | ---------------------------------- |
 | `Uint16` | The Number represented as a Uint16 |
+
+Throws:
+
+`Exception.NumberNotIntlike`
+
+* When the number is not an integer
+
+`Exception.Overflow`
+
+* When the number is outside the range of a Uint16
 
 ### Numbers.**coerceNumberToInt32**
 
@@ -679,6 +757,16 @@ Returns:
 | ------- | ---------------------------------- |
 | `Int32` | The Number represented as an Int32 |
 
+Throws:
+
+`Exception.NumberNotIntlike`
+
+* When the number is not an integer
+
+`Exception.Overflow`
+
+* When the number is outside the range of a Uint32
+
 ### Numbers.**coerceNumberToInt64**
 
 <details disabled>
@@ -703,6 +791,16 @@ Returns:
 | type    | description                        |
 | ------- | ---------------------------------- |
 | `Int64` | The Number represented as an Int64 |
+
+Throws:
+
+`Exception.NumberNotIntlike`
+
+* When the number is not an integer
+
+`Exception.Overflow`
+
+* When the number is outside the range of a Uint64
 
 ### Numbers.**coerceNumberToBigInt**
 

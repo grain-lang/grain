@@ -69,7 +69,7 @@ provide { fromNumber, toNumber }
  * Interprets an Int64 as a Float64.
  *
  * @param value: The value to convert
- * @returns The Int64 interpreted as an Float64
+ * @returns The Int64 interpreted as a Float64
  *
  * @example assert Float64.reinterpretInt64(4607182418800017408L) == 1.0d
  * @example assert Float64.reinterpretInt64(-4616189618054758400L) == -1.0d
@@ -84,10 +84,10 @@ provide let reinterpretInt64 = (value: Int64) => {
 }
 
 /**
- * Interprets an Uint64 as a Float64.
+ * Interprets a Uint64 as a Float64.
  *
  * @param value: The value to convert
- * @returns The Uint64 interpreted as an Float64
+ * @returns The Uint64 interpreted as a Float64
  *
  * @example assert Float64.reinterpretUint64(4607182418800017408uL) == 1.0d
  * @example assert Float64.reinterpretUint64(13830554455654793216uL) == -1.0d
@@ -214,7 +214,7 @@ provide let (**) = (base: Float64, power: Float64) => {
  *
  * @example
  * use Float64.{ (==) }
- * assert 1.0F == 1.0F
+ * assert 1.0d == 1.0d
  *
  * @since v0.8.0
  */
@@ -339,7 +339,7 @@ provide let (>=) = (x: Float64, y: Float64) => {
 
 /**
  * Checks if a float is finite.
- * All values are finite exept for NaN, infinity or negative infinity.
+ * All values are finite except for NaN, infinity or negative infinity.
  *
  * @param x: The number to check
  * @returns `true` if the value is finite or `false` otherwise
@@ -480,10 +480,10 @@ provide let ceil = (x: Float64) => {
 }
 
 /**
- * Rounds its operand down to the largest whole value less than the operand.
+ * Rounds its operand down to the largest whole value less than or equal to the operand.
  *
  * @param x: The operand to floor
- * @returns The previous whole value of the operand
+ * @returns The largest whole value less than or equal to the operand
  *
  * @example Float64.floor(5.5d) == 5.0d
  * @example Float64.floor(-5.5d) == -6.0d
@@ -548,7 +548,7 @@ provide let sqrt = (x: Float64) => {
 }
 
 /**
- * Copys the sign of the second operand to the first operand.
+ * Copies the sign of the second operand to the first operand.
  *
  * @param x: The operand to be modify
  * @param y: The operand to copy the sign from
