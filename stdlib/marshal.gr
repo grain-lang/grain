@@ -495,7 +495,7 @@ provide let marshal = value => {
   let buf = DS.Bytes.getData(bytesRef)
   let pathRefs = makeVec()
   let pathOffsets = makeVec()
-  marshalValue(ref, buf, 0n, pathRefs, pathOffsets)
+  ignore(marshalValue(ref, buf, 0n, pathRefs, pathOffsets))
   DS.Bytes.toGrain(bytesRef)
 }
 

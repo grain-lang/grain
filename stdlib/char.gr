@@ -158,7 +158,7 @@ provide let toString = (char: Char) => {
   let usv = DS.untagChar(char)
   let byteCount = usvEncodeLength(usv)
   let string = DS.String.make(byteCount)
-  writeUtf8CodePoint(DS.String.getData(string), 0n, usv)
+  ignore(writeUtf8CodePoint(DS.String.getData(string), 0n, usv))
   DS.String.toGrain(string)
 }
 

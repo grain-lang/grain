@@ -22,6 +22,7 @@ from "@runtime/vector" include Vector
 from "@runtime/doc" include Doc
 use GrainInternalRuntimeTypes.{ type TupleRef }
 
+primitive ignore = "@ignore"
 primitive (!) = "@not"
 primitive (&&) = "@and"
 primitive (is) = "@is"
@@ -569,13 +570,13 @@ module Stringify {
       let strLength = usvEncodeLength(usv)
       let strRef = DS.String.make(strLength)
       let strData = DS.String.getData(strRef)
-      writeUtf8CodePoint(strData, 0n, usv)
+      ignore(writeUtf8CodePoint(strData, 0n, usv))
       Doc.Builder.string(DS.String.toGrain(strRef))
     } else {
       let strLength = computeEscapedUSVLength(usv, false)
       let strRef = DS.String.make(strLength)
       let strData = DS.String.getData(strRef)
-      writeEscapedUSV(usv, strData, 0n, false)
+      ignore(writeEscapedUSV(usv, strData, 0n, false))
       Doc.Builder.singleQuotes(Doc.Builder.string(DS.String.toGrain(strRef)))
     }
   }

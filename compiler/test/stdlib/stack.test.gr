@@ -28,7 +28,7 @@ Stack.push(4, stack)
 assert Stack.size(stack) == 3
 assert Stack.peek(stack) == Some(4)
 let copy = Stack.copy(stack)
-Stack.pop(copy)
+ignore(Stack.pop(copy))
 assert Stack.size(copy) == 2
 assert Stack.size(stack) == 3
 Stack.clear(stack)
@@ -63,7 +63,7 @@ Stack.push(1, s)
 Stack.push(2, s)
 Stack.push(3, s)
 assert Stack.toList(s) == [3, 2, 1]
-Stack.pop(s)
+ignore(Stack.pop(s))
 assert Stack.toList(s) == [2, 1]
 
 // Stack.fromList
@@ -82,7 +82,7 @@ Stack.push(1, s)
 Stack.push(2, s)
 Stack.push(3, s)
 assert Stack.toArray(s) == [> 3, 2, 1]
-Stack.pop(s)
+ignore(Stack.pop(s))
 assert Stack.toArray(s) == [> 2, 1]
 
 // Stack.fromArray

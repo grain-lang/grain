@@ -42,6 +42,8 @@ primitive (||) = "@or"
 primitive throw = "@throw"
 primitive magic = "@magic"
 
+primitive ignore = "@ignore"
+
 /*
  * Layout:
  * ```wasm
@@ -1055,7 +1057,7 @@ provide let addInt = (num1, int) => {
     } else {
       unsignedSubInt(num1, int)
     }
-    negateInPlace(ret)
+    ignore(negateInPlace(ret))
     ret
   } else {
     if (int < 0N) {
@@ -1102,7 +1104,7 @@ provide let subInt = (num1, int) => {
     } else {
       unsignedAddInt(num1, int)
     }
-    negateInPlace(ret)
+    ignore(negateInPlace(ret))
     ret
   } else {
     if (int < 0N) {
@@ -1446,7 +1448,7 @@ provide let bitwiseOr = (num1, num2) => {
       let notNum1 = bitwiseNotUnsigned(num1) // ~A
       let retSub1 = bitwiseAndPositive(notNum1, num2Sub1, 2n) // (B-1) & ~A
       let ret = incr(retSub1)
-      negateInPlace(ret)
+      ignore(negateInPlace(ret))
       ret
     }
   } else {
@@ -1457,7 +1459,7 @@ provide let bitwiseOr = (num1, num2) => {
       let notNum2 = bitwiseNotUnsigned(num2) // ~B
       let retSub1 = bitwiseAndPositive(num1Sub1, notNum2, 1n) // (A-1) & ~B
       let ret = incr(retSub1)
-      negateInPlace(ret)
+      ignore(negateInPlace(ret))
       ret
     } else {
       // -A | -B == -((A-1) & (B-1) + 1)
