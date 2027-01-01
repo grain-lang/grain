@@ -120,8 +120,8 @@ let build_core_data_representations = (wasm_mod: Module.t) => {
           Type.int32,
         ),
         field(~name="data", build_array_type(~mutable_=true, ref_any())),
-        field(~name="typeHash", ref_i31()),
-        field(~name="typeId", ref_i31()),
+        field(~name="typeHash", Type.int32),
+        field(~name="typeId", Type.int32),
       ],
     );
   let grain_variant =
@@ -137,9 +137,9 @@ let build_core_data_representations = (wasm_mod: Module.t) => {
           Type.int32,
         ),
         field(~name="data", build_array_type(~mutable_=true, ref_any())),
-        field(~name="typeHash", ref_i31()),
-        field(~name="typeId", ref_i31()),
-        field(~name="variantTag", ref_i31()),
+        field(~name="typeHash", Type.int32),
+        field(~name="typeId", Type.int32),
+        field(~name="variantTag", Type.int32),
       ],
     );
   let grain_closure =

@@ -46,6 +46,8 @@ let wrapNegativeIndex = (arrLen, idx) => {
   }
 }
 
+@unsafe
+primitive length = "@array.length"
 /**
  * Provides the length of the input array.
  *
@@ -56,7 +58,7 @@ let wrapNegativeIndex = (arrLen, idx) => {
  * @since v0.1.0
  */
 @unsafe
-provide primitive length = "@array.length"
+provide let length = array => DS.tagSimpleNumber(length(array))
 
 /**
  * Creates a new array of the specified length with each element being

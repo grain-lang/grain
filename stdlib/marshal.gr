@@ -340,9 +340,9 @@ let rec marshalValue = (ref, buf, offset, pathRefs, pathOffsets) => {
           }
           let arity = WasmArrayRef.length(arr)
           let mut childOffset = if (tag == Tags._GRAIN_ADT_HEAP_TAG) {
-            let typeHash = DS.untagSimpleNumber(DS.ADT.getTypeHash(ref))
-            let typeId = DS.untagSimpleNumber(DS.ADT.getTypeId(ref))
-            let variantId = DS.untagSimpleNumber(DS.ADT.getVariantId(ref))
+            let typeHash = DS.ADT.getTypeHash(ref)
+            let typeId = DS.ADT.getTypeId(ref)
+            let variantId = DS.ADT.getVariantId(ref)
             writeU8(buf, offset, _TAG_ADT)
             writeI32(buf, offset + 1n, typeHash)
             writeI32(buf, offset + 5n, typeId)
@@ -350,8 +350,8 @@ let rec marshalValue = (ref, buf, offset, pathRefs, pathOffsets) => {
             writeI32(buf, offset + 13n, arity)
             offset + 17n
           } else if (tag == Tags._GRAIN_RECORD_HEAP_TAG) {
-            let typeHash = DS.untagSimpleNumber(DS.Record.getTypeHash(ref))
-            let typeId = DS.untagSimpleNumber(DS.Record.getTypeId(ref))
+            let typeHash = DS.Record.getTypeHash(ref)
+            let typeId = DS.Record.getTypeId(ref)
             writeU8(buf, offset, _TAG_RECORD)
             writeI32(buf, offset + 1n, typeHash)
             writeI32(buf, offset + 5n, typeId)
@@ -711,17 +711,12 @@ let rec unmarshalNode = (buf, offset, seenOffsets, seenValues) => {
       (WasmRef.fromGrain(bytes), WasmRef.i31Make(offset + 5n + size))
     },
     t when t == _TAG_ADT => {
-      let typeHash = readI32(buf, offset + 1n) << 1n | 1n
-      let typeId = readI32(buf, offset + 5n) << 1n | 1n
-      let variantId = readI32(buf, offset + 9n) << 1n | 1n
+      let typeHash = readI32(buf, offset + 1n)
+      let typeId = readI32(buf, offset + 5n)
+      let variantId = readI32(buf, offset + 9n)
       let arity = readI32(buf, offset + 13n)
       let valuesArr = WasmArrayRef.makeAny(arity, WasmRef.fromGrain(void))
-      let adtRef = DS.ADT.make(
-        valuesArr,
-        WasmRef.i31Make(typeHash),
-        WasmRef.i31Make(typeId),
-        WasmRef.i31Make(variantId)
-      )
+      let adtRef = DS.ADT.make(valuesArr, typeHash, typeId, variantId)
       vecPush(seenOffsets, WasmRef.i31Make(offset))
       vecPush(seenValues, adtRef)
       let mut childOffset = offset + 17n
@@ -738,15 +733,11 @@ let rec unmarshalNode = (buf, offset, seenOffsets, seenValues) => {
       (adtRef, WasmRef.i31Make(childOffset))
     },
     t when t == _TAG_RECORD => {
-      let typeHash = readI32(buf, offset + 1n) << 1n | 1n
-      let typeId = readI32(buf, offset + 5n) << 1n | 1n
+      let typeHash = readI32(buf, offset + 1n)
+      let typeId = readI32(buf, offset + 5n)
       let arity = readI32(buf, offset + 9n)
       let valuesArr = WasmArrayRef.makeAny(arity, WasmRef.fromGrain(void))
-      let recordRef = DS.Record.make(
-        valuesArr,
-        WasmRef.i31Make(typeHash),
-        WasmRef.i31Make(typeId)
-      )
+      let recordRef = DS.Record.make(valuesArr, typeHash, typeId)
       vecPush(seenOffsets, WasmRef.i31Make(offset))
       vecPush(seenValues, recordRef)
       let mut childOffset = offset + 13n

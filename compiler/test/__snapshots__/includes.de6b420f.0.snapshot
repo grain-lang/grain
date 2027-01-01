@@ -5,11 +5,11 @@ includes › annotation_across_import
     (((instr_desc
        (MAllocate
         (MADT
-         ((immediate_desc (MImmConst (MConstSimpleNumber 72322404)))
+         ((immediate_desc (MImmConst (MConstWasmI32 72322404)))
           (immediate_analyses ((last_usage Unknown))))
-         ((immediate_desc (MImmConst (MConstSimpleNumber 1121)))
+         ((immediate_desc (MImmConst (MConstWasmI32 1121)))
           (immediate_analyses ((last_usage Unknown))))
-         ((immediate_desc (MImmConst (MConstSimpleNumber 0)))
+         ((immediate_desc (MImmConst (MConstWasmI32 0)))
           (immediate_analyses ((last_usage Unknown))))
          ()))))))
    (main_body_stack_size

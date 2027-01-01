@@ -110,7 +110,7 @@ module Comp = {
     mk(
       ~loc,
       ~attributes?,
-      ~allocation_type=GrainValue,
+      ~allocation_type=WasmValue(WasmI32),
       ~env?,
       CGetAdtTag(value),
     );

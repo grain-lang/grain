@@ -28,11 +28,11 @@ basic functionality › toplevel_statements
           ((instr_desc
             (MAllocate
              (MADT
-              ((immediate_desc (MImmConst (MConstSimpleNumber 250551095)))
+              ((immediate_desc (MImmConst (MConstWasmI32 250551095)))
                (immediate_analyses ((last_usage Unknown))))
-              ((immediate_desc (MImmConst (MConstSimpleNumber 3)))
+              ((immediate_desc (MImmConst (MConstWasmI32 3)))
                (immediate_analyses ((last_usage Unknown))))
-              ((immediate_desc (MImmConst (MConstSimpleNumber 1)))
+              ((immediate_desc (MImmConst (MConstWasmI32 1)))
                (immediate_analyses ((last_usage Unknown))))
               ())))))))))
      ((instr_desc
@@ -55,11 +55,11 @@ basic functionality › toplevel_statements
           ((instr_desc
             (MAllocate
              (MADT
-              ((immediate_desc (MImmConst (MConstSimpleNumber 250551095)))
+              ((immediate_desc (MImmConst (MConstWasmI32 250551095)))
                (immediate_analyses ((last_usage Unknown))))
-              ((immediate_desc (MImmConst (MConstSimpleNumber 3)))
+              ((immediate_desc (MImmConst (MConstWasmI32 3)))
                (immediate_analyses ((last_usage Unknown))))
-              ((immediate_desc (MImmConst (MConstSimpleNumber 1)))
+              ((immediate_desc (MImmConst (MConstWasmI32 1)))
                (immediate_analyses ((last_usage Unknown))))
               ())))))))))
      ((instr_desc
@@ -82,11 +82,11 @@ basic functionality › toplevel_statements
           ((instr_desc
             (MAllocate
              (MADT
-              ((immediate_desc (MImmConst (MConstSimpleNumber 250551095)))
+              ((immediate_desc (MImmConst (MConstWasmI32 250551095)))
                (immediate_analyses ((last_usage Unknown))))
-              ((immediate_desc (MImmConst (MConstSimpleNumber 3)))
+              ((immediate_desc (MImmConst (MConstWasmI32 3)))
                (immediate_analyses ((last_usage Unknown))))
-              ((immediate_desc (MImmConst (MConstSimpleNumber 1)))
+              ((immediate_desc (MImmConst (MConstWasmI32 1)))
                (immediate_analyses ((last_usage Unknown))))
               ())))))))))
      ((instr_desc
@@ -123,11 +123,11 @@ basic functionality › toplevel_statements
           ((instr_desc
             (MAllocate
              (MADT
-              ((immediate_desc (MImmConst (MConstSimpleNumber 250551095)))
+              ((immediate_desc (MImmConst (MConstWasmI32 250551095)))
                (immediate_analyses ((last_usage Unknown))))
-              ((immediate_desc (MImmConst (MConstSimpleNumber 3)))
+              ((immediate_desc (MImmConst (MConstWasmI32 3)))
                (immediate_analyses ((last_usage Unknown))))
-              ((immediate_desc (MImmConst (MConstSimpleNumber 1)))
+              ((immediate_desc (MImmConst (MConstWasmI32 1)))
                (immediate_analyses ((last_usage Unknown))))
               ())))))))))
      ((instr_desc
@@ -150,11 +150,11 @@ basic functionality › toplevel_statements
           ((instr_desc
             (MAllocate
              (MADT
-              ((immediate_desc (MImmConst (MConstSimpleNumber 250551095)))
+              ((immediate_desc (MImmConst (MConstWasmI32 250551095)))
                (immediate_analyses ((last_usage Unknown))))
-              ((immediate_desc (MImmConst (MConstSimpleNumber 3)))
+              ((immediate_desc (MImmConst (MConstWasmI32 3)))
                (immediate_analyses ((last_usage Unknown))))
-              ((immediate_desc (MImmConst (MConstSimpleNumber 1)))
+              ((immediate_desc (MImmConst (MConstWasmI32 1)))
                (immediate_analyses ((last_usage Unknown))))
               ())))))))))
      ((instr_desc

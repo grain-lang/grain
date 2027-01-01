@@ -461,11 +461,11 @@ let allocate_adt = (wasm_mod, env, type_hash, ttag, vtag, elts) => {
 let call_error_handler = (wasm_mod, env, err, args) => {
   // Use a special hash value for exceptions
 
-  let type_hash = imm(MImmConst(MConstSimpleNumber(0l)));
+  let type_hash = imm(MImmConst(MConstWasmI32(0l)));
   let ty_id =
     imm(
       MImmConst(
-        MConstSimpleNumber(
+        MConstWasmI32(
           Int32.of_int(Path.stamp(Builtin_types.path_exception)),
         ),
       ),
@@ -473,7 +473,7 @@ let call_error_handler = (wasm_mod, env, err, args) => {
   let cstr_id =
     imm(
       MImmConst(
-        MConstSimpleNumber(
+        MConstWasmI32(
           Int32.of_int(
             switch (err) {
             | Runtime_errors.MatchFailure =>
@@ -655,11 +655,7 @@ let compile_array_op = (wasm_mod, env, arr_imm, op) => {
     );
   };
   switch (op) {
-  | MArrayLength =>
-    tag_number(
-      wasm_mod,
-      Expression.Array.len(wasm_mod, get_underlying_array()),
-    )
+  | MArrayLength => Expression.Array.len(wasm_mod, get_underlying_array())
   | MArrayGet(idx_imm) =>
     Expression.Block.make(
       wasm_mod,
@@ -1185,13 +1181,11 @@ let allocate_record = (wasm_mod, env, type_hash, ttag, elts) => {
 let allocate_box = (wasm_mod, env, elt) => {
   let raw_type_hash =
     Int32.of_int(Linearize.get_type_hash(Builtin_types.decl_box));
-  let type_hash = imm(MImmConst(MConstSimpleNumber(raw_type_hash)));
+  let type_hash = imm(MImmConst(MConstWasmI32(raw_type_hash)));
   let ty_id =
     imm(
       MImmConst(
-        MConstSimpleNumber(
-          Int32.of_int(Path.stamp(Builtin_types.path_box)),
-        ),
+        MConstWasmI32(Int32.of_int(Path.stamp(Builtin_types.path_box))),
       ),
     );
   allocate_record(
@@ -2074,21 +2068,9 @@ let compile_primn = (wasm_mod, env: codegen_env, p, args): Expression.t => {
           compile_imm(wasm_mod, env, List.nth(args, 0)),
           array_type,
         ),
-        Expression.Ref.cast(
-          wasm_mod,
-          compile_imm(wasm_mod, env, List.nth(args, 1)),
-          ref_i31(),
-        ),
-        Expression.Ref.cast(
-          wasm_mod,
-          compile_imm(wasm_mod, env, List.nth(args, 2)),
-          ref_i31(),
-        ),
-        Expression.Ref.cast(
-          wasm_mod,
-          compile_imm(wasm_mod, env, List.nth(args, 3)),
-          ref_i31(),
-        ),
+        compile_imm(wasm_mod, env, List.nth(args, 1)),
+        compile_imm(wasm_mod, env, List.nth(args, 2)),
+        compile_imm(wasm_mod, env, List.nth(args, 3)),
       ]),
       Type.get_heap_type(env.types.grain_variant),
     );
@@ -2107,16 +2089,8 @@ let compile_primn = (wasm_mod, env: codegen_env, p, args): Expression.t => {
           compile_imm(wasm_mod, env, List.nth(args, 0)),
           array_type,
         ),
-        Expression.Ref.cast(
-          wasm_mod,
-          compile_imm(wasm_mod, env, List.nth(args, 1)),
-          ref_i31(),
-        ),
-        Expression.Ref.cast(
-          wasm_mod,
-          compile_imm(wasm_mod, env, List.nth(args, 2)),
-          ref_i31(),
-        ),
+        compile_imm(wasm_mod, env, List.nth(args, 1)),
+        compile_imm(wasm_mod, env, List.nth(args, 2)),
       ]),
       Type.get_heap_type(env.types.grain_record),
     );
@@ -2396,7 +2370,7 @@ and compile_switch = (wasm_mod, env, arg, branches, default, ty) => {
       wasm_mod,
       Array.to_list(table),
       default_label,
-      untag_number(wasm_mod, compile_imm(wasm_mod, env, arg)),
+      compile_imm(wasm_mod, env, arg),
       Expression.Null.make(),
     );
   let add_arm = ((label, body), children) => {

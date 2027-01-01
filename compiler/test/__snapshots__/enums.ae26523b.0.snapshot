@@ -27,11 +27,11 @@ enums › enum_recursive_data_definition
           ((instr_desc
             (MAllocate
              (MADT
-              ((immediate_desc (MImmConst (MConstSimpleNumber 70849712)))
+              ((immediate_desc (MImmConst (MConstWasmI32 70849712)))
                (immediate_analyses ((last_usage Unknown))))
-              ((immediate_desc (MImmConst (MConstSimpleNumber 1114)))
+              ((immediate_desc (MImmConst (MConstWasmI32 1114)))
                (immediate_analyses ((last_usage Unknown))))
-              ((immediate_desc (MImmConst (MConstSimpleNumber 0)))
+              ((immediate_desc (MImmConst (MConstWasmI32 0)))
                (immediate_analyses ((last_usage Unknown))))
               ())))))))))
      ((instr_desc
@@ -40,11 +40,11 @@ enums › enum_recursive_data_definition
           ((instr_desc
             (MAllocate
              (MADT
-              ((immediate_desc (MImmConst (MConstSimpleNumber 300787752)))
+              ((immediate_desc (MImmConst (MConstWasmI32 300787752)))
                (immediate_analyses ((last_usage Unknown))))
-              ((immediate_desc (MImmConst (MConstSimpleNumber 1113)))
+              ((immediate_desc (MImmConst (MConstWasmI32 1113)))
                (immediate_analyses ((last_usage Unknown))))
-              ((immediate_desc (MImmConst (MConstSimpleNumber 1)))
+              ((immediate_desc (MImmConst (MConstWasmI32 1)))
                (immediate_analyses ((last_usage Unknown))))
               (((immediate_desc (MImmBinding (MLocalBind 1 GrainValue)))
                 (immediate_analyses ((last_usage Unknown))))
@@ -56,11 +56,11 @@ enums › enum_recursive_data_definition
           ((instr_desc
             (MAllocate
              (MADT
-              ((immediate_desc (MImmConst (MConstSimpleNumber 70849712)))
+              ((immediate_desc (MImmConst (MConstWasmI32 70849712)))
                (immediate_analyses ((last_usage Unknown))))
-              ((immediate_desc (MImmConst (MConstSimpleNumber 1114)))
+              ((immediate_desc (MImmConst (MConstWasmI32 1114)))
                (immediate_analyses ((last_usage Unknown))))
-              ((immediate_desc (MImmConst (MConstSimpleNumber 0)))
+              ((immediate_desc (MImmConst (MConstWasmI32 0)))
                (immediate_analyses ((last_usage Unknown))))
               ())))))))))
      ((instr_desc
@@ -69,11 +69,11 @@ enums › enum_recursive_data_definition
           ((instr_desc
             (MAllocate
              (MADT
-              ((immediate_desc (MImmConst (MConstSimpleNumber 70849712)))
+              ((immediate_desc (MImmConst (MConstWasmI32 70849712)))
                (immediate_analyses ((last_usage Unknown))))
-              ((immediate_desc (MImmConst (MConstSimpleNumber 1114)))
+              ((immediate_desc (MImmConst (MConstWasmI32 1114)))
                (immediate_analyses ((last_usage Unknown))))
-              ((immediate_desc (MImmConst (MConstSimpleNumber 1)))
+              ((immediate_desc (MImmConst (MConstWasmI32 1)))
                (immediate_analyses ((last_usage Unknown))))
               (((immediate_desc (MImmBinding (MLocalBind 3 GrainValue)))
                 (immediate_analyses ((last_usage Unknown))))
@@ -85,11 +85,11 @@ enums › enum_recursive_data_definition
           ((instr_desc
             (MAllocate
              (MADT
-              ((immediate_desc (MImmConst (MConstSimpleNumber 300787752)))
+              ((immediate_desc (MImmConst (MConstWasmI32 300787752)))
                (immediate_analyses ((last_usage Unknown))))
-              ((immediate_desc (MImmConst (MConstSimpleNumber 1113)))
+              ((immediate_desc (MImmConst (MConstWasmI32 1113)))
                (immediate_analyses ((last_usage Unknown))))
-              ((immediate_desc (MImmConst (MConstSimpleNumber 1)))
+              ((immediate_desc (MImmConst (MConstWasmI32 1)))
                (immediate_analyses ((last_usage Unknown))))
               (((immediate_desc (MImmBinding (MLocalBind 0 GrainValue)))
                 (immediate_analyses ((last_usage Unknown))))
@@ -101,11 +101,11 @@ enums › enum_recursive_data_definition
           ((instr_desc
             (MAllocate
              (MADT
-              ((immediate_desc (MImmConst (MConstSimpleNumber 70849712)))
+              ((immediate_desc (MImmConst (MConstWasmI32 70849712)))
                (immediate_analyses ((last_usage Unknown))))
-              ((immediate_desc (MImmConst (MConstSimpleNumber 1114)))
+              ((immediate_desc (MImmConst (MConstWasmI32 1114)))
                (immediate_analyses ((last_usage Unknown))))
-              ((immediate_desc (MImmConst (MConstSimpleNumber 0)))
+              ((immediate_desc (MImmConst (MConstWasmI32 0)))
                (immediate_analyses ((last_usage Unknown))))
               ())))))))))
      ((instr_desc
@@ -114,11 +114,11 @@ enums › enum_recursive_data_definition
           ((instr_desc
             (MAllocate
              (MADT
-              ((immediate_desc (MImmConst (MConstSimpleNumber 70849712)))
+              ((immediate_desc (MImmConst (MConstWasmI32 70849712)))
                (immediate_analyses ((last_usage Unknown))))
-              ((immediate_desc (MImmConst (MConstSimpleNumber 1114)))
+              ((immediate_desc (MImmConst (MConstWasmI32 1114)))
                (immediate_analyses ((last_usage Unknown))))
-              ((immediate_desc (MImmConst (MConstSimpleNumber 1)))
+              ((immediate_desc (MImmConst (MConstWasmI32 1)))
                (immediate_analyses ((last_usage Unknown))))
               (((immediate_desc (MImmBinding (MLocalBind 6 GrainValue)))
                 (immediate_analyses ((last_usage Unknown))))
@@ -130,11 +130,11 @@ enums › enum_recursive_data_definition
           ((instr_desc
             (MAllocate
              (MADT
-              ((immediate_desc (MImmConst (MConstSimpleNumber 250551095)))
+              ((immediate_desc (MImmConst (MConstWasmI32 250551095)))
                (immediate_analyses ((last_usage Unknown))))
-              ((immediate_desc (MImmConst (MConstSimpleNumber 3)))
+              ((immediate_desc (MImmConst (MConstWasmI32 3)))
                (immediate_analyses ((last_usage Unknown))))
-              ((immediate_desc (MImmConst (MConstSimpleNumber 1)))
+              ((immediate_desc (MImmConst (MConstWasmI32 1)))
                (immediate_analyses ((last_usage Unknown))))
               ())))))))))
      ((instr_desc

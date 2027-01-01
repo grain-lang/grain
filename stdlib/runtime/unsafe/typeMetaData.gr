@@ -24,15 +24,15 @@ primitive builtinId = "@builtin.id"
 primitive throw = "@throw"
 
 @unsafe
-let _LIST_ID = DS.untagSimpleNumber(builtinId("List"))
+let _LIST_ID = builtinId("List")
 @unsafe
-let _OPTION_ID = DS.untagSimpleNumber(builtinId("Option"))
+let _OPTION_ID = builtinId("Option")
 @unsafe
-let _RESULT_ID = DS.untagSimpleNumber(builtinId("Result"))
+let _RESULT_ID = builtinId("Result")
 @unsafe
-let _RANGE_ID = DS.untagSimpleNumber(builtinId("Range"))
+let _RANGE_ID = builtinId("Range")
 @unsafe
-let _BOX_ID = DS.untagSimpleNumber(builtinId("Box"))
+let _BOX_ID = builtinId("Box")
 
 /**
  * Provides the tuples contents.
@@ -123,11 +123,11 @@ let getRecordFields = (
 @unsafe
 provide let getRecordMetaData = ref => {
   use WasmI32.{ (+), (==) }
-  let typeHash = DS.untagSimpleNumber(DS.Record.getTypeHash(ref))
+  let typeHash = DS.Record.getTypeHash(ref)
   // Lookup Metadata
   let metaDataPtr = findTypeMetadata(typeHash)
   if (metaDataPtr == -1n) {
-    let typeTag = DS.untagSimpleNumber(DS.Record.getTypeId(ref))
+    let typeTag = DS.Record.getTypeId(ref)
     // Possible built-in record type
     if (typeTag == _RANGE_ID) {
       [> "rangeStart", "rangeEnd"]
@@ -158,11 +158,11 @@ provide let getRecordMetaData = ref => {
 @unsafe
 provide let getVariantMetaData = (ref: WasmRef) => {
   use WasmI32.{ (+), (==), (<) }
-  let typeHash = DS.untagSimpleNumber(DS.ADT.getTypeHash(ref))
-  let variantTag = DS.untagSimpleNumber(DS.ADT.getVariantId(ref))
+  let typeHash = DS.ADT.getTypeHash(ref)
+  let variantTag = DS.ADT.getVariantId(ref)
   let metaDataPtr = findTypeMetadata(typeHash)
   if (metaDataPtr == -1n) {
-    let typeTag = DS.untagSimpleNumber(DS.ADT.getTypeId(ref))
+    let typeTag = DS.ADT.getTypeId(ref)
     let name = if (typeTag == _OPTION_ID) {
       if (variantTag == 0n) {
         "Some"
@@ -268,7 +268,7 @@ provide let getRecordData = (ref: WasmRef) => {
 @unsafe
 provide let isListVariant = (ref: WasmRef) => {
   use WasmI32.{ (==) }
-  let typeId = DS.untagSimpleNumber(DS.ADT.getTypeId(ref))
+  let typeId = DS.ADT.getTypeId(ref)
   typeId == _LIST_ID
 }
 
@@ -282,6 +282,6 @@ provide let isListVariant = (ref: WasmRef) => {
 @unsafe
 provide let isBoxRecord = (ref: WasmRef) => {
   use WasmI32.{ (==) }
-  let typeId = DS.untagSimpleNumber(DS.Record.getTypeId(ref))
+  let typeId = DS.Record.getTypeId(ref)
   typeId == _BOX_ID
 }

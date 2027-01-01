@@ -5,11 +5,11 @@ enums › adt_trailing
     (((instr_desc
        (MAllocate
         (MADT
-         ((immediate_desc (MImmConst (MConstSimpleNumber 496428475)))
+         ((immediate_desc (MImmConst (MConstWasmI32 496428475)))
           (immediate_analyses ((last_usage Unknown))))
-         ((immediate_desc (MImmConst (MConstSimpleNumber 1113)))
+         ((immediate_desc (MImmConst (MConstWasmI32 1113)))
           (immediate_analyses ((last_usage Unknown))))
-         ((immediate_desc (MImmConst (MConstSimpleNumber 1)))
+         ((immediate_desc (MImmConst (MConstWasmI32 1)))
           (immediate_analyses ((last_usage Unknown))))
          ()))))))
    (main_body_stack_size

@@ -29,9 +29,9 @@ functions › func_record_associativity2
           ((instr_desc
             (MAllocate
              (MRecord
-              ((immediate_desc (MImmConst (MConstSimpleNumber 278830801)))
+              ((immediate_desc (MImmConst (MConstWasmI32 278830801)))
                (immediate_analyses ((last_usage Unknown))))
-              ((immediate_desc (MImmConst (MConstSimpleNumber 1113)))
+              ((immediate_desc (MImmConst (MConstWasmI32 1113)))
                (immediate_analyses ((last_usage Unknown))))
               (((g)
                 ((immediate_desc (MImmBinding (MLocalBind 0 GrainValue)))
@@ -42,9 +42,9 @@ functions › func_record_associativity2
           ((instr_desc
             (MAllocate
              (MRecord
-              ((immediate_desc (MImmConst (MConstSimpleNumber 242946859)))
+              ((immediate_desc (MImmConst (MConstWasmI32 242946859)))
                (immediate_analyses ((last_usage Unknown))))
-              ((immediate_desc (MImmConst (MConstSimpleNumber 1114)))
+              ((immediate_desc (MImmConst (MConstWasmI32 1114)))
                (immediate_analyses ((last_usage Unknown))))
               (((f)
                 ((immediate_desc (MImmBinding (MLocalBind 1 GrainValue)))
