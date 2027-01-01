@@ -1,11 +1,12 @@
 #!/usr/bin/env node
 
 const commander = require("commander");
+const fs = require("fs");
 const path = require("path");
 const exec = require("./exec.js");
 const pkgJson = require("../package.json");
-
-const stdlibPath = require("@grain/stdlib");
+const stdlib = require("@grain/stdlib");
+const stdlibPath = path.resolve(fs.realpathSync(stdlib));
 
 function defaultWasmLocation(file, options) {
   const targetDir = options.targetDir
@@ -179,7 +180,7 @@ if (endOptsI === -1) {
 const argsToProcess = process.argv.slice(0, endOptsI);
 const unprocessedArgs = process.argv.slice(endOptsI + 1);
 
-const program = new GrainCommand();
+const program = new GrainCommand("grain");
 
 program
   .description("Compile and run Grain programs. 🌾")

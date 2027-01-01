@@ -47,7 +47,7 @@ jobs:
       - name: Setup node.js
         uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7.0.0
         with:
-          node-version: ">=22.13 <23"
+          node-version: ">=26 <27"
           check-latest: true
           cache: "npm"
 
@@ -125,13 +125,13 @@ jobs:
       - name: Setup node.js
         uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7.0.0
         with:
-          node-version: ">=22.13 <23"
+          node-version: ">=26 <27"
           check-latest: true
           cache: "npm"
 
       - name: Install npm dependencies
         run: |
-          npm ci --ignore-scripts
+          npm ci
 
       - name: Fetch js compiler
         uses: actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c # v8.0.1
