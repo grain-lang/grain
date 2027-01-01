@@ -33,6 +33,7 @@ primitive memoryGrow = "@wasm.memory_grow"
 primitive (!) = "@not"
 primitive (&&) = "@and"
 primitive (||) = "@or"
+primitive ignore = "@ignore"
 
 primitive heapStart = "@heap.start"
 
@@ -186,7 +187,7 @@ let printOOM = () => {
   WasmI32.store8(content, 10n, 48n) // \n
 
   // This may fail, but we're in an unrecoverable situation regardless.
-  fd_write(2n, iov, 1n, written)
+  ignore(fd_write(2n, iov, 1n, written))
 
   void
 }

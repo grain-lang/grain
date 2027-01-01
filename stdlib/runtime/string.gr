@@ -13,6 +13,8 @@ use ToString.{ toString }
 foreign wasm fd_write:
   (WasmI32, WasmI32, WasmI32, WasmI32) => WasmI32 from "wasi_snapshot_preview1"
 
+primitive ignore = "@ignore"
+
 /**
  * Concatenate two strings.
  *
@@ -78,7 +80,7 @@ provide let printString = (str: String, suffix="\n") => {
   WasmI32.store(iov, ptr, 0n)
   WasmI32.store(iov, length, 4n)
 
-  fd_write(1n, iov, 1n, written)
+  ignore(fd_write(1n, iov, 1n, written))
 
   Malloc.free(buf)
   Malloc.free(ptr)

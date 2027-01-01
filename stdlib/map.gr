@@ -443,7 +443,7 @@ provide let toArray = (map: Map<a, b>) => {
     arr[i] = (key, value)
     i + 1
   }
-  reduce(reducer, 0, map)
+  ignore(reduce(reducer, 0, map))
   arr
 }
 

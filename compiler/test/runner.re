@@ -585,6 +585,7 @@ let makeStdlibRunner = (test, ~code=0, ~stdin_input=?, ~snapshot=false, name) =>
     Config.preserve_all_configs(() => {
       // Run stdlib suites in release mode
       Config.profile := Release;
+      Config.strict_sequence := true;
       let infile = stdlibfile(name);
       let outfile = wasmfile(name);
       ignore @@ compile_file(~link=true, infile, outfile);
@@ -604,6 +605,7 @@ let makeRuntimeRunner = (test, ~code=0, ~elide_type_info=false, name) => {
     Config.preserve_all_configs(() => {
       // Run stdlib suites in release mode
       Config.profile := Release;
+      Config.strict_sequence := true;
       Config.elide_type_info := elide_type_info;
       let infile = runtimefile(name);
       let outfile = wasmfile(name);
