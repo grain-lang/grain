@@ -19,7 +19,7 @@
 
 /cli/.prettierignore                        @ospencer @phated @spotandjake
 /cli/.prettierrc.json                       @ospencer @phated @spotandjake
-/cli/bin/                                   @phated @ospencer @marcusroberts @spotandjake
+/cli/src/                                   @phated @ospencer @marcusroberts @spotandjake
 /cli/package.json                           @phated @ospencer @spotandjake
 
 /compiler/esy.lock/                         @phated @ospencer @spotandjake

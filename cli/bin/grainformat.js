@@ -1,1 +1,0 @@
-require("./grainformat.bc.js");
