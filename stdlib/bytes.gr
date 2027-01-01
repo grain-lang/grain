@@ -60,6 +60,9 @@ let checkIndexIsInBounds = (i, byteSize, max) => {
  * @param size: The number of bytes to store
  * @returns The new byte sequence
  *
+ * @throws Exception.Overflow: When `size` is outside the range of a 32-bit integer
+ * @throws Exception.NumberNotIntlike: When `size` is not an integer
+ *
  * @example Bytes.make(0) == b"""
  * @example Bytes.make(1) == b"\x00"
  *
@@ -145,6 +148,61 @@ provide let length = (bytes: Bytes) => {
 }
 
 /**
+ * Compares `size` bytes from two byte sequences, treating
+ * each byte as an unsigned integer.
+ *
+ * @param size: The number of bytes to compare
+ * @param start1: The starting index in the first byte sequence
+ * @param start2: The starting index in the second byte sequence
+ * @param first: The first byte sequence
+ * @param second: The second byte sequence
+ * @returns `0` if the byte sequences are equal, a negative value if the byte sequence is less than the second, and a positive value if the first byte sequence is greater than the second.
+ *
+ * @throws InvalidArgument(String): When either region is out of bounds
+ *
+ * @example Bytes.compare(3, b"abc", b"abd") < 0
+ * @example Bytes.compare(1, b"\\xff", b"\\x00") > 0
+ *
+ * @throws Exception.Overflow: When `start1` or `start2` is outside the range of a 32-bit integer
+ * @throws Exception.NumberNotIntlike: When `start1` or `start2` is not an integer
+ *
+ * @since v0.8.0
+ */
+@unsafe
+provide let compare = (size, start1=0, start2=0, first, second) => {
+  use WasmI32.{ (+), (!=), (<), (>) }
+  let firstArray = DS.Bytes.fromGrain(first)
+  let secondArray = DS.Bytes.fromGrain(second)
+  let firstSize = DS.Bytes.getSize(firstArray)
+  let secondSize = DS.Bytes.getSize(secondArray)
+  let size = coerceNumberToWasmI32(size)
+  let start1 = coerceNumberToWasmI32(start1)
+  let start2 = coerceNumberToWasmI32(start2)
+  if (
+    size < 0n
+    || start1 < 0n
+    || start2 < 0n
+    || start1 + size > firstSize
+    || start2 + size > secondSize
+  ) {
+    throw Exception.InvalidArgument(
+      "The given index and length do not specify a valid range of bytes",
+    )
+  }
+  let byteComparison = WasmArrayRef.compareI8(
+    DS.Bytes.getData(firstArray),
+    start1,
+    DS.Bytes.getData(secondArray),
+    start2,
+    size
+  )
+  if (byteComparison != 0n) {
+    return DS.wasmI32ToNumber(byteComparison)
+  }
+  return 0
+}
+
+/**
  * Creates a new byte sequence that contains the same bytes as the input byte sequence.
  *
  * @param bytes: The byte sequence to copy
@@ -173,6 +231,8 @@ provide let copy = (bytes: Bytes) => {
  * @param bytes: The byte sequence to copy from
  * @returns A byte sequence with of the copied bytes
  *
+ * @throws Exception.Overflow: When `start` or `length` is outside the range of a 32-bit integer
+ * @throws Exception.NumberNotIntlike: When `start` or `length` is not an integer
  * @throws InvalidArgument(String): When `start + length` is greater than the bytes size
  *
  * @example
@@ -213,6 +273,8 @@ provide let slice = (start: Number, length: Number, bytes: Bytes) => {
  * @param bytes: The byte sequence get a subset of bytes from
  * @returns A resized byte sequence
  *
+ * @throws Exception.Overflow: When `left` or `right` is outside the range of a 32-bit integer
+ * @throws Exception.NumberNotIntlike: When `left` or `right` is not an integer
  * @throws InvalidArgument(String): When the new size is negative
  *
  * @example Bytes.length(Bytes.resize(0, 3, b"")) == 3
@@ -266,6 +328,8 @@ provide let resize = (left: Number, right: Number, bytes: Bytes) => {
  * @param src: The source byte sequence
  * @param dst: The destination byte sequence
  *
+ * @throws Exception.Overflow: When `srcIndex`, `dstIndex`, or `length` is outside the range of a 32-bit integer
+ * @throws Exception.NumberNotIntlike: When `srcIndex`, `dstIndex`, or `length` is not an integer
  * @throws InvalidArgument(String): When `srcIndex + length` is greater than the `src` bytes size
  * @throws InvalidArgument(String): When the `dstIndex + length` is greater than the `dst` bytes size
  *
@@ -377,6 +441,8 @@ provide let clear = (bytes: Bytes) => {
  * @param bytes: The byte sequence to access
  * @returns The character that starts at the given index
  *
+ * @throws Exception.Overflow: When `index` is outside the range of a 32-bit integer
+ * @throws Exception.NumberNotIntlike: When `index` is not an integer
  * @throws IndexOutOfBounds: When `index` is negative
  * @throws IndexOutOfBounds: When `index + 1` is greater than the bytes size
  * @throws MalformedUnicode: When the requested character is not a valid UTF-8 sequence
@@ -412,6 +478,8 @@ provide let getChar = (index: Number, bytes: Bytes) => {
  * @param value: The value to set
  * @param bytes: The byte sequence to mutate
  *
+ * @throws Exception.Overflow: When `index` is outside the range of a 32-bit integer
+ * @throws Exception.NumberNotIntlike: When `index` is not an integer
  * @throws IndexOutOfBounds: When `index` is negative
  * @throws IndexOutOfBounds: When `index + charSize` is greater than the bytes size, `charSize` is the number of bytes in the character ranging from 1 to 4
  *
@@ -442,6 +510,8 @@ provide let setChar = (index: Number, value: Char, bytes: Bytes) => {
  * @param bytes: The byte sequence to access
  * @returns A signed 8-bit integer that starts at the given index
  *
+ * @throws Exception.Overflow: When `index` is outside the range of a 32-bit integer
+ * @throws Exception.NumberNotIntlike: When `index` is not an integer
  * @throws IndexOutOfBounds: When `index` is negative
  * @throws IndexOutOfBounds: When `index + 1` is greater than the bytes size
  *
@@ -472,6 +542,8 @@ provide let getInt8 = (index: Number, bytes: Bytes) => {
  * @param value: The value to set
  * @param bytes: The byte sequence to mutate
  *
+ * @throws Exception.Overflow: When `index` is outside the range of a 32-bit integer
+ * @throws Exception.NumberNotIntlike: When `index` is not an integer
  * @throws IndexOutOfBounds: When `index` is negative
  * @throws IndexOutOfBounds: When `index + 1` is greater than the bytes size
  *
@@ -502,6 +574,8 @@ provide let setInt8 = (index: Number, value: Int8, bytes: Bytes) => {
  * @param bytes: The byte sequence to access
  * @returns An unsigned 8-bit integer that starts at the given index
  *
+ * @throws Exception.Overflow: When `index` is outside the range of a 32-bit integer
+ * @throws Exception.NumberNotIntlike: When `index` is not an integer
  * @throws IndexOutOfBounds: When `index` is negative
  * @throws IndexOutOfBounds: When `index + 1` is greater than the bytes size
  *
@@ -532,6 +606,8 @@ provide let getUint8 = (index: Number, bytes: Bytes) => {
  * @param value: The value to set
  * @param bytes: The byte sequence to mutate
  *
+ * @throws Exception.Overflow: When `index` is outside the range of a 32-bit integer
+ * @throws Exception.NumberNotIntlike: When `index` is not an integer
  * @throws IndexOutOfBounds: When `index` is negative
  * @throws IndexOutOfBounds: When `index + 1` is greater than the bytes size
  *
@@ -561,6 +637,8 @@ provide let setUint8 = (index: Number, value: Uint8, bytes: Bytes) => {
  * @param bytes: The byte sequence to access
  * @returns A signed 16-bit integer that starts at the given index
  *
+ * @throws Exception.Overflow: When `index` is outside the range of a 32-bit integer
+ * @throws Exception.NumberNotIntlike: When `index` is not an integer
  * @throws IndexOutOfBounds: When `index` is negative
  * @throws IndexOutOfBounds: When `index + 2` is greater than the bytes size
  *
@@ -593,6 +671,8 @@ provide let getInt16 = (index: Number, bytes: Bytes) => {
  * @param value: The value to set
  * @param bytes: The byte sequence to mutate
  *
+ * @throws Exception.Overflow: When `index` is outside the range of a 32-bit integer
+ * @throws Exception.NumberNotIntlike: When `index` is not an integer
  * @throws IndexOutOfBounds: When `index` is negative
  * @throws IndexOutOfBounds: When `index + 2` is greater than the bytes size
  *
@@ -624,6 +704,8 @@ provide let setInt16 = (index: Number, value: Int16, bytes: Bytes) => {
  * @param bytes: The byte sequence to access
  * @returns An unsigned 16-bit integer that starts at the given index
  *
+ * @throws Exception.Overflow: When `index` is outside the range of a 32-bit integer
+ * @throws Exception.NumberNotIntlike: When `index` is not an integer
  * @throws IndexOutOfBounds: When `index` is negative
  * @throws IndexOutOfBounds: When `index + 2` is greater than the bytes size
  *
@@ -656,6 +738,8 @@ provide let getUint16 = (index: Number, bytes: Bytes) => {
  * @param value: The value to set
  * @param bytes: The byte sequence to mutate
  *
+ * @throws Exception.Overflow: When `index` is outside the range of a 32-bit integer
+ * @throws Exception.NumberNotIntlike: When `index` is not an integer
  * @throws IndexOutOfBounds: When `index` is negative
  * @throws IndexOutOfBounds: When `index + 2` is greater than the bytes size
  *
@@ -686,6 +770,8 @@ provide let setUint16 = (index: Number, value: Uint16, bytes: Bytes) => {
  * @param bytes: The byte sequence to access
  * @returns A signed 32-bit integer that starts at the given index
  *
+ * @throws Exception.Overflow: When `index` is outside the range of a 32-bit integer
+ * @throws Exception.NumberNotIntlike: When `index` is not an integer
  * @throws IndexOutOfBounds: When `index` is negative
  * @throws IndexOutOfBounds: When `index + 4` is greater than the bytes size
  *
@@ -719,6 +805,8 @@ provide let getInt32 = (index: Number, bytes: Bytes) => {
  * @param value: The value to set
  * @param bytes: The byte sequence to mutate
  *
+ * @throws Exception.Overflow: When `index` is outside the range of a 32-bit integer
+ * @throws Exception.NumberNotIntlike: When `index` is not an integer
  * @throws IndexOutOfBounds: When `index` is negative
  * @throws IndexOutOfBounds: When `index + 4` is greater than the bytes size
  *
@@ -751,6 +839,8 @@ provide let setInt32 = (index: Number, value: Int32, bytes: Bytes) => {
  * @param bytes: The byte sequence to access
  * @returns An unsigned 32-bit integer that starts at the given index
  *
+ * @throws Exception.Overflow: When `index` is outside the range of a 32-bit integer
+ * @throws Exception.NumberNotIntlike: When `index` is not an integer
  * @throws IndexOutOfBounds: When `index` is negative
  * @throws IndexOutOfBounds: When `index + 4` is greater than the bytes size
  *
@@ -784,6 +874,8 @@ provide let getUint32 = (index: Number, bytes: Bytes) => {
  * @param value: The value to set
  * @param bytes: The byte sequence to mutate
  *
+ * @throws Exception.Overflow: When `index` is outside the range of a 32-bit integer
+ * @throws Exception.NumberNotIntlike: When `index` is not an integer
  * @throws IndexOutOfBounds: When `index` is negative
  * @throws IndexOutOfBounds: When `index + 4` is greater than the bytes size
  *
@@ -816,6 +908,8 @@ provide let setUint32 = (index: Number, value: Uint32, bytes: Bytes) => {
  * @param bytes: The byte sequence to access
  * @returns A 32-bit float that starts at the given index
  *
+ * @throws Exception.Overflow: When `index` is outside the range of a 32-bit integer
+ * @throws Exception.NumberNotIntlike: When `index` is not an integer
  * @throws IndexOutOfBounds: When `index` is negative
  * @throws IndexOutOfBounds: When `index + 4` is greater than the bytes size
  *
@@ -849,6 +943,8 @@ provide let getFloat32 = (index: Number, bytes: Bytes) => {
  * @param value: The value to set
  * @param bytes: The byte sequence to mutate
  *
+ * @throws Exception.Overflow: When `index` is outside the range of a 32-bit integer
+ * @throws Exception.NumberNotIntlike: When `index` is not an integer
  * @throws IndexOutOfBounds: When `index` is negative
  * @throws IndexOutOfBounds: When `index + 4` is greater than the bytes size
  *
@@ -881,6 +977,8 @@ provide let setFloat32 = (index: Number, value: Float32, bytes: Bytes) => {
  * @param bytes: The byte sequence to access
  * @returns A signed 64-bit integer that starts at the given index
  *
+ * @throws Exception.Overflow: When `index` is outside the range of a 32-bit integer
+ * @throws Exception.NumberNotIntlike: When `index` is not an integer
  * @throws IndexOutOfBounds: When `index` is negative
  * @throws IndexOutOfBounds: When `index + 8` is greater than the bytes size
  *
@@ -921,6 +1019,8 @@ provide let getInt64 = (index: Number, bytes: Bytes) => {
  * @param value: The value to set
  * @param bytes: The byte sequence to mutate
  *
+ * @throws Exception.Overflow: When `index` is outside the range of a 32-bit integer
+ * @throws Exception.NumberNotIntlike: When `index` is not an integer
  * @throws IndexOutOfBounds: When `index` is negative
  * @throws IndexOutOfBounds: When `index + 8` is greater than the bytes size
  *
@@ -960,6 +1060,8 @@ provide let setInt64 = (index: Number, value: Int64, bytes: Bytes) => {
  * @param bytes: The byte sequence to access
  * @returns An unsigned 64-bit integer that starts at the given index
  *
+ * @throws Exception.Overflow: When `index` is outside the range of a 32-bit integer
+ * @throws Exception.NumberNotIntlike: When `index` is not an integer
  * @throws IndexOutOfBounds: When `index` is negative
  * @throws IndexOutOfBounds: When `index + 8` is greater than the bytes size
  *
@@ -1000,6 +1102,8 @@ provide let getUint64 = (index: Number, bytes: Bytes) => {
  * @param value: The value to set
  * @param bytes: The byte sequence to mutate
  *
+ * @throws Exception.Overflow: When `index` is outside the range of a 32-bit integer
+ * @throws Exception.NumberNotIntlike: When `index` is not an integer
  * @throws IndexOutOfBounds: When `index` is negative
  * @throws IndexOutOfBounds: When `index + 8` is greater than the bytes size
  *
@@ -1039,6 +1143,8 @@ provide let setUint64 = (index: Number, value: Uint64, bytes: Bytes) => {
  * @param bytes: The byte sequence to access
  * @returns A 64-bit float that starts at the given index
  *
+ * @throws Exception.Overflow: When `index` is outside the range of a 32-bit integer
+ * @throws Exception.NumberNotIntlike: When `index` is not an integer
  * @throws IndexOutOfBounds: When `index` is negative
  * @throws IndexOutOfBounds: When `index + 8` is greater than the bytes size
  *
@@ -1079,6 +1185,8 @@ provide let getFloat64 = (index: Number, bytes: Bytes) => {
  * @param value: The value to set
  * @param bytes: The byte sequence to mutate
  *
+ * @throws Exception.Overflow: When `index` is outside the range of a 32-bit integer
+ * @throws Exception.NumberNotIntlike: When `index` is not an integer
  * @throws IndexOutOfBounds: When `index` is negative
  * @throws IndexOutOfBounds: When `index + 8` is greater than the bytes size
  *

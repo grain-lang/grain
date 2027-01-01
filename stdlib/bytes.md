@@ -50,6 +50,16 @@ Returns:
 | ------- | --------------------- |
 | `Bytes` | The new byte sequence |
 
+Throws:
+
+`Exception.NumberNotIntlike`
+
+* When `size` is not an integer
+
+`Exception.Overflow`
+
+* When `size` is outside the range of a 32-bit integer
+
 Examples:
 
 ```grain
@@ -180,6 +190,62 @@ Bytes.length(b"") == 0
 Bytes.length(b"\x48") == 1
 ```
 
+### Bytes.**compare**
+
+<details disabled>
+<summary tabindex="-1">Added in <code>next</code></summary>
+No other changes yet.
+</details>
+
+```grain
+compare:
+  (size: Number, ?start1: Number, ?start2: Number, first: Bytes,
+   second: Bytes) => Number
+```
+
+Compares `size` bytes from two byte sequences, treating
+each byte as an unsigned integer.
+
+Parameters:
+
+| param     | type     | description                                    |
+| --------- | -------- | ---------------------------------------------- |
+| `size`    | `Number` | The number of bytes to compare                 |
+| `?start1` | `Number` | The starting index in the first byte sequence  |
+| `?start2` | `Number` | The starting index in the second byte sequence |
+| `first`   | `Bytes`  | The first byte sequence                        |
+| `second`  | `Bytes`  | The second byte sequence                       |
+
+Returns:
+
+| type     | description                                                                                                                                                                     |
+| -------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `Number` | `0` if the byte sequences are equal, a negative value if the byte sequence is less than the second, and a positive value if the first byte sequence is greater than the second. |
+
+Throws:
+
+`Exception.NumberNotIntlike`
+
+* When `start1` or `start2` is not an integer
+
+`Exception.Overflow`
+
+* When `start1` or `start2` is outside the range of a 32-bit integer
+
+`InvalidArgument(String)`
+
+* When either region is out of bounds
+
+Examples:
+
+```grain
+Bytes.compare(3, b"abc", b"abd") < 0
+```
+
+```grain
+Bytes.compare(1, b"\\xff", b"\\x00") > 0
+```
+
 ### Bytes.**copy**
 
 <details disabled>
@@ -240,6 +306,14 @@ Returns:
 
 Throws:
 
+`Exception.NumberNotIntlike`
+
+* When `start` or `length` is not an integer
+
+`Exception.Overflow`
+
+* When `start` or `length` is outside the range of a 32-bit integer
+
 `InvalidArgument(String)`
 
 * When `start + length` is greater than the bytes size
@@ -283,6 +357,14 @@ Returns:
 
 Throws:
 
+`Exception.NumberNotIntlike`
+
+* When `left` or `right` is not an integer
+
+`Exception.Overflow`
+
+* When `left` or `right` is outside the range of a 32-bit integer
+
 `InvalidArgument(String)`
 
 * When the new size is negative
@@ -320,6 +402,14 @@ Parameters:
 | `dst`      | `Bytes`  | The destination byte sequence                             |
 
 Throws:
+
+`Exception.NumberNotIntlike`
+
+* When `srcIndex`, `dstIndex`, or `length` is not an integer
+
+`Exception.Overflow`
+
+* When `srcIndex`, `dstIndex`, or `length` is outside the range of a 32-bit integer
 
 `InvalidArgument(String)`
 
@@ -459,6 +549,14 @@ Returns:
 
 Throws:
 
+`Exception.NumberNotIntlike`
+
+* When `index` is not an integer
+
+`Exception.Overflow`
+
+* When `index` is outside the range of a 32-bit integer
+
 `IndexOutOfBounds`
 
 * When `index` is negative
@@ -497,6 +595,14 @@ Parameters:
 | `bytes` | `Bytes`  | The byte sequence to mutate |
 
 Throws:
+
+`Exception.NumberNotIntlike`
+
+* When `index` is not an integer
+
+`Exception.Overflow`
+
+* When `index` is outside the range of a 32-bit integer
 
 `IndexOutOfBounds`
 
@@ -546,6 +652,14 @@ Returns:
 
 Throws:
 
+`Exception.NumberNotIntlike`
+
+* When `index` is not an integer
+
+`Exception.Overflow`
+
+* When `index` is outside the range of a 32-bit integer
+
 `IndexOutOfBounds`
 
 * When `index` is negative
@@ -588,6 +702,14 @@ Parameters:
 | `bytes` | `Bytes`  | The byte sequence to mutate |
 
 Throws:
+
+`Exception.NumberNotIntlike`
+
+* When `index` is not an integer
+
+`Exception.Overflow`
+
+* When `index` is outside the range of a 32-bit integer
 
 `IndexOutOfBounds`
 
@@ -637,6 +759,14 @@ Returns:
 
 Throws:
 
+`Exception.NumberNotIntlike`
+
+* When `index` is not an integer
+
+`Exception.Overflow`
+
+* When `index` is outside the range of a 32-bit integer
+
 `IndexOutOfBounds`
 
 * When `index` is negative
@@ -672,6 +802,14 @@ Parameters:
 | `bytes` | `Bytes`  | The byte sequence to mutate |
 
 Throws:
+
+`Exception.NumberNotIntlike`
+
+* When `index` is not an integer
+
+`Exception.Overflow`
+
+* When `index` is outside the range of a 32-bit integer
 
 `IndexOutOfBounds`
 
@@ -721,6 +859,14 @@ Returns:
 
 Throws:
 
+`Exception.NumberNotIntlike`
+
+* When `index` is not an integer
+
+`Exception.Overflow`
+
+* When `index` is outside the range of a 32-bit integer
+
 `IndexOutOfBounds`
 
 * When `index` is negative
@@ -763,6 +909,14 @@ Parameters:
 | `bytes` | `Bytes`  | The byte sequence to mutate |
 
 Throws:
+
+`Exception.NumberNotIntlike`
+
+* When `index` is not an integer
+
+`Exception.Overflow`
+
+* When `index` is outside the range of a 32-bit integer
 
 `IndexOutOfBounds`
 
@@ -812,6 +966,14 @@ Returns:
 
 Throws:
 
+`Exception.NumberNotIntlike`
+
+* When `index` is not an integer
+
+`Exception.Overflow`
+
+* When `index` is outside the range of a 32-bit integer
+
 `IndexOutOfBounds`
 
 * When `index` is negative
@@ -847,6 +1009,14 @@ Parameters:
 | `bytes` | `Bytes`  | The byte sequence to mutate |
 
 Throws:
+
+`Exception.NumberNotIntlike`
+
+* When `index` is not an integer
+
+`Exception.Overflow`
+
+* When `index` is outside the range of a 32-bit integer
 
 `IndexOutOfBounds`
 
@@ -889,6 +1059,14 @@ Returns:
 
 Throws:
 
+`Exception.NumberNotIntlike`
+
+* When `index` is not an integer
+
+`Exception.Overflow`
+
+* When `index` is outside the range of a 32-bit integer
+
 `IndexOutOfBounds`
 
 * When `index` is negative
@@ -924,6 +1102,14 @@ Parameters:
 | `bytes` | `Bytes`  | The byte sequence to mutate |
 
 Throws:
+
+`Exception.NumberNotIntlike`
+
+* When `index` is not an integer
+
+`Exception.Overflow`
+
+* When `index` is outside the range of a 32-bit integer
 
 `IndexOutOfBounds`
 
@@ -966,6 +1152,14 @@ Returns:
 
 Throws:
 
+`Exception.NumberNotIntlike`
+
+* When `index` is not an integer
+
+`Exception.Overflow`
+
+* When `index` is outside the range of a 32-bit integer
+
 `IndexOutOfBounds`
 
 * When `index` is negative
@@ -1001,6 +1195,14 @@ Parameters:
 | `bytes` | `Bytes`  | The byte sequence to mutate |
 
 Throws:
+
+`Exception.NumberNotIntlike`
+
+* When `index` is not an integer
+
+`Exception.Overflow`
+
+* When `index` is outside the range of a 32-bit integer
 
 `IndexOutOfBounds`
 
@@ -1043,6 +1245,14 @@ Returns:
 
 Throws:
 
+`Exception.NumberNotIntlike`
+
+* When `index` is not an integer
+
+`Exception.Overflow`
+
+* When `index` is outside the range of a 32-bit integer
+
 `IndexOutOfBounds`
 
 * When `index` is negative
@@ -1078,6 +1288,14 @@ Parameters:
 | `bytes` | `Bytes`   | The byte sequence to mutate |
 
 Throws:
+
+`Exception.NumberNotIntlike`
+
+* When `index` is not an integer
+
+`Exception.Overflow`
+
+* When `index` is outside the range of a 32-bit integer
 
 `IndexOutOfBounds`
 
@@ -1120,6 +1338,14 @@ Returns:
 
 Throws:
 
+`Exception.NumberNotIntlike`
+
+* When `index` is not an integer
+
+`Exception.Overflow`
+
+* When `index` is outside the range of a 32-bit integer
+
 `IndexOutOfBounds`
 
 * When `index` is negative
@@ -1155,6 +1381,14 @@ Parameters:
 | `bytes` | `Bytes`  | The byte sequence to mutate |
 
 Throws:
+
+`Exception.NumberNotIntlike`
+
+* When `index` is not an integer
+
+`Exception.Overflow`
+
+* When `index` is outside the range of a 32-bit integer
 
 `IndexOutOfBounds`
 
@@ -1197,6 +1431,14 @@ Returns:
 
 Throws:
 
+`Exception.NumberNotIntlike`
+
+* When `index` is not an integer
+
+`Exception.Overflow`
+
+* When `index` is outside the range of a 32-bit integer
+
 `IndexOutOfBounds`
 
 * When `index` is negative
@@ -1232,6 +1474,14 @@ Parameters:
 | `bytes` | `Bytes`  | The byte sequence to mutate |
 
 Throws:
+
+`Exception.NumberNotIntlike`
+
+* When `index` is not an integer
+
+`Exception.Overflow`
+
+* When `index` is outside the range of a 32-bit integer
 
 `IndexOutOfBounds`
 
@@ -1274,6 +1524,14 @@ Returns:
 
 Throws:
 
+`Exception.NumberNotIntlike`
+
+* When `index` is not an integer
+
+`Exception.Overflow`
+
+* When `index` is outside the range of a 32-bit integer
+
 `IndexOutOfBounds`
 
 * When `index` is negative
@@ -1309,6 +1567,14 @@ Parameters:
 | `bytes` | `Bytes`   | The byte sequence to mutate |
 
 Throws:
+
+`Exception.NumberNotIntlike`
+
+* When `index` is not an integer
+
+`Exception.Overflow`
+
+* When `index` is outside the range of a 32-bit integer
 
 `IndexOutOfBounds`
 
