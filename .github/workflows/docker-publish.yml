@@ -2,152 +2,131 @@ name: Publish Docker images
 on:
   push:
     branches: [main]
+  # Build (without pushing) on pull requests that change the images
+  pull_request:
+    paths:
+      - Dockerfile
+      - Dockerfile-slim
+      - .dockerignore
+      - .github/workflows/docker-publish.yml
   workflow_dispatch:
     inputs:
       tag:
         description: "The tag of release"
         required: true
 permissions:
-  id-token: write # Required to auth to AWS
   contents: read # Required for actions/checkout
   packages: write # Required to upload to ghcr
 env:
-  AWS_EC2_INSTANCE_ID: i-0960f9b8de8285aed
-  AWS_REGION: us-east-1
+  IMAGES: grainlang/grain,ghcr.io/grain-lang/grain
 jobs:
-  push_base_image:
-    name: Push base Docker image to multiple registries
-    runs-on: blacksmith-8vcpu-ubuntu-2604
+  build:
+    name: Build ${{ matrix.image }} Docker image (${{ matrix.platform }})
+    runs-on: ${{ matrix.runner }}
+    strategy:
+      matrix:
+        image: [base, slim]
+        platform: [amd64, arm64]
+        include:
+          - image: base
+            file: Dockerfile
+          - image: slim
+            file: Dockerfile-slim
+          - platform: amd64
+            runner: blacksmith-8vcpu-ubuntu-2604
+          - platform: arm64
+            runner: blacksmith-8vcpu-ubuntu-2404-arm
     steps:
       - name: Checkout project
         uses: useblacksmith/checkout@75c49b6ed30ce59336e9252425796cfcfac155f8 # v1.8.3
 
-      - name: Parse tag
-        # This step converts Grain tags into standard semver, i.e. grain-v1.2.3 -> v1.2.3
-        id: vars
-        if: ${{ github.event.inputs.tag }}
-        run: GITHUB_TAG=${{ github.event.inputs.tag }}; echo ::set-output name=tag::${GITHUB_TAG#grain-}
-
-      - name: Configure AWS credentials
-        uses: aws-actions/configure-aws-credentials@v1.6.1
-        with:
-          role-to-assume: arn:aws:iam::881972110175:role/github-actions-openid
-          role-session-name: cisession
-          aws-region: ${{ env.AWS_REGION }}
-
-      - name: Start AWS EC2 arm64 instance
-        id: instance
-        run: |
-          aws ec2 start-instances --instance-ids ${{ env.AWS_EC2_INSTANCE_ID }}
-          aws ec2 wait instance-status-ok --instance-ids ${{ env.AWS_EC2_INSTANCE_ID }}
-          echo ::set-output name=ip::$(aws ec2 describe-instances --filters "Name=instance-id,Values=${{ env.AWS_EC2_INSTANCE_ID }}" --query 'Reservations[*].Instances[*].[PublicIpAddress]' --output text)
-
-      - name: Bring in SSH keys
-        uses: grain-lang/ssh-agent@v0.5.4
-        with:
-          ssh-private-key: ${{ secrets.AWS_SSH_PRIVATE_KEY }}
-
+      # Each Dockerfile and architecture keeps its own layer cache, so the esy
+      # dependency layers are reused until a lockfile changes
       - name: Setup Blacksmith Builder
         uses: useblacksmith/setup-docker-builder@9657a6e02ca6445e6d6ce5ffaf370f4828dea50d # v2.4.0
-
-      - name: Set up remote builder
-        run: |
-          ssh-keyscan -H ${{ steps.instance.outputs.ip }} >> ~/.ssh/known_hosts
-          docker context create node-amd64 --docker host=unix:///var/run/docker.sock
-          docker context create node-arm64 --docker host=ssh://ubuntu@${{ steps.instance.outputs.ip }}
-          docker buildx create --use --name multiarch-builder --platform linux/amd64 node-amd64
-          docker buildx create --append --name multiarch-builder --platform linux/arm64 node-arm64
-          docker buildx inspect --bootstrap
+        with:
+          cache-key: ${{ matrix.file }}-${{ matrix.platform }}
 
       - name: Docker meta
         id: meta
         uses: docker/metadata-action@902fa8ec7d6ecbf8d84d538b9b233a880e428804 # v5.7.0
         with:
-          images: |
-            grainlang/grain
-            ghcr.io/grain-lang/grain
-          tags: |
-            type=ref,event=branch
-            type=semver,pattern={{version}},value=${{ steps.vars.outputs.tag }}
-            type=semver,pattern={{major}}.{{minor}},value=${{ steps.vars.outputs.tag }}
+          images: ${{ env.IMAGES }}
 
       - name: Login to DockerHub
+        if: github.event_name != 'pull_request'
         uses: docker/login-action@74a5d142397b4f367a81961eba4e8cd7edddf772 # v3.4.0
         with:
           username: ${{ secrets.DOCKER_USERNAME }}
           password: ${{ secrets.DOCKER_PASSWORD }}
 
       - name: Login to Github Container Registry
+        if: github.event_name != 'pull_request'
         uses: docker/login-action@74a5d142397b4f367a81961eba4e8cd7edddf772 # v3.4.0
         with:
           registry: ghcr.io
           username: ${{ github.actor }}
           password: ${{ secrets.GITHUB_TOKEN }}
 
-      - name: Build and push image
+      - name: Build and push image by digest
+        id: build
         uses: useblacksmith/build-push-action@9b0579bbec7a6cad2f171596c57e7ac1e7658850 # v2.3.0
         with:
           context: .
-          file: Dockerfile
-          push: true
-          builder: multiarch-builder
-          platforms: linux/amd64,linux/arm64
-          tags: ${{ steps.meta.outputs.tags }}
+          file: ${{ matrix.file }}
+          platforms: linux/${{ matrix.platform }}
           labels: ${{ steps.meta.outputs.labels }}
+          outputs: type=image,"name=${{ env.IMAGES }}",push-by-digest=true,name-canonical=true,push=${{ github.event_name != 'pull_request' }}
 
-  push_slim_image:
-    name: Push slim Docker image to multiple registries
-    runs-on: blacksmith-8vcpu-ubuntu-2604
+      - name: Export digest
+        if: github.event_name != 'pull_request'
+        run: |
+          mkdir -p "${{ runner.temp }}/digests"
+          digest="${{ steps.build.outputs.digest }}"
+          touch "${{ runner.temp }}/digests/${digest#sha256:}"
+
+      - name: Upload digest
+        if: github.event_name != 'pull_request'
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        with:
+          name: digests-${{ matrix.image }}-${{ matrix.platform }}
+          path: ${{ runner.temp }}/digests/*
+          if-no-files-found: error
+          retention-days: 1
+
+  push:
+    name: Push ${{ matrix.image }} Docker image to multiple registries
+    if: github.event_name != 'pull_request'
+    needs: [build]
+    runs-on: blacksmith-2vcpu-ubuntu-2604
+    strategy:
+      matrix:
+        include:
+          - image: base
+            suffix: ""
+          - image: slim
+            suffix: "-slim"
     steps:
-      - name: Checkout project
-        uses: useblacksmith/checkout@75c49b6ed30ce59336e9252425796cfcfac155f8 # v1.8.3
-
       - name: Parse tag
         # This step converts Grain tags into standard semver, i.e. grain-v1.2.3 -> v1.2.3
         id: vars
         if: ${{ github.event.inputs.tag }}
         run: GITHUB_TAG=${{ github.event.inputs.tag }}; echo ::set-output name=tag::${GITHUB_TAG#grain-}
 
-      - name: Configure AWS credentials
-        uses: aws-actions/configure-aws-credentials@v1.6.1
+      - name: Download digests
+        uses: actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c # v8.0.1
         with:
-          role-to-assume: arn:aws:iam::881972110175:role/github-actions-openid
-          role-session-name: cisession
-          aws-region: ${{ env.AWS_REGION }}
-
-      - name: Start AWS EC2 arm64 instance
-        id: instance
-        run: |
-          aws ec2 start-instances --instance-ids ${{ env.AWS_EC2_INSTANCE_ID }}
-          aws ec2 wait instance-status-ok --instance-ids ${{ env.AWS_EC2_INSTANCE_ID }}
-          echo ::set-output name=ip::$(aws ec2 describe-instances --filters "Name=instance-id,Values=${{ env.AWS_EC2_INSTANCE_ID }}" --query 'Reservations[*].Instances[*].[PublicIpAddress]' --output text)
-
-      - name: Bring in SSH keys
-        uses: grain-lang/ssh-agent@v0.5.4
-        with:
-          ssh-private-key: ${{ secrets.AWS_SSH_PRIVATE_KEY }}
-
-      - name: Setup Blacksmith Builder
-        uses: useblacksmith/setup-docker-builder@9657a6e02ca6445e6d6ce5ffaf370f4828dea50d # v2.4.0
-
-      - name: Set up remote builder
-        run: |
-          ssh-keyscan -H ${{ steps.instance.outputs.ip }} >> ~/.ssh/known_hosts
-          docker context create node-amd64 --docker host=unix:///var/run/docker.sock
-          docker context create node-arm64 --docker host=ssh://ubuntu@${{ steps.instance.outputs.ip }}
-          docker buildx create --use --name multiarch-builder --platform linux/amd64 node-amd64
-          docker buildx create --append --name multiarch-builder --platform linux/arm64 node-arm64
-          docker buildx inspect --bootstrap
+          path: ${{ runner.temp }}/digests
+          pattern: digests-${{ matrix.image }}-*
+          merge-multiple: true
 
       - name: Docker meta
         id: meta
         uses: docker/metadata-action@902fa8ec7d6ecbf8d84d538b9b233a880e428804 # v5.7.0
         with:
           flavor: |
-            suffix=-slim,onlatest=true
-          images: |
-            grainlang/grain
-            ghcr.io/grain-lang/grain
+            suffix=${{ matrix.suffix }},onlatest=true
+          images: ${{ env.IMAGES }}
           tags: |
             type=ref,event=branch
             type=semver,pattern={{version}},value=${{ steps.vars.outputs.tag }}
@@ -166,13 +145,11 @@ jobs:
           username: ${{ github.actor }}
           password: ${{ secrets.GITHUB_TOKEN }}
 
-      - name: Build and push slim image
-        uses: useblacksmith/build-push-action@9b0579bbec7a6cad2f171596c57e7ac1e7658850 # v2.3.0
-        with:
-          context: .
-          file: Dockerfile-slim
-          push: true
-          builder: multiarch-builder
-          platforms: linux/amd64,linux/arm64
-          tags: ${{ steps.meta.outputs.tags }}
-          labels: ${{ steps.meta.outputs.labels }}
+      - name: Create and push multi-arch manifest
+        working-directory: ${{ runner.temp }}/digests
+        run: |
+          for image in ${IMAGES//,/ }; do
+            docker buildx imagetools create \
+              $(jq -cr --arg image "$image" '.tags | map(select(startswith($image + ":")) | "-t " + .) | join(" ")' <<< "$DOCKER_METADATA_OUTPUT_JSON") \
+              $(printf "$image@sha256:%s " *)
+          done
