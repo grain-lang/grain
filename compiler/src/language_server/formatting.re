@@ -36,7 +36,7 @@ let process =
       ~compiled_code: Hashtbl.t(Protocol.uri, Lsp_types.code),
       params: RequestParams.t,
     ) => {
-  switch (Position_encoding.get_document(params.text_document.uri)) {
+  switch (Document.get_document(params.text_document.uri)) {
   | None =>
     Protocol.error(
       ~id,
@@ -47,8 +47,8 @@ let process =
           ++ Utils.uri_to_filename(params.text_document.uri),
       },
     )
-  | Some(compiled_code) =>
-    switch (Fmt.parse_source(compiled_code)) {
+  | Some(doc) =>
+    switch (Fmt.parse_source(Document.text(doc))) {
     | Ok((parsed_program, lines, eol)) =>
       // I'm pretty sure this code path can raise errors. We should change these to Results
       try({
