@@ -2,7 +2,7 @@
 title: Vector
 ---
 
-A low level resizeable array implementation.
+A low level resizable array implementation.
 
 ## Types
 
@@ -14,7 +14,7 @@ Type declarations included in the Vector module.
 type Vector<a>
 ```
 
-A resizeable array.
+A resizable array.
 
 ## Values
 

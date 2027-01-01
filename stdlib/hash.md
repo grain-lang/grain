@@ -73,7 +73,7 @@ Examples:
 
 ```grain
 let hashInstance = Hash.make()
-assert Hash.hash(hashInstance," Hello World") == Hash.hash(hashInstance, "Hello World)
+assert Hash.hash(hashInstance, "Hello World") == Hash.hash(hashInstance, "Hello World")
 ```
 
 ### Hash.**makeSeeded**
@@ -105,13 +105,13 @@ Examples:
 
 ```grain
 let hashInstance = Hash.makeSeeded(1)
-assert Hash.hash(hashInstance," Hello World") == Hash.hash(hashInstance, "Hello World)
+assert Hash.hash(hashInstance, "Hello World") == Hash.hash(hashInstance, "Hello World")
 ```
 
 ```grain
 let hashInstance1 = Hash.makeSeeded(1)
 let hashInstance2 = Hash.makeSeeded(2)
-assert Hash.hash(hashInstance1," Hello World") != Hash.hash(hashInstance2, "Hello World)
+assert Hash.hash(hashInstance1, "Hello World") != Hash.hash(hashInstance2, "Hello World")
 ```
 
 ### Hash.**hash**
@@ -151,6 +151,6 @@ Examples:
 
 ```grain
 let hashInstance = Hash.makeSeeded(1)
-assert Hash.hash(hashInstance," Hello World") == Hash.hash(hashInstance, "Hello World)
+assert Hash.hash(hashInstance, "Hello World") == Hash.hash(hashInstance, "Hello World")
 ```
 

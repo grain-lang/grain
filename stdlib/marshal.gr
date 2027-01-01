@@ -870,7 +870,7 @@ let rec unmarshalNode = (buf, offset, seenOffsets, seenValues) => {
  * unmarshaled corresponds to the expected type.
  *
  * @param bytes: The data to deserialize
- * @returns An in-memory value
+ * @returns `Ok(value)` containing the unmarshaled value or `Err(error)` if the input is malformed
  *
  * @example Marshal.unmarshal(Marshal.marshal('🌾')) == Ok('🌾')
  *

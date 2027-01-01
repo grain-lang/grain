@@ -320,7 +320,7 @@ provide let decode = str => {
 }
 
 /**
- * Encodes a list of key-value pairs into an query string.
+ * Encodes a list of key-value pairs into a query string.
  *
  * @param urlVals: A list of key-value pairs
  * @returns A query string
@@ -738,7 +738,7 @@ provide let parse = str => {
  *
  * @example resolveReference(unwrap(parse("https://grain-lang.org/docs/stdlib/uri")), unwrap(parse("../intro"))) // https://grain-lang.org/docs/intro
  * @example resolveReference(unwrap(parse("https://grain-lang.org/docs")), unwrap(parse("?key=val"))) // https://grain-lang.org/docs?key=val
- * @example resolveReference(unwrap(parse("https://grain-lang.org/docs")), unwrap(parse("google.com/search"))) // https://google.com/search
+ * @example resolveReference(unwrap(parse("https://grain-lang.org/docs")), unwrap(parse("google.com/search"))) // https://grain-lang.org/google.com/search
  *
  * @since v0.6.0
  */

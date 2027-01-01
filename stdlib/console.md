@@ -145,7 +145,7 @@ readBoolean: (?prompt: String) => Result<Bool, Exception>
 
 Reads a boolean from the console.
 
-Boolean values map according to the following rules (non case sensitive):
+Boolean values map according to the following rules (case-insensitive):
 - true: true
 - yes: true
 - y: true

@@ -14,7 +14,7 @@ Json.parse("{\"currency\":\"€\",\"price\":99.99}")
 
 ```grain
 print(
-  toString(
+  Json.toString(
     format=Pretty,
     JsonObject([("currency", JsonString("€")), ("price", JsonNumber(99.9))])
   )
@@ -415,7 +415,7 @@ Custom{
 {
   "currency": "€",
   "price": 99.9,
-  "currencyDescription": "EURO\u007f",
+  "currencyDescription": "EURO\u007f"
 }
 ```
 
@@ -476,7 +476,7 @@ Custom{
 {
   "currency": "\u20ac",
   "price": 99.9,
-  "currencyDescription": "EURO\u007f",
+  "currencyDescription": "EURO\u007f"
 }
 ```
 
@@ -521,7 +521,7 @@ Custom{
 }
 ```
 
-Allows for fined grained control of the formatting output.
+Allows for fine-grained control of the formatting output.
 
 ### Json.**JsonParseError**
 
@@ -570,20 +570,20 @@ Returns:
 Examples:
 
 ```grain
-assert toString(
-  JsonObject([("currency", JsonString("€")), ("price", JsonNumber(99.9))]
+assert Json.toString(
+  JsonObject([("currency", JsonString("€")), ("price", JsonNumber(99.9))])
 ) == Ok("{\"currency\":\"€\",\"price\":99.9}")
 ```
 
 ```grain
-assert toString(
+assert Json.toString(
   format=Compact
   JsonObject([("currency", JsonString("€")), ("price", JsonNumber(99.9))])
 ) == Ok("{\"currency\":\"€\",\"price\":99.9}")
 ```
 
 ```grain
-assert toString(
+assert Json.toString(
   format=Pretty,
   JsonObject([("currency", JsonString("€")), ("price", JsonNumber(99.9))])
 ) == Ok("{
@@ -593,7 +593,7 @@ assert toString(
 ```
 
 ```grain
-assert toString(
+assert Json.toString(
   format=Custom{
     indentation: NoIndentation,
     arrayFormat: CompactArrayEntries,

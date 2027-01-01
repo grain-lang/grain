@@ -102,7 +102,7 @@ The special character sequences are as follows:
 - `\P{«property»}` - Matches any character without Unicode property `«property»` (see below)
 - `(«re»)` - Matches `«re»`, storing the result in a group
 - `(?:«re»)` - Matches `«re»` without storing the result in a group
-- `(?«mode»:«re») - Matches `«re»` with the mode settings specified by `«mode»` using the following syntax:
+- `(?«mode»:«re»)` - Matches `«re»` with the mode settings specified by `«mode»` using the following syntax:
   - `«mode»i` - The same as `«mode»`, but with case-insensitivity enabled (temporarily not supported until grain-lang/grain#661 is resolved)
   - `«mode»-i` - The same as `«mode»`, but with case-insensitivity disabled (the default)
   - `«mode»m` / `«mode»-s` - The same as `«mode»`, but with multi-line mode enabled
@@ -161,9 +161,9 @@ Parameters:
 
 Returns:
 
-| type                                | description                     |
-| ----------------------------------- | ------------------------------- |
-| `Result<RegularExpression, String>` | The compiled regular expression |
+| type                                | description                                                                                    |
+| ----------------------------------- | ---------------------------------------------------------------------------------------------- |
+| `Result<RegularExpression, String>` | `Ok(regex)` containing the compiled regular expression or `Err(err)` if the input is malformed |
 
 Examples:
 

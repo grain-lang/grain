@@ -179,7 +179,7 @@ provide let flatMap = (fn, option) => {
 
 /**
  * Converts `Some(value)` variants to `None` variants where the predicate function returns `false`.
- * if the `fn` return `true` returns `Some(value)`, otherwise returns `None`.
+ * If the `fn` returns `true`, returns `Some(value)`, otherwise returns `None`.
  *
  * @param fn: The predicate function to indicate if the option should remain `Some`
  * @param option: The option to inspect
@@ -342,7 +342,7 @@ provide let (||) = (optionA, optionB) => {
 }
 
 /**
- * Behaves like a logical AND (`&&`) where the first Option is only returned if it is the `None` variant and falling back to the second Option Result in all other cases.
+ * Behaves like a logical AND (`&&`) where the first Option is only returned if it is the `None` variant and falling back to the second Option in all other cases.
  *
  * @param optionA: The first option
  * @param optionB: The second option

@@ -4,7 +4,7 @@ title: WasmRef
 
 Utilities for working with WebAssembly reference types in Grain.
 
-This modules provides unsafe functions and should be used with extreme caution;
+This module provides unsafe functions and should be used with extreme caution;
 incorrect usage will lead to runtime errors or undefined behavior.
 
 ## Values

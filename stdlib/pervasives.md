@@ -946,7 +946,7 @@ No other changes yet.
 throw: (exn: Exception) => a
 ```
 
-Throw an exception. Currently, exceptions cannot be caught and will crash your program.
+Throws an exception. Currently, exceptions cannot be caught and will crash your program.
 
 Parameters:
 
@@ -961,6 +961,11 @@ Returns:
 | `a`  | Anything and nothing—your program won't continue past a throw |
 
 ### Pervasives.**fail**
+
+<details disabled>
+<summary tabindex="-1">Added in <code>0.1.0</code></summary>
+No other changes yet.
+</details>
 
 ```grain
 fail: (message: String) => a
