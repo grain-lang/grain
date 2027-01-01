@@ -590,7 +590,7 @@ Returns:
 (&&): (optionA: Option<a>, optionB: Option<a>) => Option<a>
 ```
 
-Behaves like a logical AND (`&&`) where the first Option is only returned if it is the `None` variant and the second Option is returned if it is the `Some` variant.
+Behaves like a logical AND (`&&`) where the first Option is only returned if it is the `None` variant and falling back to the second Option in all other cases.
 
 Parameters:
 
