@@ -383,7 +383,8 @@ provide enum FdFlag {
    * Synchronized read I/O operations.
    */
   Rsync,
-  /** Write according to synchronized I/O file integrity completion. In
+  /**
+   * Write according to synchronized I/O file integrity completion. In
   * addition to synchronizing the data stored in the file, the implementation
   * may also synchronously update the file's metadata.
   */
