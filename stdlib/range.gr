@@ -25,7 +25,7 @@ module Range
  * @example Range.inRange(10, { rangeStart: 0, rangeEnd: 2 }) == false
  * @example Range.inRange('b', { rangeStart: 'a', rangeEnd: 'c' }) == true
  * @example Range.inRange(compare=(a, b) => b - a, 5, { rangeStart: 5, rangeEnd: 1 }) == true
- * @example 
+ * @example
  * let compare = ((a1, b1), (a2, b2)) => {
  *   let c = a1 - a2
  *   if (c != 0) c else b1 - b2

@@ -90,19 +90,19 @@ No other changes yet.
 isEmpty: (queue: Queue<a>) => Bool
 ```
 
-Checks if the given queue contains no items.
+Determines if the queue contains no elements.
 
 Parameters:
 
-| param   | type       | description        |
-| ------- | ---------- | ------------------ |
-| `queue` | `Queue<a>` | The queue to check |
+| param   | type       | description          |
+| ------- | ---------- | -------------------- |
+| `queue` | `Queue<a>` | The queue to inspect |
 
 Returns:
 
-| type   | description                                           |
-| ------ | ----------------------------------------------------- |
-| `Bool` | `true` if the queue has no items or `false` otherwise |
+| type   | description                                        |
+| ------ | -------------------------------------------------- |
+| `Bool` | `true` if the queue is empty and `false` otherwise |
 
 Examples:
 
@@ -501,13 +501,13 @@ No other changes yet.
 </details>
 
 ```grain
-let queue = Immutable.Queue.fromList([0, 1])
-let queue = Immutable.Queue.push(2, queue)
-assert Immutable.Queue.peek(queue) == Some(0)
-let queue = Immutable.Queue.pop(queue)
-assert Immutable.Queue.peek(queue) == Some(1)
+let queue = Queue.Immutable.fromList([0, 1])
+let queue = Queue.Immutable.push(2, queue)
+assert Queue.Immutable.peek(queue) == Some(0)
+let queue = Queue.Immutable.pop(queue)
+assert Queue.Immutable.peek(queue) == Some(1)
 ignore(Queue.Immutable.pop(queue)) // Does not affect the original queue
-assert Immutable.Queue.peek(queue) == Some(1)
+assert Queue.Immutable.peek(queue) == Some(1)
 ```
 
 ### Types
@@ -583,19 +583,19 @@ assert Queue.Immutable.isEmpty(queue)
 isEmpty: (queue: ImmutableQueue<a>) => Bool
 ```
 
-Checks if the given queue contains any values.
+Determines if the queue contains no elements.
 
 Parameters:
 
-| param   | type                | description        |
-| ------- | ------------------- | ------------------ |
-| `queue` | `ImmutableQueue<a>` | The queue to check |
+| param   | type                | description          |
+| ------- | ------------------- | -------------------- |
+| `queue` | `ImmutableQueue<a>` | The queue to inspect |
 
 Returns:
 
-| type   | description                                             |
-| ------ | ------------------------------------------------------- |
-| `Bool` | `true` if the given queue is empty or `false` otherwise |
+| type   | description                                        |
+| ------ | -------------------------------------------------- |
+| `Bool` | `true` if the queue is empty and `false` otherwise |
 
 Examples:
 

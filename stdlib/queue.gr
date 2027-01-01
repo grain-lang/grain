@@ -50,10 +50,10 @@ provide let make = (size=16) => {
 }
 
 /**
- * Checks if the given queue contains no items.
+ * Determines if the queue contains no elements.
  *
- * @param queue: The queue to check
- * @returns `true` if the queue has no items or `false` otherwise
+ * @param queue: The queue to inspect
+ * @returns `true` if the queue is empty and `false` otherwise
  *
  * @example Queue.isEmpty(Queue.make()) == true
  * @example Queue.isEmpty(Queue.fromList([1, 2])) == false
@@ -362,13 +362,13 @@ provide let (==) = (queue1, queue2) => {
  * An immutable queue implementation.
  *
  * @example
- * let queue = Immutable.Queue.fromList([0, 1])
- * let queue = Immutable.Queue.push(2, queue)
- * assert Immutable.Queue.peek(queue) == Some(0)
- * let queue = Immutable.Queue.pop(queue)
- * assert Immutable.Queue.peek(queue) == Some(1)
+ * let queue = Queue.Immutable.fromList([0, 1])
+ * let queue = Queue.Immutable.push(2, queue)
+ * assert Queue.Immutable.peek(queue) == Some(0)
+ * let queue = Queue.Immutable.pop(queue)
+ * assert Queue.Immutable.peek(queue) == Some(1)
  * ignore(Queue.Immutable.pop(queue)) // Does not affect the original queue
- * assert Immutable.Queue.peek(queue) == Some(1)
+ * assert Queue.Immutable.peek(queue) == Some(1)
  *
  * @since v0.6.0
  */
@@ -400,10 +400,10 @@ provide module Immutable {
   }
 
   /**
-   * Checks if the given queue contains any values.
+   * Determines if the queue contains no elements.
    *
-   * @param queue: The queue to check
-   * @returns `true` if the given queue is empty or `false` otherwise
+   * @param queue: The queue to inspect
+   * @returns `true` if the queue is empty and `false` otherwise
    *
    * @example Queue.Immutable.isEmpty(Queue.Immutable.empty) == true
    *

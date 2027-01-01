@@ -777,28 +777,42 @@ List.flatten([[1, 2], [3, 4]]) // [1, 2, 3, 4]
 insert: (index: Number, value: a, list: List<a>) => List<a>
 ```
 
-Inserts a new value into a list at the specified index.
+Produces a new list with the value inserted at the given index.
 
 Parameters:
 
-| param   | type      | description         |
-| ------- | --------- | ------------------- |
-| `index` | `Number`  | The index to update |
-| `value` | `a`       | The value to insert |
-| `list`  | `List<a>` | The list to update  |
+| param   | type      | description                       |
+| ------- | --------- | --------------------------------- |
+| `index` | `Number`  | The index to insert the value at  |
+| `value` | `a`       | The value to insert               |
+| `list`  | `List<a>` | The list to insert the value into |
 
 Returns:
 
-| type      | description  |
-| --------- | ------------ |
-| `List<a>` | The new list |
+| type      | description                                           |
+| --------- | ----------------------------------------------------- |
+| `List<a>` | A new list with the value inserted at the given index |
 
 Throws:
 
 `Failure(String)`
 
 * When `index` is negative
-* When `index` is more than 0 and greater than the list size
+* When `index` is greater than the size of the list
+
+Examples:
+
+```grain
+List.insert(0, 1, []) == [1]
+```
+
+```grain
+List.insert(1, 1.5, [1, 2, 3, 4]) == [1, 1.5, 2, 3, 4]
+```
+
+```grain
+List.insert(4, 5, [1, 2, 3, 4]) == [1, 2, 3, 4, 5]
+```
 
 ### List.**count**
 
@@ -1051,9 +1065,9 @@ Parameters:
 
 Returns:
 
-| type                 | description                                                                                                                    |
-| -------------------- | ------------------------------------------------------------------------------------------------------------------------------ |
-| `(List<a>, List<b>)` | An list containing all elements from the first tuple element, and a list containing all elements from the second tuple element |
+| type                 | description                                                                                                              |
+| -------------------- | ------------------------------------------------------------------------------------------------------------------------ |
+| `(List<a>, List<b>)` | `(a, b)` where `a` is a list containing the first tuple elements, and `b` is a list containing the second tuple elements |
 
 ### List.**drop**
 
@@ -1127,14 +1141,14 @@ No other changes yet.
 take: (count: Number, list: List<a>) => List<a>
 ```
 
-Produces a new list with–at most—the specified amount elements from
+Produces a new list with at most the given number of elements from
 the beginning of the input list.
 
 Parameters:
 
 | param   | type      | description                    |
 | ------- | --------- | ------------------------------ |
-| `count` | `Number`  | The amount of elements to keep |
+| `count` | `Number`  | The number of elements to keep |
 | `list`  | `List<a>` | The input list                 |
 
 Returns:
@@ -1433,7 +1447,7 @@ Returns:
 
 ## List.Associative
 
-Utilities for working with lists of key-key value pairs.
+Utilities for working with lists of key-value pairs.
 
 <details disabled>
 <summary tabindex="-1">Added in <code>0.7.0</code></summary>
@@ -1555,9 +1569,9 @@ Parameters:
 
 Returns:
 
-| type      | description                               |
-| --------- | ----------------------------------------- |
-| `List<b>` | An array of values matching the given key |
+| type      | description                             |
+| --------- | --------------------------------------- |
+| `List<b>` | A list of values matching the given key |
 
 Examples:
 
@@ -1702,7 +1716,7 @@ assert List.Associative.remove("name", data) == [("name", "Bob"), ("age", "30")]
 ```
 
 ```grain
-List.Associative.remove("age", [("name", "Alice")]) == []
+List.Associative.remove("age", [("name", "Alice")]) == [("name", "Alice")]
 ```
 
 #### List.Associative.**removeAll**
