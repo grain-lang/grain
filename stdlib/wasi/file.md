@@ -348,6 +348,14 @@ Rsync
 
 Synchronized read I/O operations.
 
+```grain
+Sync
+```
+
+Write according to synchronized I/O file integrity completion. In
+addition to synchronizing the data stored in the file, the implementation
+may also synchronously update the file's metadata.
+
 ### File.**Filetype**
 
 ```grain
@@ -687,11 +695,11 @@ Allocate space within a file.
 
 Parameters:
 
-| param    | type             | description                                          |
-| -------- | ---------------- | ---------------------------------------------------- |
-| `fd`     | `FileDescriptor` | The file descriptor in which space will be allocated |
-| `offset` | `Int64`          | The position within the file to begin writing        |
-| `size`   | `Int64`          | The number of bytes to allocate                      |
+| param    | type             | description                                            |
+| -------- | ---------------- | ------------------------------------------------------ |
+| `fd`     | `FileDescriptor` | The file descriptor in which space will be allocated   |
+| `offset` | `Int64`          | The position within the file to begin allocating space |
+| `size`   | `Int64`          | The number of bytes to allocate                        |
 
 Returns:
 
@@ -873,7 +881,7 @@ fdSetAccessTime:
   (fd: FileDescriptor, timestamp: Int64) => Result<Void, Exception>
 ```
 
-Set the access (created) time of a file.
+Set the access time of a file.
 
 Parameters:
 
@@ -894,7 +902,7 @@ Returns:
 fdSetAccessTimeNow: (fd: FileDescriptor) => Result<Void, Exception>
 ```
 
-Set the access (created) time of a file to the current time.
+Set the access time of a file to the current time.
 
 Parameters:
 
@@ -956,7 +964,7 @@ Returns:
 fdReaddir: (fd: FileDescriptor) => Result<Array<DirectoryEntry>, Exception>
 ```
 
-Read the entires of a directory.
+Read the entries of a directory.
 
 Parameters:
 
@@ -1090,7 +1098,7 @@ pathSetAccessTime:
    timestamp: Int64) => Result<Void, Exception>
 ```
 
-Set the access (created) time of a file.
+Set the access time of a file.
 
 Parameters:
 
@@ -1115,7 +1123,7 @@ pathSetAccessTimeNow:
    Result<Void, Exception>
 ```
 
-Set the access (created) time of a file to the current time.
+Set the access time of a file to the current time.
 
 Parameters:
 

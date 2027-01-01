@@ -395,7 +395,7 @@ let fromStringHelper = (pathStr, platform) => {
  * @example Path.fromString("file.txt") // a relative Path referencing the file ./file.txt
  * @example Path.fromString(".") // a relative Path referencing the current directory
  * @example Path.fromString("/bin/", Path.Posix) // an absolute Path referencing the directory /bin/
- * @example Path.fromString("C:\\file.txt", Path.Windows) // a relative Path referencing the file C:\file.txt
+ * @example Path.fromString("C:\\file.txt", Path.Windows) // an absolute Path referencing the file C:\file.txt
  *
  * @since v0.5.5
  * @history v0.6.0: Merged with `fromPlatformString`; modified signature to accept platform
@@ -564,7 +564,7 @@ let relativeToHelper = (source: PathInfo, dest: PathInfo) => {
  * path from the source path.
  *
  * If the source and destination are incompatible in their bases, the result
- * will be `Err(Path.IncompatibilityError)`.
+ * will be `Err(Path.Incompatible(Path.DifferentBases))`.
  *
  * If the route to the destination cannot be concretely determined from the
  * source, the result will be `Err(Path.ImpossibleRelativization)`.
@@ -576,7 +576,7 @@ let relativeToHelper = (source: PathInfo, dest: PathInfo) => {
  * @example Path.relativeTo(Path.fromString("/usr"), Path.fromString("/usr/bin")) == Ok(Path.fromString("./bin"))
  * @example Path.relativeTo(Path.fromString("/home/me"), Path.fromString("/home/me")) == Ok(Path.fromString("."))
  * @example Path.relativeTo(Path.fromString("/file.txt"), Path.fromString("/etc/")) == Ok(Path.fromString("../etc/"))
- * @example Path.relativeTo(Path.fromString(".."), Path.fromString("../../thing")) Ok(Path.fromString("../thing"))
+ * @example Path.relativeTo(Path.fromString(".."), Path.fromString("../../thing")) == Ok(Path.fromString("../thing"))
  * @example Path.relativeTo(Path.fromString("/usr/bin"), Path.fromString("C:/Users")) == Err(Path.Incompatible(Path.DifferentRoots))
  * @example Path.relativeTo(Path.fromString("../here"), Path.fromString("./there")) == Err(Path.ImpossibleRelativization)
  *
@@ -620,7 +620,7 @@ let ancestryHelper = (base: PathInfo, path: PathInfo) => {
  *
  * @example Path.ancestry(Path.fromString("/usr"), Path.fromString("/usr/bin/bash")) == Ok(Path.Ancestor)
  * @example Path.ancestry(Path.fromString("/Users/me"), Path.fromString("/Users")) == Ok(Path.Descendant)
- * @example Path.ancestry(Path.fromString("/usr"), Path.fromString("/etc")) == Ok(Path.Neither)
+ * @example Path.ancestry(Path.fromString("/usr"), Path.fromString("/etc")) == Ok(Path.NoLineage)
  * @example Path.ancestry(Path.fromString("C:/dir1"), Path.fromString("/dir2")) == Err(Path.DifferentRoots)
  *
  * @since v0.5.5
@@ -666,10 +666,10 @@ let basenameHelper = (path: PathInfo) => match (path) {
  * Retrieves the basename (named final segment) of a path.
  *
  * @param path: The path to inspect
- * @returns `Some(path)` containing the basename of the path or `None` if the path does not have one
+ * @returns `Some(basename)` if the path has a basename or `None` if the path does not have one
  *
  * @example Path.basename(Path.fromString("./dir/file.txt")) == Some("file.txt")
- * @example Path.basename(Path.fromString(".."))) == None
+ * @example Path.basename(Path.fromString("..")) == None
  *
  * @since v0.5.5
  */
@@ -697,7 +697,7 @@ let stemExtHelper = (path: PathInfo) => match (path) {
  * Retrieves the basename of a file path without the extension.
  *
  * @param path: The path to inspect
- * @returns `Ok(path)` containing the stem of the file path or `Err(err)` if the path is a directory path
+ * @returns `Ok(stem)` if the path has a stem or `Err(err)` if the path is a directory path
  *
  * @example Path.stem(Path.fromString("file.txt")) == Ok("file")
  * @example Path.stem(Path.fromString(".gitignore")) == Ok(".gitignore")
@@ -720,7 +720,7 @@ provide let stem = (path: Path) => {
  * Retrieves the extension on the basename of a file path.
  *
  * @param path: The path to inspect
- * @returns `Ok(path)` containing the extension of the file path or `Err(err)` if the path is a directory path
+ * @returns `Ok(extension)` containing the extension of the file path or `Err(err)` if the path is a directory path
  *
  * @example Path.extension(Path.fromString("file.txt")) == Ok(".txt")
  * @example Path.extension(Path.fromString(".gitignore")) == Ok("")
@@ -750,7 +750,7 @@ provide let extension = (path: Path) => {
  * @example Path.removeExtension(Path.fromString("./dir/file")) == Path.fromString("dir/file")
  * @example Path.removeExtension(Path.fromString("./dir/")) == Path.fromString("dir/")
  *
- * @since v7.0.0
+ * @since v0.7.0
  */
 provide let removeExtension = (path: Path) => {
   match (pathInfo(path)) {
@@ -775,7 +775,7 @@ provide let removeExtension = (path: Path) => {
  * @example Path.updateExtension(Path.fromString("./dir/file"), "ext") == Path.fromString("dir/file.ext")
  * @example Path.updateExtension(Path.fromString("./dir/"), "ext") == Path.fromString("dir/")
  *
- * @since v7.0.0
+ * @since v0.7.0
  */
 provide let updateExtension = (path: Path, extension: String) => {
   match (pathInfo(path)) {
@@ -797,7 +797,7 @@ let rootHelper = (path: PathInfo) => match (path) {
  * Retrieves the root of the absolute path.
  *
  * @param path: The path to inspect
- * @returns `Ok(root)` containing the root of the path or `Err(err)` if the path is a relative path
+ * @returns `Ok(root)` if the path has a root or `Err(err)` if the path is a relative path
  *
  * @example Path.root(Path.fromString("C:/Users/me/")) == Ok(Path.Drive('C'))
  * @example Path.root(Path.fromString("/home/me/")) == Ok(Path.Root)

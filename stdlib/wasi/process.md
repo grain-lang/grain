@@ -65,7 +65,7 @@ Hangup.
 INT
 ```
 
-Terminate interrupt signal.
+Terminal interrupt signal.
 
 ```grain
 QUIT
@@ -206,6 +206,30 @@ VTALRM
 Virtual timer expired.
 
 ```grain
+PROF
+```
+
+Profiling timer expired.
+
+```grain
+WINCH
+```
+
+Window size changed.
+
+```grain
+POLL
+```
+
+An event occurs on an explicitly watched file descriptor.
+
+```grain
+PWR
+```
+
+Power failure.
+
+```grain
 SYS
 ```
 
@@ -289,7 +313,7 @@ Returns:
 schedYield: () => Result<Void, Exception>
 ```
 
-Yield execution to the calling thread.
+Yield execution of the calling thread.
 
 Returns:
 

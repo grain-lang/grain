@@ -381,9 +381,11 @@ provide enum FdFlag {
    * Synchronized read I/O operations.
    */
   Rsync,
-  // Write according to synchronized I/O file integrity completion. In
-  // addition to synchronizing the data stored in the file, the implementation
-  // may also synchronously update the file's metadata.
+  /**
+   * Write according to synchronized I/O file integrity completion. In
+  * addition to synchronizing the data stored in the file, the implementation
+  * may also synchronously update the file's metadata.
+  */
   Sync,
 }
 
@@ -814,7 +816,7 @@ provide let fdPwrite = (fd: FileDescriptor, data: Bytes, offset: Int64) => {
  * Allocate space within a file.
  *
  * @param fd: The file descriptor in which space will be allocated
- * @param offset: The position within the file to begin writing
+ * @param offset: The position within the file to begin allocating space
  * @param size: The number of bytes to allocate
  * @returns `Ok(void)` if successful or `Err(exception)` otherwise
  */
@@ -1096,7 +1098,7 @@ provide let fdSetSize = (fd: FileDescriptor, size: Int64) => {
 }
 
 /**
- * Set the access (created) time of a file.
+ * Set the access time of a file.
  *
  * @param fd: The file descriptor of the file to update
  * @param timestamp: The time to set
@@ -1117,7 +1119,7 @@ provide let fdSetAccessTime = (fd: FileDescriptor, timestamp: Int64) => {
 }
 
 /**
- * Set the access (created) time of a file to the current time.
+ * Set the access time of a file to the current time.
  *
  * @param fd: The file descriptor of the file to update
  * @returns `Ok(void)` if successful or `Err(exception)` otherwise
@@ -1174,7 +1176,7 @@ provide let fdSetModifiedTimeNow = (fd: FileDescriptor) => {
 }
 
 /**
- * Read the entires of a directory.
+ * Read the entries of a directory.
  *
  * @param fd: The directory to read
  * @returns `Ok(dirEntries)` of an array of `DirectoryEntry` for each entry in the directory if successful or `Err(exception)` otherwise
@@ -1435,7 +1437,7 @@ provide let pathFilestats = (
 }
 
 /**
- * Set the access (created) time of a file.
+ * Set the access time of a file.
  *
  * @param fd: The file descriptor of the directory in which path resolution starts
  * @param dirFlags: Flags which affect path resolution
@@ -1481,7 +1483,7 @@ provide let pathSetAccessTime = (
 }
 
 /**
- * Set the access (created) time of a file to the current time.
+ * Set the access time of a file to the current time.
  *
  * @param fd: The file descriptor of the directory in which path resolution starts
  * @param dirFlags: Flags which affect path resolution
