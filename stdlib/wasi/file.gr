@@ -156,7 +156,6 @@ provide enum Rights {
   FdWrite,
   /**
    * The right to invoke `fdAdvise`.
-   * NOTE: This isn't implemented in Grain yet. Discuss in PR.
    */
   FdAdvise,
   /**
@@ -236,7 +235,6 @@ provide enum Rights {
   PathRemoveDirectory,
   /**
    * The right to invoke `pathUnlinkFile`.
-   * NOTE: This isn't implemented in Grain yet. Discuss in PR.
    */
   PathUnlinkFile,
   /**

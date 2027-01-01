@@ -177,7 +177,6 @@ FdAdvise
 ```
 
 The right to invoke `fdAdvise`.
-NOTE: This isn't implemented in Grain yet. Discuss in PR.
 
 ```grain
 FdAllocate
@@ -295,7 +294,6 @@ PathUnlinkFile
 ```
 
 The right to invoke `pathUnlinkFile`.
-NOTE: This isn't implemented in Grain yet. Discuss in PR.
 
 ```grain
 PollFdReadwrite
