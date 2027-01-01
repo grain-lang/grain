@@ -35,6 +35,7 @@ type t;
 let identity: t;
 
 let add_type: (Ident.t, Path.t, t) => t;
+let map_units: (Ident.t => Ident.t, t) => t;
 let add_type_path: (Path.t, Path.t, t) => t;
 let add_type_function:
   (Path.t, ~params: list(type_expr), ~body: type_expr, t) => t;

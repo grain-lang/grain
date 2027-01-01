@@ -1091,11 +1091,13 @@ let transl_anf_program =
       ~imports=anf_prog.imports,
       anf_prog.signature,
     );
+  let source = anf_prog.prog_loc.loc_start.pos_fname;
+  let signature = {
+    ...signature,
+    cmi_sign: Env.signature_for_object(source, signature.cmi_sign),
+  };
 
-  Env.add_cmi_to_persistent_structures(
-    anf_prog.prog_loc.loc_start.pos_fname,
-    signature,
-  );
+  Env.add_cmi_to_persistent_structures(source, signature);
 
   let globals = get_globals();
   let compilation_mode = Config.compilation_mode^;

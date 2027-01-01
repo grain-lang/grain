@@ -526,10 +526,12 @@ let rec from_module_signature =
  * @return The docir for the given module program
  */
 let from_program = (program: Typedtree.typed_program) => {
-  from_module_signature(
-    ~namespace=None,
-    ~name=program.module_name.txt,
-    ~loc=program.mod_loc,
-    program.signature.cmi_sign,
+  Printtyp.wrap_printing_env(~error=false, program.env, () =>
+    from_module_signature(
+      ~namespace=None,
+      ~name=program.module_name.txt,
+      ~loc=program.mod_loc,
+      program.signature.cmi_sign,
+    )
   );
 };

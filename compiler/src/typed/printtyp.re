@@ -21,8 +21,11 @@ let rec identifier = ppf =>
 
 let unique_names = ref(Ident.empty);
 
+let printing_env = ref(Env.empty);
+
 let ident_name = id =>
   try(Ident.find_same(id, unique_names^)) {
+  | Not_found when Env.is_unit(id) => Env.unit_name(printing_env^, id)
   | Not_found => Ident.name(id)
   };
 
@@ -45,7 +48,6 @@ let ident = (ppf, id) => {
 /* Print a path */
 
 let ident_pervasives = Ident.create_persistent("Stdlib");
-let printing_env = ref(Env.empty);
 let non_shadowed_pervasive =
   fun
   | PExternal(PIdent(id), s) as path =>

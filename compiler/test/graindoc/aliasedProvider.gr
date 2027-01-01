@@ -1,0 +1,5 @@
+module AliasedProvider
+
+provide record Shape {
+  size: Number,
+}
