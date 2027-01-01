@@ -5,7 +5,7 @@ title: Event
 Subscriptions to system events, such as clock timeouts and file descriptor readiness.
 
 <details disabled>
-<summary tabindex="-1">Added in <code>next</code></summary>
+<summary tabindex="-1">Added in <code>0.8.0</code></summary>
 No other changes yet.
 </details>
 
@@ -243,7 +243,7 @@ Functions and constants included in the Event module.
 ### Event.**pollOneoff**
 
 <details disabled>
-<summary tabindex="-1">Added in <code>next</code></summary>
+<summary tabindex="-1">Added in <code>0.8.0</code></summary>
 No other changes yet.
 </details>
 

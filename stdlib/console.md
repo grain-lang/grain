@@ -8,7 +8,7 @@ The Console module provides functions for reading input from the console and pri
 console.
 
 <details disabled>
-<summary tabindex="-1">Added in <code>next</code></summary>
+<summary tabindex="-1">Added in <code>0.8.0</code></summary>
 No other changes yet.
 </details>
 
@@ -35,7 +35,7 @@ Functions and constants included in the Console module.
 ### Console.**output**
 
 <details disabled>
-<summary tabindex="-1">Added in <code>next</code></summary>
+<summary tabindex="-1">Added in <code>0.8.0</code></summary>
 No other changes yet.
 </details>
 
@@ -55,7 +55,7 @@ Parameters:
 ### Console.**readLine**
 
 <details disabled>
-<summary tabindex="-1">Added in <code>next</code></summary>
+<summary tabindex="-1">Added in <code>0.8.0</code></summary>
 No other changes yet.
 </details>
 
@@ -80,7 +80,7 @@ Returns:
 ### Console.**readNumber**
 
 <details disabled>
-<summary tabindex="-1">Added in <code>next</code></summary>
+<summary tabindex="-1">Added in <code>0.8.0</code></summary>
 No other changes yet.
 </details>
 
@@ -107,7 +107,7 @@ Returns:
 ### Console.**readInteger**
 
 <details disabled>
-<summary tabindex="-1">Added in <code>next</code></summary>
+<summary tabindex="-1">Added in <code>0.8.0</code></summary>
 No other changes yet.
 </details>
 
@@ -135,7 +135,7 @@ Returns:
 ### Console.**readBoolean**
 
 <details disabled>
-<summary tabindex="-1">Added in <code>next</code></summary>
+<summary tabindex="-1">Added in <code>0.8.0</code></summary>
 No other changes yet.
 </details>
 
