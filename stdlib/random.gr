@@ -3,6 +3,12 @@
  *
  * @example from "@std/random" include Random
  *
+ * @example
+ * from "@std/result" include Result
+ * let rand = Random.makeUnseeded()
+ * let rand = Result.unwrap(rand)
+ * print(Random.nextUint32(rand)) // A random uint32 value
+ *
  * @since v0.5.0
  */
 module Random
@@ -54,6 +60,18 @@ let squares = (ctr: Uint64, key: Uint64) => {
  * @param seed: The seed for the pseudo-random number generator
  * @returns The pseudo-random number generator
  *
+ * @example
+ * let rand = Random.make(1uL)
+ * assert Random.nextUint32(rand) == 1188576842ul
+ * @example
+ * let rand1 = Random.make(1uL)
+ * let rand2 = Random.make(1uL)
+ * assert Random.nextUint32(rand1) == Random.nextUint32(rand2)
+ * @example
+ * let rand1 = Random.make(1uL)
+ * let rand2 = Random.make(2uL)
+ * assert Random.nextUint32(rand1) != Random.nextUint32(rand2)
+ *
  * @since v0.5.0
  */
 provide let make = seed => {
@@ -64,6 +82,11 @@ provide let make = seed => {
  * Creates a new pseudo-random number generator with a random seed.
  *
  * @returns `Ok(generator)` of a pseudo-random number generator if successful or `Err(exception)` otherwise
+ *
+ * @example
+ * from "@std/result" include Result
+ * let rand = Result.unwrap(Random.makeUnseeded())
+ * print(Random.nextUint32(rand)) // A random uint32 value
  *
  * @since v0.5.0
  */
@@ -103,6 +126,11 @@ let checkInitialized = (random: Random) => {
  * @param random: The pseudo-random number generator to use
  * @returns The randomly generated number
  *
+ * @example
+ * let rand = Random.make(1uL)
+ * assert Random.nextUint32(rand) == 1188576842ul
+ * assert Random.nextUint32(rand) == 3635458407ul
+ *
  * @since v0.6.0
  * @history v0.5.0: Originally named `nextInt32`
  */
@@ -118,6 +146,11 @@ provide let nextUint32 = (random: Random) => {
  *
  * @param random: The pseudo-random number generator to use
  * @returns The randomly generated number
+ *
+ * @example
+ * let rand = Random.make(1uL)
+ * assert Random.nextUint64(rand) == 5104898668808417639uL
+ * assert Random.nextUint64(rand) == 14746039556119759764uL
  *
  * @since v0.6.0
  * @history v0.5.0: Originally named `nextInt64`
@@ -145,6 +178,16 @@ provide let nextUint64 = (random: Random) => {
  * @param high: The upper bound of the range (exclusive)
  * @returns The randomly generated number
  *
+ * @example
+ * let rng = Random.make(1uL)
+ * assert Random.nextUint32InRange(rng, 7ul, 8ul) == 7ul
+ *
+ * @example
+ * let rand = Random.make(1uL)
+ * let n = Random.nextUint32InRange(rng, 5ul, 20ul)
+ * use Uint32.{ (>=), (<) }
+ * assert n >= 5ul && n < 20ul
+ *
  * @since v0.6.0
  * @history v0.5.0: Originally named `nextInt32InRange`
  */
@@ -170,6 +213,16 @@ provide let nextUint32InRange = (random: Random, low: Uint32, high: Uint32) => {
  * @param low: The lower bound of the range (inclusive)
  * @param high: The upper bound of the range (exclusive)
  * @returns The randomly generated number
+ *
+ * @example
+ * let rand = Random.make(1uL)
+ * assert Random.nextUint64InRange(rand, 7uL, 8uL) == 7uL
+ *
+ * @example
+ * let rand = Random.make(1uL)
+ * let n = Random.nextUint64InRange(rand, 5uL, 20uL)
+ * use Uint64.{ (>=), (<) }
+ * assert n >= 5uL && n < 20uL
  *
  * @since v0.6.0
  * @history v0.5.0: Originally named `nextInt64InRange`
